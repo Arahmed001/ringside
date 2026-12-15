@@ -10,7 +10,12 @@ type T = ReturnType<typeof useT>;
 interface Loaded { groups: GroupView[]; rules: Rule[] }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
-export function fieldTitle(t: T, kind: string, field: string): string {
+export function fieldTitle(t: T, kind: string, field: string, source?: string): string {
+  if (source === "news:results") {
+    if (kind === "result_set") return t("News-site results the vendor's outcome agrees with");
+    if (kind === "result_set_alone") return t("News-site results with no vendor outcome to compare");
+    if (kind === "result_set_conflict") return t("News-site results the vendor's outcome contradicts");
+  }
   if (kind === "result_change") return t("Results");
   if (kind === "result_set") return t("Wikipedia results the vendor's outcome agrees with");
   if (kind === "result_set_alone") return t("Wikipedia results with no vendor outcome to compare");
@@ -92,7 +97,7 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
   const [cond, setCond] = useState<"any" | "fills" | "max_delta">("any");
   const [amount, setAmount] = useState("");
   const btn = "rounded-xl border border-line bg-panel2 px-4 py-2 transition hover:border-white/30 disabled:opacity-60";
-  const title = fieldTitle(t, g.kind, g.field);
+  const title = fieldTitle(t, g.kind, g.field, g.source);
   const vendor = g.source.startsWith("vendor:");
   const canRule = vendor && g.kind !== "reign_added";
   async function saveRule() {

@@ -8,8 +8,8 @@ Do this after `vendor:enrich` and `post-load` are finished, so the file you ship
 
 ## On your Mac
 
-1. **Pack it.** From the repository folder: `npm run ship -- --database ~/ringside-real/real.db`.
-   *You should see* `packed ...`, a path under `~/ringside-real/ship/`, `ringside.db  NNN MB, integrity ok, checksums written`, and the counts (about 33,614 fighters, 41,474 fights, 10,365 cards). It reads `real.db` and writes only the new folder. It refuses a database with fewer than 1,000 fighters (the demo) and says so.
+1. **Pack it.** From the repository folder: `npm run ship -- --database ~/ringside-real/real.db --live https://YOURAPP.fly.dev`.
+   *You should see* `live site: N fighters, N fights`, then `packed ...`, a path under `~/ringside-real/ship/`, `ringside.db  NNN MB, integrity ok, checksums written`, and the counts (about 33,614 fighters, 41,474 fights, 10,365 cards). It reads `real.db` and writes only the new folder. It refuses a database with fewer than 1,000 fighters (the demo) and says so, and one holding fewer fighters or fights than the live site (`NOT PACKED: the live site holds ... more than this file`): see "When the live site is ahead" below.
 2. **Check it.** `npm run backup -- verify ~/ringside-real/ship/<folder name>`. *You should see* `backup is good`.
 
 ## On the host
@@ -38,6 +38,26 @@ Do this after `vendor:enrich` and `post-load` are finished, so the file you ship
 9. **Tidy.** `fly ssh console -a YOURAPP -C "rm -r /data/incoming/<folder name>"` (it is a copy; the live file is `/data/real.db`).
 
 Code and data are shipped separately: `fly deploy --ha=false -a YOURAPP` (from a checkout of `main`) puts the latest code on the host, and this guide puts the database there. Deploy first, then ship.
+
+## When the live site is ahead
+
+The nightly update and approved proposals add to the live file on the host, not to the copy on your Mac, so after a while the live site holds
+fights your copy does not (round 179 found 100 cards, 343 fighters and 586 fights added by the nightlies of 10-22 October). Packing the Mac copy
+then would remove them, and `ship` refuses. Bring the live data down instead, and put the Mac-only additions back on top:
+
+1. **Snapshot the live file** (safe while the site runs): `fly ssh console -a YOURAPP -C "su node -c 'cd /app && npm run backup'"`.
+   *You should see* a new folder under `/data/backups/` with `ringside.db` and `accounts.db` in it. Note the folder name.
+2. **Download only the sports file** (the accounts file is personal data and stays on the host):
+   `fly ssh sftp get /data/backups/<folder>/ringside.db ~/ringside-real/from-live.db -a YOURAPP`
+3. **On your Mac, keep the old copy and swap:** `cp ~/ringside-real/real.db ~/ringside-real/backups/real-before-live-$(date +%F).db`, then
+   `mv ~/ringside-real/from-live.db ~/ringside-real/real.db`.
+4. **Put the Mac-only additions back:** `DATABASE_PATH=$HOME/ringside-real/real.db npm run research -- apply` (weigh-ins, money: it only adds),
+   then `DATABASE_PATH=$HOME/ringside-real/real.db ACCOUNTS_DB_PATH=$HOME/ringside-real/accounts.db npm run watch -- --replay` (results,
+   corners and trainer dates you approved locally).
+5. Now `npm run ship -- ... --live https://YOURAPP.fly.dev` packs, and the restore adds rather than removes.
+
+The quicker way to get research onto the live site needs no ship at all: it travels in the image (`data/research/checked.jsonl`), so after a
+deploy `fly ssh console -a YOURAPP -C "su node -c 'cd /app && npm run research -- apply'"` adds it to the live file directly.
 
 ## If something is wrong
 

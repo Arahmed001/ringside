@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { shipDatabase } from "../lib/ship";
+import { behindLive, shipDatabase } from "../lib/ship";
 import { MANIFEST, verifyBackup } from "../lib/backup";
 import { restoreBackup } from "../lib/restore";
 
@@ -41,6 +41,14 @@ test("a demo-sized or missing or foreign database is refused, and nothing is wri
   assert.match(shipDatabase({ database: path.join(d, "none.db"), outRoot: path.join(d, "ship") }).problems[0], /no database at/);
   const other = path.join(d, "other.db"); new DatabaseSync(other).close();
   assert.match(shipDatabase({ database: other, outRoot: path.join(d, "ship") }).problems[0], /not a Ringside database/);
+  const behind = shipDatabase({ database: small, outRoot: path.join(d, "ship"), minFighters: 1, live: { fighters: 100, bouts: 100 } });
+  assert.match(behind.problems[0], /live site holds .* more than this file/, "a file older than the live data is not packed");
+  assert.equal(fs.existsSync(path.join(d, "ship")), false);
+});
+
+test("the live comparison names what a restore would remove, and lets an equal or bigger file through", () => {
+  assert.match(behindLive({ fighters: 33612, bouts: 41474 }, { fighters: 33955, bouts: 42060 })!, /343 fighters and 586 fights more/);
+  assert.equal(behindLive({ fighters: 34000, bouts: 42060 }, { fighters: 33955, bouts: 42060 }), null);
 });
 
 test("restoring a shipped folder replaces the sports data and leaves the host's accounts exactly as they were", async () => {

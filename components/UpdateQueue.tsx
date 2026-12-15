@@ -64,7 +64,7 @@ export function UpdateQueue() {
         <div role="group" aria-label={t("View")} className="flex flex-wrap items-center gap-2 text-xs">
           <button aria-pressed={mode === "groups" && !focus} onClick={() => { setMode("groups"); setFocus(null); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "groups" && !focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("By group")}</button>
           <button aria-pressed={mode === "list" || !!focus} onClick={() => { setMode("list"); setFocus(null); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "list" || focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("One by one")}</button>
-          {focus && <span className="text-muted">{fieldTitle(t, focus.kind, focus.field)} · <button className="underline decoration-dotted hover:text-ink" onClick={() => { setFocus(null); setMode("groups"); }}>{t("Back to the groups")}</button></span>}
+          {focus && <span className="text-muted">{fieldTitle(t, focus.kind, focus.field, focus.source)} · <button className="underline decoration-dotted hover:text-ink" onClick={() => { setFocus(null); setMode("groups"); }}>{t("Back to the groups")}</button></span>}
         </div>
       )}
       {status === "pending" && mode === "groups" && !focus ? (

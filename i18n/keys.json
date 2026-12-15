@@ -9198,6 +9198,24 @@
   ]
  },
  {
+  "key": "News-site results the vendor's outcome agrees with",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "News-site results the vendor's outcome contradicts",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "News-site results with no vendor outcome to compare",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Next card: {event}, {date}.",
   "files": [
    "app/[locale]/tonight/page.tsx"
