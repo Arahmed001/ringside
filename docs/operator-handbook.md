@@ -519,6 +519,7 @@ Set in the host's settings (secrets screen for the secret ones), then restart. `
 | `OFFSITE_KEEP` | How many dated copies stay in the bucket; older ones are deleted after a good upload. | 30 | no |
 | `YOUTUBE_API_KEY` | Your own key for YouTube's Data API (free), used by `npm run news:refresh` to list the newest uploads of the official boxing channels. Without it no official videos are listed; the headlines still work. | unset | **yes** |
 | `RESEARCH_DELAY_MS` | Pause between the research bot's requests. | 3,000 | no |
+| `SCRAPE_SITES` | Which news sites `watch --source news:results` reads (docs/scraping.md). | fightmag,thering,boxing247,boxingnews | no |
 | `RESEARCH_BLOCKLIST` | Comma-separated sites that asked not to be fetched. | none | no |
 | `RINGSIDE_NOW` | Pins "today" for tests and rehearsals. **Never set in production**; it freezes the site's clock. | unset | no |
 | `RINGSIDE_WORLD_SETTLE_MS` | After the nightly job changes the data, how long the data must stay quiet before the site rebuilds once. | 5,000 | no |
