@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { proseWeights, sentencesOf, surnameOf, type Candidate } from "../lib/scrape/weighins-prose";
+
+const gb: Candidate = { date: "2026-02-21", red: "Mario Barrios", blue: "Ryan Garcia" };
+const ec: Candidate = { date: "2024-06-29", red: "Sunny Edwards", blue: "Adrian Curiel" };
+const va: Candidate = { date: "2026-09-13", red: "Da'Mazion Vanhouter", blue: "Raphael Akpejiori" };
+const got = (text: string, c: Candidate[], intro = c.map((x) => `${x.red} meets ${x.blue}.`).join(" ") + " ") => proseWeights(intro + text, c).map((p) => [p.fighter, p.lb]);
+
+test("prose weigh-ins: one boxer per clause, 'both', 'respectively'", () => {
+  assert.deepEqual(got("Barrios weighed 147 pounds, while Garcia stepped on the scale at 146.5 for the main event.", [gb]), [["Mario Barrios", 147], ["Ryan Garcia", 146.5]]);
+  assert.deepEqual(got("In the chief support, flyweights Sunny Edwards and Adrian Curiel both weighed 112 lbs for their 12-round fight.", [ec]), [["Sunny Edwards", 112], ["Adrian Curiel", 112]]);
+  assert.deepEqual(got("Damazion Vanhouter (12-0, 9 KOs) of Albany, New York, and Raphael Akpejiori (19-3, 18 KOs) of Nigeria tipped the scales at 231.5 lbs and 246 lbs, respectively.", [{ ...va, red: "Damazion Vanhouter" }]), [["Damazion Vanhouter", 231.5], ["Raphael Akpejiori", 246]]);
+  assert.deepEqual(got("Garcia (25-2, 20 KOs) of Victorville, California, came in at 145.5 lbs for the first defense of his WBC title.", [gb]), [["Ryan Garcia", 145.5]]);
+});
+
+test("prose weigh-ins: limits, retries, fight night, unknown names and contradictions are not read", () => {
+  assert.deepEqual(got("But Bivol was bang on the 175lbs limit for his 175-pound title defence.", [gb]), []);
+  assert.deepEqual(got("Garcia came in at 148.2 on his first attempt and made it an hour later.", [gb]), []);
+  assert.deepEqual(got("On fight night Garcia weighed 158 pounds.", [gb]), []);
+  assert.deepEqual(got("Haney weighed 140 pounds.", [gb]), [], "not a boxer of the card");
+  assert.deepEqual(got("Garcia weighed 146 pounds. Garcia weighed 147 pounds.", [gb]), [], "two weights for one boxer on one page: neither");
+  const two: Candidate = { date: "2026-02-21", red: "Sean Garcia", blue: "Abraham Morales" };
+  assert.deepEqual(got("Garcia weighed 146 pounds.", [gb, two]), [], "a surname two boxers on the card share is nobody");
+  assert.deepEqual(got("Barrios and Garcia fought at the 147-pound limit; Garcia is 27.", [gb]), []);
+  assert.deepEqual(got("For their first fight in May, Garcia weighed in at 233.5 lbs.", [gb]), [], "another fight");
+  assert.deepEqual(got("The 5-foot-10 Garcia weighed in at 233 pounds when he met McBride.", [gb]), [], "another fight");
+  assert.deepEqual(got("Garcia must stay within 170 pounds at the same-day weigh-in.", [gb]), [], "a rule, not the scale");
+  assert.deepEqual(got("Barrios stepped on the scale at 144.6 pounds, the maximum he was allowed.", [gb]), [], "a rule, not the scale");
+  assert.deepEqual(got("In the other derby, Brayan Garcia came in at 169.1lbs.", [gb]), [], "another Garcia");
+  assert.deepEqual(got("Garcia weighed 147 pounds.", [gb], "Barrios meets Garcia. "), [], "the first name is nowhere on the page");
+});
+
+test("sentences and surnames", () => {
+  assert.deepEqual(sentencesOf("Raul Rosas Jr. weighed 136 lbs. Ricky Turcios weighed 136 lbs."), ["Raul Rosas Jr. weighed 136 lbs.", "Ricky Turcios weighed 136 lbs."]);
+  assert.equal(surnameOf("Raul Rosas Jr."), "Rosas");
+  assert.equal(surnameOf("Jesse 'Bam' Rodriguez"), "Rodriguez");
+});

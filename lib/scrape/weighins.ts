@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { sameBoxer } from "../research/match";
 import type { ResearchFact } from "../research/types";
+import { candidatesOnPage, proseWeights } from "./weighins-prose";
 
 /**
  * Whole-card weigh-ins from the pages boxing sites publish after a weigh-in. Those pages list every bout in one fixed form:
@@ -124,6 +125,17 @@ export function claimsFromPage(db: DatabaseSync, page: { url: string; html: stri
         agent: "scraper:weigh-ins",
       });
     }
+  }
+  // then the prose, for boxers the lists did not already give
+  for (const p of proseWeights(page.text, candidatesOnPage(db, page.text, published))) {
+    const key = `${p.bout.date}|${p.bout.red}|${p.bout.blue}|${p.fighter}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    claims.push({
+      kind: "weigh_in", event: { name: `${p.bout.red} vs ${p.bout.blue}`, date: p.bout.date, fighters: [p.bout.red, p.bout.blue] },
+      fighter: p.fighter, values: { officialLb: p.lb }, basis: "reported", source: page.site, sourceUrl: page.url, quote: p.quote, accessedAt: page.accessedAt,
+      note: `official weigh-in, read from the article's prose (published ${published})`, agent: "scraper:weigh-ins-prose",
+    });
   }
   return { claims, lines: lines.length, unmatched };
 }

@@ -200,7 +200,7 @@ export function markExcess(main: DatabaseSync, fighterIds: number[]): number {
  * database that has since got a result from the vendor: such a fight is left as the vendor has it (`stale`). Returns what happened to each approved proposal.
  */
 export function replayApproved(main: DatabaseSync, acc: DatabaseSync): { applied: number; alreadyThere: number; skipped: number; marked: number } {
-  const rows = acc.prepare("SELECT kind, target_key, old_json, new_json, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind LIKE 'result_set%'").all(RESULTS_SOURCE_ID) as { kind: string; target_key: string; old_json: string | null; new_json: string | null; evidence_json: string | null }[];
+  const rows = acc.prepare("SELECT kind, target_key, old_json, new_json, evidence_json FROM proposals WHERE source IN (?, 'news:results') AND status = 'approved' AND kind LIKE 'result_set%'").all(RESULTS_SOURCE_ID) as { kind: string; target_key: string; old_json: string | null; new_json: string | null; evidence_json: string | null }[];
   const out = { applied: 0, alreadyThere: 0, skipped: 0, marked: 0 };
   const fighters: number[] = [];
   const find = main.prepare("SELECT id, red_id, blue_id, method, winner_id FROM bouts WHERE external_id = ?");

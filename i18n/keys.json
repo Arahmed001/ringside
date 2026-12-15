@@ -6816,6 +6816,12 @@
   ]
  },
  {
+  "key": "From about",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "From an official record: a commission disclosure, a company filing or the promoter’s own statement.",
   "files": [
    "components/Money.tsx"
@@ -14043,6 +14049,12 @@
   ]
  },
  {
+  "key": "The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "the day you last looked at your watchlist, so it can show what is new since (on this device only, never sent anywhere)",
   "files": [
    "lib/privacy.ts"
@@ -15549,6 +15561,20 @@
   ]
  },
  {
+  "key": "Trainers a news story says a fighter split with",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Trainers a news story says a fighter started with",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Trainers the data can separate",
   "files": [
    "app/[locale]/trainers/page.tsx"
@@ -15772,6 +15798,12 @@
   "key": "Until (leave empty if still working together)",
   "files": [
    "components/ContributeForm.tsx"
+  ]
+ },
+ {
+  "key": "Until about",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {

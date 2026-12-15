@@ -34,6 +34,8 @@ export interface FetcherOptions {
    * still ends it. Never applies to the never-fetch list.
    */
   robotsOverride?: string[];
+  /** Keep the gap between requests to a site across every process that uses the same cache directory (default: on when there is a cache and the real fetch). */
+  sharedGap?: boolean;
   /** Called once per site, the first time an override lets a disallowed path through (for the run's log). */
   onOverride?: (host: string, url: string) => void;
 }
@@ -124,7 +126,7 @@ export class PoliteFetcher {
   /** Sites that refused us this run: nothing more is asked of them until the next run. */
   private refused = new Map<string, string>();
   private overrideLogged = new Set<string>();
-  private o: Required<Omit<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride">> & Pick<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride">;
+  private o: Required<Omit<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride" | "sharedGap">> & Pick<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride" | "sharedGap">;
   constructor(opts: FetcherOptions) {
     if (!opts.contact || !/@|^https?:\/\//.test(opts.contact)) throw new Error("PoliteFetcher needs a contact (an email address or URL) for its User-Agent; set RESEARCH_CONTACT.");
     this.o = { delayMs: 3000, cacheTtlMs: 14 * 86400_000, extraBlocked: [], sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => Date.now(), maxBytes: 2_000_000, strictRedirects: false, robotsOverride: [], ...opts };
@@ -138,9 +140,29 @@ export class PoliteFetcher {
 
   private async wait(host: string, extra = 0) {
     const gap = Math.max(this.o.delayMs, extra);
-    const since = this.o.now() - (this.last.get(host) ?? 0);
-    if (since < gap) await this.o.sleep(gap - since);
-    this.last.set(host, this.o.now());
+    if (!this.o.cacheDir || !(this.o.sharedGap ?? !this.o.fetchImpl)) {
+      const since = this.o.now() - (this.last.get(host) ?? 0);
+      if (since < gap) await this.o.sleep(gap - since);
+      this.last.set(host, this.o.now());
+      return;
+    }
+    // shared with every other process using the same cache: several scrapers at once still ask a site once per gap between them all
+    const dir = path.join(this.o.cacheDir, "hosts");
+    fs.mkdirSync(dir, { recursive: true });
+    const lock = path.join(dir, `${host}.lock`), stamp = path.join(dir, `${host}.last`);
+    for (;;) {
+      try { fs.closeSync(fs.openSync(lock, "wx")); break; } catch {
+        try { if (Date.now() - fs.statSync(lock).mtimeMs > 60_000) fs.rmSync(lock, { force: true }); } catch { /* gone meanwhile */ }
+        await this.o.sleep(250);
+      }
+    }
+    try {
+      const last = Math.max(this.last.get(host) ?? 0, Number(fs.existsSync(stamp) ? fs.readFileSync(stamp, "utf8") : 0) || 0);
+      const since = Date.now() - last;
+      if (since < gap) await this.o.sleep(gap - since);
+      this.last.set(host, Date.now());
+      fs.writeFileSync(stamp, String(Date.now()));
+    } finally { fs.rmSync(lock, { force: true }); }
   }
 
   async get(rawUrl: string, gopts: GetOptions = {}): Promise<FetchOutcome> {

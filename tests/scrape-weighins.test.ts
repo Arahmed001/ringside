@@ -51,10 +51,10 @@ test("weigh-in lines: the list form, with or without kilograms, halves and a mis
 test("weigh-in pages: dated, official only, and matched to exactly one bout in the database", () => {
   const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT);
-    CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT, status TEXT);
     INSERT INTO boxers VALUES (1,'Ryan Garcia'),(2,'Conor Benn'),(3,'Jose Ramirez'),(4,'Alexis Rocha');
     INSERT INTO events VALUES (1,'2026-09-13'),(2,'2025-01-01');
-    INSERT INTO bouts VALUES (1,1,2,1),(2,2,3,4);`);
+    INSERT INTO bouts VALUES (1,1,2,1,NULL),(2,2,3,4,NULL);`);
   const html = (title: string, date = "2026-09-12T03:54:54+00:00") => `<html><head><meta property="og:title" content="${title}"><meta property="article:published_time" content="${date}"></head><body></body></html>`;
   const text = "Ryan Garcia (145.5 lbs) vs. Conor Benn (146 lbs)\nJose Ramirez (146.5 lbs) vs. Alexis Rocha (146.5 lbs)\nRyan Garcia (145.5 lbs) vs. Conor Benn (146 lbs)";
   const page = { url: "https://example.com/photos-garcia-and-benn-make-weight/", text, site: "Example", accessedAt: "2026-12-15" };
@@ -121,5 +121,20 @@ test("raw mode reads sitemaps (XML) and fills the text cache the checker reads",
   const n = w.log.length;
   const again = await new PoliteFetcher({ ...w.opts, cacheDir: dir }).get("https://c.com/a");
   assert.ok(again.ok && again.fromCache && again.text === "Hello" && w.log.length === n, "the checker's later visit comes from the cache");
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("two fetchers sharing a cache keep the gap to a site between them", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scrape-gap-"));
+  const times: number[] = [];
+  const fetchImpl = (async (input: RequestInfo | URL) => {
+    if (!String(input).endsWith("robots.txt")) times.push(Date.now());
+    return new Response(String(input).endsWith("robots.txt") ? "" : "<p>x</p>", { headers: { "content-type": String(input).endsWith("robots.txt") ? "text/plain" : "text/html" } });
+  }) as typeof fetch;
+  const mk = () => new PoliteFetcher({ contact: "research@example.org", fetchImpl, cacheDir: dir, delayMs: 150, sharedGap: true });
+  const a = mk(), b = mk();
+  await Promise.all([a.get("https://d.com/1"), b.get("https://d.com/2"), a.get("https://d.com/3"), b.get("https://d.com/4")]);
+  times.sort((x, y) => x - y);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 140, `gap ${times[i] - times[i - 1]} ms`);
   fs.rmSync(dir, { recursive: true });
 });

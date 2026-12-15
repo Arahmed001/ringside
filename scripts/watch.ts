@@ -4,6 +4,8 @@
  *   npm run watch -- --source champions            read the Wikipedia lists (cached), compare with the reigns held, store the differences
  *   npm run watch -- --source champions --dry-run  show the differences and store nothing
  *   npm run watch -- --source results --limit 40  read the Wikipedia records of 40 fighters with past fights held without a result, propose the results found
+ *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
+ *   npm run watch -- --source news:team          trainer-change stories -> dated trainer stints
  *   npm run watch -- --replay                      put every approved result back after the database was loaded again (the approvals live in the accounts database)
  *   npm run watch -- --list                        the pending proposals
  *
@@ -19,6 +21,7 @@ import { listProposals } from "../lib/watch/proposals";
 import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayTeam } from "../lib/watch/team";
+import { replayDatedTeam } from "../lib/watch/news-team";
 import { recomputeRatings } from "../lib/ingest";
 import { readVendorOutcomes } from "../lib/watch/vendor-outcomes";
 import { defaultCacheDir } from "../lib/vendor-fetch";
@@ -40,6 +43,8 @@ async function main() {
     if (r.applied) recomputeRatings(m);
     const tm = replayTeam(m, acc);
     console.log(`approved corners: ${tm.applied} put back, ${tm.alreadyThere} already in place, ${tm.skipped} left alone`);
+    const td = replayDatedTeam(m, acc);
+    console.log(`approved trainer dates: ${td.applied} put back, ${td.alreadyThere} already in place, ${td.skipped} left alone`);
     console.log(`approved results: ${r.applied} put back, ${r.alreadyThere} already in place, ${r.skipped} left alone (the fight has the vendor's own result, or is gone); ${r.marked} fighter(s) newly marked disputed${r.applied ? "; ratings recomputed" : ""}.`);
     return;
   }

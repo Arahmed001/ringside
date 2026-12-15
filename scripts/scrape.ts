@@ -4,6 +4,7 @@
  *
  *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
+ *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
  *       (lines whose two boxers are not on a card in the database go to data/research/scrape-reports/, for a person to look at)
  *
  * The fetcher is the research fetcher: it says who it is (RESEARCH_CONTACT), waits between requests (RESEARCH_DELAY_MS, 3 s by default), obeys
@@ -18,7 +19,8 @@ import { loadOverrides, overrideLogger } from "../lib/research/robots-overrides"
 import { loadEnv } from "../lib/i18n/translate";
 import { parseSitemap } from "../lib/scrape/sitemap";
 import { claimsFromPage } from "../lib/scrape/weighins";
-import { NOT_BOXING_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
+import { NOT_BOXING_URL, PURSE_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
+import { purseClaimsFromPage } from "../lib/scrape/purse-pages";
 import type { ResearchFact } from "../lib/research/types";
 
 const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "research");
@@ -26,7 +28,13 @@ const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "resear
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
 
-async function weighIns() {
+interface Job { name: string; url: RegExp; extract: (db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string }) => { claims: ResearchFact[]; lines: number; unmatched: string[]; skipped?: string } }
+const JOBS: Record<string, Job> = {
+  "weigh-ins": { name: "weigh-ins", url: WEIGH_IN_URL, extract: claimsFromPage },
+  purses: { name: "purses", url: PURSE_URL, extract: purseClaimsFromPage },
+};
+
+async function scrape(job: Job) {
   loadEnv();
   if (!process.env.RESEARCH_CONTACT) throw new Error("Set RESEARCH_CONTACT (an email address or website where site owners can reach you) in .env.local: it goes in the scraper's User-Agent.");
   const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? "").replace(/^~(?=\/)/, os.homedir());
@@ -35,7 +43,7 @@ async function weighIns() {
   const sites = (flag("site") ?? Object.keys(SITES).join(",")).split(",").map((s) => s.trim()).filter(Boolean);
   for (const s of sites) if (!SITES[s]) throw new Error(`unknown site ${s}: one of ${Object.keys(SITES).join(", ")}`);
   const since = flag("since") ?? "2000-01-01", limit = Number(flag("limit") ?? Infinity);
-  const run = `scrape weigh-ins ${new Date().toISOString()}`;
+  const run = `scrape ${job.name} ${new Date().toISOString()}`;
   const f = new PoliteFetcher({
     contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000),
     extraBlocked: (process.env.RESEARCH_BLOCKLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
@@ -55,11 +63,11 @@ async function weighIns() {
     for (const c of children) {
       const sm = await f.get(c.loc, { raw: true });
       if (!sm.ok) { if (sm.reason === "blocked") { refused = sm.detail; break; } console.log(`  ${c.loc}: ${sm.reason}: ${sm.detail}`); continue; }
-      for (const e of parseSitemap(sm.raw ?? "").entries) if (WEIGH_IN_URL.test(new URL(e.loc).pathname) && !NOT_BOXING_URL.test(new URL(e.loc).pathname) && (!e.lastmod || e.lastmod.slice(0, 10) >= since)) pages.push(e.loc);
+      for (const e of parseSitemap(sm.raw ?? "").entries) if (job.url.test(new URL(e.loc).pathname) && !NOT_BOXING_URL.test(new URL(e.loc).pathname) && (!e.lastmod || e.lastmod.slice(0, 10) >= since)) pages.push(e.loc);
     }
     if (refused) { console.log(`  stopped: ${refused}`); continue; }
     const todo = [...new Set(pages)].slice(0, limit);
-    console.log(`  ${children.length} sitemaps, ${todo.length} weigh-in articles to read`);
+    console.log(`  ${children.length} sitemaps, ${todo.length} ${job.name} articles to read`);
 
     const claims: ResearchFact[] = [], unmatched: string[] = [], skipped: string[] = [];
     let read = 0, withLines = 0, failed = 0;
@@ -71,23 +79,23 @@ async function weighIns() {
         continue;
       }
       read++;
-      const res = claimsFromPage(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today });
+      const res = job.extract(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today });
       if (res.skipped) skipped.push(`${url}\t${res.skipped}`);
       if (res.lines) withLines++;
       claims.push(...res.claims);
       unmatched.push(...res.unmatched.map((l) => `${url}\t${l}`));
       if (read % 50 === 0) console.log(`  ${read}/${todo.length} pages, ${claims.length} claims so far`);
     }
-    const out = path.join(DIR, "inbox", `scraped-weigh-ins-${key}.jsonl`);
+    const out = path.join(DIR, "inbox", `scraped-${job.name}-${key}.jsonl`);
     fs.writeFileSync(out, claims.map((c) => JSON.stringify(c)).join("\n") + (claims.length ? "\n" : ""));
-    fs.writeFileSync(path.join(DIR, "scrape-reports", `weigh-ins-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
-    fs.writeFileSync(path.join(DIR, "scrape-reports", `weigh-ins-${key}-skipped.tsv`), skipped.join("\n") + "\n");
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-skipped.tsv`), skipped.join("\n") + "\n");
     const bouts = new Set(claims.map((c) => `${c.event!.date}|${c.event!.fighters.join("+")}`)).size;
-    console.log(`  ${read} pages read (${failed} not fetched), ${withLines} with weigh-in lines, ${skipped.length} skipped (not the official weigh-in, or undated)`);
+    console.log(`  ${read} pages read (${failed} not fetched), ${withLines} with lines read, ${skipped.length} skipped (${job.name === "weigh-ins" ? "not the official weigh-in, or undated" : "undated"})`);
     console.log(`  ${claims.length} claims for ${bouts} bouts -> ${path.relative(process.cwd(), out)}; ${unmatched.length} lines with no matching bout in the database`);
   }
 }
 
-const cmd = argv[0];
-if (cmd === "weigh-ins") weighIns().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
-else { console.error("usage: npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }
+const job = JOBS[argv[0] ?? ""];
+if (job) scrape(job).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }

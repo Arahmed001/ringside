@@ -3327,5 +3327,10 @@
  "✦ Written by Claude": "✦ كتبه Claude",
  "✦ Written by Claude from the facts on this page": "✦ كتبه Claude من الحقائق الواردة في هذه الصفحة",
  "✦ marks the model’s pick. Picks are saved in this browser.": "✦ يشير إلى اختيار النموذج. تُحفظ الاختيارات في هذا المتصفح.",
- "✦ marks the model’s pick. Saved to your account; picks lock when fight day begins.": "✦ يشير إلى اختيار النموذج. محفوظ في حسابك؛ تُقفل الاختيارات عند بدء يوم النزال."
+ "✦ marks the model’s pick. Saved to your account; picks lock when fight day begins.": "✦ يشير إلى اختيار النموذج. محفوظ في حسابك؛ تُقفل الاختيارات عند بدء يوم النزال.",
+ "From about": "ابتداءً من نحو",
+ "Until about": "حتى نحو",
+ "Trainers a news story says a fighter started with": "مدربون يقول خبر صحفي إن الملاكم بدأ العمل معهم",
+ "Trainers a news story says a fighter split with": "مدربون يقول خبر صحفي إن الملاكم انفصل عنهم",
+ "The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.": "التاريخ هو تاريخ الخبر: وقع التغيير فيه أو قبله بأيام قليلة. وافق عليه فقط إذا كانت الجملة تذكر هذا الملاكم وهذا المدرب."
 }

@@ -1,0 +1,122 @@
+import type { DatabaseSync } from "node:sqlite";
+import { nameKey } from "../research/check";
+
+/**
+ * Weigh-ins written as prose: "Barrios weighed 147 pounds, while Garcia stepped on the scale at 146.5", "Edwards and Curiel both weighed 112 lbs",
+ * "Vanhouter and Akpejiori tipped the scales at 231.5 lbs and 246 lbs, respectively". Prose is where a reader goes wrong, so this is strict:
+ *
+ * - only boxers of a bout in the database within days of the page, both of whose surnames are on the page, can be credited; a surname two of them share is not used;
+ * - a weight is credited only inside a clause that has a weigh-in verb and names exactly that boxer before the number (or both boxers and "both", or "respectively");
+ * - the boxer's first name is on the page too, and the surname is not preceded by some other first name ("Brayan Leon" is not Juan Leon);
+ * - a weight written as a limit or a division ("the 175lbs limit", "147-pound title"), and clauses about retries, fight night, rehydration or check weights, are skipped;
+ * - so are sentences about another fight or a rule rather than the scale ("for their first fight", "when he met McBride", "in May", "must stay within 170 pounds", "the maximum he was allowed");
+ * - the quote is the whole sentence, which the checker must find word for word on the live page with the number in it.
+ */
+
+export interface Candidate { date: string; red: string; blue: string }
+export interface ProseWeight { bout: Candidate; fighter: string; lb: number; quote: string }
+
+const SUFFIX = /^(jr\.?|sr\.?|ii|iii|iv)$/i;
+/** The word a story calls a boxer by: the last word of the name, leaving out Jr./Sr./II. */
+export function surnameOf(name: string): string {
+  const w = name.replace(/["“”].*?["“”]|'[^']+'/g, " ").trim().split(/\s+/);
+  while (w.length > 1 && SUFFIX.test(w[w.length - 1])) w.pop();
+  return w[w.length - 1] ?? "";
+}
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(s)}(?![\\p{L}])`, "iu");
+
+const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|was announced as)\b/i;
+/** Sentences about another fight, or about a rule rather than the scale. */
+export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|maximum|allowed|must|stay within|limit|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
+const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
+/** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs"), not part of a hyphenated adjective, not a limit or a division. */
+const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*½)?\s*(?:lbs?\.?|pounds)(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
+/** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
+const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(\s*½)?(?!\s*(?:-|–|kg|st\b|\d|\/))/gi;
+
+function weightsIn(clause: string): { lb: number; at: number }[] {
+  const out = new Map<number, { lb: number; at: number }>();
+  for (const re of [UNITW, BARE]) {
+    re.lastIndex = 0;
+    for (const m of clause.matchAll(re)) {
+      const lb = Number(m[1]) + (m[2] ? 0.5 : 0);
+      if (lb < 95 || lb > 400) continue;
+      const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
+      if (!out.has(at)) out.set(at, { lb, at });
+    }
+  }
+  return [...out.values()].sort((a, b) => a.at - b.at);
+}
+
+/** The sentences of a page's text: lines first, then full stops followed by a capital (abbreviations such as "Jr." stay inside). */
+export function sentencesOf(text: string): string[] {
+  return text.split("\n").flatMap((l) => l.split(/(?<=[a-z0-9)”"'][.!?])\s+(?=[A-Z“"‘])/)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
+}
+
+/** Bouts in the database from two days before the page to four days after it whose two boxers' surnames are both on the page. */
+/** The page's words, lower-cased, to test a surname against without a regex per boxer. */
+function wordsOf(text: string): Set<string> { return new Set(text.toLowerCase().match(/\p{L}+/gu) ?? []); }
+const onPage = (words: Set<string>, text: string, w: string) => (/^\p{L}+$/u.test(w) ? words.has(w.toLowerCase()) : word(w).test(text));
+
+/** True when the boxer's first name is somewhere on the page (a one-word name passes). */
+export function firstOnPage(fighter: string, text: string, words = wordsOf(text)): boolean {
+  const w = fighter.trim().split(/\s+/);
+  return w.length < 2 || onPage(words, text, w[0]);
+}
+
+const STARTERS = new Set(["the", "a", "an", "and", "but", "while", "when", "as", "then", "after", "before", "both", "meanwhile", "unbeaten", "undefeated", "champion", "challenger", "veteran", "former", "mr", "his", "her", "their", "jr", "sr"]);
+/** True when the surname at `at` in `clause` is preceded by a capitalised word that is not part of this boxer's name: another man of the same surname. */
+export function otherFirstName(clause: string, at: number, fighter: string): boolean {
+  const before = clause.slice(0, at).match(/(\p{Lu}[\p{L}'’.-]*)\s+$/u);
+  if (!before) return false;
+  const w = before[1].replace(/[.'’]+$/, "").toLowerCase();
+  if (STARTERS.has(w) || w.length < 2) return false;
+  return !fighter.toLowerCase().split(/[\s-]+/).some((t) => t.replace(/[.'’]/g, "") === w.replace(/[.'’]/g, ""));
+}
+
+export function candidatesOnPage(db: DatabaseSync, text: string, published: string, before = 2, after = 4): Candidate[] {
+  const day = (n: number) => new Date(Date.parse(published + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+  const rows = db.prepare(`SELECT e.date date, r.name red, u.name blue FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
+    WHERE e.date BETWEEN ? AND ? AND COALESCE(b.status, '') <> 'cancelled'`).all(day(-before), day(after)) as unknown as Candidate[];
+  const words = wordsOf(text);
+  return rows.filter((r) => { const a = surnameOf(r.red), b = surnameOf(r.blue); return a.length > 2 && b.length > 2 && onPage(words, text, a) && onPage(words, text, b); });
+}
+
+export function proseWeights(text: string, candidates: Candidate[]): ProseWeight[] {
+  // surname -> the one boxer it means on this page; a surname two candidates share means nobody
+  const who = new Map<string, { bout: Candidate; fighter: string } | null>();
+  for (const c of candidates) for (const f of [c.red, c.blue]) {
+    const k = nameKey(surnameOf(f));
+    const have = who.get(k);
+    who.set(k, have === undefined ? { bout: c, fighter: f } : have && have.fighter === f && have.bout === c ? have : null);
+  }
+  const words = wordsOf(text);
+  const names = [...who.entries()].filter(([, v]) => v && firstOnPage(v.fighter, text, words)).map(([k, v]) => ({ k, re: word(surnameOf(v!.fighter)), ...v! }));
+  const out: ProseWeight[] = [];
+  const seen = new Set<string>();
+  const add = (n: (typeof names)[number], lb: number, quote: string) => {
+    const key = `${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}`;
+    if (seen.has(key)) { const prev = out.find((o) => `${o.bout.date}|${o.bout.red}|${o.bout.blue}|${o.fighter}` === key); if (prev && prev.lb !== lb) prev.lb = NaN; return; } // two different weights for one boxer on one page: neither is used
+    seen.add(key);
+    out.push({ bout: n.bout, fighter: n.fighter, lb, quote });
+  };
+  for (const s of sentencesOf(text)) {
+    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s)) continue;
+    const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter)).sort((a, b) => a.at - b.at);
+    // "A and B tipped the scales at 231.5 lbs and 246 lbs, respectively"
+    if (/respectively/i.test(s)) {
+      const h = hits(s), w = weightsIn(s);
+      if (h.length === 2 && w.length === 2 && h[1].at < w[0].at && h[0].n.bout === h[1].n.bout) { add(h[0].n, w[0].lb, s); add(h[1].n, w[1].lb, s); }
+      continue;
+    }
+    for (const clause of s.split(/,\s*(?:while|whereas|and|but|as)\s+|;\s*|\s+(?:while|whereas)\s+/)) {
+      if (!VERB.test(clause)) continue;
+      const h = hits(clause), w = weightsIn(clause);
+      if (w.length !== 1 || !h.length) continue;
+      if (h.length === 1 && h[0].at < w[0].at) add(h[0].n, w[0].lb, s);
+      else if (h.length === 2 && /\bboth\b/i.test(clause) && h[0].n.bout === h[1].n.bout && h[1].at < w[0].at) { add(h[0].n, w[0].lb, s); add(h[1].n, w[0].lb, s); }
+    }
+  }
+  return out.filter((o) => Number.isFinite(o.lb));
+}

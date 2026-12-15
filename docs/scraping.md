@@ -47,3 +47,40 @@ npm run research -- check data/research/inbox/scraped-weigh-ins-*.jsonl data/res
 
 (`check FILE...` rewrites `checked.jsonl` with only those files' claims: keep the other kinds' lines, as the round notes in PLAN.md describe.)
 A weight is verified when two sites agree within 0.5%; one site alone is held as single-source.
+
+Prose weigh-ins (round 178): the same pages are also read for sentences such as "Barrios weighed 147 pounds, while Garcia stepped on the scale at
+146.5". Only boxers of a bout in the database that week whose two surnames are on the page can be credited (a surname two of them share is nobody);
+a weight counts only in a clause with a weigh-in verb that names that boxer before it ("both" and "respectively" are understood); limits ("the 175lbs
+limit"), divisions ("147-pound title"), retries, fight-night and check weights are skipped, and so are sentences about another fight or a rule
+("for their first fight", "when he met McBride", "in May", "must stay within", "the maximum he was allowed"); the boxer's first name must be somewhere on
+the page and the surname must not follow another first name ("Brayan Leon" is not Juan Leon); two different weights for one boxer on a page give neither.
+The quote is the whole sentence. Sites: Fight Mag, The Ring, Boxing247, Boxing News, WBC.
+
+## Purses
+
+```
+npm run scrape -- purses [same options]
+```
+
+Articles whose address is about pay (not purse bids: a bid is a promoter's offer for the rights, nobody's purse). Prose only, US dollars only, one
+amount in a clause, the boxer named before it; "guaranteed" or "base purse" is the guarantee, anything else the purse as reported. Nothing hedged is read
+(could, reportedly, estimated, approximate, up to, more than, around, career, Forbes...), nor fees, offers, sums over several fights, yearly or list
+earnings, combined or plural purses; the first-name rule of the prose weigh-ins applies. In practice news prose rarely states one purse plainly (one claim
+in round 178). Output `scraped-purses-<site>.jsonl`; through `research check` like any claim.
+
+## Results and trainer changes (proposals)
+
+```
+npm run watch -- --source news:results     card-results pages: "Filip Hrgovic def. Moses Itauma by TKO (R9, 2:27)"
+npm run watch -- --source news:team        trainer-change stories: "Ryan Garcia has hired Derrick James as his new trainer"
+```
+
+These do not go through the research check: they become proposals in the admin's update queue, with the page's line and a link, as the Wikipedia
+results and corners do. A result is proposed only for a fight we hold with no result, matched by both names within days of the page; the method must be
+exact ("by decision" with no scores is not read; scores tell unanimous, split or majority); a decision ends at the scheduled distance we hold; two sites
+that tell one fight differently propose nothing (a line that leaves the round out does not disagree with one that gives it). A trainer change names a boxer we hold by full name (one who fought within two years of the story) and
+the trainer as the one the sentence calls trainer or coach; hedged sentences (could, reportedly, talks, not) are not read. Approving one fills the start
+or end date of the stint with that trainer that has none, or adds the stint; a date already there is never overwritten. `npm run watch -- --replay`
+puts approved results and trainer dates back after a reload.
+
+All the readers share one gap per site (3 s) through `data/research/cache/hosts/`, so several running at once still ask each site once per gap.
