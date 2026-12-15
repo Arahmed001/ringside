@@ -58,3 +58,5 @@ data/vendor-samples/
 data/vendor-cache/
 data/wikipedia-cache/
 data/research/money-feed.json
+data/research/override-log.jsonl
+data/research/scrape-reports/

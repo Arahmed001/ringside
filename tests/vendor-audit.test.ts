@@ -73,7 +73,7 @@ test("a record the fights contradict must be marked disputed, unless the supplie
   assert.equal(level(broken(zero + "; UPDATE bouts SET rounds = 3"), "records-marked"), "fail", "beside only a three-round fight it is still a contradiction");
   assert.equal(level(broken(over), "records-marked"), "fail");
   assert.equal(level(broken(over + "; UPDATE boxers SET record_disputed = 1 WHERE name = 'Fighter A'"), "records-marked"), "pass", "marked: as the loader does");
-  const recent = broken(over + "; UPDATE events SET date = '2026-09-28'");
+  const recent = broken(over + "; UPDATE events SET date = '2026-09-28'; UPDATE ingest_runs SET at = '2026-10-03T12:00:00Z'"); // the load is pinned too: the test database stamps it with the real clock
   assert.equal(level(recent, "records-marked"), "pass"); assert.match(recent.find((c) => c.id === "records-marked")!.detail, /1 are ahead of the supplier's total only by a fight in the 14 days before the load/);
   assert.equal(level(broken("UPDATE boxers SET vendor_wins = 5 WHERE name = 'Fighter A'"), "records-marked"), "pass", "a partial career (fewer fights than the total) is fine");
 });

@@ -1,0 +1,93 @@
+/**
+ * Scrapers that turn whole pages of boxing sites into research claims. They write claims only: nothing reaches the database until
+ * `npm run research -- check` has confirmed every quote on the live page and a second site agrees (docs/research.md, docs/scraping.md).
+ *
+ *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
+ *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
+ *       (lines whose two boxers are not on a card in the database go to data/research/scrape-reports/, for a person to look at)
+ *
+ * The fetcher is the research fetcher: it says who it is (RESEARCH_CONTACT), waits between requests (RESEARCH_DELAY_MS, 3 s by default), obeys
+ * robots.txt except on sites the owner listed in data/research/robots-overrides.json, and stops asking a site anything after its first refusal.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { PoliteFetcher } from "../lib/research/fetcher";
+import { loadOverrides, overrideLogger } from "../lib/research/robots-overrides";
+import { loadEnv } from "../lib/i18n/translate";
+import { parseSitemap } from "../lib/scrape/sitemap";
+import { claimsFromPage } from "../lib/scrape/weighins";
+import { NOT_BOXING_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
+import type { ResearchFact } from "../lib/research/types";
+
+const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "research");
+
+const argv = process.argv.slice(2);
+const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
+
+async function weighIns() {
+  loadEnv();
+  if (!process.env.RESEARCH_CONTACT) throw new Error("Set RESEARCH_CONTACT (an email address or website where site owners can reach you) in .env.local: it goes in the scraper's User-Agent.");
+  const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? "").replace(/^~(?=\/)/, os.homedir());
+  if (!dbPath || !fs.existsSync(dbPath)) throw new Error("Give the database whose cards the weights are matched to: --database ~/ringside-real/real.db (or DATABASE_PATH).");
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  const sites = (flag("site") ?? Object.keys(SITES).join(",")).split(",").map((s) => s.trim()).filter(Boolean);
+  for (const s of sites) if (!SITES[s]) throw new Error(`unknown site ${s}: one of ${Object.keys(SITES).join(", ")}`);
+  const since = flag("since") ?? "2000-01-01", limit = Number(flag("limit") ?? Infinity);
+  const run = `scrape weigh-ins ${new Date().toISOString()}`;
+  const f = new PoliteFetcher({
+    contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000),
+    extraBlocked: (process.env.RESEARCH_BLOCKLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    robotsOverride: loadOverrides(DIR).map((o) => o.host), onOverride: overrideLogger(DIR, run),
+  });
+  const today = new Date().toISOString().slice(0, 10);
+  fs.mkdirSync(path.join(DIR, "scrape-reports"), { recursive: true });
+
+  for (const key of sites) {
+    const site = SITES[key];
+    console.log(`\n${site.name}: reading the sitemaps`);
+    const idx = await f.get(site.index, { raw: true });
+    if (!idx.ok) { console.log(`  stopped: ${idx.reason}: ${idx.detail}`); continue; }
+    const children = parseSitemap(idx.raw ?? "").entries.filter((e) => site.child.test(e.loc) && (!e.lastmod || e.lastmod.slice(0, 10) >= since));
+    const pages: string[] = [];
+    let refused = "";
+    for (const c of children) {
+      const sm = await f.get(c.loc, { raw: true });
+      if (!sm.ok) { if (sm.reason === "blocked") { refused = sm.detail; break; } console.log(`  ${c.loc}: ${sm.reason}: ${sm.detail}`); continue; }
+      for (const e of parseSitemap(sm.raw ?? "").entries) if (WEIGH_IN_URL.test(new URL(e.loc).pathname) && !NOT_BOXING_URL.test(new URL(e.loc).pathname) && (!e.lastmod || e.lastmod.slice(0, 10) >= since)) pages.push(e.loc);
+    }
+    if (refused) { console.log(`  stopped: ${refused}`); continue; }
+    const todo = [...new Set(pages)].slice(0, limit);
+    console.log(`  ${children.length} sitemaps, ${todo.length} weigh-in articles to read`);
+
+    const claims: ResearchFact[] = [], unmatched: string[] = [], skipped: string[] = [];
+    let read = 0, withLines = 0, failed = 0;
+    for (const url of todo) {
+      const r = await f.get(url, { raw: true });
+      if (!r.ok) {
+        failed++;
+        if (r.reason === "blocked") { console.log(`  stopped after ${read} pages: ${r.detail}`); break; }
+        continue;
+      }
+      read++;
+      const res = claimsFromPage(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today });
+      if (res.skipped) skipped.push(`${url}\t${res.skipped}`);
+      if (res.lines) withLines++;
+      claims.push(...res.claims);
+      unmatched.push(...res.unmatched.map((l) => `${url}\t${l}`));
+      if (read % 50 === 0) console.log(`  ${read}/${todo.length} pages, ${claims.length} claims so far`);
+    }
+    const out = path.join(DIR, "inbox", `scraped-weigh-ins-${key}.jsonl`);
+    fs.writeFileSync(out, claims.map((c) => JSON.stringify(c)).join("\n") + (claims.length ? "\n" : ""));
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `weigh-ins-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `weigh-ins-${key}-skipped.tsv`), skipped.join("\n") + "\n");
+    const bouts = new Set(claims.map((c) => `${c.event!.date}|${c.event!.fighters.join("+")}`)).size;
+    console.log(`  ${read} pages read (${failed} not fetched), ${withLines} with weigh-in lines, ${skipped.length} skipped (not the official weigh-in, or undated)`);
+    console.log(`  ${claims.length} claims for ${bouts} bouts -> ${path.relative(process.cwd(), out)}; ${unmatched.length} lines with no matching bout in the database`);
+  }
+}
+
+const cmd = argv[0];
+if (cmd === "weigh-ins") weighIns().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+else { console.error("usage: npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }

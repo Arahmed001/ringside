@@ -44,6 +44,7 @@
     "i18n:words": "tsx scripts/i18n-words.ts",
     "data:ingest": "tsx scripts/ingest.ts",
     "research": "tsx scripts/research.ts",
+    "scrape": "tsx scripts/scrape.ts",
     "i18n:review": "tsx scripts/i18n-review.ts",
     "accounts": "tsx scripts/accounts.ts",
     "forum:bench": "tsx scripts/forum-bench.ts",

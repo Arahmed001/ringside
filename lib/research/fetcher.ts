@@ -7,7 +7,7 @@ import { htmlToText, hostOf } from "./text";
 export const NEVER_FETCH = ["boxrec.com"];
 
 export type FetchOutcome =
-  | { ok: true; url: string; text: string; fromCache: boolean; status: number }
+  | { ok: true; url: string; text: string; fromCache: boolean; status: number; /** the page itself (HTML or XML), only when asked for with `{ raw: true }` */ raw?: string; /** robots.txt disallows this path, and the owner's override list let it through anyway */ robotsOverridden?: boolean }
   | { ok: false; url: string; reason: "blocked-host" | "robots" | "blocked" | "http" | "network" | "unsupported" | "bad-url"; detail: string };
 
 export interface FetcherOptions {
@@ -28,7 +28,18 @@ export interface FetcherOptions {
    */
   strictRedirects?: boolean;
   hostCheck?: (host: string) => Promise<string | null>;
+  /**
+   * Sites whose robots.txt is not obeyed for paths it disallows, because the owner decided so for that site (data/research/robots-overrides.json).
+   * Everything else still holds there: the honest User-Agent, the gap between requests and any Crawl-delay, and a refusal (403, 429, a challenge page)
+   * still ends it. Never applies to the never-fetch list.
+   */
+  robotsOverride?: string[];
+  /** Called once per site, the first time an override lets a disallowed path through (for the run's log). */
+  onOverride?: (host: string, url: string) => void;
 }
+
+/** Asking for the page itself as well as its text: XML is then accepted too (sitemaps). */
+export interface GetOptions { raw?: boolean }
 
 interface Robots { allow: string[]; disallow: string[]; crawlDelay?: number }
 /** How much of a robots.txt is believed: at most this many rules per group, none longer than this, and a Crawl-delay never longer than this many seconds (a request must not hang on a number someone typed). */
@@ -110,14 +121,20 @@ const privateHost = (raw: string) => { const h = raw.toLowerCase().replace(/\.+$
 export class PoliteFetcher {
   private robots = new Map<string, Robots>();
   private last = new Map<string, number>();
-  private o: Required<Omit<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck">> & Pick<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck">;
+  /** Sites that refused us this run: nothing more is asked of them until the next run. */
+  private refused = new Map<string, string>();
+  private overrideLogged = new Set<string>();
+  private o: Required<Omit<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride">> & Pick<FetcherOptions, "cacheDir" | "fetchImpl" | "hostCheck" | "onOverride">;
   constructor(opts: FetcherOptions) {
     if (!opts.contact || !/@|^https?:\/\//.test(opts.contact)) throw new Error("PoliteFetcher needs a contact (an email address or URL) for its User-Agent; set RESEARCH_CONTACT.");
-    this.o = { delayMs: 3000, cacheTtlMs: 14 * 86400_000, extraBlocked: [], sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => Date.now(), maxBytes: 2_000_000, strictRedirects: false, ...opts };
+    this.o = { delayMs: 3000, cacheTtlMs: 14 * 86400_000, extraBlocked: [], sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => Date.now(), maxBytes: 2_000_000, strictRedirects: false, robotsOverride: [], ...opts };
   }
   get userAgent() { return `RingsideResearch/0.1 (+${this.o.contact})`; }
 
-  private cachePath(url: string) { return this.o.cacheDir ? path.join(this.o.cacheDir, crypto.createHash("sha1").update(url).digest("hex") + ".json") : null; }
+  private cachePath(url: string, raw = false) { return this.o.cacheDir ? path.join(this.o.cacheDir, crypto.createHash("sha1").update(raw ? `raw\0${url}` : url).digest("hex") + ".json") : null; }
+
+  /** Whether the owner's override list names this site (the site itself or a parent of it). */
+  overridden(host: string) { return this.o.robotsOverride.some((b) => host === b || host.endsWith("." + b)); }
 
   private async wait(host: string, extra = 0) {
     const gap = Math.max(this.o.delayMs, extra);
@@ -126,18 +143,21 @@ export class PoliteFetcher {
     this.last.set(host, this.o.now());
   }
 
-  async get(rawUrl: string): Promise<FetchOutcome> {
+  async get(rawUrl: string, gopts: GetOptions = {}): Promise<FetchOutcome> {
     let u: URL;
     try { u = new URL(rawUrl); } catch { return { ok: false, url: rawUrl, reason: "bad-url", detail: "not a URL" }; }
     if (!/^https?:$/.test(u.protocol) || privateHost(u.hostname)) return { ok: false, url: rawUrl, reason: "bad-url", detail: "only public http(s) pages" };
     const host = hostOf(rawUrl);
     if ([...NEVER_FETCH, ...this.o.extraBlocked].some((b) => host === b || host.endsWith("." + b))) return { ok: false, url: rawUrl, reason: "blocked-host", detail: `${host} is on the never-fetch list (its terms forbid automated access)` };
 
-    const cp = this.cachePath(rawUrl);
-    if (cp && fs.existsSync(cp)) {
-      const c = JSON.parse(fs.readFileSync(cp, "utf8")) as { at: number; status: number; text: string };
-      if (this.o.now() - c.at < this.o.cacheTtlMs) return { ok: true, url: rawUrl, text: c.text, fromCache: true, status: c.status };
+    const cp = this.cachePath(rawUrl), rp = gopts.raw ? this.cachePath(rawUrl, true) : null;
+    const cached = rp ?? cp;
+    if (cached && fs.existsSync(cached)) {
+      const c = JSON.parse(fs.readFileSync(cached, "utf8")) as { at: number; status: number; text: string; raw?: string };
+      if (this.o.now() - c.at < this.o.cacheTtlMs) return { ok: true, url: rawUrl, text: c.text, fromCache: true, status: c.status, ...(gopts.raw ? { raw: c.raw ?? "" } : {}) };
     }
+    const no = this.refused.get(host);
+    if (no) return { ok: false, url: rawUrl, reason: "blocked", detail: `${host} refused an earlier request this run (${no}); not asked again` };
     if (this.o.hostCheck) { const why = await this.o.hostCheck(u.hostname); if (why) return { ok: false, url: rawUrl, reason: "bad-url", detail: why }; }
     const f = this.o.fetchImpl ?? fetch;
     const headers = { "user-agent": this.userAgent, accept: "text/html,text/plain;q=0.9" };
@@ -166,7 +186,12 @@ export class PoliteFetcher {
       } catch { rules = { allow: [], disallow: [] }; }
       this.robots.set(u.origin, rules);
     }
-    if (!robotsAllows(rules, u.pathname + u.search)) return { ok: false, url: rawUrl, reason: "robots", detail: `robots.txt on ${u.host} disallows this path` };
+    let robotsOverridden = false;
+    if (!robotsAllows(rules, u.pathname + u.search)) {
+      if (!this.overridden(host)) return { ok: false, url: rawUrl, reason: "robots", detail: `robots.txt on ${u.host} disallows this path` };
+      robotsOverridden = true;
+      if (!this.overrideLogged.has(host)) { this.overrideLogged.add(host); this.o.onOverride?.(host, rawUrl); }
+    }
 
     await this.wait(host, (rules.crawlDelay ?? 0) * 1000);
     let res: Response;
@@ -186,14 +211,18 @@ export class PoliteFetcher {
         }
       }
     } catch (e) { return { ok: false, url: rawUrl, reason: "network", detail: (e as Error).message }; }
-    if ([401, 403, 429, 451].includes(res.status)) return { ok: false, url: rawUrl, reason: "blocked", detail: `HTTP ${res.status}: the site refused automated access (not retried, not worked around)` };
+    if ([401, 403, 429, 451].includes(res.status)) { this.refused.set(host, `HTTP ${res.status}`); return { ok: false, url: rawUrl, reason: "blocked", detail: `HTTP ${res.status}: the site refused automated access (not retried, not worked around)` }; }
     if (!res.ok) return { ok: false, url: rawUrl, reason: "http", detail: `HTTP ${res.status}` };
     const type = res.headers.get("content-type") ?? "";
-    if (!/text\/(html|plain)|application\/xhtml/.test(type)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML and text only; download PDFs by hand)` };
+    const xml = /(text|application)\/xml|\+xml/.test(type) && !/xhtml/.test(type);
+    if (!/text\/(html|plain)|application\/xhtml/.test(type) && !(gopts.raw && xml)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML and text only; download PDFs by hand)` };
     const raw = await readCapped(res, this.o.maxBytes);
-    if (/captcha|cf-chl|attention required|access denied|are you a robot/i.test(raw.slice(0, 4000)) && raw.length < 20000) return { ok: false, url: rawUrl, reason: "blocked", detail: "the page is a bot challenge (not retried, not worked around)" };
+    if (/captcha|cf-chl|attention required|access denied|are you a robot/i.test(raw.slice(0, 4000)) && raw.length < 20000) { this.refused.set(host, "a bot challenge"); return { ok: false, url: rawUrl, reason: "blocked", detail: "the page is a bot challenge (not retried, not worked around)" }; }
     const text = /html/.test(type) ? htmlToText(raw) : raw;
-    if (cp) { fs.mkdirSync(path.dirname(cp), { recursive: true }); fs.writeFileSync(cp, JSON.stringify({ url: rawUrl, at: this.o.now(), status: res.status, text })); }
-    return { ok: true, url: rawUrl, text, fromCache: false, status: res.status };
+    const save = (p: string, body: object) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify({ url: rawUrl, at: this.o.now(), status: res.status, text, ...body })); };
+    // the text copy is what the checker reads later, so a scraper's visit fills it too and the page is not asked for twice
+    if (cp && !xml) save(cp, {});
+    if (rp) save(rp, { raw });
+    return { ok: true, url: rawUrl, text, fromCache: false, status: res.status, ...(gopts.raw ? { raw } : {}), ...(robotsOverridden ? { robotsOverridden } : {}) };
   }
 }

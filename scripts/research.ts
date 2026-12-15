@@ -26,6 +26,7 @@ import { ingestMoney } from "../lib/ingest-money";
 import { decisionProblems, staleDecisions, type Decision } from "../lib/research/decisions";
 import { loadManifest, readDocument, registerDocument } from "../lib/research/documents";
 import { officialHostList } from "../lib/research/official-hosts";
+import { loadOverrides, overrideLogger } from "../lib/research/robots-overrides";
 import type { CheckedFact, FactKind, ResearchFact } from "../lib/research/types";
 
 const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "research"); // RESEARCH_DIR is for the tests
@@ -38,7 +39,8 @@ const officialHosts = () => officialHostList(DIR);
 function fetcher() {
   loadEnv();
   if (!process.env.RESEARCH_CONTACT) throw new Error("Set RESEARCH_CONTACT (an email address or website where site owners can reach you) in .env.local. It goes in the bot's User-Agent; use your own, never someone else's.");
-  return new PoliteFetcher({ contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000), extraBlocked: (process.env.RESEARCH_BLOCKLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean) });
+  return new PoliteFetcher({ contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000), extraBlocked: (process.env.RESEARCH_BLOCKLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    robotsOverride: loadOverrides(DIR).map((o) => o.host), onOverride: overrideLogger(DIR, `research ${argv[0] ?? ""}`.trim()) });
 }
 const FLAGS_WITH_VALUE = new Set(["url", "event", "fighter", "year", "want", "issuer", "issuer-host", "received", "how"]);
 const argv = process.argv.slice(2);
@@ -53,6 +55,7 @@ async function main() {
   const [cmd, ...rest] = positional;
   fs.mkdirSync(INBOX, { recursive: true });
   if (cmd === "lint") { // offline: only the shape of each claim, for researchers to self-check before handing in
+    try { loadOverrides(DIR); } catch (e) { console.error((e as Error).message); process.exitCode = 1; }
     const files = rest.length ? rest : fs.readdirSync(INBOX).filter((f) => f.endsWith(".jsonl")).map((f) => path.join(INBOX, f));
     let bad = 0, n = 0;
     const registered = new Set(loadManifest(MANUAL).map((e) => e.file));
