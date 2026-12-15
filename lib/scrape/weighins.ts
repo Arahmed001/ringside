@@ -38,7 +38,7 @@ export function cleanName(raw: string): string | null {
 }
 
 /** One boxer per line, a bout per two lines (The Ring): "Richardson Hitchins (20-0, 8 KOs), 140 pounds, Brooklyn, New York". */
-const ONE = /^(?<n>[^(),]{3,60}?)\s*\(\s*\d+-\d+[^)]*\)\s*,\s*(?<w>\d{2,3}(?:\.\d+)?(?:\s*½)?)\s*(?:pounds|lbs?\.?)(?:,|\s*$)/i;
+const ONE = /^([^(),]{3,60}?)\s*\(\s*\d+-\d+[^)]*\)\s*,\s*(\d{2,3}(?:\.\d+)?(?:\s*½)?)\s*(?:pounds|lbs?\.?)(?:,|\s*$)/i;
 
 /** Every weigh-in line on a page. Weights outside 95-400 lb are not weights; a line whose second boxer has no weight (missed, or not yet weighed) gives only the first. */
 export function parseWeighLines(text: string): WeighLine[] {
@@ -47,8 +47,8 @@ export function parseWeighLines(text: string): WeighLine[] {
   const ok = (w: number) => w >= 95 && w <= 400;
   for (let i = 0; i + 1 < all.length; i++) {
     const m1 = all[i].match(ONE), m2 = all[i + 1].match(ONE);
-    if (!m1?.groups || !m2?.groups) continue;
-    const a = cleanName(m1.groups.n), b = cleanName(m2.groups.n), wa = readWeight(m1.groups.w), wb = readWeight(m2.groups.w);
+    if (!m1 || !m2) continue;
+    const a = cleanName(m1[1]), b = cleanName(m2[1]), wa = readWeight(m1[2]), wb = readWeight(m2[2]);
     if (a && b && ok(wa) && ok(wb)) { out.push({ line: `${all[i]} ${all[i + 1]}`, a: { name: a, lb: wa }, b: { name: b, lb: wb } }); i++; }
   }
   for (const raw of all) {
