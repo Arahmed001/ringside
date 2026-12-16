@@ -2226,3 +2226,22 @@ The owner asked for `/countries` to be a map instead, listing the stadiums and a
 - Reconciled the Mac copy (~/ringside-real/real.db) with the live site through the live sitemap and /api/health only (no access to the host). The Mac copy holds one vendor load (2026-10-09). The live file has that load plus the nightly updates of 10-22 October: 100 more cards (ids 10365-10464; 88 dated October, 7 November, 5 December), 248 more listed fighters (343 in all) and 586 more fights. Six October fights are listed on the Mac and not live; the live site holds them, its later updates changed which fight is a card's main event. Nothing the Mac has is missing from live except the research (weigh-ins, money), which travels in the image. Since 22 October the nightly update has failed (exit 2), so live has not moved since.
 - `npm run ship` now takes `--live https://YOURAPP.fly.dev` (or SITE_URL), reads the live counts and refuses a file holding fewer fighters or fights than the site ("the live site holds 343 fighters and 586 fights more than this file"); `--even-if-behind` overrides. Tried against the real site: refused, as it should be. docs/ship-database.md: a new "When the live site is ahead" section (snapshot on the host, download only the sports file, swap on the Mac, `research apply` and `watch --replay` to put Mac-only additions back), and the shorter route for research alone (`research apply` on the host after a deploy).
 - The update queue already decides a whole group at once ("Approve all N", the count shown is sent back so nothing that arrived later is approved unseen). The groups for `news:results` were titled "Wikipedia results ..."; they now say "News-site results ..." (Arabic too). Waiting on the Mac: 136 news results the vendor agrees with, 53 with no vendor outcome, 2 it contradicts, 9 trainer splits, 4 trainer starts.
+
+## 306. Round 180: research facts the matcher missed through spelling
+
+`research promote` could not place 46 checked facts. 30 were spelling, now matched; 16 are fights the supplier's data does not hold.
+
+- **Transliterated first names:** news sites write "Gennady Golovkin", the supplier "Gennadiy". `nearBoxer` (lib/research/match.ts) accepts
+  the same surname with first names one letter apart, both five letters or more. Canelo–Golovkin I and II: card figures, purses, broadcasts.
+- **A second surname:** the supplier holds "Juan Manuel Márquez Méndez". `nearBoxer` also accepts a full name with one extra last word.
+  Pacquiao–Marquez IV: card figures and both purses.
+- `nearBoxer` is used only to find a bout, and only after the usual rule finds none: the date and the other fighter must agree too. It is
+  never used to pick a fighter on his own (earnings), and it picks a corner only when it points at one side, so brothers one letter apart
+  (Jermall / Jermell Charlo) are never guessed. Tested with an in-memory card.
+- Not in the supplier's data, so left unmatched: Leonard–Hagler (1987; the data starts in 1995) and Tyson–Holyfield II (1997; Tyson's and
+  Holyfield's records start in 1999).
+- `promote` now prints every unmatched fact, not the first 20.
+- docs/ship-database.md: both commands now run `promote` before `apply` (`apply` alone fails: money-feed.json is not in the image).
+
+On the Mac copy: 950 → 980 facts matched (financials 94 → 108, purses 96 → 104, broadcasts 2 → 4), 16 unmatched. After the deploy the
+owner runs promote and apply on the host to add them to the live site.

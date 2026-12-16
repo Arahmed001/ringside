@@ -130,7 +130,7 @@ async function main() {
     fs.writeFileSync(FEED, JSON.stringify(m.rows, null, 1));
     console.log(`matched ${m.used.length} facts into ${FEED}: ${m.rows.financials.length} financials, ${m.rows.purses.length} purses, ${m.rows.broadcasts.length} broadcasts, ${m.rows.earnings.length} earnings, ${(m.rows.weighIns ?? []).length} weigh-ins`);
     console.log(`held back ${m.held.length} (not verified), could not match ${m.unmatched.length}${m.unmatched.length ? ":" : ""}`);
-    for (const u of m.unmatched.slice(0, 20)) console.log(`  ${u.fact.kind} ${u.fact.event?.name ?? u.fact.fighter}: ${u.reason}`);
+    for (const u of m.unmatched) console.log(`  ${u.fact.kind} ${u.fact.event?.name ?? u.fact.fighter}: ${u.reason}`);
   } else if (cmd === "apply") {
     const db = await (await import("../lib/db")).getDb(); // opened the usual way, so a file older than the code gains the columns the new rows need
     const rows = JSON.parse(fs.readFileSync(FEED, "utf8"));

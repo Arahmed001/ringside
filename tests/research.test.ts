@@ -10,7 +10,7 @@ import { PoliteFetcher, parseRobots, robotsAllows, type FetchOutcome } from "../
 import { checkFacts, factId, nameKey, shapeProblems } from "../lib/research/check";
 import { decisionProblems, staleDecisions, type Decision } from "../lib/research/decisions";
 import { extractFromPage } from "../lib/research/extract";
-import { matchFacts, sameBoxer } from "../lib/research/match";
+import { matchFacts, nearBoxer, sameBoxer } from "../lib/research/match";
 import type { ResearchFact } from "../lib/research/types";
 
 const cleanup = tempDb("research");
@@ -216,6 +216,36 @@ test("names: spellings of one boxer match, different boxers do not", () => {
   assert.ok(!sameBoxer("Floyd Mayweather", "Floyd Patterson"));
   assert.ok(!sameBoxer("Manny Pacquiao", "Marco Pacquiao"));
   assert.ok(!sameBoxer("", "x"));
+  // transliterations one letter apart match a bout, never brothers or short names on their own rule
+  assert.ok(!sameBoxer("Gennady Golovkin", "Gennadiy Golovkin"));
+  assert.ok(nearBoxer("Gennady Golovkin", "Gennadiy Golovkin"));
+  assert.ok(nearBoxer("Alexander Povetkin", "Alexandr Povetkin"));
+  assert.ok(nearBoxer("Saúl Álvarez", "Saul Alvarez"));
+  assert.ok(!nearBoxer("Gennady Golovkin", "Gennadiy Golovkina"));
+  assert.ok(!nearBoxer("Gennady Golovkin", "Genady Golovkn"));
+  assert.ok(!nearBoxer("Ivan Baranchyk", "Ivon Baranchyk"));
+  assert.ok(!nearBoxer("Golovkin", "Golovkin x"));
+  assert.ok(nearBoxer("Juan Manuel Marquez", "Juan Manuel Márquez Méndez"));
+  assert.ok(!nearBoxer("Juan Manuel", "Juan Manuel Marquez Mendez"));
+});
+
+test("a bout is found when a first name is spelled one letter differently, but the corner is never guessed between near-namesakes", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT); CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT, date TEXT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INT, red_id INT, blue_id INT);
+    INSERT INTO boxers VALUES (1,'b1','Canelo Álvarez'),(2,'b2','Gennadiy Golovkin'),(3,'b3','Jermall Charlo'),(4,'b4','Jermell Charlo');
+    INSERT INTO events VALUES (1,'e1','2017-09-16'),(2,'e2','2020-01-01');
+    INSERT INTO bouts VALUES (1,'f1',1,1,2),(2,'f2',2,3,4);`);
+  const ev = { name: "Alvarez vs Golovkin", date: "2017-09-16", fighters: ["Canelo Alvarez", "Gennady Golovkin"] };
+  const c = (over: Partial<ResearchFact>) => ({ ...fact({ event: ev, ...over }), id: "x", host: "espn.com", status: "verified" as const, reasons: [] });
+  const m = matchFacts(db, [
+    c({ values: { gateUsd: 27_059_850 } }),
+    c({ kind: "purse", fighter: "Gennady Golovkin", values: { totalUsd: 15_000_000 } }),
+    c({ kind: "purse", event: { name: "Charlo vs Charlo", date: "2020-01-01", fighters: ["Jermall Charlo", "Jermell Charlo"] }, fighter: "Jermill Charlo", values: { totalUsd: 1 } }),
+  ], { today: "2026-12-16" });
+  assert.equal(m.rows.financials[0]?.eventExternalId, "e1");
+  assert.equal(m.rows.purses.length, 1); assert.equal(m.rows.purses[0].boxerExternalId, "b2");
+  assert.deepEqual(m.unmatched.map((u) => u.reason), ["the fighter was not in that bout"], "one letter from both brothers: neither corner is picked");
 });
 
 test("verified facts become money rows on the right bout; the rest are held or reported, never guessed", async () => {

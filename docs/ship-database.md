@@ -51,13 +51,13 @@ then would remove them, and `ship` refuses. Bring the live data down instead, an
    `fly ssh sftp get /data/backups/<folder>/ringside.db ~/ringside-real/from-live.db -a YOURAPP`
 3. **On your Mac, keep the old copy and swap:** `cp ~/ringside-real/real.db ~/ringside-real/backups/real-before-live-$(date +%F).db`, then
    `mv ~/ringside-real/from-live.db ~/ringside-real/real.db`.
-4. **Put the Mac-only additions back:** `DATABASE_PATH=$HOME/ringside-real/real.db npm run research -- apply` (weigh-ins, money: it only adds),
+4. **Put the Mac-only additions back:** `DATABASE_PATH=$HOME/ringside-real/real.db npm run research -- promote && DATABASE_PATH=$HOME/ringside-real/real.db npm run research -- apply` (weigh-ins, money: it only adds),
    then `DATABASE_PATH=$HOME/ringside-real/real.db ACCOUNTS_DB_PATH=$HOME/ringside-real/accounts.db npm run watch -- --replay` (results,
    corners and trainer dates you approved locally).
 5. Now `npm run ship -- ... --live https://YOURAPP.fly.dev` packs, and the restore adds rather than removes.
 
 The quicker way to get research onto the live site needs no ship at all: it travels in the image (`data/research/checked.jsonl`), so after a
-deploy `fly ssh console -a YOURAPP -C "su node -c 'cd /app && npm run research -- apply'"` adds it to the live file directly.
+deploy `fly ssh console -a YOURAPP -C "su node -c 'cd /app && npm run research -- promote && npm run research -- apply'"` adds it to the live file directly.
 
 ## If something is wrong
 

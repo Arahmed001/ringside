@@ -16,6 +16,31 @@ export function sameBoxer(a: string, b: string): boolean {
   return xp[xp.length - 1] === yp[yp.length - 1] && xp[0][0] === yp[0][0] && (xp[0].length === 1 || yp[0].length === 1 || xp[0].startsWith(yp[0]) || yp[0].startsWith(xp[0]));
 }
 
+/** One letter apart: a single letter added, dropped or changed. */
+function oneLetterApart(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return a === b;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+
+/**
+ * Looser than sameBoxer, for a bout only (the date and the other fighter already agree): the same surname and first names one letter apart
+ * once both have five letters or more, the way a name is transliterated ("Gennady" / "Gennadiy"), or the full name with a second surname
+ * added ("Juan Manuel Marquez" / "Juan Manuel Márquez Méndez"). Never used to pick a fighter on his own:
+ * brothers are often one letter apart (Jermall / Jermell Charlo).
+ */
+export function nearBoxer(a: string, b: string): boolean {
+  if (sameBoxer(a, b)) return true;
+  const x = nameKey(a).split(" "), y = nameKey(b).split(" ");
+  if (x.length < 2 || y.length < 2) return false;
+  // a second (mother's) surname one side leaves off: "Juan Manuel Marquez" / "Juan Manuel Márquez Méndez"
+  const [short, long] = x.length < y.length ? [x, y] : [y, x];
+  if (long.length === short.length + 1 && short.every((w, i) => w === long[i])) return true;
+  return x[x.length - 1] === y[y.length - 1] && x[0].length >= 5 && y[0].length >= 5 && oneLetterApart(x[0], y[0]);
+}
+
 interface BoutRef { bout: string; event: string; date: string; red: { ext: string; name: string }; blue: { ext: string; name: string } }
 
 /**
@@ -34,10 +59,21 @@ export function matchFacts(db: DatabaseSync, facts: CheckedFact[], opts: { allow
 
   const findBout = (f: CheckedFact): BoutRef | string => {
     const ev = f.event!;
-    const hits = (boutsNear.all(addDays(ev.date, -1), addDays(ev.date, 1)) as { bout: string; event: string; date: string; re: string; rn: string; ue: string; un: string }[])
-      .filter((b) => (sameBoxer(b.rn, ev.fighters[0]) && sameBoxer(b.un, ev.fighters[1])) || (sameBoxer(b.rn, ev.fighters[1]) && sameBoxer(b.un, ev.fighters[0])))
+    const near = boutsNear.all(addDays(ev.date, -1), addDays(ev.date, 1)) as { bout: string; event: string; date: string; re: string; rn: string; ue: string; un: string }[];
+    const pair = (same: (a: string, b: string) => boolean) => near.filter((b) => (same(b.rn, ev.fighters[0]) && same(b.un, ev.fighters[1])) || (same(b.rn, ev.fighters[1]) && same(b.un, ev.fighters[0])));
+    // the usual spelling rule first; the one-letter rule only when that finds nothing
+    const strict = pair(sameBoxer);
+    const hits = (strict.length ? strict : pair(nearBoxer))
       .map((b): BoutRef => ({ bout: b.bout, event: b.event, date: b.date, red: { ext: b.re, name: b.rn }, blue: { ext: b.ue, name: b.un } }));
     return hits.length === 1 ? hits[0] : hits.length ? "more than one bout matches" : "no bout in the database between those fighters on that date";
+  };
+
+  // which corner of a matched bout the fact is about: the usual rule, else the one-letter rule when it points at one side only
+  const sideOf = (b: BoutRef, name: string) => {
+    if (sameBoxer(b.red.name, name)) return b.red;
+    if (sameBoxer(b.blue.name, name)) return b.blue;
+    const r = nearBoxer(b.red.name, name), u = nearBoxer(b.blue.name, name);
+    return r !== u ? (r ? b.red : b.blue) : null;
   };
 
   // earnings from one list are one row however many outlets repeat the list: first claim wins, later ones only fill gaps
@@ -77,13 +113,13 @@ export function matchFacts(db: DatabaseSync, facts: CheckedFact[], opts: { allow
     if (typeof b === "string") { unmatched.push({ fact: f, reason: b }); continue; }
     if (f.kind === "event_financials") { const row = { eventExternalId: b.event, gateUsd: num("gateUsd"), ticketsSold: num("ticketsSold"), capacity: num("capacity"), siteFeeUsd: num("siteFeeUsd"), ppvBuys: num("ppvBuys"), ppvPriceUsd: num("ppvPriceUsd"), ppvRevenueUsd: num("ppvRevenueUsd"), sponsorshipUsd: num("sponsorshipUsd"), ...common }; const k = `${row.eventExternalId}|${row.source}`, have = finRow.get(k); if (have) fill(have, row); else { rows.financials.push(row); finRow.set(k, row); } }
     else if (f.kind === "purse") {
-      const who = sameBoxer(b.red.name, f.fighter!) ? b.red : sameBoxer(b.blue.name, f.fighter!) ? b.blue : null;
+      const who = sideOf(b, f.fighter!);
       if (!who) { unmatched.push({ fact: f, reason: "the fighter was not in that bout" }); continue; }
       const row = { boutExternalId: b.bout, boxerExternalId: who.ext, guaranteedUsd: num("guaranteedUsd"), bonusUsd: num("bonusUsd"), totalUsd: num("totalUsd"), ...common };
       const k = `${row.boutExternalId}|${row.boxerExternalId}|${row.source}`, have = purseRow.get(k);
       if (have) fill(have, row); else { rows.purses.push(row); purseRow.set(k, row); }
     } else if (f.kind === "weigh_in") {
-      const who = sameBoxer(b.red.name, f.fighter!) ? b.red : sameBoxer(b.blue.name, f.fighter!) ? b.blue : null;
+      const who = sideOf(b, f.fighter!);
       if (!who) { unmatched.push({ fact: f, reason: "the fighter was not in that bout" }); continue; }
       const row = { boutExternalId: b.bout, boxerExternalId: who.ext, officialLb: num("officialLb"), limitLb: num("limitLb"), fightNightLb: num("fightNightLb"), source: common.source, sourceUrl: common.sourceUrl, basis: common.basis, retrievedAt: common.retrievedAt, note: common.note };
       const k = `${row.boutExternalId}|${row.boxerExternalId}|${row.source}`, have = weighRow.get(k);
