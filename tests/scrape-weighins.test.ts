@@ -71,6 +71,23 @@ test("weigh-in pages: dated, official only, and matched to exactly one bout in t
   assert.equal(publishedDate(`<script type="application/ld+json">{"datePublished":"2024-06-28T22:10:00-07:00"}</script>`), "2024-06-29", "UTC date");
 });
 
+test("weigh-in pages: a second surname or a one-letter spelling still finds the bout, and the right corner", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT, status TEXT);
+    INSERT INTO boxers VALUES (1,'Omar Salcido'),(2,'Isaac Cruz'),(3,'Chordale Booker'),(4,'Sebastian Fundora'),(5,'Jermall Charlo'),(6,'Jermell Charlo'),(7,'Anthony Dirrell');
+    INSERT INTO events VALUES (1,'2025-07-20'),(2,'2025-07-20');
+    INSERT INTO bouts VALUES (1,1,2,1,NULL),(2,1,3,4,NULL),(3,2,5,7,NULL),(4,2,6,7,NULL);`);
+  const html = `<html><head><meta property="og:title" content="Cruz and Salcido make weight"><meta property="article:published_time" content="2025-07-19T03:00:00+00:00"></head><body></body></html>`;
+  const text = "Isaac Cruz (138.8 lbs) vs. Omar Salcido Gamez (139.4 lbs)\nSebastián Fundora (152.8 lbs) vs. Cordale Booker (152.6 lbs)\nJermal Charlo (160 lbs) vs. Anthony Dirrell (161 lbs)\nJermll Charlo (154 lbs) vs. Anthony Dirrell (154 lbs)";
+  const r = claimsFromPage(db, { url: "https://example.com/cruz-salcido-make-weight/", html, text, site: "Example", accessedAt: "2026-12-17" });
+  const lb = Object.fromEntries(r.claims.map((c) => [c.fighter, c.values.officialLb]));
+  assert.deepEqual(lb, { "Isaac Cruz": 138.8, "Omar Salcido": 139.4, "Sebastian Fundora": 152.8, "Chordale Booker": 152.6, "Jermall Charlo": 160, "Anthony Dirrell": 161 },
+    "a second surname and a one-letter spelling match, each weight on its own boxer (Jermal is one letter from Jermall, two from Jermell)");
+  assert.match(r.claims.find((c) => c.fighter === "Omar Salcido")!.note ?? "", /spells the name "Omar Salcido Gamez"/);
+  assert.deepEqual(r.unmatched, ["Jermll Charlo (154 lbs) vs. Anthony Dirrell (154 lbs)"], "one letter from both Charlo brothers: no guess");
+});
+
 test("sitemaps and weigh-in addresses", () => {
   const idx = parseSitemap(`<?xml version="1.0"?><sitemapindex><sitemap><loc>https://x.com/post-sitemap.xml</loc><lastmod>2026-01-01</lastmod></sitemap></sitemapindex>`);
   assert.equal(idx.index, true);

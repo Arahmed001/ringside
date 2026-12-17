@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { sameBoxer } from "../research/match";
+import { nearBoxer, sameBoxer } from "../research/match";
 import type { ResearchFact } from "../research/types";
 import { candidatesOnPage, proseWeights } from "./weighins-prose";
 
@@ -87,14 +87,24 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") 
 export interface BoutHit { date: string; red: string; blue: string }
 
 /**
- * The one bout in the database between these two boxers from two days before the page to four days after it (a weigh-in story is written the day before the
+ * The one bout in the database between these two boxers (the usual name rule, else the near one) from two days before the page to four days after it (a weigh-in story is written the day before the
  * fight, a results story with the weights the day after; a card abroad straddles time zones). Null when there is none or more than one.
  */
 export function findBout(db: DatabaseSync, a: string, b: string, published: string): BoutHit | null {
   const rows = db.prepare(`SELECT e.date date, r.name red, u.name blue FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE e.date BETWEEN ? AND ?`).all(addDays(published, -2), addDays(published, 4)) as unknown as BoutHit[];
-  const hits = rows.filter((r) => (sameBoxer(r.red, a) && sameBoxer(r.blue, b)) || (sameBoxer(r.red, b) && sameBoxer(r.blue, a)));
+  const pair = (same: (x: string, y: string) => boolean) => rows.filter((r) => (same(r.red, a) && same(r.blue, b)) || (same(r.red, b) && same(r.blue, a)));
+  const strict = pair(sameBoxer);
+  const hits = strict.length ? strict : pair(nearBoxer); // the near rule (a second surname, one letter apart) only when the usual one finds nothing
   return hits.length === 1 ? hits[0] : null;
+}
+
+/** Which corner of a matched bout a name on the page means: the usual rule, else the near rule when it points at one corner only. */
+export function cornerOf(bout: BoutHit, name: string): string | null {
+  if (sameBoxer(bout.red, name)) return bout.red;
+  if (sameBoxer(bout.blue, name)) return bout.blue;
+  const r = nearBoxer(bout.red, name), u = nearBoxer(bout.blue, name);
+  return r !== u ? (r ? bout.red : bout.blue) : null;
 }
 
 export interface PageResult { claims: ResearchFact[]; lines: number; unmatched: string[] }
@@ -113,7 +123,8 @@ export function claimsFromPage(db: DatabaseSync, page: { url: string; html: stri
     const sides = [{ onPage: l.a.name, lb: l.a.lb as number | null }, { onPage: l.b.name, lb: l.b.lb }];
     for (const s of sides) {
       if (s.lb === null) continue;
-      const fighter = sameBoxer(bout.red, s.onPage) ? bout.red : bout.blue;
+      const fighter = cornerOf(bout, s.onPage);
+      if (!fighter) continue;
       const key = `${bout.date}|${bout.red}|${bout.blue}|${fighter}`;
       if (seen.has(key)) continue; // the same weights listed twice on one page are one claim
       seen.add(key);

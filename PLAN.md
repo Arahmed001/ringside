@@ -2264,3 +2264,16 @@ stand-in vendor (an ordinary night, then a 20-day gap with the fight inside the 
 **On the first night after the deploy** live should update from the plan's first day. The cards between 22 October and that day are the
 missed days the night will name; getting them needs a plan that covers them, then `vendor:backfill -- --update --since <first missed day>`.
 Docs: docs/nightly.md ("When the plan's date range is shorter"), docs/real-data-runbook.md (the DateOutOfRange row).
+
+## 308. Round 182: weigh-in scraping uses the near-name rule
+
+Round 180 let the research matcher fall back to a near name (one extra last word, or a first name one letter off) when the usual rule finds no
+bout. The weigh-in scraper still matched list lines with the usual rule only, so "Omar Salcido Gamez", "Cordale Booker" or "Sebastián
+Fundora"-style spellings left lines unmatched. lib/scrape/weighins.ts now does the same as the research matcher: `findBout` tries the usual
+rule first and the near rule only when it finds nothing, still needing exactly one bout; `cornerOf` gives the corner a name means (the usual
+rule, else the near rule when it points at one corner only, else the weight is left out, where before it fell to the blue corner).
+
+Measured on the 1,366 cached weigh-in pages against the real database: 1,567 → 1,634 claims, unmatched list lines 475 → 436. The 11 claims that
+"changed" are the same boxer and weight now read from the page's list instead of its prose. Every added weight was looked over: no wrong
+corners. Test: tests/scrape-weighins.test.ts (a second surname, a one-letter spelling, and a name one letter from both Charlo brothers left
+unmatched). The new claims reach the database on the next `npm run scrape -- weigh-ins` and research check/promote/apply.
