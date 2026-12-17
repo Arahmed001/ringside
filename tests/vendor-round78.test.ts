@@ -50,11 +50,13 @@ test("copies that disagree on the winner are not believed: one stays, as 'no res
   assert.equal(n.duplicateFightsMerged, 2); assert.equal(n.duplicateFightsDisagree, 1);
 });
 
-test("real rematches are not merged: months apart, two days apart, a cancelled copy, a copy with no date", () => {
+test("what is not merged: months apart, copies days apart that no result tells apart or whose winners differ, a cancelled copy, a copy with no date", () => {
   const n = notes();
+  const none = { winnerExternalId: null, method: null, endRound: null };
   const all = [
     bout("r1", "H", "D", "e1"), bout("r2", "H", "D", "e9"),             // five months apart
-    bout("t1", "A", "B", "e1"), bout("t2", "A", "B", "e3"),             // 13th and 15th: two days
+    bout("t1", "A", "B", "e1", none), bout("t2", "A", "B", "e3", none), // 13th and 15th, neither with a result: which date is right is not known
+    bout("w1", "J", "K", "e1"), bout("w2", "J", "K", "e3", { winnerExternalId: "K" }), // two days apart, different winners
     bout("c1", "C", "E", "e1"), bout("c2", "C", "E", "e1", { status: "cancelled" }),
     bout("u1", "F", "G", "e1"), bout("u2", "F", "G", "nodate"),
   ];
@@ -62,6 +64,20 @@ test("real rematches are not merged: months apart, two days apart, a cancelled c
   assert.equal(n.duplicateFightsMerged, 0);
   // exactly a day apart is one fight
   assert.equal(B.mergeDuplicateFights([bout("x1", "A", "B", "e1"), bout("x2", "A", "B", "e2")], dates, n).length, 1);
+});
+
+test("copies up to a week apart are one fight when a result tells them apart (Pacquiao v Hatton on 2 and 9 May 2009)", () => {
+  const n = notes();
+  const d = new Map([["may2", "2009-05-02"], ["may9", "2009-05-09"], ["may11", "2009-05-11"], ["dec13", "2025-12-13"], ["dec20", "2025-12-20"]]);
+  const none = { winnerExternalId: null, method: null, endRound: null };
+  const kept = B.mergeDuplicateFights([
+    bout("ph-b", "P", "H", "may9", { method: "KO", endRound: 2 }), bout("ph-a", "P", "H", "may2", { method: "KO", endRound: 2 }), // both P by KO: the lower id is kept
+    bout("em-1", "E", "M", "dec13", none), bout("em-2", "E", "M", "dec20", { method: "KO", endRound: 1 }),                        // one result: that copy is kept
+    bout("ph-c", "P", "H", "may11", { method: "KO", endRound: 2 }),                                                                  // within a week of 9 May: the same run
+  ], d, n).map((b) => b.externalId);
+  assert.deepEqual(kept.sort(), ["em-2", "ph-a"]);
+  assert.equal(n.duplicateFightsWeekApart, 3);
+  assert.equal(n.duplicateFightsMerged, 3);
 });
 
 test("skipped fights are counted under their reason, and in the total", () => {

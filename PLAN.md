@@ -2313,3 +2313,22 @@ verified); the one claim never checked is the round-178 Kovalev purse (scraped-p
 tests/research-documents.test.ts (the command offline with two issuers' documents: a one-file check keeps the other file and its agreement,
 a never-checked claim stays out, an edited quote, re-checking the other file restores it) and tests/research.test.ts (one figure in two
 quotes, nothing fetched).
+
+## 311. Round 185: the same fight listed twice
+
+`npm run duplicates` (scripts/duplicate-fights.ts, lib/fight-corrections.ts `findDuplicateFights`) lists every pair of fighters who meet twice
+within a week, read-only, with each copy's card, result and what hangs on it. On the Mac: 4 pairs. Pacquiao v Hatton (2 May 2009, a lone copy
+with the purses and the card's money; 9 May 2009, the whole card, misdated: both counted in both records and ratings), Estrada v Moore (13 Dec
+2025 Long Beach, no result; 20 Dec 2025 Denver, KO 1), and two with no result on either copy (De Barbo v Phulaikhao, Giwa v Adime).
+
+The owner's decisions are data/corrections/fights.json: drop the 9 May Pacquiao v Hatton copy and fold the rest of that card into 2 May; drop
+the Long Beach Estrada v Moore copy; leave the two without results. `applyFightCorrections` runs after every load and update (lib/ingest.ts,
+before the ratings) and once by hand (`npm run fight-corrections`, for the live database); what hangs on a dropped copy moves to the kept one,
+the only copy is never removed, and a second run does nothing. On a copy of the real database: 2 copies removed, 5 fights moved, Pacquiao 34 →
+33 fights and 33 → 32 rating entries, the 2 May card with all six fights, its purses and money.
+
+The importer (`mergeDuplicateFights`) now also merges copies up to a week apart, only when a result tells them apart and no two results
+disagree (the copy with the result is kept; `duplicateFightsWeekApart`). The mock vendor no longer puts the same two fighters within a week of
+each other (a real league never does; it moves such a fight on a week and a day inside the league's dates without drawing another random
+number), and the old test that called two days apart "a real rematch" now covers copies no result tells apart and copies with different winners.
+Tests: tests/fight-corrections.test.ts, tests/vendor-round78.test.ts. Docs: docs/fight-corrections.md, docs/features.md.

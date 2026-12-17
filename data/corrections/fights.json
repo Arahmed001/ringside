@@ -1,0 +1,19 @@
+[
+  {
+    "drop": "bda-b-696fa3e9112ecc42c354a220",
+    "keep": "bda-b-671d10993012a998846ef8d0",
+    "reason": "Pacquiao v Hatton is listed twice by the supplier: 2 May 2009 (the real date, a card holding only this fight, with the purses and the card's money) and 9 May 2009 (the full card, misdated). Each copy counted as a fight in both records and ratings. The 9 May copy goes.",
+    "decided": "owner, 2026-12-18 (round 185)"
+  },
+  {
+    "moveCard": { "from": "bda-e-696fa3ca112ecc42c354a1e2", "to": "bda-e-671ab48736de0e5f41679a00" },
+    "reason": "The rest of the misdated 9 May 2009 Pacquiao v Hatton card (Mares, Korobov, Lara, M. Hatton, Jacobs) moves to the 2 May 2009 card, and the 9 May card goes.",
+    "decided": "owner, 2026-12-18 (round 185)"
+  },
+  {
+    "drop": "bda-b-693ac19be56d7bcf40c5823b",
+    "keep": "bda-b-69405c93fa0ded589746f409",
+    "reason": "Miguel Estrada v Khendal Moore is listed twice: 13 Dec 2025 in Long Beach (Night of Champions VII, no result) and 20 Dec 2025 in Denver (Seasons Beatings, Estrada KO 1). The copy with the result is kept.",
+    "decided": "owner, 2026-12-18 (round 185)"
+  }
+]

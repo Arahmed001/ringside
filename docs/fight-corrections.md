@@ -1,0 +1,44 @@
+# The same fight listed twice
+
+The supplier sometimes holds two records of one fight (two generations of its data), dated days apart: Pacquiao v Hatton on 2 May 2009 and
+again on 9 May 2009. Each copy counts as a fight in both records and in the ratings.
+
+## What happens by itself
+
+- **On every load and update** the importer merges copies of a fight (the same two fighters, by name) that are a day or less apart, as before,
+  and now also copies up to **a week** apart, but only when a result tells them apart: at least one copy has a result and every copy with a
+  result names the same winner. The copy with the result is kept (then the one with scorecards, then the lowest id). The update's notes count
+  them (`duplicateFightsWeekApart`).
+- Two copies with no result, or with different winners, are both kept: nothing is guessed.
+
+## Seeing them
+
+```
+npm run duplicates -- --database ~/ringside-real/real.db          # on the Mac
+fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run duplicates'"   # the live site (read-only)
+```
+
+Each pair is listed with both copies: date, card, city, how many fights the card holds, the result, and what hangs on each copy (weigh-ins,
+purses, scorecards...). `[covered by data/corrections/fights.json]` marks a pair already fixed by a decision.
+
+## Fixing them: data/corrections/fights.json
+
+A person decides, and the decision is a line in the committed file:
+
+```json
+{ "drop": "<fight id>", "keep": "<fight id>", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+{ "moveCard": { "from": "<card id>", "to": "<card id>" }, "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+`drop`/`keep`: the copy `drop` goes; its weigh-ins, officials, scorecards, corners, punch stats, purses and saved predictions move to `keep`
+where `keep` has none of its own. `moveCard`: every fight of one card moves to another (a whole card the supplier misdated), with the card's
+money and broadcasts, and the empty card goes. Nothing is removed when the copy to keep is missing.
+
+The file is applied after every load and update (lib/ingest.ts, just before the ratings are recomputed), so the supplier sending a copy again
+does not bring it back. A database that is already loaded (the live one) gets it once by hand, after the deploy that carries the new file:
+
+```
+fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"
+```
+
+It says what it removed and moved, recomputes the ratings, and does nothing the second time.

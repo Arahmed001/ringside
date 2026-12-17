@@ -1,0 +1,47 @@
+/**
+ * The same fight listed twice.
+ *   npm run duplicates [-- --database PATH] [--days 7] [--json]   read-only: every pair of fighters who meet twice within a week, each copy's card,
+ *                                                                  result and what hangs on it, and whether data/corrections/fights.json covers it
+ *   npm run fight-corrections [-- --database PATH]                 applies data/corrections/fights.json now and recomputes the ratings (loads and updates
+ *                                                                  apply it by themselves; this is for a database already loaded, such as the live one)
+ * The database is DATABASE_PATH (or data/ringside.db) unless --database is given.
+ */
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { applyFightCorrections, findDuplicateFights, loadFightCorrections } from "../lib/fight-corrections";
+
+const argv = process.argv.slice(2);
+const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
+const has = (k: string) => argv.includes(`--${k}`);
+const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db")).replace(/^~(?=\/)/, os.homedir());
+
+(async () => {
+  const list = loadFightCorrections();
+  if (has("apply")) {
+    process.env.DATABASE_PATH = dbPath;
+    const { getDb } = await import("../lib/db"); // opened the usual way (busy timeout, the schema up to date)
+    const { recomputeRatings } = await import("../lib/ingest");
+    const { bumpDbVersion } = await import("../lib/db");
+    const db = await getDb();
+    const r = applyFightCorrections(db, list);
+    recomputeRatings(db);
+    bumpDbVersion();
+    console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s); ratings recomputed.`);
+    for (const w of r.waiting) console.log(`  waiting: ${w}`);
+    if (!r.dropped && !r.cardsMoved) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    return;
+  }
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  const days = Number(flag("days") ?? 7);
+  const pairs = findDuplicateFights(db, days, list);
+  if (has("json")) { console.log(JSON.stringify(pairs, null, 1)); return; }
+  console.log(`${pairs.length} pair(s) of fighters meet twice within ${days} day(s) (${dbPath}):`);
+  for (const p of pairs) {
+    console.log(`\n${p.red} v ${p.blue}${p.corrected ? "   [covered by data/corrections/fights.json]" : ""}`);
+    for (const c of p.copies) {
+      const att = Object.entries(c.attached).map(([t, n]) => `${t} ${n}`).join(", ");
+      console.log(`  ${c.date}  ${c.card} (${c.city ?? "?"}, ${c.fightsOnCard} fight(s) on the card)  ${c.result}${att ? `  [${att}]` : ""}\n             fight ${c.ext}  card ${c.cardExt}`);
+    }
+  }
+})().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

@@ -42,6 +42,7 @@ A map of the features added from 1 to 9 October 2026 (rounds up to 139), one lin
 | `npm run sweep -- --database FILE [--each N]` | every library calculation and every Ask tool on a database, at its real size; "no problems" or the list |
 | `npm run first-look -- --database FILE` | a description of a loaded database in counts only (no name of a fighter, card or place), safe to paste back |
 | `npm run post-load` | the first real look at a loaded league and how fast it runs, as one report |
+| `npm run duplicates` / `npm run fight-corrections` | the same fight listed twice (the same two fighters within a week): the list, read-only; and applying `data/corrections/fights.json` now (see `docs/fight-corrections.md`) |
 | `npm run e2e` | the browser suite: the main flows in English and Arabic at 375 and 1280 px |
 | `npm run news:refresh` | the headlines, official videos and Wayback copies; `--dry-run` lists what it would read |
 | `npm run photos:apply` | puts the recorded pictures onto the fighters' pages (after a reload) |

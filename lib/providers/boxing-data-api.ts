@@ -99,12 +99,12 @@ export const divisionOf = (raw: string): string | null => normalizeDivision(raw)
 
 /** How often the mapping had to approximate. Every key is a count; zero means the feed supplied the fact itself. */
 export type Notes = Record<
-  | "ptsAsUnanimousDecision" | "drawInferred" | "decisionWithoutWinner" | "duplicateProfilesMerged" | "resultMissing" | "liveTreatedAsUpcoming" | "cancelledFights" | "resultMissingOld" | "cancelledCardsLeftOut" | "amateurBoutsSkipped" | "nationalityFromCode" | "nationalityUnplaced" | "titleBodyUnknown" | "fightsSkipped" | "boutsDroppedUnknownFighter" | "boutsOutsideSelection" | "fightsSkippedNoId" | "fightsSkippedNoFighter" | "fightsSkippedNoDate" | "fightsSkippedSameFighter" | "duplicateFightsMerged" | "duplicateFightsDisagree" | "duplicateFightsAcrossProfiles" | "stoppageWithoutWinner" | "drawDemoted" | "roundsRaisedToEnd" | "divisionFromOpponents" | "fightersDroppedNoDivision" | "boutsDroppedNoDivision"
+  | "ptsAsUnanimousDecision" | "drawInferred" | "decisionWithoutWinner" | "duplicateProfilesMerged" | "resultMissing" | "liveTreatedAsUpcoming" | "cancelledFights" | "resultMissingOld" | "cancelledCardsLeftOut" | "amateurBoutsSkipped" | "nationalityFromCode" | "nationalityUnplaced" | "titleBodyUnknown" | "fightsSkipped" | "boutsDroppedUnknownFighter" | "boutsOutsideSelection" | "fightsSkippedNoId" | "fightsSkippedNoFighter" | "fightsSkippedNoDate" | "fightsSkippedSameFighter" | "duplicateFightsMerged" | "duplicateFightsWeekApart" | "duplicateFightsDisagree" | "duplicateFightsAcrossProfiles" | "stoppageWithoutWinner" | "drawDemoted" | "roundsRaisedToEnd" | "divisionFromOpponents" | "fightersDroppedNoDivision" | "boutsDroppedNoDivision"
   | "locationCountryInferred" | "locationRegionAmbiguous" | "scheduleUnavailable" | "upcomingUnavailable" | "rankingsUnavailable" | "rankingsHeldBack" | "rankingsSkipped" | "divisionFromFight" | "boutDivisionFromFighters" | "outcomeMapped" | "outcomeUnreadable" | "roundUnreadable" | "bothMarkedWinner" | "eventsWithoutFights" | "birthYearUnknown" | "physicalsConverted" | "debutUnknown" | "physicalsUnknown" | "stanceUnknown" | "locationUnparsed" | "divisionUnknown" | "windowTooBig" | "textCleaned" | "statusUnknown" | "finishedInFuture" | "fightsSkippedUnreadable" | "careerTotalImplausible" | "physicalsImplausible" | "daysBeforePlan",
   number
 >;
 const emptyNotes = (): Notes => ({
-  ptsAsUnanimousDecision: 0, rankingsUnavailable: 0, rankingsHeldBack: 0, rankingsSkipped: 0, drawInferred: 0, decisionWithoutWinner: 0, duplicateProfilesMerged: 0, resultMissing: 0, liveTreatedAsUpcoming: 0, cancelledFights: 0, resultMissingOld: 0, cancelledCardsLeftOut: 0, amateurBoutsSkipped: 0, nationalityFromCode: 0, nationalityUnplaced: 0, titleBodyUnknown: 0, fightsSkipped: 0, boutsDroppedUnknownFighter: 0, boutsOutsideSelection: 0, fightsSkippedNoId: 0, fightsSkippedNoFighter: 0, fightsSkippedNoDate: 0, fightsSkippedSameFighter: 0, duplicateFightsMerged: 0, duplicateFightsDisagree: 0, duplicateFightsAcrossProfiles: 0, stoppageWithoutWinner: 0, drawDemoted: 0, roundsRaisedToEnd: 0, divisionFromOpponents: 0, fightersDroppedNoDivision: 0, boutsDroppedNoDivision: 0, locationCountryInferred: 0, locationRegionAmbiguous: 0, scheduleUnavailable: 0, upcomingUnavailable: 0, daysBeforePlan: 0,
+  ptsAsUnanimousDecision: 0, rankingsUnavailable: 0, rankingsHeldBack: 0, rankingsSkipped: 0, drawInferred: 0, decisionWithoutWinner: 0, duplicateProfilesMerged: 0, resultMissing: 0, liveTreatedAsUpcoming: 0, cancelledFights: 0, resultMissingOld: 0, cancelledCardsLeftOut: 0, amateurBoutsSkipped: 0, nationalityFromCode: 0, nationalityUnplaced: 0, titleBodyUnknown: 0, fightsSkipped: 0, boutsDroppedUnknownFighter: 0, boutsOutsideSelection: 0, fightsSkippedNoId: 0, fightsSkippedNoFighter: 0, fightsSkippedNoDate: 0, fightsSkippedSameFighter: 0, duplicateFightsMerged: 0, duplicateFightsWeekApart: 0, duplicateFightsDisagree: 0, duplicateFightsAcrossProfiles: 0, stoppageWithoutWinner: 0, drawDemoted: 0, roundsRaisedToEnd: 0, divisionFromOpponents: 0, fightersDroppedNoDivision: 0, boutsDroppedNoDivision: 0, locationCountryInferred: 0, locationRegionAmbiguous: 0, scheduleUnavailable: 0, upcomingUnavailable: 0, daysBeforePlan: 0,
   birthYearUnknown: 0, physicalsConverted: 0, debutUnknown: 0, physicalsUnknown: 0, stanceUnknown: 0, locationUnparsed: 0, divisionUnknown: 0, textCleaned: 0, statusUnknown: 0, finishedInFuture: 0, fightsSkippedUnreadable: 0, careerTotalImplausible: 0, physicalsImplausible: 0, divisionFromFight: 0, boutDivisionFromFighters: 0, outcomeMapped: 0, outcomeUnreadable: 0, roundUnreadable: 0, bothMarkedWinner: 0, eventsWithoutFights: 0, windowTooBig: 0,
 });
 
@@ -438,6 +438,9 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86400
  * different winners. Each copy counts as a result, so the fighters' records come out above the vendor's totals (a conflict). Fights between the same two fighters
  * within a day of each other are one fight: where the copies agree on the winner one is kept (the one with a result, then with scores, then the lowest id); where they
  * disagree none is believed, and the one kept says "no result yet", never a guessed winner. Rematches are months apart, so nothing real is merged.
+ * Copies up to a week apart (Pacquiao v Hatton on 2 and 9 May 2009; a card moved by a week and listed on both dates) are one fight too, but only when they can be told
+ * apart: at least one has a result and every copy with a result names the same winner; the one with the result is kept (then scores, then the lowest id). Two copies
+ * with no result, or with different winners, are both kept: `npm run duplicates` lists them, and data/corrections/fights.json fixes them once a person decides.
  * The two generations of records sometimes name two PROFILES of the same opponent (Mayweather against "Canelo Alvarez" under two fighter ids, a day apart), so the
  * pair is the two fighters' NAMES where `names` knows them (normalised: case, accents and spacing ignored), and their ids where it does not.
  */
@@ -501,6 +504,22 @@ export function mergeDuplicateFights(bouts: ProviderBout[], eventDates: Map<stri
     };
     for (const x of dated) { if (cluster.length && gap(x.d, cluster[cluster.length - 1].d) > 1) settle(); cluster.push(x); }
     settle();
+    // then copies up to a week apart, only when a result tells them apart and no two results disagree
+    const left = dated.filter((x) => !drop.has(x.i));
+    for (let k = 0; k < left.length;) {
+      let j = k + 1;
+      while (j < left.length && gap(left[j].d, left[j - 1].d) <= 7) j++;
+      const run = left.slice(k, j);
+      k = j;
+      if (run.length < 2 || run.some((x) => blank.has(x.i))) continue;
+      const withResult = run.filter((x) => hasResult(bouts[x.i]));
+      if (!withResult.length || new Set(withResult.map((x) => verdict(bouts[x.i]))).size !== 1) continue;
+      const best = [...run].sort((x, y) => Number(hasResult(bouts[y.i])) - Number(hasResult(bouts[x.i])) || (bouts[y.i].scores?.length ?? 0) - (bouts[x.i].scores?.length ?? 0) || bouts[x.i].externalId.localeCompare(bouts[y.i].externalId))[0];
+      for (const x of run) if (x !== best) drop.add(x.i);
+      notes.duplicateFightsMerged += run.length - 1;
+      notes.duplicateFightsWeekApart += run.length - 1;
+      if (new Set(run.map((x) => idPair(bouts[x.i]))).size > 1) notes.duplicateFightsAcrossProfiles += run.length - 1;
+    }
   }
   return bouts.flatMap((b, i) => {
     if (drop.has(i)) return [];

@@ -66,7 +66,14 @@ export function makeWorld(o: { fighters: number; fights: number; years?: number;
     const a = pool[Math.floor(rand() * pool.length)];
     let b = pool[Math.floor(rand() * pool.length)];
     if (b === a) b = pool[(pool.indexOf(a) + 1) % pool.length];
-    const date = coming ? day(today, 3 + Math.floor(rand() * 40)) : day(start, Math.floor(rand() * (span - 1)));
+    const [from, width] = coming ? [today, 40] : [start, span - 1];
+    let offset = coming ? 3 + Math.floor(rand() * 40) : Math.floor(rand() * (span - 1));
+    // the same two fighters never meet twice within a week (a real league does not, and the importer reads that as one fight listed twice): the fight
+    // moves on a week and a day, wrapping round inside the league's dates, without drawing another random number, so the rest of the league is what it was
+    const pair = [a, b].sort().join("|");
+    const near = (d: string) => fights.some((x) => [x.a, x.b].sort().join("|") === pair && Math.abs(Date.parse(x.date) - Date.parse(d)) <= 7 * 86_400_000);
+    for (let tries = 0; tries < 60 && near(day(from, offset)); tries++) offset = coming ? 3 + ((offset - 3 + 8) % width) : (offset + 8) % width;
+    const date = day(from, offset);
     const r = rand();
     const f: MockFight = { id: `x${i}`, date, a, b, status: coming ? "NOT_STARTED" : "FINISHED", winner: coming ? null : r < 0.47 ? "a" : r < 0.94 ? "b" : null, outcome: coming ? null : r < 0.94 ? (rand() < 0.4 ? "KO" : "UD") : "D", round: null, division: fighters.get(a)!.division, event: `e${date}-${Math.floor(i % 7)}` };
     if (f.outcome === "KO") f.round = 1 + Math.floor(rand() * 11);

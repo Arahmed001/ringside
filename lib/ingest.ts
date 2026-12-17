@@ -1,4 +1,5 @@
 import { applyCorrections } from "./accounts/corrections";
+import { applyFightCorrections } from "./fight-corrections";
 import type { DatabaseSync } from "node:sqlite";
 import { demoProvider } from "./providers/demo";
 import { licensedProvider } from "./providers/licensed";
@@ -199,6 +200,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   // sourced corrections that editors accepted are put back over what the vendor just wrote (they would otherwise be undone by every daily update);
   // ratings are recomputed straight after, so a corrected result is in them
   try { applyCorrections(db); } catch (e) { console.error("corrections not applied:", (e as Error).message); }
+  // fights the owner fixed by hand (a fight the supplier lists twice): put back over what the supplier just wrote, before the ratings count them
+  try { const r = applyFightCorrections(db); for (const w of r.waiting) console.warn(`[fight-corrections] waiting: ${w}`); } catch (e) { console.error("fight corrections not applied:", (e as Error).message); }
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----
