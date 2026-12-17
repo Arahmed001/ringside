@@ -2296,3 +2296,20 @@ one of those unreadable pages (Canelo–Berlanga, Inoue–Akhmadaliev, Dickens�
 other new Fight Mag claims all are single-source (undercards no second site lists) and stay held back. checked.jsonl = the other kinds from
 before + the new weigh-ins (2,408 claims). Promote: 985 matched (648 weigh-ins, was 643). On Fly after the deploy:
 `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run research -- promote && npm run research -- apply'"`.
+
+## 310. Round 184: `research check FILE` keeps the other files
+
+`npm run research -- check FILE...` used to rewrite data/research/checked.jsonl with only those files' claims, so every partial check had to
+be merged back by hand (rounds 178 and 183 did it by kind), and a claim checked from one site's file was compared only with that file. Now
+(scripts/research.ts) the named files are read again and every other inbox file's claims go into the same check with `notRead`
+(lib/research/check.ts): they are not fetched, keep the last check's reading of their quote (status, host, document) and are compared with the
+rest, so checked.jsonl always holds every inbox file and agreement across files is seen. A claim whose quote changed since is unconfirmed ("the
+quote was edited since the last check: check its file"); one never checked is left out and counted. Readings are found by id and quote,
+since one page can give the same figure twice (its list and its prose) under one id: the first dry run without that marked 24 weigh-ins as
+edited. checked.jsonl is now written in inbox-file order whichever files are named.
+
+Dry run on a copy of the real research folder, checking only settlement.jsonl: all 2,408 claims with the same statuses as before (975
+verified); the one claim never checked is the round-178 Kovalev purse (scraped-purses-boxing247.jsonl), single-source anyway. Tests:
+tests/research-documents.test.ts (the command offline with two issuers' documents: a one-file check keeps the other file and its agreement,
+a never-checked claim stays out, an edited quote, re-checking the other file restores it) and tests/research.test.ts (one figure in two
+quotes, nothing fetched).

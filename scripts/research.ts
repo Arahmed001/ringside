@@ -4,6 +4,7 @@
  *
  *   npm run research -- lint [files...]         offline shape check of the claims and of data/research/decisions.jsonl (no network)
  *   npm run research -- check [files...]        confirm quotes on the live pages, cross-check sources -> data/research/checked.jsonl
+ *                                               (with files: only theirs are read again; the other inbox files keep their last reading)
  *   npm run research -- report                  counts by status, kind and site
  *   npm run research -- promote [--allow-single-source]   match verified facts to the database -> data/research/money-feed.json
  *   npm run research -- apply                   write money-feed.json into the database
@@ -17,7 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { checkFacts, report, shapeProblems } from "../lib/research/check";
+import { checkFacts, factId, report, shapeProblems } from "../lib/research/check";
 import { PoliteFetcher } from "../lib/research/fetcher";
 import { matchFacts } from "../lib/research/match";
 import { extractFromPage } from "../lib/research/extract";
@@ -71,17 +72,30 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   if (cmd === "check") {
-    const files = rest.length ? rest : fs.readdirSync(INBOX).filter((f) => f.endsWith(".jsonl")).map((f) => path.join(INBOX, f));
-    const facts = files.flatMap((f) => readJsonl<ResearchFact>(f));
+    // Every inbox file is in checked.jsonl. Files named on the command line are read again; the other inbox files' claims keep the last check's
+    // reading (not fetched), and all of them are compared together, so checking one file neither drops the others nor judges it alone.
+    const inbox = fs.readdirSync(INBOX).filter((f) => f.endsWith(".jsonl")).sort().map((f) => path.join(INBOX, f));
+    const asked = new Set((rest.length ? rest : inbox).map((f) => path.resolve(f)));
+    const files = [...inbox, ...[...asked].filter((f) => !inbox.some((i) => path.resolve(i) === f))];
+    const previous = fs.existsSync(CHECKED) ? readJsonl<CheckedFact>(CHECKED) : [];
+    const before = new Set(previous.map((p) => p.id));
+    const notRead = new Set<string>();
+    let notYet = 0;
+    const facts = files.flatMap((file) => {
+      const claims = readJsonl<ResearchFact>(file);
+      if (asked.has(path.resolve(file))) return claims;
+      return claims.filter((c) => { const id = factId(c); if (before.has(id)) { notRead.add(id); return true; } notYet++; return false; });
+    });
     let f: PoliteFetcher | undefined; // only built when a claim needs the web: a run over documents alone needs no contact and no network
     const ds = decisions();
     const badDecision = ds.flatMap((d, i) => decisionProblems(d).map((p) => `decisions.jsonl:${i + 1} ${p}`));
     if (badDecision.length) throw new Error(`fix the decisions first:\n${badDecision.join("\n")}`);
-    const checked = await checkFacts(facts, { getPage: (u) => (f ??= fetcher()).get(u), getDocument: (name) => readDocument(MANUAL, name), officialHosts: officialHosts(), decisions: ds, previous: fs.existsSync(CHECKED) ? readJsonl<CheckedFact>(CHECKED) : [] });
+    const checked = await checkFacts(facts, { getPage: (u) => (f ??= fetcher()).get(u), getDocument: (name) => readDocument(MANUAL, name), officialHosts: officialHosts(), decisions: ds, previous, notRead });
     for (const x of staleDecisions(ds, checked)) console.log(`STALE decision (${x.decision.why}, ${x.decision.date}): no claim ${x.missing.join(", ")}; the claim was edited or removed, so this decision applies to nothing`);
     fs.writeFileSync(CHECKED, checked.map((c) => JSON.stringify(c)).join("\n") + "\n");
     const r = report(checked);
     console.log(`${r.total} claims from ${files.length} file(s):`, r.byStatus);
+    if (rest.length) console.log(`  read again: ${asked.size} file(s); ${notRead.size} claim(s) from the other inbox files kept the last check's reading${notYet ? `; ${notYet} claim(s) there were never checked and are left out (check their files)` : ""}`);
     const carried = checked.filter((x) => x.readEarlier).length;
     if (carried) console.log(`  ${carried} claim(s) on pages that could not be read now kept the quote an earlier check read (reasons say which)`);
     for (const c of checked.filter((x) => x.status !== "verified").slice(0, 25)) console.log(`  ${c.status.padEnd(13)} ${c.kind} ${c.event?.name ?? c.fighter} (${c.host}): ${c.reasons[0]}`);

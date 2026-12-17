@@ -45,7 +45,9 @@ spelling `sameBoxer` cannot match) are listed in `data/research/scrape-reports/`
 npm run research -- check data/research/inbox/scraped-weigh-ins-*.jsonl data/research/inbox/weigh-ins*.jsonl
 ```
 
-(`check FILE...` rewrites `checked.jsonl` with only those files' claims: keep the other kinds' lines, as the round notes in PLAN.md describe.)
+(`check FILE...` reads those files' pages again; every other inbox file's claims stay in `checked.jsonl` with the last check's reading and are
+compared with them, so a weight checked from one site still meets the other sites' (round 184). A claim in another file that was never checked is
+left out until its own file is checked; the command says how many.)
 A weight is verified when two sites agree within 0.5%; one site alone is held as single-source. Run the check over the `checked.jsonl` the last
 check wrote: a page that has since refused the reader or gone keeps the quote that check read on it (round 183), so a re-check does not wear
 confirmations away.

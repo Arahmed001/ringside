@@ -65,6 +65,9 @@ export interface CheckOptions {
   getPage: PageGetter; getDocument?: DocumentGetter; officialHosts?: string[]; tolerance?: number; decisions?: Decision[];
   /** The last check's results (checked.jsonl): a page that cannot be read now keeps a quote an earlier check read on it. */
   previous?: CheckedFact[];
+  /** Claims (by id) not read again on this check, from files it was not asked to check: they keep the last check's reading of their quote,
+   *  and take part in the comparison with it, so a check of one file still sees the other files' sources. */
+  notRead?: Set<string>;
 }
 
 /** Statuses a claim only reaches after its quote was found on the page and its numbers in the quote. */
@@ -88,13 +91,23 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
   const out: CheckedFact[] = [];
   const pages = new Map<string, Promise<FetchOutcome>>();
   const page = (u: string) => pages.get(u) ?? pages.set(u, opts.getPage(u)).get(u)!;
-  const earlier = new Map<string, CheckedFact>();
-  for (const p of opts.previous ?? []) if (p.sourceUrl && QUOTE_HELD.has(p.status)) earlier.set(p.id, p);
+  // one page can give the same figure twice (its list and its prose): the id is the same, the quote is not, so a reading is found by both
+  const readingKey = (id: string, quote: string) => `${id}|${squash(quote)}`;
+  const last = new Map((opts.previous ?? []).map((p) => [readingKey(p.id, p.quote), p]));
 
   for (const f of input) {
     const c: CheckedFact = { ...f, id: factId(f), host: f.document !== undefined ? "" : hostOf(f.sourceUrl ?? ""), status: "single_source", reasons: [] };
     const bad = shapeProblems(f);
     if (bad.length) { c.status = "invalid"; c.reasons = bad; out.push(c); continue; }
+    if (opts.notRead?.has(c.id)) { // not read on this check: the last reading of the quote stands; a claim whose quote held is judged with the others below
+      const kept = last.get(readingKey(c.id, f.quote));
+      if (!kept) { c.status = "unconfirmed"; c.reasons = ["the quote was edited since the last check: check its file"]; out.push(c); continue; }
+      c.host = kept.host;
+      if (kept.doc) c.doc = kept.doc;
+      if (kept.readEarlier) c.readEarlier = kept.readEarlier;
+      if (!QUOTE_HELD.has(kept.status)) { c.status = kept.status; c.reasons = kept.reasons; }
+      out.push(c); continue;
+    }
     let res: { ok: true; text: string } | { ok: false; reason: string; detail: string };
     if (f.document !== undefined) { // evidence that is a file: proven by the hash recorded when a person registered it
       const d: DocOutcome | { ok: false; reason: string; detail: string } = opts.getDocument?.(f.document) ?? { ok: false, reason: "no-store", detail: "no document store was given to the checker" };
@@ -107,8 +120,8 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
     } else res = await page(f.sourceUrl!);
     const noun = f.document !== undefined ? "document" : "page";
     if (!res.ok) {
-      const before = f.document === undefined ? earlier.get(c.id) : undefined;
-      if (before && squash(before.quote) === squash(f.quote)) { c.readEarlier = `${res.reason}: ${res.detail}`; out.push(c); continue; } // judged with the others below
+      const before = f.document === undefined ? last.get(readingKey(c.id, f.quote)) : undefined;
+      if (before && QUOTE_HELD.has(before.status)) { c.readEarlier = `${res.reason}: ${res.detail}`; out.push(c); continue; } // judged with the others below
       c.status = "unconfirmed"; c.reasons = [`could not read the ${noun}: ${res.reason}: ${res.detail}`]; out.push(c); continue;
     }
     if (!squash(res.text).includes(squash(f.quote))) { c.status = "unconfirmed"; c.reasons = [`the quote is not in the ${noun} (word for word)`]; out.push(c); continue; }

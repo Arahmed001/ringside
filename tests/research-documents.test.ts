@@ -209,3 +209,42 @@ test("the command: register, lint, check with no network and no contact, notice 
   const docs = await cli(["documents"], root); assert.equal(docs.code, 1); assert.match(docs.out, /PROBLEM csac\.txt.*changed since it was registered/);
   const again = await cli(["check"], root); assert.match(again.out, /unconfirmed: 1|unconfirmed/); assert.match(again.out, /changed since it was registered/);
 });
+
+test("check FILE reads that file again and keeps the other inbox files with their last reading, compared together", async () => {
+  const root = tmp(), manual = path.join(root, "manual"), inbox = path.join(root, "inbox");
+  fs.mkdirSync(manual, { recursive: true }); fs.mkdirSync(inbox, { recursive: true });
+  put(manual, "csac.txt", PURSE_TEXT); put(manual, "promoter.txt", PURSE_TEXT);
+  for (const [file, issuer, host] of [["csac.txt", "California State Athletic Commission", "dca.ca.gov"], ["promoter.txt", "Test Promotions", "testpromotions.com"]]) {
+    const r = await cli(["add-document", file, "--issuer", issuer, "--issuer-host", host, "--received", "2026-10-10", "--how", "sent by email"], root);
+    assert.equal(r.code, 0, r.out);
+  }
+  const a = claim({ document: "csac.txt", basis: "reported" }), b = claim({ document: "promoter.txt", basis: "reported", source: "Test Promotions" });
+  const write = (name: string, ...cs: ResearchFact[]) => fs.writeFileSync(path.join(inbox, name), cs.map((c) => JSON.stringify(c)).join("\n") + "\n");
+  const lines = () => fs.readFileSync(path.join(root, "checked.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  write("a.jsonl", a); write("b.jsonl", b);
+
+  const all = await cli(["check"], root);
+  assert.equal(all.code, 0, all.out);
+  assert.deepEqual(lines().map((c) => c.status), ["verified", "verified"], "two issuers agree");
+
+  const one = await cli(["check", path.join(inbox, "a.jsonl")], root);
+  assert.equal(one.code, 0, one.out);
+  assert.deepEqual(lines().map((c) => [c.document, c.status]), [["csac.txt", "verified"], ["promoter.txt", "verified"]], "b.jsonl is kept, and still agrees with a.jsonl");
+  assert.match(one.out, /read again: 1 file\(s\); 1 claim\(s\) from the other inbox files kept the last check's reading/);
+
+  const c2 = claim({ document: "promoter.txt", basis: "reported", fighter: "Boxer B", values: { guaranteedUsd: 300_000 }, quote: "Boxer B guaranteed purse $300,000." });
+  write("b.jsonl", b, c2);
+  const notYet = await cli(["check", path.join(inbox, "a.jsonl")], root);
+  assert.equal(lines().length, 2, "a claim never checked is not slipped in by checking another file");
+  assert.match(notYet.out, /1 claim\(s\) there were never checked and are left out/);
+
+  write("b.jsonl", { ...b, quote: "Boxer A guaranteed purse $500,000 and a bonus of $50,000. Paid attendance" });
+  await cli(["check", path.join(inbox, "a.jsonl")], root);
+  const edited = lines().find((c) => c.document === "promoter.txt");
+  assert.deepEqual([edited.status, edited.reasons[0]], ["unconfirmed", "the quote was edited since the last check: check its file"]);
+  assert.equal(lines().find((c) => c.document === "csac.txt").status, "single_source", "and a.jsonl no longer has a second source");
+
+  write("b.jsonl", b);
+  await cli(["check", path.join(inbox, "b.jsonl")], root);
+  assert.deepEqual(lines().map((c) => c.status), ["verified", "verified"], "checking b.jsonl again restores it");
+});

@@ -415,3 +415,17 @@ test("the committed research is settled: every decision is well formed and still
   assert.deepEqual(checked.filter((c) => c.status === "conflict").map((c) => c.id), [], "a conflict is open: gather evidence and record a decision (docs/research.md)");
   for (const c of checked.filter((x) => x.status === "excluded")) assert.ok(c.decision, "an excluded claim carries its decision");
 });
+
+test("claims not read again keep their own last reading, even when a page gives one figure in two quotes", async () => {
+  const forbes = fact({ source: "Forbes", sourceUrl: "https://forbes.com/b", quote: "the live gate was $72.2 million" });
+  const espnTwice = fact({ quote: "a live gate of $72,198,500" }); // the same figure, the same page, another sentence: the same id
+  const first = await checkFacts([fact(), espnTwice, forbes], { getPage: pages(PAGES) });
+  assert.equal(first[0].id, first[1].id);
+  assert.deepEqual(first.map((c) => c.status), ["verified", "verified", "verified"]);
+  const nothing = async () => { throw new Error("not to be fetched"); };
+  const kept = await checkFacts([fact(), espnTwice, forbes], { getPage: nothing, previous: first, notRead: new Set(first.map((c) => c.id)) });
+  assert.deepEqual(kept.map((c) => c.status), ["verified", "verified", "verified"], "each quote finds its own reading; nothing fetched");
+  const edited = await checkFacts([fact(), { ...forbes, quote: "the gate was $72.2 million" }], { getPage: nothing, previous: first, notRead: new Set(first.map((c) => c.id)) });
+  assert.deepEqual(edited.map((c) => c.status), ["single_source", "unconfirmed"]);
+  assert.match(edited[1].reasons[0], /edited since the last check/);
+});
