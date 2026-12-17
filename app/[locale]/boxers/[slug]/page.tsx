@@ -9,7 +9,7 @@ import { isListedBoxer } from "@/lib/sitemap";
 import { CareerMoneyCard } from "@/components/Money";
 import { TitlesCard, NextFightCard } from "@/components/TitlesCard";
 import { BoxerRecords } from "@/components/Awards";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { careerView, getWorld, koView, recordStr } from "@/lib/world";
 import { countrySlug } from "@/lib/countries";
 import { getDb } from "@/lib/db";
@@ -77,6 +77,7 @@ export default async function BoxerPage({ params }: { params: Promise<{ slug: st
   const w = await getWorld();
   const b = w.bySlug.get(slug);
   if (!b) notFound();
+  if (b.slug !== slug) permanentRedirect(localePath(t.locale, `/boxers/${b.slug}`)); // a profile merged into this one (data/corrections/fighters.json)
   const career = careerView(b);
   const ko = koView(b);
   const bouts = w.boutsByBoxer.get(b.id) ?? [];

@@ -45,6 +45,7 @@
     "data:ingest": "tsx scripts/ingest.ts",
     "research": "tsx scripts/research.ts",
     "duplicates": "tsx scripts/duplicate-fights.ts",
+    "duplicate-fighters": "tsx scripts/duplicate-fighters.ts",
     "fight-corrections": "tsx scripts/duplicate-fights.ts --apply",
     "scrape": "tsx scripts/scrape.ts",
     "i18n:review": "tsx scripts/i18n-review.ts",

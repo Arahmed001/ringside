@@ -478,7 +478,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   applyFittedWeights();
   let punchTotals: Map<number, PunchTotals> | null = null;
   const world: World = {
-    today, boxers, byId: new Map(boxers.map((b) => [b.id, b])), bySlug: new Map(boxers.map((b) => [b.slug, b])),
+    today, boxers, byId: new Map(boxers.map((b) => [b.id, b])), bySlug: withMovedSlugs(new Map(boxers.map((b) => [b.slug, b])), db),
     bouts, events, boutById: new Map(bouts.map((b) => [b.id, b])), eventById: evOf, boutsByBoxer, boutsByEvent, history, boutPre,
     people, peopleBySlug: new Map([...people.values()].map((p) => [p.slug, p])), roles,
     orgs, orgsBySlug: new Map([...orgs.values()].map((o) => [o.slug, o])),
@@ -505,3 +505,14 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
 }
 
 export { careerView, careerCounts, knockouts, koView, recordStr, type CareerView, type KoView } from "./career";
+
+/** A merged profile's old address finds the profile kept (boxer_aliases), so links, follows by address and the API keep working; the fighter page sends it
+ * on to the kept address (`b.slug !== slug`). A live profile's own address always wins. A database from before round 187 has no table: nothing added. */
+function withMovedSlugs<B extends { id: number; slug: string }>(bySlug: Map<string, B>, db: DatabaseSync): Map<string, B> {
+  let rows: { slug: string; boxer_id: number }[] = [];
+  try { rows = db.prepare("SELECT slug, boxer_id FROM boxer_aliases").all() as typeof rows; } catch { return bySlug; }
+  if (!rows.length) return bySlug;
+  const byId = new Map([...bySlug.values()].map((b) => [b.id, b]));
+  for (const r of rows) { const b = byId.get(r.boxer_id); if (b && !bySlug.has(r.slug)) bySlug.set(r.slug, b); }
+  return bySlug;
+}

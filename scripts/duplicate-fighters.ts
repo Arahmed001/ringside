@@ -1,0 +1,32 @@
+/**
+ * One person under two fighter profiles.
+ *   npm run duplicate-fighters [-- --database PATH] [--json]   read-only: profiles that share a name and a full birth date, then a name, birth year,
+ *                                                               country and height, with what speaks against (they met, both fought on one night)
+ * Decisions go in data/corrections/fighters.json ({ merge, into } or { different }); `npm run fight-corrections` applies them to a loaded database,
+ * and every load and update applies them by itself. The database is DATABASE_PATH (or data/ringside.db) unless --database is given.
+ */
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { findDuplicateFighters, loadFighterCorrections } from "../lib/fighter-merge";
+
+const argv = process.argv.slice(2);
+const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
+const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db")).replace(/^~(?=\/)/, os.homedir());
+
+try {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  const found = findDuplicateFighters(db, loadFighterCorrections());
+  if (argv.includes("--json")) { console.log(JSON.stringify(found, null, 1)); process.exit(0); }
+  const open = found.filter((c) => !c.decided);
+  console.log(`${open.length} group(s) of profiles that may be one person (${dbPath}); ${found.length - open.length} already marked different.`);
+  for (const level of ["same birth date", "same year, country and height"] as const) {
+    const g = open.filter((c) => c.level === level);
+    if (!g.length) continue;
+    console.log(`\n== ${level} (${g.length})`);
+    for (const c of g) {
+      console.log(`\n${c.name}${c.against.length ? `   against: ${c.against.join("; ")}` : ""}`);
+      for (const p of c.profiles) console.log(`  ${p.ext}  /boxers/${p.slug}  ${p.country ?? "?"}, ${p.birthDate ?? "no date"}, ${p.birthPlace ?? "?"}, ${p.heightCm ?? "?"} cm, ${p.weightClass ?? "?"}; supplier record ${p.record}; ${p.fights} fight(s) here ${p.first ?? ""}..${p.last ?? ""}`);
+    }
+  }
+} catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }

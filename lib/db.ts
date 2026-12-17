@@ -94,6 +94,10 @@ CREATE TABLE IF NOT EXISTS wikidata_boxers (
 );
 CREATE INDEX IF NOT EXISTS idx_wd_boxrec ON wikidata_boxers(boxrec_id);
 CREATE INDEX IF NOT EXISTS idx_wd_year ON wikidata_boxers(birth_year);
+-- A fighter profile merged into another (data/corrections/fighters.json): its old page address leads to the profile kept.
+CREATE TABLE IF NOT EXISTS boxer_aliases (
+  slug TEXT PRIMARY KEY, external_id TEXT, boxer_id INTEGER NOT NULL, reason TEXT, merged_at TEXT
+);
 CREATE TABLE IF NOT EXISTS honours (
   boxer_id INTEGER NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, year INTEGER, source TEXT NOT NULL, source_ref TEXT,
   PRIMARY KEY (boxer_id, kind, label, year, source)

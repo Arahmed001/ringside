@@ -2347,3 +2347,24 @@ hangs on the others moves to it. It runs after every load and update (lib/ingest
 On a copy of the real database: nothing more to merge (the two pairs with no result are left). Tests: tests/fight-corrections.test.ts (two
 nights: same card, three days with one result, a week with none, different winners); full suite 1,614 passed.
 On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"`.
+
+## 313. Round 187: one person under two fighter profiles
+
+The import merges two profiles only when name, birth year and career record all match. On the Mac database, 31 groups share a name and birth year;
+29 are namesakes (different countries, records or divisions). Two are one person: Pat McCormack (same birth date, Sunderland, 173 cm; 8-0 to February
+2025 on one profile, 8-1 from September 2025 on the other) and Jonathan Guzman (same birth date and Boca Chica; the 2016 loss to Oguni on one, his
+other fights on the other). The two Jesús Chávez profiles share a birth date and birthplace but are two people (44-8 champion, 3-22 journeyman): the
+supplier copied the champion's details onto the other. Left open for the owner.
+
+- `npm run duplicate-fighters`: read-only report (lib/fighter-merge.ts `findDuplicateFighters`): same name and birth date first, then same name, year,
+  country and height; what speaks against (they met, same night); decided pairs left out.
+- data/corrections/fighters.json: `{merge, into}` and `{different}` entries; McCormack and Guzman merged into the profile with the latest fights.
+  `applyFighterCorrections` moves fights and every row on the fighter (nine tables, media, Wikidata match), fills blanks, removes the profile and
+  records its address in the new `boxer_aliases` table; then the accounts rows (follows, picks, contributions, reports, owners, forum thread and
+  posts, social posts, photos). Refused when the two fought each other. Applied after every load and update and by `npm run fight-corrections`.
+- Old addresses: `bySlug` also holds merged profiles' addresses (so the API, compare, follows by address keep working); the fighter page sends them
+  on with a permanent redirect. A copy the supplier sends again gets a passing address before it is merged again; only the first address is kept.
+- On the Mac: 33,612 -> 33,610 fighters; McCormack 5 fights, Guzman 4; /boxers/pat-mccormack-2 and /ar/boxers/jonathan-guzman-2 -> 308 to the kept
+  profiles. Backups before: ~/ringside-real/backups/real-before-r187.db, accounts-before-r187.db. Tests: tests/fighter-merge.test.ts (3); full suite
+  1,617 passed. Docs: docs/fighter-merges.md.
+On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"` (also removes Morejon if not done).

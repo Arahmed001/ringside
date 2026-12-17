@@ -1,0 +1,199 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import { accountsDbIfAny } from "./accounts/store";
+import { normaliseName } from "./post-load";
+
+/**
+ * One person under two fighter profiles (the supplier keeps two records for some fighters). The owner decides each case in
+ * data/corrections/fighters.json (committed); it is applied after every load and update (lib/ingest.ts, before the fight corrections and the ratings),
+ * so the supplier sending the second profile again does not bring it back, and once by hand with `npm run fight-corrections`.
+ *
+ *   { "merge": "<fighter id>", "into": "<fighter id>", ... }   the profile `merge` goes; its fights and everything that hangs on it move to `into`,
+ *                                                               blanks on `into` are filled from it, and its page address leads to `into`
+ *   { "different": ["<fighter id>", "<fighter id>"], ... }     two people who only look alike: `npm run duplicate-fighters` stops listing them
+ *
+ * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
+ */
+export interface FighterCorrection {
+  merge?: string;
+  into?: string;
+  different?: [string, string];
+  reason: string;
+  decided: string;
+}
+
+export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
+
+export function fighterCorrectionProblems(c: FighterCorrection): string[] {
+  const p: string[] = [];
+  const ok = (s: unknown) => typeof s === "string" && /^[\w-]{1,80}$/.test(s);
+  if (!!c.merge !== !!c.into) p.push("merge and into go together");
+  if (c.merge && c.into && (!ok(c.merge) || !ok(c.into))) p.push("merge and into must be fighter ids");
+  if (c.merge && c.merge === c.into) p.push("merge and into are the same fighter");
+  if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(ok) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
+  if (!c.merge && !c.different) p.push("an entry needs merge/into or different");
+  if (c.merge && c.different) p.push("one change per entry");
+  if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
+  if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
+  return p;
+}
+
+export function loadFighterCorrections(file = fighterCorrectionsFile()): FighterCorrection[] {
+  if (!fs.existsSync(file)) return [];
+  const list = JSON.parse(fs.readFileSync(file, "utf8")) as FighterCorrection[];
+  if (!Array.isArray(list)) throw new Error(`${file}: a list of corrections is expected`);
+  list.forEach((c, i) => { const p = fighterCorrectionProblems(c); if (p.length) throw new Error(`${file}: entry ${i + 1}: ${p.join("; ")}`); });
+  return list;
+}
+
+const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
+
+/** Rows that belong to one fighter: moved to the profile kept, a row the kept profile already has winning (OR IGNORE), the rest removed. */
+const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_stints", "honours", "earnings", "official_rankings", "title_reigns"] as const;
+/** Profile fields: blanks on the kept profile are filled from the other; the first fight and the year turned pro are the earlier of the two. */
+const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
+  "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
+
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; waiting: string[]; refused: string[] }
+
+type Bx = { id: number; slug: string; name: string; external_id: string };
+
+/** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
+export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
+  const out: FighterMergeResult = { merged: [], waiting: [], refused: [] };
+  const merges = list.filter((c) => c.merge && c.into);
+  if (!merges.length) return out;
+  const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
+  const tables = FIGHTER_TABLES.filter((t) => tableExists(db, t));
+  const moved: { from: Bx; into: Bx }[] = [];
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const c of merges) {
+      const from = get(c.merge!), into = get(c.into!);
+      if (!from) continue; // already merged (or never loaded here)
+      if (!into) { out.waiting.push(`${c.merge} (the profile to keep, ${c.into}, is not in this database)`); continue; }
+      const met = db.prepare("SELECT count(*) n FROM bouts WHERE (red_id = ? AND blue_id = ?) OR (red_id = ? AND blue_id = ?)").get(from.id, into.id, into.id, from.id) as { n: number };
+      if (met.n) { out.refused.push(`${from.name} (${c.merge}) and ${into.name} (${c.into}) fought each other: two people, not merged`); continue; }
+      const fights = Number(db.prepare("UPDATE bouts SET red_id = ? WHERE red_id = ?").run(into.id, from.id).changes) + Number(db.prepare("UPDATE bouts SET blue_id = ? WHERE blue_id = ?").run(into.id, from.id).changes);
+      db.prepare("UPDATE bouts SET winner_id = ? WHERE winner_id = ?").run(into.id, from.id);
+      for (const t of tables) {
+        db.prepare(`UPDATE OR IGNORE ${t} SET boxer_id = ? WHERE boxer_id = ?`).run(into.id, from.id);
+        db.prepare(`DELETE FROM ${t} WHERE boxer_id = ?`).run(from.id);
+      }
+      if (tableExists(db, "rating_history")) db.prepare("DELETE FROM rating_history WHERE boxer_id = ?").run(from.id); // recomputed
+      if (tableExists(db, "wikidata_boxers")) db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ? WHERE matched_boxer_id = ?").run(into.id, from.id);
+      if (tableExists(db, "boxer_media")) {
+        db.prepare("UPDATE OR IGNORE boxer_media SET boxer_id = ? WHERE boxer_id = ?").run(into.id, from.id);
+        db.prepare("DELETE FROM boxer_media WHERE boxer_id = ?").run(from.id);
+      }
+      db.prepare(`UPDATE boxers SET ${FILL.map((f) => `${f} = COALESCE(${f}, (SELECT ${f} FROM boxers WHERE id = :from))`).join(", ")},
+        debut_date = (SELECT min(d) FROM (SELECT debut_date d FROM boxers WHERE id IN (:from, :into) AND debut_date IS NOT NULL)),
+        turned_pro = (SELECT min(t) FROM (SELECT turned_pro t FROM boxers WHERE id IN (:from, :into) AND turned_pro IS NOT NULL)) WHERE id = :into`).run({ from: from.id, into: into.id });
+      db.prepare("DELETE FROM boxers WHERE id = ?").run(from.id);
+      // the address the profile had when it was merged is kept; the supplier sending it again gives it a passing address for the moment between the load
+      // and this merge, which nobody has linked to (no new alias for it)
+      if (!db.prepare("SELECT 1 x FROM boxer_aliases WHERE external_id = ?").get(from.external_id))
+        db.prepare(`INSERT INTO boxer_aliases (slug, external_id, boxer_id, reason, merged_at) VALUES (?, ?, ?, ?, datetime('now'))
+          ON CONFLICT(slug) DO UPDATE SET external_id = excluded.external_id, boxer_id = excluded.boxer_id, reason = excluded.reason`).run(from.slug, from.external_id, into.id, c.reason);
+      // an address the kept profile once had (or an earlier copy's) must not lead to itself
+      db.prepare("DELETE FROM boxer_aliases WHERE slug IN (SELECT slug FROM boxers)").run();
+      out.merged.push({ name: into.name, from: from.external_id, into: into.external_id, fights });
+      moved.push({ from, into });
+    }
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+  const a = moved.length ? (acc === undefined ? accountsDbIfAny() : acc) : null; // opened only when there is something to move
+  if (a) for (const m of moved) moveAccounts(a, m.from, m.into);
+  return out;
+}
+
+/** What people attached to the removed profile in the accounts database: follows, picks, suggested team history, reports, owner links, its forum thread, posts and pictures. */
+export function moveAccounts(acc: DatabaseSync, from: { external_id: string; slug: string }, into: { external_id: string; slug: string }): void {
+  const has = (t: string) => tableExists(acc, t);
+  const f = from.external_id, i = into.external_id;
+  acc.exec("BEGIN IMMEDIATE");
+  try {
+    if (has("picks")) acc.prepare("UPDATE picks SET boxer_ext = ? WHERE boxer_ext = ?").run(i, f);
+    if (has("contributions")) acc.prepare("UPDATE contributions SET boxer_ext = ? WHERE boxer_ext = ?").run(i, f);
+    if (has("reports")) acc.prepare("UPDATE reports SET target_ext = ? WHERE target_type = 'boxer' AND target_ext = ?").run(i, f);
+    for (const t of ["watchlist", "boxer_owners"]) if (has(t)) {
+      acc.prepare(`UPDATE OR IGNORE ${t} SET boxer_ext = ? WHERE boxer_ext = ?`).run(i, f);
+      acc.prepare(`DELETE FROM ${t} WHERE boxer_ext = ?`).run(f);
+    }
+    if (has("social_posts")) {
+      acc.prepare("UPDATE OR IGNORE social_posts SET subject_ext = ? WHERE subject_kind = 'boxer' AND subject_ext = ?").run(i, f);
+      acc.prepare("DELETE FROM social_posts WHERE subject_kind = 'boxer' AND subject_ext = ?").run(f);
+    }
+    if (has("forum_threads")) {
+      const th = (ext: string) => acc.prepare("SELECT id FROM forum_threads WHERE kind = 'boxer' AND subject_ext = ?").get(ext) as { id: number } | undefined;
+      const a = th(f), b = th(i);
+      if (a && !b) acc.prepare("UPDATE forum_threads SET subject_ext = ? WHERE id = ?").run(i, a.id);
+      else if (a && b) { // one thread: the posts join the kept profile's, in their own order
+        acc.prepare("UPDATE forum_posts SET thread_id = ? WHERE thread_id = ?").run(b.id, a.id);
+        acc.prepare(`UPDATE forum_threads SET post_count = (SELECT count(*) FROM forum_posts WHERE thread_id = :t AND status = 'visible'),
+          last_post_at = max(last_post_at, (SELECT last_post_at FROM forum_threads WHERE id = :a)) WHERE id = :t`).run({ t: b.id, a: a.id });
+        acc.prepare("DELETE FROM forum_threads WHERE id = ?").run(a.id);
+      }
+    }
+    if (has("photo_submissions")) acc.prepare("UPDATE photo_submissions SET boxer_slug = ? WHERE boxer_slug = ?").run(into.slug, from.slug);
+    if (has("licensed_images")) acc.prepare("UPDATE OR IGNORE licensed_images SET boxer_slug = ? WHERE boxer_slug = ?").run(into.slug, from.slug); // the kept profile's own picture wins
+    acc.exec("COMMIT");
+  } catch (e) { acc.exec("ROLLBACK"); throw e; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// the report: profiles that may be one person, strongest evidence first
+
+export interface FighterCandidate {
+  level: "same birth date" | "same year, country and height";
+  name: string;
+  profiles: { ext: string; slug: string; name: string; country: string | null; birthDate: string | null; birthPlace: string | null; heightCm: number | null; record: string; fights: number; first: string | null; last: string | null; weightClass: string | null }[];
+  /** what speaks against: they met, their careers overlap on the same night, records far apart */
+  against: string[];
+  decided?: "different";
+}
+
+/** Read-only. Pairs that share a name and a full birth date, then pairs that share a name, birth year, country and height (no full date on one side, or the same one). */
+export function findDuplicateFighters(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections()): FighterCandidate[] {
+  type R = { id: number; ext: string; slug: string; name: string; country: string | null; bd: string | null; by: number | null; bp: string | null; h: number | null; wc: string | null; w: number | null; l: number | null; d: number | null };
+  const rows = db.prepare(`SELECT id, external_id ext, slug, name, country, birth_date bd, birth_year "by", birth_place bp, height_cm h, weight_class wc, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers`).all() as R[];
+  const different = new Set(list.filter((c) => c.different).map((c) => [...c.different!].sort().join("|")));
+  const groups = new Map<string, { level: FighterCandidate["level"]; rows: R[] }>();
+  const add = (k: string, level: FighterCandidate["level"], r: R) => { const g = groups.get(k) ?? { level, rows: [] }; g.rows.push(r); groups.set(k, g); };
+  for (const r of rows) {
+    const nm = normaliseName(r.name);
+    if (!nm) continue;
+    if (r.bd) add(`d|${nm}|${r.bd}`, "same birth date", r);
+    if (r.by && r.country && r.h) add(`y|${nm}|${r.by}|${r.country}|${r.h}`, "same year, country and height", r);
+  }
+  const fightsOf = db.prepare(`SELECT count(*) n, min(e.date) f, max(e.date) t FROM bouts b JOIN events e ON e.id = b.event_id WHERE ? IN (b.red_id, b.blue_id) AND COALESCE(b.status, '') <> 'cancelled'`);
+  const nights = db.prepare(`SELECT e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE ? IN (b.red_id, b.blue_id) AND COALESCE(b.status, '') <> 'cancelled'`);
+  const met = db.prepare("SELECT count(*) n FROM bouts WHERE (red_id = ? AND blue_id = ?) OR (red_id = ? AND blue_id = ?)");
+  const seen = new Set<string>(), out: FighterCandidate[] = [];
+  for (const g of [...groups.values()].sort((a, b) => (a.level === b.level ? 0 : a.level === "same birth date" ? -1 : 1))) {
+    if (g.rows.length < 2) continue;
+    // a pair whose full birth dates differ is not one person by the weaker test
+    const rs = g.level === "same birth date" ? g.rows : g.rows.filter((r, _, all) => !r.bd || all.every((o) => !o.bd || o.bd === r.bd));
+    if (rs.length < 2) continue;
+    const key = rs.map((r) => r.ext).sort().join("|");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const against: string[] = [];
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      if ((met.get(rs[i].id, rs[j].id, rs[j].id, rs[i].id) as { n: number }).n) against.push(`${rs[i].ext} and ${rs[j].ext} fought each other`);
+      const a = new Set((nights.all(rs[i].id) as { date: string }[]).map((x) => x.date));
+      const both = (nights.all(rs[j].id) as { date: string }[]).filter((x) => a.has(x.date)).length;
+      if (both) against.push(`both fought on the same night ${both} time(s)`);
+    }
+    const profiles = rs.map((r) => {
+      const f = fightsOf.get(r.id) as { n: number; f: string | null; t: string | null };
+      return { ext: r.ext, slug: r.slug, name: r.name, country: r.country, birthDate: r.bd, birthPlace: r.bp, heightCm: r.h, record: r.w === null ? "no record" : `${r.w}-${r.l}-${r.d}`, fights: f.n, first: f.f, last: f.t, weightClass: r.wc };
+    });
+    const pk = rs.length === 2 ? [rs[0].ext, rs[1].ext].sort().join("|") : "";
+    const done = new Set(list.filter((c) => c.merge).map((c) => c.merge));
+    if (rs.some((r) => done.has(r.ext))) continue; // already decided: merged on the next apply
+    out.push({ level: g.level, name: rs[0].name, profiles, against, ...(different.has(pk) ? { decided: "different" as const } : {}) });
+  }
+  return out;
+}

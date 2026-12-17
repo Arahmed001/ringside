@@ -1,0 +1,14 @@
+[
+  {
+    "merge": "bda-f-6828950e162efadfc8bc57a4",
+    "into": "bda-f-69a775cdcf518f50ea7ee200",
+    "reason": "Pat McCormack under two profiles: the same birth date (8 June 1995), birthplace (Sunderland) and height (173 cm); the first holds the fights to February 2025 (8-0), the second from September 2025 (8-1). One career, kept on the profile with the latest fights.",
+    "decided": "owner, 2026-12-18 (round 187)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7aac",
+    "into": "bda-f-6829b83113cb841653b9312e",
+    "reason": "Jonathan Guzman under two profiles: the same birth date and birthplace (Boca Chica); the first holds only the December 2016 title loss to Yukinori Oguni (super bantamweight, listed as United States), the second his other fights 2016-2026 (Dominican Republic). One career, kept on the profile with the latest fights.",
+    "decided": "owner, 2026-12-18 (round 187)"
+  }
+]
