@@ -132,7 +132,7 @@ const SKIPPED: [string, string][] = [
   ["fightsSkipped", "fight(s) skipped (a field missing)"], ["fightsSkippedUnreadable", "fight(s) skipped as unreadable"], ["boutsDroppedUnknownFighter", "fight(s) left out (a fighter could not be fetched)"],
   ["textCleaned", "text(s) cleaned"], ["outcomeUnreadable", "result(s) kept as unsettled"], ["statusUnknown", "fight(s) with an unknown status kept as unsettled"],
   ["finishedInFuture", "result(s) dropped (dated in the future)"], ["careerTotalImplausible", "implausible career total(s) ignored"], ["physicalsImplausible", "implausible height or reach value(s) ignored"],
-  ["roundUnreadable", "unreadable round count(s) read as ten"], ["duplicateFightsDisagree", "fight(s) listed twice that disagree"],
+  ["roundUnreadable", "unreadable round count(s) read as ten"], ["daysBeforePlan", "day(s) before the plan's date range not fetched"], ["duplicateFightsDisagree", "fight(s) listed twice that disagree"],
 ];
 /** One line for the end of an update that skipped or ignored anything (from the provider's notes); null when every counter is zero. */
 export function skippedSummary(notes: Record<string, number>): string | null {

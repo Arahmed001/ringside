@@ -349,7 +349,7 @@ In a container with no cron that can reach the volume (Render, Fly, Railway), th
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `403 ... DateOutOfRange` | The plan does not cover that date range | Check the plan; `--since` a later date; nothing was written |
+| `403 ... DateOutOfRange` | The plan does not cover that date range | A load or `--since`: check the plan, or `--since` a later date; nothing was written. A daily `--update` no longer stops on it: it finds the plan's first day and updates from there, and names the days it could not fetch (docs/nightly.md, "When the plan's date range is shorter") |
 | `403 ... Invalid API key` | Wrong or rotated key | Re-export it. Do not paste it anywhere |
 | `429`, then waits | The vendor is limiting you | It waits and retries by itself; raise `--gap-ms` (default 300) if it keeps happening |
 | `Stopped after N requests (limit ...)` | `--max-requests` reached (default 100,000) | Raise it only if the plan allows; re-run: the cache keeps your progress |

@@ -75,3 +75,13 @@ test("pingMonitor: nothing without an address, nothing after an interrupted nigh
   assert.equal((await pingMonitor("not a url", "ok", f)).outcome, "failed");
   assert.match((await pingMonitor("https://hc.example/x", "ok", f)).note, /answered 500/);
 });
+
+test("an update that went in but could not fetch days outside the vendor's plan: the night is a warning that names the gap, and its exit code is 0", async () => {
+  const { r, st, steps } = await night("plan-gap", { update: `console.log("update done, but 20 day(s) before the plan's date range not fetched: see \\"approximated or skipped\\" above.")` });
+  assert.equal(r.exitCode, 0);
+  assert.equal(st.result, "warning");
+  assert.equal(steps.update.ok, true);
+  assert.match(steps.update.message, /20 day\(s\) before the plan's date range not fetched/);
+  const clean = await night("plan-no-gap", {});
+  assert.equal(clean.st.result, "ok", "an ordinary night is not a warning");
+});

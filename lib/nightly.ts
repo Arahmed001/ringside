@@ -360,6 +360,8 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
     if (interrupted) { exitCode = 130; result = "interrupted"; }
     else if (upd && !upd.ok) { exitCode = upd.exitCode ?? 1; result = "failed"; }
     else if (bak && !bak.ok) { exitCode = 1; result = "failed"; }
+    // an update that went in but could not fetch days the vendor's plan does not cover: the site moves on, and the gap is a thing to look at
+    else if (upd && /before the plan's date range not fetched/.test(upd.message ?? "")) result = "warning";
     else if ((off && !off.ok && !off.skipped) || (wat && !wat.ok && !wat.skipped) || (nws && !nws.ok && !nws.skipped) || (enr && !enr.ok && !enr.skipped)) result = "warning";
     const end = now();
     Object.assign(status, { finished: end.toISOString(), result, exitCode, exitMeaning: exitMeaning(exitCode), next: cfg.schedule ? nextSlot(end, cfg.schedule).toISOString() : null });

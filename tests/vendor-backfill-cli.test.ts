@@ -34,11 +34,12 @@ const fight = (id: string, a: string, b: string, date: string, over: Record<stri
 });
 const pending = (id: string, a: string, b: string, date: string) => fight(id, a, b, date, { status: "NOT_STARTED", results: null, fighters: { fighter_1: { fighter_id: a, name: a, full_name: a, winner: false }, fighter_2: { fighter_id: b, name: b, full_name: b, winner: false } } });
 
-const state = { limited: null as string | null, g3Finished: false, failing: new Set<string>(), requests: [] as string[], skew: {} as Record<string, { wins?: number; losses?: number; draws?: number }> };
+const state = { planStart: null as string | null, extra: [] as ReturnType<typeof fight>[], limited: null as string | null, g3Finished: false, failing: new Set<string>(), requests: [] as string[], skew: {} as Record<string, { wins?: number; losses?: number; draws?: number }> };
 const fights = () => [
   fight("g1", "f1", "f2", "2026-08-15"),
   fight("g2", "f3", "f4", "2026-09-05", { results: { outcome: "KO", round: "3" }, division: { name: "Lightweight" } }),
   state.g3Finished ? fight("g3", "f3", "f1", "2026-10-02", { division: { name: "Lightweight" } }) : pending("g3", "f3", "f1", "2026-10-02"), // past, no result in yet
+  ...state.extra,
 ];
 const upcoming = () => [pending("g4", "f5", "f6", "2026-10-20")];
 
@@ -68,6 +69,7 @@ before(async () => {
     const from = u.searchParams.get("date_from"), to = u.searchParams.get("date_to");
     if (p === "/v2/fights/") {
       if (from && !to) return send(400, { code: "InvalidDateRange", message: "date_from must be earlier than or equal to date_to and in format YYYY-MM-DD" });
+      if (from && state.planStart && from < state.planStart) return send(403, { code: "DateOutOfRange", message: "Requested date is outside your subscription's allowed date range" });
       return send(200, env(fights().filter((f) => (!from || f.event.date.slice(0, 10) >= from) && (!to || f.event.date.slice(0, 10) <= to))));
     }
     if (p === "/v2/fights/schedule") return send(200, env(upcoming()));
@@ -402,4 +404,24 @@ test("a plan's own hourly limit: --plan prices a paced run in the plan's terms; 
     assert.doesNotMatch(quota.out, /waiting \d/);
     assert.ok(Date.now() - started < 60_000, "it did not wait");
   } finally { state.limited = null; }
+});
+
+test("a plan whose date range starts after the update's window: the update carries on from the plan's first day, and counts only the days after the newest card held as missed", async () => {
+  try {
+    // an ordinary night: the window starts 2026-09-18 (the newest card held less 14 days), the plan a few days later. Those days were fetched before.
+    state.planStart = "2026-09-25";
+    const quiet = await run(["--update", "--cache-dir", cache], live);
+    assert.equal(quiet.code, 0, quiet.out);
+    assert.match(quiet.out, /the plan's date range starts 2026-09-25, after 2026-09-18: updating from 2026-09-25/);
+    assert.doesNotMatch(quiet.out, /before the plan's date range not fetched/);
+    // weeks later (the nightly failing meanwhile): the plan now starts after the newest card held, so there is a real gap, and the night says so
+    state.planStart = "2026-11-10"; state.extra = [fight("g5", "f1", "f2", "2026-11-15")];
+    const late = await run(["--update", "--cache-dir", cache], { ...live, RINGSIDE_NOW: "2026-11-20" });
+    assert.equal(late.code, 0, late.out);
+    assert.match(late.out, /fights from 2026-10-21 to 2026-11-09 \(20 day\(s\)\) were not fetched/);
+    assert.match(late.out, /update done, but 20 day\(s\) before the plan's date range not fetched/);
+    const db = new DatabaseSync(dbFile, { readOnly: true });
+    assert.equal(count(db, "SELECT COUNT(*) c FROM bouts WHERE external_id = 'bda-b-g5'"), 1, "the fight inside the plan's range is in");
+    db.close();
+  } finally { state.planStart = null; state.extra = []; }
 });

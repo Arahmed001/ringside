@@ -404,6 +404,41 @@ test("raw responses can be kept for offline fixes: one file per request, nothing
   fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(none, { recursive: true, force: true });
 });
 
+test("an update that starts before the plan's date range updates from the plan's first day and counts the days it could not fetch", async () => {
+  const PLAN_START = "2026-09-20", refused = { status: 403, body: { code: "DateOutOfRange", message: "Requested date is outside your subscription's allowed date range" } };
+  const sent: string[] = [];
+  const { impl } = mockFetch((path, q) => {
+    if (path !== "/v2/fights/") return standard(path, q);
+    const from = q.get("date_from");
+    sent.push(`${from}..${q.get("date_to")} x${q.get("page_size")}`);
+    return from && from < PLAN_START ? refused : standard(path, q);
+  });
+  const logs: string[] = [];
+  const p = B.boxingDataApiProvider({ key: KEY, purpose: "evaluation", fetchImpl: impl, scheduleDays: 0, since: "2026-08-01", log: (m) => logs.push(m) });
+  const bouts = await p.fetchBouts();
+  assert.ok(bouts.length >= 2, "the plan's own range still updates");
+  assert.equal(p.notes().daysBeforePlan, 50, "1 August to 19 September could not be fetched");
+  assert.ok(sent.some((x) => x.startsWith(`${PLAN_START}..2026-10-03`) && !x.endsWith("x1")), "the list is read from the plan's first day");
+  assert.ok(sent.filter((x) => x.endsWith("x1")).length <= 8, "finding that day costs a handful of one-row requests");
+  assert.ok(logs.some((l) => /plan does not cover 2026-08-01: its date range starts 2026-09-20.*50 day/.test(l)), "and the gap is said with its dates");
+
+  // an ordinary night after the catch-up: the window starts 14 days before the newest card held, the plan a week back. Nothing is missing.
+  const quiet: string[] = [];
+  const q2 = B.boxingDataApiProvider({ key: KEY, purpose: "evaluation", fetchImpl: impl, scheduleDays: 0, since: "2026-09-10", heldUntil: "2026-09-24", log: (m) => quiet.push(m) });
+  await q2.fetchBouts();
+  assert.equal(q2.notes().daysBeforePlan, 0, "the days before the plan's start were fetched on earlier nights");
+  assert.ok(quiet.some((l) => /fetched on earlier nights/.test(l)));
+  const gap = B.boxingDataApiProvider({ key: KEY, purpose: "evaluation", fetchImpl: impl, scheduleDays: 0, since: "2026-08-01", heldUntil: "2026-08-15" });
+  await gap.fetchBouts();
+  assert.equal(gap.notes().daysBeforePlan, 35, "16 August to 19 September: only the days after the newest card held count");
+
+  // a plan that covers nothing up to today is still a refusal, and any other 403 is not mistaken for a date range
+  const none = mockFetch((path, q) => (path === "/v2/fights/" && q.get("date_from") ? refused : standard(path, q)));
+  await assert.rejects(B.boxingDataApiProvider({ key: KEY, purpose: "evaluation", fetchImpl: none.impl, scheduleDays: 0, since: "2026-08-01" }).fetchBouts(), /DateOutOfRange|allowed date range/);
+  const other = mockFetch((path, q) => (path === "/v2/fights/" && q.get("date_from") ? { status: 403, body: { message: "You are not subscribed to this API." } } : standard(path, q)));
+  await assert.rejects(B.boxingDataApiProvider({ key: KEY, purpose: "evaluation", fetchImpl: other.impl, scheduleDays: 0, since: "2026-08-01" }).fetchBouts(), /not subscribed/);
+});
+
 test("a start date always travels with an end date, as the API requires; the real refusals from the first free-tier run are handled", async () => {
   const sent: string[] = [];
   const { impl } = mockFetch((path, q) => { if (path === "/v2/fights/") sent.push(`${q.get("date_from")}..${q.get("date_to")}`); return standard(path, q); });

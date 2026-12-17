@@ -56,6 +56,16 @@ The update reads the vendor's fight list for the last 14 days (so a late result 
 - The "records" check after an update covers the fighters fetched that night, so it can say "2 of 2 fighters" on a quiet night.
 - To fetch every fighter of the window again (as every earlier version did): `npm run vendor:backfill -- --update --refetch-all`.
 
+### 2-plan. When the plan's date range is shorter than the update's window
+
+A vendor plan covers a date range of its own, and the update's window starts 14 days before the newest card held. When the plan's range starts later, the vendor answers `403 DateOutOfRange`. Until round 181 that stopped the update every night, and since each failed night moved the window no further, the site never moved again (live, 23 October to 16 December 2026).
+
+Now the update finds the plan's first day (about seven one-row requests), updates from there, and counts only the days **after the newest card already held** as missed (the ones before it were fetched on earlier nights; a late result among them is not seen):
+
+- No missed days (an ordinary night on a short plan): the log says `the plan's date range starts …, after …: updating from …` and the night is `ok`.
+- Missed days (after a run of failed nights, or a plan that shrank): the log names them, `fights from A to B (N day(s)) were not fetched`, the update's summary says `N day(s) before the plan's date range not fetched`, and the night is a **warning** (exit 0): the site has moved on, and the gap is a thing to look at. To fill it, a plan that covers those dates, then `npm run vendor:backfill -- --update --since A`.
+- A plan that covers nothing up to today, or any other 403 (a key that is not subscribed), still fails the night with the vendor's words (exit 2).
+
 ### 2a. Holding the vendor's changes for approval (optional)
 
 With `VENDOR_GATE=hold` the update (step 2) puts back, before it commits, every change the vendor makes to a row the site already holds that the policy says must wait (a corrected height, a result arriving or overturned, a renamed card, a changed ranking list), and stores each as a proposal for an administrator at `/review/updates`. New fighters, fights and cards, odds and picture paths go in at once. The night is still a success. A night that would change one field in a large share of the rows it touched (the usual sign of a format change at the vendor) is refused whole with **exit code 3** and writes nothing. **The first night of holding on a data folder skips the flood guard by itself** (nothing to remember or pass), so the pile left from before is recorded as proposals instead of refused; `--gate-baseline` does the same on any other night. The night's line in the status file says how many changes were held (`N change(s) held for approval`), `/api/health` shows `data.updatesWaiting` and, after `UPDATES_OVERDUE_DAYS` (7) days, `data.updatesOverdueDays`, and the doctor warns. `--accept-all` lets one night through unheld. Use `VENDOR_GATE=observe` first to see the numbers. Standing rules an administrator has made at `/review/updates` are read at the start of the update and applied inside it (a change a rule accepts is not held; each night's use is logged). See [vendor-gate-plan.md](vendor-gate-plan.md).

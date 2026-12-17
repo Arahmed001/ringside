@@ -100,11 +100,11 @@ export const divisionOf = (raw: string): string | null => normalizeDivision(raw)
 /** How often the mapping had to approximate. Every key is a count; zero means the feed supplied the fact itself. */
 export type Notes = Record<
   | "ptsAsUnanimousDecision" | "drawInferred" | "decisionWithoutWinner" | "duplicateProfilesMerged" | "resultMissing" | "liveTreatedAsUpcoming" | "cancelledFights" | "resultMissingOld" | "cancelledCardsLeftOut" | "amateurBoutsSkipped" | "nationalityFromCode" | "nationalityUnplaced" | "titleBodyUnknown" | "fightsSkipped" | "boutsDroppedUnknownFighter" | "boutsOutsideSelection" | "fightsSkippedNoId" | "fightsSkippedNoFighter" | "fightsSkippedNoDate" | "fightsSkippedSameFighter" | "duplicateFightsMerged" | "duplicateFightsDisagree" | "duplicateFightsAcrossProfiles" | "stoppageWithoutWinner" | "drawDemoted" | "roundsRaisedToEnd" | "divisionFromOpponents" | "fightersDroppedNoDivision" | "boutsDroppedNoDivision"
-  | "locationCountryInferred" | "locationRegionAmbiguous" | "scheduleUnavailable" | "upcomingUnavailable" | "rankingsUnavailable" | "rankingsHeldBack" | "rankingsSkipped" | "divisionFromFight" | "boutDivisionFromFighters" | "outcomeMapped" | "outcomeUnreadable" | "roundUnreadable" | "bothMarkedWinner" | "eventsWithoutFights" | "birthYearUnknown" | "physicalsConverted" | "debutUnknown" | "physicalsUnknown" | "stanceUnknown" | "locationUnparsed" | "divisionUnknown" | "windowTooBig" | "textCleaned" | "statusUnknown" | "finishedInFuture" | "fightsSkippedUnreadable" | "careerTotalImplausible" | "physicalsImplausible",
+  | "locationCountryInferred" | "locationRegionAmbiguous" | "scheduleUnavailable" | "upcomingUnavailable" | "rankingsUnavailable" | "rankingsHeldBack" | "rankingsSkipped" | "divisionFromFight" | "boutDivisionFromFighters" | "outcomeMapped" | "outcomeUnreadable" | "roundUnreadable" | "bothMarkedWinner" | "eventsWithoutFights" | "birthYearUnknown" | "physicalsConverted" | "debutUnknown" | "physicalsUnknown" | "stanceUnknown" | "locationUnparsed" | "divisionUnknown" | "windowTooBig" | "textCleaned" | "statusUnknown" | "finishedInFuture" | "fightsSkippedUnreadable" | "careerTotalImplausible" | "physicalsImplausible" | "daysBeforePlan",
   number
 >;
 const emptyNotes = (): Notes => ({
-  ptsAsUnanimousDecision: 0, rankingsUnavailable: 0, rankingsHeldBack: 0, rankingsSkipped: 0, drawInferred: 0, decisionWithoutWinner: 0, duplicateProfilesMerged: 0, resultMissing: 0, liveTreatedAsUpcoming: 0, cancelledFights: 0, resultMissingOld: 0, cancelledCardsLeftOut: 0, amateurBoutsSkipped: 0, nationalityFromCode: 0, nationalityUnplaced: 0, titleBodyUnknown: 0, fightsSkipped: 0, boutsDroppedUnknownFighter: 0, boutsOutsideSelection: 0, fightsSkippedNoId: 0, fightsSkippedNoFighter: 0, fightsSkippedNoDate: 0, fightsSkippedSameFighter: 0, duplicateFightsMerged: 0, duplicateFightsDisagree: 0, duplicateFightsAcrossProfiles: 0, stoppageWithoutWinner: 0, drawDemoted: 0, roundsRaisedToEnd: 0, divisionFromOpponents: 0, fightersDroppedNoDivision: 0, boutsDroppedNoDivision: 0, locationCountryInferred: 0, locationRegionAmbiguous: 0, scheduleUnavailable: 0, upcomingUnavailable: 0,
+  ptsAsUnanimousDecision: 0, rankingsUnavailable: 0, rankingsHeldBack: 0, rankingsSkipped: 0, drawInferred: 0, decisionWithoutWinner: 0, duplicateProfilesMerged: 0, resultMissing: 0, liveTreatedAsUpcoming: 0, cancelledFights: 0, resultMissingOld: 0, cancelledCardsLeftOut: 0, amateurBoutsSkipped: 0, nationalityFromCode: 0, nationalityUnplaced: 0, titleBodyUnknown: 0, fightsSkipped: 0, boutsDroppedUnknownFighter: 0, boutsOutsideSelection: 0, fightsSkippedNoId: 0, fightsSkippedNoFighter: 0, fightsSkippedNoDate: 0, fightsSkippedSameFighter: 0, duplicateFightsMerged: 0, duplicateFightsDisagree: 0, duplicateFightsAcrossProfiles: 0, stoppageWithoutWinner: 0, drawDemoted: 0, roundsRaisedToEnd: 0, divisionFromOpponents: 0, fightersDroppedNoDivision: 0, boutsDroppedNoDivision: 0, locationCountryInferred: 0, locationRegionAmbiguous: 0, scheduleUnavailable: 0, upcomingUnavailable: 0, daysBeforePlan: 0,
   birthYearUnknown: 0, physicalsConverted: 0, debutUnknown: 0, physicalsUnknown: 0, stanceUnknown: 0, locationUnparsed: 0, divisionUnknown: 0, textCleaned: 0, statusUnknown: 0, finishedInFuture: 0, fightsSkippedUnreadable: 0, careerTotalImplausible: 0, physicalsImplausible: 0, divisionFromFight: 0, boutDivisionFromFighters: 0, outcomeMapped: 0, outcomeUnreadable: 0, roundUnreadable: 0, bothMarkedWinner: 0, eventsWithoutFights: 0, windowTooBig: 0,
 });
 
@@ -532,6 +532,8 @@ export function demoteUnsupportedDraws(bouts: ProviderBout[], vendor: Map<string
 }
 
 export class BudgetError extends Error {}
+/** a plan's date-range refusal, by its code or by its words (the error keeps whichever the body gave) */
+const OUT_OF_RANGE = /DateOutOfRange|outside your subscription's allowed date range/i;
 /** The network stayed down for the whole patience: the run stops (as for a rate limit) instead of skipping a fighter at a time; what was fetched is cached. */
 export class NetworkError extends Error {}
 
@@ -560,7 +562,7 @@ export interface BoxingDataApiOptions {
   /** false: do not ask for the official sanctioning-body lists at all (the real entry points pass `rankingsConfirmed()`: see lib/site-info.ts). Default: ask. */
   rankings?: boolean;
   /** Hard cap on requests per load (the free tier is 100 a month). Default 90. A retry counts as a request, as it does for the vendor. */
-  maxRequests?: number; pageSize?: number; since?: string; /** documents reachable by page number (the docs say 10,000): a list longer than that is read in date windows. Default 10,000. */ offsetLimit?: number; maxFights?: number; /** days of upcoming fights to include (default 60; 0 for none) */ scheduleDays?: number; gapMs?: number; /** save every raw response here, so a mapping can be fixed offline without spending more requests */ rawDir?: string; log?: (m: string) => void;
+  maxRequests?: number; pageSize?: number; since?: string; /** an update: the newest card the database already holds (its days were fetched before, so only days after it count as missed when the plan's range starts later) */ heldUntil?: string; /** documents reachable by page number (the docs say 10,000): a list longer than that is read in date windows. Default 10,000. */ offsetLimit?: number; maxFights?: number; /** days of upcoming fights to include (default 60; 0 for none) */ scheduleDays?: number; gapMs?: number; /** save every raw response here, so a mapping can be fixed offline without spending more requests */ rawDir?: string; log?: (m: string) => void;
   /**
    * A read-through cache of every successful response (the backfill's checkpoint): a re-run after a crash, a rate limit or a closed laptop
    * costs only the requests that never completed, and a mapping fix costs none. This is vendor data on disk, so it is only for "ingest"
@@ -871,10 +873,34 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
       log(`read in ${windows} date windows`);
     };
     // the API rejects date_from without date_to ("InvalidDateRange"), so a start date always comes with an end
-    await collect("/v2/fights/", { date_from: o.since, date_to: o.since ? todayIso() : undefined, date_sort: "DESC" }, limit);
+    let since = o.since;
+    try { await collect("/v2/fights/", { date_from: since, date_to: since ? todayIso() : undefined, date_sort: "DESC" }, limit); }
+    catch (e) {
+      // A plan covers a date range of its own (DateOutOfRange). An update that starts before it would be refused every night, and each night the gap grows, so
+      // the site would never move again. Instead: find the plan's first date (a few one-row requests), update from there, and count the days that could not
+      // be fetched, so the night says so rather than hiding the gap. Getting those days needs a plan that covers them: `--since` then fetches them.
+      if (!since || !(e instanceof HttpError) || e.status !== 403 || !OUT_OF_RANGE.test(e.message)) throw e;
+      const today = todayIso();
+      const allowed = async (d: string) => {
+        try { await get<ApiFight[]>("/v2/fights/", { date_from: d, date_to: today, date_sort: "DESC", page_size: 1, page_num: 1 }); return true; }
+        catch (x) { if (x instanceof HttpError && x.status === 403 && OUT_OF_RANGE.test(x.message)) return false; throw x; }
+      };
+      // the first allowed day lies after `since` (refused) and at or before today; halve the gap until it is found
+      let lo = since, hi = today;
+      if (!(await allowed(hi))) throw e;
+      while (addDays(lo, 1) < hi) { const mid = addDays(lo, Math.floor((Date.parse(hi) - Date.parse(lo)) / 86400000 / 2)); if (await allowed(mid)) hi = mid; else lo = mid; }
+      // the days up to the newest card already held were fetched on earlier nights: only the ones after it are missing (a late result before the plan's start is not seen)
+      const missedFrom = o.heldUntil && o.heldUntil >= since ? addDays(o.heldUntil, 1) : since;
+      notes.daysBeforePlan = Math.max(0, Math.round((Date.parse(hi) - Date.parse(missedFrom)) / 86400000));
+      log(notes.daysBeforePlan
+        ? `the plan does not cover ${since}: its date range starts ${hi}. Updating from ${hi}; fights from ${missedFrom} to ${addDays(hi, -1)} (${notes.daysBeforePlan} day(s)) were not fetched. A plan that covers them, then \`--since ${missedFrom}\`, fetches them.`
+        : `the plan's date range starts ${hi}, after ${since}: updating from ${hi}. The days before it were fetched on earlier nights (a late result among them is not seen).`);
+      since = hi;
+      await collect("/v2/fights/", { date_from: since, date_to: today, date_sort: "DESC" }, limit);
+    }
     // an update's window starts 14 days before the newest card the database already holds, so it always contains that card: a window with no fight that can be read is not a quiet week,
     // it is a vendor that answered empty or in a shape the mapping cannot read. Said here, it stops the run before anything is written, and before the data is stamped as freshly updated.
-    if (o.since && !o.cachedOnly && bouts.length === 0) throw new Error(`Boxing Data API returned no usable fights for ${o.since} to ${todayIso()} (${rowsListed} listed, ${notes.fightsSkipped} unreadable). A window that starts at a card the database already holds is never empty, so the vendor's answer is empty or has changed shape. Nothing was loaded; run the same command again later, and if it repeats send back the whole output.`);
+    if (since && !o.cachedOnly && bouts.length === 0) throw new Error(`Boxing Data API returned no usable fights for ${since} to ${todayIso()} (${rowsListed} listed, ${notes.fightsSkipped} unreadable). A window that starts at a card the database already holds is never empty, so the vendor's answer is empty or has changed shape. Nothing was loaded; run the same command again later, and if it repeats send back the whole output.`);
     // the list endpoint already includes coming (NOT_STARTED) fights on the free plan, which makes the schedule endpoint redundant there; ask for it only when the list showed none
     const comingInList = bouts.some((b) => (events.get(b.eventExternalId)?.date ?? "") >= todayIso());
     if (o.scheduleDays !== 0 && !comingInList) {

@@ -2245,3 +2245,22 @@ The owner asked for `/countries` to be a map instead, listing the stadiums and a
 
 On the Mac copy: 950 → 980 facts matched (financials 94 → 108, purses 96 → 104, broadcasts 2 → 4), 16 unmatched. After the deploy the
 owner runs promote and apply on the host to add them to the live site.
+
+## 307. Round 181: the nightly update stopped on the plan's date range
+
+**Why live stopped on 22 October.** The nightly status file on the host (read by the owner) says:
+`Boxing Data API 403 on /v2/fights/: {"code":"DateOutOfRange","message":"Requested date is outside your subscription's allowed date range"}`,
+one second into the update, every night. The update's window starts 14 days before the newest card held; the plan's date range starts later
+than that (on 23 October the window began 15 days back and was refused, so the plan covers under two weeks). Each failed night left the window
+where it was, so the update could never succeed again by itself. The backup and the news step kept working.
+
+**The fix** (lib/providers/boxing-data-api.ts, `fetchBouts`): on a `DateOutOfRange` refusal of the update's list, find the plan's first day
+by halving (about seven one-row requests), update from there, and count `daysBeforePlan`: only days after the newest card already held
+(`heldUntil`, passed by `vendor:backfill --update`), since the earlier ones were fetched on earlier nights. The log names the dates; the
+update's summary names the count; a night with missed days is a `warning` (exit 0), not `ok`. A plan that covers nothing up to today, and any
+other 403, still fail with the vendor's words. Tests: the adapter (a gap, an ordinary night, both refusals), the real command against a local
+stand-in vendor (an ordinary night, then a 20-day gap with the fight inside the range loaded), and the nightly's warning.
+
+**On the first night after the deploy** live should update from the plan's first day. The cards between 22 October and that day are the
+missed days the night will name; getting them needs a plan that covers them, then `vendor:backfill -- --update --since <first missed day>`.
+Docs: docs/nightly.md ("When the plan's date range is shorter"), docs/real-data-runbook.md (the DateOutOfRange row).

@@ -93,6 +93,7 @@ async function main() {
       const since = updateSince(db, todayIso());
       if (!since) throw new Error(describeNothingToUpdate(db, todayIso()));
       base.since = arg("since") ?? since;
+      if (!arg("since")) base.heldUntil = (db.prepare("SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'").get(todayIso()) as { d: string | null }).d ?? undefined;
       log(`updating from ${base.since}`);
       // fights the database already holds, unchanged, are not fetched again (their fighters would cost an hour-limited request each, for nothing); --refetch-all brings the old behaviour back
       if (!flag("refetch-all")) { const { knownSignatures } = await import("../lib/vendor-unchanged"); base.known = knownSignatures(db, base.since); if (arg("fighter-max-age-days") !== undefined) base.fighterMaxAgeDays = Number(arg("fighter-max-age-days")); log(`${base.known.size} fights from ${base.since} on are already in the database`); }
