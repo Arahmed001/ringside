@@ -47,11 +47,14 @@ before(async () => {
 
 test("a copy goes, what hangs on it moves to the copy kept, a misdated card is folded in; again changes nothing", async () => {
   fs.writeFileSync(file, "[]");
+  // the load itself merges the two copies (a week apart, the same result): the lower id is kept, the 9 May copy's weigh-in moves to it
   await lib.ingest(db, providerOf(feed()));
-  assert.equal(fightsOf("A"), 3); assert.equal(ratingsOf("A"), 3, "the copy counts twice before");
+  assert.equal(fightsOf("A"), 2); assert.equal(ratingsOf("A"), 2, "the copy is not counted twice");
+  assert.equal(db.prepare("SELECT 1 x FROM bouts WHERE external_id = 'PH-9'").get(), undefined);
+  // the misdated card is a person's decision
   const r = fc.applyFightCorrections(db, PH);
   lib.recompute(db);
-  assert.deepEqual({ ...r }, { dropped: 1, cardsMoved: 1, fightsMoved: 1, waiting: [] });
+  assert.deepEqual({ ...r }, { dropped: 0, cardsMoved: 1, fightsMoved: 1, waiting: [] }, "the copy is already gone; the card moves");
   assert.equal(fightsOf("A"), 2); assert.equal(ratingsOf("A"), 2);
   const card = (db.prepare("SELECT e.external_id ext, e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE b.external_id = 'UNDER'").get() as { ext: string; date: string });
   assert.deepEqual({ ...card }, { ext: "PH-MAY2", date: "2009-05-02" });
@@ -75,10 +78,14 @@ test("the only copy is never removed; the report lists the pair until it is fixe
   assert.equal(lone.dropped, 0); assert.match(lone.waiting[0], /REMATCH.*NOT-HERE.*not in this database/);
   assert.ok(db.prepare("SELECT 1 x FROM bouts WHERE external_id = 'REMATCH'").get());
   fs.writeFileSync(file, "[]");
-  await lib.ingest(db, providerOf(feed())); // the copies come back with no corrections
+  // copies no result tells apart come back (a week apart, neither settled): the load leaves them, the report lists them
+  const f = feed();
+  f.bouts = f.bouts.map((b) => (b.externalId.startsWith("PH-") ? { ...b, winnerExternalId: null, method: null, endRound: null } : b));
+  await lib.ingest(db, providerOf(f));
   const pairs = fc.findDuplicateFights(db, 7);
   assert.equal(pairs.length, 1, "the 2010 rematch is a year away: not listed");
   assert.deepEqual(pairs[0].copies.map((c) => c.date).sort(), ["2009-05-02", "2009-05-09"]);
+  assert.deepEqual(pairs[0].copies.map((c) => c.result), ["no result", "no result"]);
   assert.equal(pairs[0].corrected, false);
   assert.equal(fc.findDuplicateFights(db, 7, PH)[0].corrected, true);
   assert.ok(pairs[0].copies.some((c) => c.attached.weigh_ins === 1));
@@ -94,4 +101,23 @@ test("entries are checked before anything is applied; the committed file is vali
   assert.throws(() => fc.loadFightCorrections(), /entry 1: drop and keep go together/);
   const committed = fc.loadFightCorrections(path.join(process.cwd(), "data", "corrections", "fights.json"));
   assert.ok(committed.length >= 3);
+});
+
+test("copies that come in on different nights are merged by the importer's rule; copies it cannot settle are left", async () => {
+  fs.writeFileSync(file, "[]");
+  const night = (bouts: FeedData["bouts"], events: FeedData["events"]) => { const f = feed(); f.bouts = bouts; f.events = events; f.weighIns = []; return f; };
+  const ev = (id: string, date: string) => ({ externalId: id, name: id, date, venue: "Arena", city: "Amsterdam", country: "Netherlands" });
+  const b = (id: string, e: string, red: string, blue: string, result: boolean, winner?: string) => ({ externalId: id, eventExternalId: e, redExternalId: red, blueExternalId: blue, weightClass: "Lightweight", rounds: 8, winnerExternalId: result ? winner ?? red : null, method: result ? "TKO" as const : null, endRound: result ? 3 : null, title: null, position: 0 });
+  // night 1: Morejon v Kyakonye with the result, and three pairs' first copies
+  await lib.ingest(db, providerOf(night([b("MK-1", "AMS", "A", "B", true), b("NR-1", "N1", "C", "D", false), b("WK-1", "W1", "A", "C", false), b("DIS-1", "W1", "B", "D", true)],
+    [ev("AMS", "2026-10-12"), ev("N1", "2026-03-14"), ev("W1", "2026-07-24"), ev("W3", "2026-07-27"), ev("N2", "2026-03-21")])));
+  // night 2: the same card again with no result; a no-result copy a week on; a copy three days on that has the result; a copy whose winner differs
+  await lib.ingest(db, providerOf(night([b("MK-2", "AMS", "A", "B", false), b("NR-2", "N2", "C", "D", false), b("WK-2", "W3", "A", "C", true), b("DIS-2", "W3", "B", "D", true, "D")],
+    [ev("AMS", "2026-10-12"), ev("N1", "2026-03-14"), ev("W1", "2026-07-24"), ev("W3", "2026-07-27"), ev("N2", "2026-03-21")])));
+  const has = (ext: string) => !!db.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext);
+  assert.deepEqual(["MK-1", "MK-2"].map(has), [true, false], "same card, one with the result: that one is kept");
+  assert.deepEqual(["WK-1", "WK-2"].map(has), [false, true], "three days apart, one with a result: the copy with the result is kept");
+  assert.deepEqual(["NR-1", "NR-2"].map(has), [true, true], "a week apart, no result on either: which date is right is not known");
+  assert.deepEqual(["DIS-1", "DIS-2"].map(has), [true, true], "different winners: nothing believed, both left for a person");
+  assert.equal(fc.mergeStoredDuplicates(db).length, 0, "a second pass finds nothing more");
 });

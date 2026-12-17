@@ -2332,3 +2332,18 @@ disagree (the copy with the result is kept; `duplicateFightsWeekApart`). The moc
 each other (a real league never does; it moves such a fight on a week and a day inside the league's dates without drawing another random
 number), and the old test that called two days apart "a real rematch" now covers copies no result tells apart and copies with different winners.
 Tests: tests/fight-corrections.test.ts, tests/vendor-round78.test.ts. Docs: docs/fight-corrections.md, docs/features.md.
+
+## 312. Round 186: copies of one fight that arrive on different nights
+
+The live list (`npm run duplicates` on Fly, round 185) had one pair the Mac copy did not: Morejon v Kyakonye, 12 October 2026, Amsterdam, twice
+on one card, one copy with the result (Morejon TKO 3) and one without, which came in on a later night. The importer merges copies only within
+the batch it reads, so a copy arriving on another night is never compared with the stored one.
+
+`mergeStoredDuplicates` (lib/fight-corrections.ts) applies the importer's rule to what is stored: copies a day or less apart unless their results
+disagree, or up to a week apart when a result tells them apart; the copy with the result is kept (then scorecards, then the lowest id) and what
+hangs on the others moves to it. It runs after every load and update (lib/ingest.ts, after the corrections file, before the ratings) and in
+`npm run fight-corrections`. The Morejon decision is also in data/corrections/fights.json. The first version compared every two fights (2 min
+42 s on the real database); it now reads only the pairs who meet more than once (657 on the Mac) and takes half a second, the report too.
+On a copy of the real database: nothing more to merge (the two pairs with no result are left). Tests: tests/fight-corrections.test.ts (two
+nights: same card, three days with one result, a week with none, different winners); full suite 1,614 passed.
+On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"`.

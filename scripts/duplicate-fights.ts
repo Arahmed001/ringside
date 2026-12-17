@@ -2,14 +2,15 @@
  * The same fight listed twice.
  *   npm run duplicates [-- --database PATH] [--days 7] [--json]   read-only: every pair of fighters who meet twice within a week, each copy's card,
  *                                                                  result and what hangs on it, and whether data/corrections/fights.json covers it
- *   npm run fight-corrections [-- --database PATH]                 applies data/corrections/fights.json now and recomputes the ratings (loads and updates
+ *   npm run fight-corrections [-- --database PATH]                 applies data/corrections/fights.json and the importer's rule for copies stored on
+ *                                                                  different nights, now, and recomputes the ratings (loads and updates
  *                                                                  apply it by themselves; this is for a database already loaded, such as the live one)
  * The database is DATABASE_PATH (or data/ringside.db) unless --database is given.
  */
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { applyFightCorrections, findDuplicateFights, loadFightCorrections } from "../lib/fight-corrections";
+import { applyFightCorrections, findDuplicateFights, loadFightCorrections, mergeStoredDuplicates } from "../lib/fight-corrections";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -25,11 +26,14 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const { bumpDbVersion } = await import("../lib/db");
     const db = await getDb();
     const r = applyFightCorrections(db, list);
+    const merged = mergeStoredDuplicates(db);
     recomputeRatings(db);
     bumpDbVersion();
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s); ratings recomputed.`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
-    if (!r.dropped && !r.cardsMoved) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    console.log(`${merged.length} more fight(s) listed twice merged by the importer's rule (a day apart, or a week when a result tells the copies apart):`);
+    for (const m of merged) console.log(`  ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`);
+    if (!r.dropped && !r.cardsMoved && !merged.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

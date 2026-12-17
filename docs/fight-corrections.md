@@ -9,7 +9,11 @@ again on 9 May 2009. Each copy counts as a fight in both records and in the rati
   and now also copies up to **a week** apart, but only when a result tells them apart: at least one copy has a result and every copy with a
   result names the same winner. The copy with the result is kept (then the one with scorecards, then the lowest id). The update's notes count
   them (`duplicateFightsWeekApart`).
-- Two copies with no result, or with different winners, are both kept: nothing is guessed.
+- An update only sees its own batch, so a copy that arrives on a later night (Morejon v Kyakonye, 12 October 2026: the copy with the result one
+  night, a copy without it on the same card another) is not in it. After every load and update the same rule is applied to what is stored
+  (`mergeStoredDuplicates`): copies a day or less apart unless their results disagree, or up to a week apart when a result tells them apart.
+  What hangs on a removed copy moves to the kept one. It reads only the pairs of fighters who meet more than once, so it takes under a second.
+- Two copies with no result days apart, or with different winners, are both kept: nothing is guessed.
 
 ## Seeing them
 
@@ -41,4 +45,5 @@ does not bring it back. A database that is already loaded (the live one) gets it
 fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"
 ```
 
-It says what it removed and moved, recomputes the ratings, and does nothing the second time.
+It applies the file, then the rule above to the whole database, says what it removed and moved, recomputes the ratings, and does nothing the
+second time.

@@ -69,12 +69,7 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         const drop = boutId(c.drop), keep = boutId(c.keep);
         if (drop === undefined) continue; // already gone
         if (keep === undefined) { out.waiting.push(`${c.drop} (the copy to keep, ${c.keep}, is not in this database)`); continue; }
-        for (const t of boutTables) {
-          // rows the kept copy lacks move over; the rest go with the copy (a key that would clash means the kept copy already has that row)
-          db.prepare(`UPDATE OR IGNORE ${t} SET bout_id = ? WHERE bout_id = ?`).run(keep, drop);
-          db.prepare(`DELETE FROM ${t} WHERE bout_id = ?`).run(drop);
-        }
-        db.prepare("DELETE FROM bouts WHERE id = ?").run(drop);
+        dropCopy(db, drop, keep, boutTables);
         out.dropped++;
       } else if (c.moveCard) {
         const from = eventId(c.moveCard.from), to = eventId(c.moveCard.to);
@@ -97,6 +92,70 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
   return out;
 }
 
+/** Removes the copy `drop`: rows the kept copy lacks move over; the rest go with the copy (a key that would clash means the kept copy already has that row). */
+function dropCopy(db: DatabaseSync, drop: number, keep: number, boutTables: readonly string[]) {
+  for (const t of boutTables) {
+    db.prepare(`UPDATE OR IGNORE ${t} SET bout_id = ? WHERE bout_id = ?`).run(keep, drop);
+    db.prepare(`DELETE FROM ${t} WHERE bout_id = ?`).run(drop);
+  }
+  db.prepare("DELETE FROM bouts WHERE id = ?").run(drop);
+}
+
+type PairRow = { id: number; ext: string; date: string; x: number; y: number; winner: number | null; method: string | null; cards: number; red: string; blue: string };
+const gap = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
+
+/** Every fight (cancelled ones aside) of each pair of fighters who meet more than once, by pair and date: grouped first, so a whole league takes a moment, not a pass over every two fights. */
+function repeatedPairs(db: DatabaseSync): PairRow[] {
+  return db.prepare(`WITH p AS (SELECT min(red_id, blue_id) x, max(red_id, blue_id) y FROM bouts WHERE COALESCE(status, '') <> 'cancelled' GROUP BY 1, 2 HAVING count(*) > 1)
+    SELECT z.id, z.external_id ext, e.date, p.x, p.y, z.winner_id winner, z.method,
+      (z.vendor_scores IS NOT NULL) + (SELECT count(*) FROM scorecards s WHERE s.bout_id = z.id) cards, r.name red, u.name blue
+    FROM p JOIN bouts z ON z.red_id IN (p.x, p.y) AND z.blue_id IN (p.x, p.y) AND z.red_id <> z.blue_id AND COALESCE(z.status, '') <> 'cancelled'
+    JOIN events e ON e.id = z.event_id JOIN boxers r ON r.id = z.red_id JOIN boxers u ON u.id = z.blue_id
+    ORDER BY p.x, p.y, e.date, z.external_id`).all() as PairRow[];
+}
+
+export interface StoredMerge { kept: string; dropped: string[]; fighters: string; date: string }
+
+/**
+ * The importer's rule for one fight listed twice (mergeDuplicateFights), applied to what is already stored, so copies that came in on different nights
+ * (an update only sees its own batch) are found too: the same two fighters, copies a day or less apart unless their results disagree, or up to a week
+ * apart when a result tells them apart (at least one has a result, and no two results disagree). The copy with the result is kept, then the one with
+ * scorecards, then the lowest id; what hangs on the others moves to it. Copies the rule cannot settle are left for `npm run duplicates` and a person.
+ * Ratings are the caller's to recompute.
+ */
+export function mergeStoredDuplicates(db: DatabaseSync): StoredMerge[] {
+  const rows = repeatedPairs(db);
+  if (!rows.length) return [];
+  const hasResult = (r: PairRow) => r.method !== null && r.method !== "NC";
+  const verdict = (r: PairRow) => (r.winner !== null ? `w${r.winner}` : String(r.method));
+  // runs: one pair's copies, each within a week of the one before
+  const runs: PairRow[][] = [];
+  for (const r of rows) {
+    const last = runs[runs.length - 1];
+    if (last && last[0].x === r.x && last[0].y === r.y && gap(last[last.length - 1].date, r.date) <= 7) last.push(r); else runs.push([r]);
+  }
+  const out: StoredMerge[] = [];
+  const boutTables = BOUT_TABLES.filter((t) => tableExists(db, t));
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const run of runs) {
+      if (run.length < 2) continue;
+      const results = run.filter(hasResult);
+      if (new Set(results.map(verdict)).size > 1) continue; // results disagree: nothing is believed
+      const span = gap(run[0].date, run[run.length - 1].date);
+      if (!results.length && span > 1) continue; // days apart and no result to tell which date is right
+      const best = [...run].sort((a, b) => Number(hasResult(b)) - Number(hasResult(a)) || b.cards - a.cards || (a.ext < b.ext ? -1 : 1))[0];
+      for (const r of run) if (r !== best) dropCopy(db, r.id, best.id, boutTables);
+      out.push({ kept: best.ext, dropped: run.filter((r) => r !== best).map((r) => r.ext), fighters: `${best.red} v ${best.blue}`, date: best.date });
+    }
+    db.exec("COMMIT");
+  } catch (e) {
+    try { db.exec("ROLLBACK"); } catch { /* already rolled back */ }
+    throw e;
+  }
+  return out;
+}
+
 export interface DuplicatePair {
   red: string; blue: string;
   copies: { ext: string; date: string; card: string; cardExt: string; city: string | null; result: string; fightsOnCard: number; attached: Record<string, number> }[];
@@ -105,10 +164,8 @@ export interface DuplicatePair {
 
 /** The same two fighters twice within `days` days (cancelled fights aside): what the duplicates report lists. Read-only. */
 export function findDuplicateFights(db: DatabaseSync, days = 7, list: FightCorrection[] = []): DuplicatePair[] {
-  const pairs = db.prepare(`WITH b AS (SELECT b.id, b.external_id ext, min(b.red_id, b.blue_id) x, max(b.red_id, b.blue_id) y, e.date FROM bouts b JOIN events e ON e.id = b.event_id
-      WHERE COALESCE(b.status, '') <> 'cancelled')
-    SELECT b1.ext a, b2.ext b FROM b b1 JOIN b b2 ON b1.x = b2.x AND b1.y = b2.y AND b1.id < b2.id AND abs(julianday(b2.date) - julianday(b1.date)) <= ?
-    ORDER BY b1.date`).all(days) as { a: string; b: string }[];
+  const rows = repeatedPairs(db), pairs: { a: string; b: string }[] = [];
+  for (let i = 1; i < rows.length; i++) if (rows[i].x === rows[i - 1].x && rows[i].y === rows[i - 1].y && gap(rows[i - 1].date, rows[i].date) <= days) pairs.push({ a: rows[i - 1].ext, b: rows[i].ext });
   const tables = BOUT_TABLES.filter((t) => t !== "rating_history" && tableExists(db, t));
   const copy = (ext: string) => {
     const r = db.prepare(`SELECT b.id, b.external_id ext, e.date, e.name card, e.external_id cardExt, e.city, b.method, b.end_round, w.name winner, r.name red, u.name blue,
