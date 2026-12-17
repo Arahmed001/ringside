@@ -79,4 +79,6 @@ export interface CheckedFact extends ResearchFact {
   fields?: Record<string, FieldStatus>;
   /** The recorded decision that excluded this claim (or some of its values), for the review trail. */
   decision?: { reason: string; why: string; decidedBy: string; date: string; fields?: string[] };
+  /** Set when the page could not be read on this check and its quote stands on an earlier check's reading: why it could not be read now. */
+  readEarlier?: string;
 }

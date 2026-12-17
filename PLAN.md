@@ -2277,3 +2277,22 @@ Measured on the 1,366 cached weigh-in pages against the real database: 1,567 →
 "changed" are the same boxer and weight now read from the page's list instead of its prose. Every added weight was looked over: no wrong
 corners. Test: tests/scrape-weighins.test.ts (a second surname, a one-letter spelling, and a name one letter from both Charlo brothers left
 unmatched). The new claims reach the database on the next `npm run scrape -- weigh-ins` and research check/promote/apply.
+
+## 309. Round 183: a re-check keeps what an earlier check read; weigh-ins re-scraped
+
+Re-scraping the weigh-ins with round 182's name rule gave 1,634 scraped claims (was 1,567), but the first check would have lowered the live
+site: pages saved more than 14 days ago are fetched again, and 16 confirmed claims failed that read (World Boxing News and British Boxing News
+now refuse the reader, a Yahoo article is gone, Fox Sports Mexico did not answer) and fell to unconfirmed, against 2 new confirmations. That
+checked.jsonl was put back unshipped.
+
+**The fix** (lib/research/check.ts, owner's choice B): `checkFacts` takes `previous` (the last checked.jsonl, which `research check` now passes).
+When a page cannot be read and the last check found the same claim (same id, same quote) on it, the claim keeps that reading
+(`readEarlier` names why it could not be read now; the reasons say so) and is compared with the other sources as usual. A page that can be read
+and lost the quote, a claim whose quote was edited, a claim that was unconfirmed before, and documents are judged as before. Tests:
+tests/research.test.ts (a 404 keeps it, no history, a changed page, an edited quote, an earlier unconfirmed).
+
+**Result**: weigh-ins 673 → 678 verified, none lost (14 claims kept an earlier reading); the 5 newly verified are weights whose second source was
+one of those unreadable pages (Canelo–Berlanga, Inoue–Akhmadaliev, Dickens–Cacace); Fundora–Booker's now come from the list. Of the 70
+other new Fight Mag claims all are single-source (undercards no second site lists) and stay held back. checked.jsonl = the other kinds from
+before + the new weigh-ins (2,408 claims). Promote: 985 matched (648 weigh-ins, was 643). On Fly after the deploy:
+`fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run research -- promote && npm run research -- apply'"`.

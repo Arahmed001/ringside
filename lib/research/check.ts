@@ -61,7 +61,14 @@ export function shapeProblems(f: ResearchFact): string[] {
 export type PageGetter = (url: string) => Promise<FetchOutcome>;
 
 export type DocumentGetter = (name: string) => DocOutcome;
-export interface CheckOptions { getPage: PageGetter; getDocument?: DocumentGetter; officialHosts?: string[]; tolerance?: number; decisions?: Decision[] }
+export interface CheckOptions {
+  getPage: PageGetter; getDocument?: DocumentGetter; officialHosts?: string[]; tolerance?: number; decisions?: Decision[];
+  /** The last check's results (checked.jsonl): a page that cannot be read now keeps a quote an earlier check read on it. */
+  previous?: CheckedFact[];
+}
+
+/** Statuses a claim only reaches after its quote was found on the page and its numbers in the quote. */
+const QUOTE_HELD = new Set(["verified", "single_source", "conflict", "excluded"]);
 
 /**
  * Checks every claim and decides what can be published.
@@ -72,12 +79,17 @@ export interface CheckOptions { getPage: PageGetter; getDocument?: DocumentGette
  *    within one published list (Forbes, Sportico ...), since lists cover different periods.
  * 4. A recorded decision (decisions.ts) can take a claim, or some of its values, out of that comparison; the rest is judged as usual.
  *    Each value has its own status, so one disputed value no longer holds back the others on the same claim.
+ * 5. A page that cannot be read now (refused, gone, a network failure) keeps the reading of an earlier check (`previous`) when that check
+ *    found the same claim's quote on it: a site that has since blocked the reader, or moved the article, does not undo what was read.
+ *    A page that can be read and no longer holds the quote loses it as before.
  */
 export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Promise<CheckedFact[]> {
   const tolOf = (kind: string) => opts.tolerance ?? (kind === "weigh_in" ? 0.005 : 0.05); // a weight is read to the pound: 5% (7 lb at welterweight) would call 140 and 147 the same
   const out: CheckedFact[] = [];
   const pages = new Map<string, Promise<FetchOutcome>>();
   const page = (u: string) => pages.get(u) ?? pages.set(u, opts.getPage(u)).get(u)!;
+  const earlier = new Map<string, CheckedFact>();
+  for (const p of opts.previous ?? []) if (p.sourceUrl && QUOTE_HELD.has(p.status)) earlier.set(p.id, p);
 
   for (const f of input) {
     const c: CheckedFact = { ...f, id: factId(f), host: f.document !== undefined ? "" : hostOf(f.sourceUrl ?? ""), status: "single_source", reasons: [] };
@@ -94,7 +106,11 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
       res = d;
     } else res = await page(f.sourceUrl!);
     const noun = f.document !== undefined ? "document" : "page";
-    if (!res.ok) { c.status = "unconfirmed"; c.reasons = [`could not read the ${noun}: ${res.reason}: ${res.detail}`]; out.push(c); continue; }
+    if (!res.ok) {
+      const before = f.document === undefined ? earlier.get(c.id) : undefined;
+      if (before && squash(before.quote) === squash(f.quote)) { c.readEarlier = `${res.reason}: ${res.detail}`; out.push(c); continue; } // judged with the others below
+      c.status = "unconfirmed"; c.reasons = [`could not read the ${noun}: ${res.reason}: ${res.detail}`]; out.push(c); continue;
+    }
     if (!squash(res.text).includes(squash(f.quote))) { c.status = "unconfirmed"; c.reasons = [`the quote is not in the ${noun} (word for word)`]; out.push(c); continue; }
     const missing = Object.entries(f.values).filter(([, v]) => typeof v === "number" && !numberStated(v, f.quote)).map(([k]) => k);
     if (missing.length) { c.status = "unconfirmed"; c.reasons = [`the quote does not state: ${missing.join(", ")}`]; out.push(c); continue; }
@@ -162,6 +178,7 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
       });
     } else if (all.length && all.every((s) => s === "verified")) { c.status = "verified"; c.reasons = c.agreeing?.length ? [`also stated by ${c.agreeing.join(", ")}`] : ["official record"]; }
     else c.reasons = ["only one source states this"];
+    if (c.readEarlier) c.reasons.push(`the page could not be read on this check (${c.readEarlier}); its quote was read on it by an earlier check`);
   }
   return out;
 }

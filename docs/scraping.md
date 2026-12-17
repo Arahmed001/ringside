@@ -46,7 +46,9 @@ npm run research -- check data/research/inbox/scraped-weigh-ins-*.jsonl data/res
 ```
 
 (`check FILE...` rewrites `checked.jsonl` with only those files' claims: keep the other kinds' lines, as the round notes in PLAN.md describe.)
-A weight is verified when two sites agree within 0.5%; one site alone is held as single-source.
+A weight is verified when two sites agree within 0.5%; one site alone is held as single-source. Run the check over the `checked.jsonl` the last
+check wrote: a page that has since refused the reader or gone keeps the quote that check read on it (round 183), so a re-check does not wear
+confirmations away.
 
 Prose weigh-ins (round 178): the same pages are also read for sentences such as "Barrios weighed 147 pounds, while Garcia stepped on the scale at
 146.5". Only boxers of a bout in the database that week whose two surnames are on the page can be credited (a surname two of them share is nobody);

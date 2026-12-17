@@ -77,11 +77,13 @@ async function main() {
     const ds = decisions();
     const badDecision = ds.flatMap((d, i) => decisionProblems(d).map((p) => `decisions.jsonl:${i + 1} ${p}`));
     if (badDecision.length) throw new Error(`fix the decisions first:\n${badDecision.join("\n")}`);
-    const checked = await checkFacts(facts, { getPage: (u) => (f ??= fetcher()).get(u), getDocument: (name) => readDocument(MANUAL, name), officialHosts: officialHosts(), decisions: ds });
+    const checked = await checkFacts(facts, { getPage: (u) => (f ??= fetcher()).get(u), getDocument: (name) => readDocument(MANUAL, name), officialHosts: officialHosts(), decisions: ds, previous: fs.existsSync(CHECKED) ? readJsonl<CheckedFact>(CHECKED) : [] });
     for (const x of staleDecisions(ds, checked)) console.log(`STALE decision (${x.decision.why}, ${x.decision.date}): no claim ${x.missing.join(", ")}; the claim was edited or removed, so this decision applies to nothing`);
     fs.writeFileSync(CHECKED, checked.map((c) => JSON.stringify(c)).join("\n") + "\n");
     const r = report(checked);
     console.log(`${r.total} claims from ${files.length} file(s):`, r.byStatus);
+    const carried = checked.filter((x) => x.readEarlier).length;
+    if (carried) console.log(`  ${carried} claim(s) on pages that could not be read now kept the quote an earlier check read (reasons say which)`);
     for (const c of checked.filter((x) => x.status !== "verified").slice(0, 25)) console.log(`  ${c.status.padEnd(13)} ${c.kind} ${c.event?.name ?? c.fighter} (${c.host}): ${c.reasons[0]}`);
   } else if (cmd === "report") {
     const r = report(readJsonl<CheckedFact>(CHECKED));

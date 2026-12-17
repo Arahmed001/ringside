@@ -173,6 +173,32 @@ test("a claim that is not what the page says is never trusted", async () => {
   assert.equal((await run(fact({ kind: "broadcast", values: { broadcaster: "HBO", platform: "ppv" } }))).status, "unconfirmed", "broadcaster not named in the quote");
 });
 
+test("a page that cannot be read now keeps the quote an earlier check read on it; a page that changed does not", async () => {
+  const forbes = fact({ source: "Forbes", sourceUrl: "https://forbes.com/b", quote: "the live gate was $72.2 million" });
+  const first = await checkFacts([fact(), forbes], { getPage: pages(PAGES) });
+  assert.deepEqual(first.map((c) => c.status), ["verified", "verified"]);
+
+  const withoutForbes = Object.fromEntries(Object.entries(PAGES).filter(([u]) => u !== "https://forbes.com/b"));
+  const again = await checkFacts([fact(), forbes], { getPage: pages(withoutForbes), previous: first });
+  assert.deepEqual(again.map((c) => c.status), ["verified", "verified"], "Forbes now answers 404: its earlier reading still counts");
+  assert.match(again[1].readEarlier ?? "", /404/);
+  assert.match(again[1].reasons.join(" "), /could not be read on this check .*read on it by an earlier check/);
+  assert.equal(again[0].readEarlier, undefined, "a page read now is not marked");
+
+  const noHistory = await checkFacts([fact(), forbes], { getPage: pages(withoutForbes) });
+  assert.deepEqual(noHistory.map((c) => c.status), ["single_source", "unconfirmed"], "without an earlier check, nothing to keep");
+
+  const changed = await checkFacts([fact(), forbes], { getPage: pages({ ...PAGES, "https://forbes.com/b": "Forbes no longer gives a figure." }), previous: first });
+  assert.deepEqual(changed.map((c) => c.status), ["single_source", "unconfirmed"], "a page that can be read and lost the quote loses it");
+
+  const edited = { ...forbes, quote: "a live gate of $72.2 million, a record" };
+  const editedRun = await checkFacts([fact(), edited], { getPage: pages(withoutForbes), previous: first });
+  assert.equal(editedRun[1].status, "unconfirmed", "a claim whose quote was edited was never read with that quote");
+
+  const wasUnconfirmed = first.map((c, i) => (i === 1 ? { ...c, status: "unconfirmed" as const } : c));
+  assert.equal((await checkFacts([fact(), forbes], { getPage: pages(withoutForbes), previous: wasUnconfirmed }))[1].status, "unconfirmed", "only a quote that was found is kept");
+});
+
 test("malformed claims are rejected before anything is fetched", () => {
   assert.deepEqual(shapeProblems(fact()), []);
   const p = (over: Partial<ResearchFact>) => shapeProblems(fact(over)).join(" | ");
