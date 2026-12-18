@@ -2503,3 +2503,10 @@ touched. It runs after every load and in `npm run fight-corrections`, so a suppl
 On the Mac (backup real-before-r197.db): one fighter, Armando Torres (Q4792839, born 1981 in Mexico City, linked on name and birth year; the news
 pages show him as a Mexico City flyweight journeyman, 21-13 to 21-16): Mexico. José Salas's person has no country. The other 29 have no link.
 Tests: fighter-places.
+
+## 324. Round 198: a flaky photo test made steady
+Round 197's CI failed once in "sending a picture…" (tests/photo-submissions.test.ts) and passed on a re-run. The test's default picture took a random
+seed in 0-199; the server refuses a picture already sent for a fighter as a duplicate, so a later send that drew seed 77 (sent earlier on purpose) or an
+earlier random draw got "duplicate" instead of "ok", a few times in a hundred. Default pictures now count up from 100 (a seed is one byte; the file's
+own seeds are 1 to 77), with a check that they never run out. The other random values in the tests were checked: the forum API test's random addresses
+cannot reach the per-address limit (21 posts against 30 an address), and the rest only name temporary files.

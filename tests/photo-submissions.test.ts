@@ -60,7 +60,11 @@ before(async () => {
   editor = { ...e, role: "editor" }; admin = { ...a, role: "admin" };
 });
 const mainDb = () => { const d = new DatabaseSync(":memory:"); d.exec("CREATE TABLE boxers (id INTEGER PRIMARY KEY, slug TEXT UNIQUE, external_id TEXT, photo_url TEXT, photo_credit TEXT)"); d.prepare("INSERT INTO boxers (slug, external_id) VALUES ('ali-x','e1'),('feed-guy','e2')").run(); d.prepare("UPDATE boxers SET photo_url='https://feed.example/p.jpg' WHERE slug='feed-guy'").run(); return d; };
-const send = (u: U, m: DatabaseSync, over: Record<string, unknown> = {}, file: Uint8Array = jpeg(400, 500, Math.floor(Math.random() * 200))) =>
+// each default picture is new: the seeds count up from 100 (one byte, so at most 156 of them), above every seed this file names (1 to 77). They were
+// once random in 0-199, and a send could draw a picture already sent, or seed 77: refused as a duplicate, so CI failed now and then (round 198)
+let nextSeed = 100;
+const freshJpeg = () => { assert.ok(nextSeed <= 255, "out of fresh pictures"); return jpeg(400, 500, nextSeed++); };
+const send = (u: U, m: DatabaseSync, over: Record<string, unknown> = {}, file: Uint8Array = freshJpeg()) =>
   import("../lib/photos/submissions").then((S) => S.submitPhoto(u, { slug: "ali-x", file, relation: "self", credit: "Ali X / own photo", confirm: true, ...over }, m, undefined, dir));
 
 test("sending a picture: the sender must confirm the right, name a credit and a real fighter; the stored copy is clean; limits apply; nothing is shown yet", async () => {
