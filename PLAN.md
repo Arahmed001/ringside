@@ -2558,7 +2558,20 @@ no other, and replaces his round-200 `clear` entry (one entry, so a second run h
 record 22-11-1; a second fight-corrections run: nothing to do. Test: fighter-places (instead: the supplier's country sent again is replaced, another
 country is not; fails without the change). On Fly after the deploy: `npm run fight-corrections`.
 
-## 330. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
+## 330. Round 204: near names in the news
+A headline is credited to a fighter only by his whole stored name, held by one fighter with at least three fights. Measured on the 213 stored
+headlines, two near forms missed the right man: a nickname in quotes between the names ("Floyd “Kid Austin” Schofield vs. Lucas Bahdi") and a
+name written without the league's suffix ("De La Hoya back with Vergil Ortiz"). A looser probe (any words between first and last name) found
+two wrong men (Charles Lolo Harris Jr. as Charles Scott Jr., Hasim "The Rock" Rahman as Hasim Shariff Rahman), so it was not taken.
+- `lib/news/match.ts` now also reads the text with a quoted nickname between two words taken out (double or curly quotes; straight single quotes
+  only around capitalised words, so an apostrophe is not one); the usual rules then apply.
+- A name without its suffix (Jr, Sr, II, III, IV) is found when no other fighter has the shorter name (whole or suffixed) and the same text
+  names a man he has fought or is booked to fight. 106 fighters could be found this way, but the shorter name is often a famous father's who is
+  not in the league (Julio César Chávez) or a common one (Joe Smith), hence the opponent. The Ortiz headline names only Keith Thurman, whom he has
+  never fought, so it stays uncredited.
+On the stored news: 233 links before, 234 after (Floyd Schofield); none lost. Test: news (fails without the change).
+
+## 331. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
 An architecture review (import graph of app/, components/, lib/, scripts/ and tests/) found the layers sound (pages, then components, then lib; nothing unused) and six seams worth fixing; five are fixed here, no behaviour changes.
 - **lib/world.ts depended on what is built on it.** It lazily imported lib/warm.ts to warm a rebuilt world, and lib/warm.ts imports the Ask, AI and search modules, which import lib/world.ts: a seven-file runtime cycle. Now lib/world.ts has a hook (`setRebuildWarmUp`, kept on globalThis like the world, because Next loads separate copies of the module for the start-up hook and the pages) and lib/warm.ts registers the warm-up when it loads, which the server does at start-up (instrumentation.ts). `tests/capacity-update.test.ts` loads lib/warm.ts as the server does; it fails if the hook is not registered.
 - **lib/db.ts and lib/ingest.ts imported each other.** The data version the caches key on (`dbVersion`, `bumpDbVersion`) moved to lib/db-version.ts, which lib/ingest.ts imports; lib/db.ts re-exports it, so no caller changed. Opening an empty database still seeds it (scripts and pages rely on that).
