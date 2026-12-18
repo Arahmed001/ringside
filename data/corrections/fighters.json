@@ -298,5 +298,12 @@
     ],
     "reason": "This is the Mexican Abraham \"The Swift\" Alvarez of El Rosario (Boxing247, Butaev card: 'Mexican Abraham \"The Swift\" Alvarez (20-11-1, 11 KOs)', listed 'El Rosario, Mexico'); the supplier lists him as American. His record in the news (17-7-1 in November 2014, 20-9-1 at the Perrella fight, 20-11-1 at Butaev) is one career that reaches the supplier's 22-11-1, so the record stays.",
     "decided": "owner, 2026-12-18 (round 200)"
+  },
+  {
+    "country": "bda-f-6829a2e013cb841653b90906",
+    "to": "Mexico",
+    "source": "https://en.wikipedia.org/w/index.php?title=Jos%C3%A9_Salas_(boxer)&oldid=1391072842",
+    "reason": "Wikipedia, the opening sentence: \"José Manuel Salas Reyes (born March 31, 2002) is a Mexican professional boxer who has held the International Boxing Federation (IBF) bantamweight title since December 2025.\"",
+    "decided": "owner, 2026-12-18 (round 202)"
   }
 ]

@@ -8,6 +8,7 @@ import { missCount } from "./weights";
 import { recentTrainerChanges } from "./team";
 import { belts, reignsOf } from "./lineage";
 import { msg, tEn, type T } from "./i18n/t";
+import { COUNTRY_ALIASES } from "./nationalities";
 import { divisionLabel } from "./divisions";
 import { countryName, fmtDate, hasCountry } from "./format";
 import { DIVISIONS } from "./divisions";
@@ -100,18 +101,6 @@ export interface Filters {
   sort?: "rating" | "wins" | "kos" | "koRate" | "age" | "youngest" | "reach" | "height" | "shortest" | "bouts" | "lowRating" | "lowKoRate" | "winRate" | "losses" | "draws" | "stopped";
 }
 
-const COUNTRY_ALIASES: Record<string, string> = {
-  american: "United States", usa: "United States", us: "United States", mexican: "Mexico", british: "United Kingdom", uk: "United Kingdom",
-  english: "United Kingdom", japanese: "Japan", ukrainian: "Ukraine", filipino: "Philippines", nigerian: "Nigeria", argentine: "Argentina",
-  argentinian: "Argentina", saudi: "Saudi Arabia", german: "Germany",
-  brazilian: "Brazil", spanish: "Spain", french: "France", italian: "Italy", canadian: "Canada", australian: "Australia", cuban: "Cuba", russian: "Russia",
-  polish: "Poland", irish: "Ireland", ghanaian: "Ghana", kazakh: "Kazakhstan", thai: "Thailand", korean: "South Korea", chinese: "China",
-  "south african": "South Africa", colombian: "Colombia", venezuelan: "Venezuela", dominican: "Dominican Republic", "puerto rican": "Puerto Rico",
-  panamanian: "Panama", peruvian: "Peru", ecuadorian: "Ecuador", armenian: "Armenia", georgian: "Georgia", belarusian: "Belarus", uzbek: "Uzbekistan",
-  turkish: "Turkey", egyptian: "Egypt", moroccan: "Morocco", kenyan: "Kenya", ugandan: "Uganda", tanzanian: "Tanzania", emirati: "United Arab Emirates",
-  scottish: "United Kingdom", welsh: "United Kingdom", indian: "India", indonesian: "Indonesia", vietnamese: "Vietnam", nicaraguan: "Nicaragua", chilean: "Chile",
-  bulgarian: "Bulgaria", hungarian: "Hungary", romanian: "Romania", serbian: "Serbia", croatian: "Croatia", swedish: "Sweden", danish: "Denmark", dutch: "Netherlands",
-};
 /** Country names a question can use even when no fighter in the data is from there: "boxers from Spain" is a search that finds no one, not one that ignores Spain. */
 const WORLD_COUNTRIES = [...new Set(Object.values(COUNTRY_ALIASES))].filter((c) => c !== "United States");
 const CLASS_ALIASES: Record<string, string> = {

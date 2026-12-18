@@ -2537,7 +2537,20 @@ Seen there: José Salas, the IBF bantamweight champion, has no country (a lead f
 Test: blank-country, the embedded fighter card of a fighter with no country shows no "Unknown" and no white flag, in English and Arabic (fails
 without the change).
 
-## 328. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
+## 328. Round 202: countries from Wikipedia
+Of the 31 fighters stored as "Unknown", one has a Wikipedia article: José Salas, the IBF bantamweight champion, whose Wikidata person names no
+country (so round 197 could not place him). His article's infobox leaves nationality empty; its opening sentence says "is a Mexican professional
+boxer". `countryFromArticle` (lib/fighter-places.ts) reads the infobox's nationality, else the opening sentence's "is a(n) … boxer", and takes
+one nationality, plainly written, that the site can name; nothing when a place names two ("Mexican-American", "British / Nigerian"), a word it
+cannot place, or when the two places disagree. The birthplace is never used (birthplace and boxing nation differ, round 194).
+It is not read during a load: `npm run countries:wikipedia [-- --write]` reads the articles (cached, one at a time) and drafts entries of a new kind
+in data/corrections/fighters.json, `{ "country": id, "to": country, "source": the article at its revision }`, which the owner commits; they fill a
+fighter who has no country after every load and in `npm run fight-corrections`, and never change one who has a country. The nationality words
+moved from lib/ai.ts to lib/nationalities.ts so the loader can use them without the league model.
+On the Mac (backup real-before-r202.db): José Salas → Mexico; 30 fighters stay "Unknown" (none has an article). Tests: fighter-places (the article
+reader, the entry and its checks). On Fly after the deploy: `npm run fight-corrections`.
+
+## 329. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
 An architecture review (import graph of app/, components/, lib/, scripts/ and tests/) found the layers sound (pages, then components, then lib; nothing unused) and six seams worth fixing; five are fixed here, no behaviour changes.
 - **lib/world.ts depended on what is built on it.** It lazily imported lib/warm.ts to warm a rebuilt world, and lib/warm.ts imports the Ask, AI and search modules, which import lib/world.ts: a seven-file runtime cycle. Now lib/world.ts has a hook (`setRebuildWarmUp`, kept on globalThis like the world, because Next loads separate copies of the module for the start-up hook and the pages) and lib/warm.ts registers the warm-up when it loads, which the server does at start-up (instrumentation.ts). `tests/capacity-update.test.ts` loads lib/warm.ts as the server does; it fails if the hook is not registered.
 - **lib/db.ts and lib/ingest.ts imported each other.** The data version the caches key on (`dbVersion`, `bumpDbVersion`) moved to lib/db-version.ts, which lib/ingest.ts imports; lib/db.ts re-exports it, so no caller changed. Opening an empty database still seeds it (scripts and pages rely on that).

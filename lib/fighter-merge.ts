@@ -3,6 +3,8 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { accountsDbIfAny } from "./accounts/store";
 import { normaliseName } from "./post-load";
+import { hasCountry } from "./format";
+import { placeable } from "./fighter-places";
 import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } from "./importers/wikidata";
 
 /**
@@ -16,6 +18,8 @@ import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } fro
  *   { "unlink": "<fighter id>", "wikidata": "Q..." , ... }     a Wikidata entity that is someone else's: the link and everything it brought in are taken back
  *   { "clear": "<fighter id>", "fields": ["boxrec_id"], ... }  details that belong to someone else are emptied (again after every load, so the supplier sending
  *                                                               them does not bring them back)
+ *   { "country": "<fighter id>", "to": "Mexico", "source": "https://...", ... }  a country for a fighter who has none ("Unknown"), from the page
+ *                                                               named; a fighter with a country is never changed (`npm run countries:wikipedia` drafts these)
  *
  * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
  */
@@ -27,6 +31,9 @@ export interface FighterCorrection {
   wikidata?: string;
   clear?: string;
   fields?: string[];
+  country?: string;
+  to?: string;
+  source?: string;
   reason: string;
   decided: string;
 }
@@ -45,8 +52,10 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(ok) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
   if (c.unlink !== undefined && (!ok(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
   if (c.clear !== undefined && (!ok(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
-  const kinds = [c.merge, c.different, c.unlink, c.clear].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink or clear");
+  if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
+  if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear or country");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -69,13 +78,13 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; waiting: string[]; refused: string[] }
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
 /** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
-  const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], waiting: [], refused: [] };
+  const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], placed: [], waiting: [], refused: [] };
   const merges = list.filter((c) => c.merge && c.into);
   fixDetails(db, list, out);
   if (!merges.length) return out;
@@ -123,17 +132,21 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   return out;
 }
 
-/** The `unlink` and `clear` entries, in one transaction; each says what it changed, and nothing the second time. */
+/** The `unlink`, `clear` and `country` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
 function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
-  const todo = list.filter((c) => c.unlink || c.clear);
+  const todo = list.filter((c) => c.unlink || c.clear || c.country);
   if (!todo.length) return;
   db.exec("BEGIN IMMEDIATE");
   try {
     for (const c of todo) {
-      const ext = (c.unlink ?? c.clear)!;
-      const b = db.prepare("SELECT id, name, wikidata_id FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null } | undefined;
+      const ext = (c.unlink ?? c.clear ?? c.country)!;
+      const b = db.prepare("SELECT id, name, wikidata_id, country FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null; country: string | null } | undefined;
       if (!b) continue;
-      if (c.unlink) {
+      if (c.country) {
+        if (hasCountry(b.country)) continue; // the supplier (or an earlier entry) gave one: never overwritten from here
+        db.prepare("UPDATE boxers SET country = ? WHERE id = ?").run(c.to!, b.id);
+        out.placed.push(`${b.name} (${ext}): ${c.to}`);
+      } else if (c.unlink) {
         if (b.wikidata_id !== c.wikidata) continue; // already taken back
         const entity = tableExists(db, "wikidata_boxers") ? db.prepare(`SELECT ${WIKIDATA_LINK_COLUMNS} FROM wikidata_boxers w WHERE w.qid = ?`).get(c.wikidata) as Omit<WikidataLinkRow, "id" | "name"> | undefined : undefined;
         if (entity) takeBackWikidataLink(db, { ...entity, id: b.id, name: b.name });
