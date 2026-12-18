@@ -104,5 +104,114 @@
     ],
     "reason": "190 cm, a 193 cm reach and 'El Titan' are the cruiserweight Jose Vazquez's (bda-f-69a776e2cf518f50ea7ee433); this Jose Vazquez fought at super bantamweight.",
     "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a06",
+    "into": "bda-f-696fdff10a37337aabf577a0",
+    "reason": "Robson Conceição (Brazil, 'Nino') under two profiles: one holds 2016-2021, 2023 and 2026 (Navarrete draw, Muratalla), the other September 2021 to November 2024 (Valdez, Xavier Martinez, Stevenson, both Foster fights). The careers never overlap; birth years 1988 and 1989. Kept on the profile with the latest fights, birth date and Wikidata.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "merge": "bda-f-6829c4cfce17a90dc7331d3c",
+    "into": "bda-f-69dae196a325d8dcb6b59667",
+    "reason": "Carlos Cruzat (Chile, 'El Principe', unbeaten flyweight) under two profiles: 2-0 from September 2025 and January 2026 in Puerto Montt, then 5-0 from April and June 2026 in Puerto Montt and Santiago. One career in order; kept on the profile with the latest fights.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-68289831162efadfc8bc5db0",
+      "bda-f-69cd95a63dda0e68972f6555"
+    ],
+    "reason": "Two men named Nicholas Molina: a 7-5-1 cruiserweight (Laredo, 30 August 2026) and a 17-2 super lightweight (Billerica, 24 July 2026), 60 lb apart five weeks apart.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-682988d913cb841653b8da42",
+      "bda-f-69a776ebcf518f50ea7ee445"
+    ],
+    "reason": "Two men named Anthony Mora: 15-7 in 2011 and 7-10-1 in 2025-26 (a win count does not go down).",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-68a905767ee2ad245db5b37e",
+      "bda-f-69a7dc2928e0fadf10db3490"
+    ],
+    "reason": "Two men named Pedro Delgado: a 13-16-1 flyweight and a 17-1-1 super flyweight, both current totals in 2025-26.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-68287dda162efadfc8bc2c0b",
+      "bda-f-69a7dc2d28e0fadf10db349c"
+    ],
+    "reason": "Two men named Miguel Flores: the 29-6-1 former title challenger (fights 2015-2026) and a 3-6-2 bantamweight in October 2025.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-69a77577cf518f50ea7ee164",
+      "bda-f-6829d091ce17a90dc73334ae"
+    ],
+    "reason": "Two men named Eduardo Gonzalez: a 9-17-2 welterweight fighting through 2025-26 and a 0-2 light heavyweight in July 2025.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-689701388ce41c3006a1f545",
+      "bda-f-69a7dc1728e0fadf10db3459"
+    ],
+    "reason": "Two men named Fernando Flores: a 14-1-1 lightweight (10 August 2025) and a 0-0-1 bantamweight (17 August 2025), a week apart.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "different": [
+      "bda-f-696fad40112ecc42c354b5ed",
+      "bda-f-69a776eacf518f50ea7ee442"
+    ],
+    "reason": "Two men named Jose Luis Cruz: the 41-9-2 welterweight who fought Shane Mosley in 2005 and a 12-18-3 super middleweight stopped by Daniel Jacobs in 2009, both current totals.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "clear": "bda-f-69fe093ad8e823ee35c116fc",
+    "fields": [
+      "height_cm"
+    ],
+    "reason": "165 cm is the bantamweight Jose Hernandez's (bda-f-6828bae6162efadfc8bc9f35); this one fights at cruiserweight (168-198 cm in the database).",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "clear": "bda-f-6829b59913cb841653b92c22",
+    "fields": [
+      "height_cm",
+      "reach_cm"
+    ],
+    "reason": "152 cm and a 165 cm reach are the super lightweight Ricardo Rodriguez's (bda-f-69a77727cf518f50ea7ee4c3); this one fought at light heavyweight.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "clear": "bda-f-68297a5013cb841653b8c1fe",
+    "fields": [
+      "height_cm"
+    ],
+    "reason": "165 cm is the flyweight Muhammad Qasim's (bda-f-6a01fd973bf1a1833b92acc8); this one fights at cruiserweight.",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "clear": "bda-f-6829b7a013cb841653b9302e",
+    "fields": [
+      "height_cm"
+    ],
+    "reason": "188 cm is the super middleweight Anthony Woods's (bda-f-69af22576196f82a98d088b8); this one fought at super lightweight (152-185 cm in the database).",
+    "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "clear": "bda-f-68e852b6cf9be8505080c879",
+    "fields": [
+      "height_cm"
+    ],
+    "reason": "188 cm is the cruiserweight Eduardo Martinez's (bda-f-69a77630cf518f50ea7ee2a8); this one fights at lightweight and super lightweight (154-185 cm).",
+    "decided": "owner, 2026-12-18 (round 191)"
   }
 ]

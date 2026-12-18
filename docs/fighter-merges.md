@@ -12,14 +12,21 @@ the same career record; profiles that differ on any of those stay apart until a 
 2. **Same year, country and height**: the same name, birth year, country and height, and no full birth dates that disagree. Weaker: common names
    share all four by chance.
 
-3. **An outside identifier on two profiles**: a Wikidata, BoxRec, Hall of Fame or Olympedia number that two profiles carry. Twins have their own
+3. **Same country and nickname**: the same name, country and nickname, birth years at most one apart, both with fights here, never on one night
+   and never opponents. The weakest: the supplier copies nicknames between namesakes, so most are two people (records that cannot be one career).
+   It found Robson Conceição (1988 and 1989) and Carlos Cruzat, whom the first two tiers missed.
+4. **An outside identifier on two profiles**: a Wikidata, BoxRec, Hall of Fame or Olympedia number that two profiles carry. Twins have their own
    numbers, so one of the two carries someone else's (or they are one person).
 
-4. **A Wikidata link made on a name alone that Wikidata's own facts argue against**: linked by name and country (or name, year and country, or the
+5. **A Wikidata link made on a name alone that Wikidata's own facts argue against**: linked by name and country (or name, year and country, or the
    curated list), the entity has no BoxRec number, and the heights are 10 cm or more apart. Links made by BoxRec number or by a name and year unique
    on both sides are not listed (heights on Wikidata are often typed wrong: Jon Fernández at 143 cm).
 
-Each group of the first two shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
+6. **A namesake's height that fits no division this fighter fought at**: the same height as a namesake, inside the namesake's division and outside
+   (1st to 99th percentile of fighters with no namesake) every division this one fought at: a 152 cm light heavyweight, a 188 cm lightweight.
+   Clear it with `{ clear, fields: ["height_cm"] }` (and reach when that is the namesake's too).
+
+Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.
 
 ## Deciding

@@ -188,7 +188,7 @@ export function moveAccounts(acc: DatabaseSync, from: { external_id: string; slu
 // the report: profiles that may be one person, strongest evidence first
 
 export interface FighterCandidate {
-  level: "same birth date" | "same year, country and height";
+  level: "same birth date" | "same year, country and height" | "same country and nickname";
   name: string;
   profiles: { ext: string; slug: string; name: string; country: string | null; birthDate: string | null; birthPlace: string | null; heightCm: number | null; record: string; fights: number; first: string | null; last: string | null; weightClass: string | null }[];
   /** what speaks against: they met, their careers overlap on the same night, records far apart */
@@ -196,10 +196,12 @@ export interface FighterCandidate {
   decided?: "different";
 }
 
-/** Read-only. Pairs that share a name and a full birth date, then pairs that share a name, birth year, country and height (no full date on one side, or the same one). */
+/** Read-only. Pairs that share a name and a full birth date; then a name, birth year, country and height (no full date on one side, or the same one); then a name,
+ * country and nickname with birth years at most one apart, both with fights here, never on one night (Robson Conceição's two profiles, 1988 and 1989). */
 export function findDuplicateFighters(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections()): FighterCandidate[] {
-  type R = { id: number; ext: string; slug: string; name: string; country: string | null; bd: string | null; by: number | null; bp: string | null; h: number | null; wc: string | null; w: number | null; l: number | null; d: number | null };
-  const rows = db.prepare(`SELECT id, external_id ext, slug, name, country, birth_date bd, birth_year "by", birth_place bp, height_cm h, weight_class wc, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers`).all() as R[];
+  type R = { id: number; ext: string; slug: string; name: string; country: string | null; bd: string | null; by: number | null; bp: string | null; h: number | null; wc: string | null; w: number | null; l: number | null; d: number | null; nick: string | null };
+  const rows = db.prepare(`SELECT id, external_id ext, slug, name, country, birth_date bd, birth_year "by", birth_place bp, height_cm h, weight_class wc, vendor_wins w, vendor_losses l, vendor_draws d, nickname nick FROM boxers`).all() as R[];
+  const realNick = (n: string | null) => !!n && !/^(n\/?a|none|-|\?|'.*')$/i.test(n.trim());
   const different = new Set(list.filter((c) => c.different).map((c) => [...c.different!].sort().join("|")));
   const groups = new Map<string, { level: FighterCandidate["level"]; rows: R[] }>();
   const add = (k: string, level: FighterCandidate["level"], r: R) => { const g = groups.get(k) ?? { level, rows: [] }; g.rows.push(r); groups.set(k, g); };
@@ -208,13 +210,21 @@ export function findDuplicateFighters(db: DatabaseSync, list: FighterCorrection[
     if (!nm) continue;
     if (r.bd) add(`d|${nm}|${r.bd}`, "same birth date", r);
     if (r.by && r.country && r.h) add(`y|${nm}|${r.by}|${r.country}|${r.h}`, "same year, country and height", r);
+    // the supplier copies nicknames between namesakes, so this is the weakest: birth years at most one apart, never on one night, never opponents
+    if (r.country && realNick(r.nick)) add(`n|${nm}|${r.country}|${r.nick!.trim().toLowerCase()}`, "same country and nickname", r);
   }
   const fightsOf = db.prepare(`SELECT count(*) n, min(e.date) f, max(e.date) t FROM bouts b JOIN events e ON e.id = b.event_id WHERE ? IN (b.red_id, b.blue_id) AND COALESCE(b.status, '') <> 'cancelled'`);
   const nights = db.prepare(`SELECT e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE ? IN (b.red_id, b.blue_id) AND COALESCE(b.status, '') <> 'cancelled'`);
   const met = db.prepare("SELECT count(*) n FROM bouts WHERE (red_id = ? AND blue_id = ?) OR (red_id = ? AND blue_id = ?)");
   const seen = new Set<string>(), out: FighterCandidate[] = [];
-  for (const g of [...groups.values()].sort((a, b) => (a.level === b.level ? 0 : a.level === "same birth date" ? -1 : 1))) {
+  const LEVELS: FighterCandidate["level"][] = ["same birth date", "same year, country and height", "same country and nickname"];
+  for (const g of [...groups.values()].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level))) {
     if (g.rows.length < 2) continue;
+    if (g.level === "same country and nickname") {
+      const ys = g.rows.map((r) => r.by).filter((y): y is number => y !== null);
+      if (ys.length > 1 && Math.max(...ys) - Math.min(...ys) > 1) continue;
+      if (g.rows.some((r) => !(fightsOf.get(r.id) as { n: number }).n)) continue; // a profile with no fights here has nothing to compare
+    }
     // a pair whose full birth dates differ is not one person by the weaker test
     const rs = g.level === "same birth date" ? g.rows : g.rows.filter((r, _, all) => !r.bd || all.every((o) => !o.bd || o.bd === r.bd));
     if (rs.length < 2) continue;
@@ -232,6 +242,7 @@ export function findDuplicateFighters(db: DatabaseSync, list: FighterCorrection[
       const f = fightsOf.get(r.id) as { n: number; f: string | null; t: string | null };
       return { ext: r.ext, slug: r.slug, name: r.name, country: r.country, birthDate: r.bd, birthPlace: r.bp, heightCm: r.h, record: r.w === null ? "no record" : `${r.w}-${r.l}-${r.d}`, fights: f.n, first: f.f, last: f.t, weightClass: r.wc };
     });
+    if (g.level === "same country and nickname" && against.length) continue; // one night, or opponents: two people, and the weakest test says no more
     const pk = rs.length === 2 ? [rs[0].ext, rs[1].ext].sort().join("|") : "";
     const done = new Set(list.filter((c) => c.merge).map((c) => c.merge));
     if (rs.some((r) => done.has(r.ext))) continue; // already decided: merged on the next apply
@@ -272,6 +283,39 @@ export function doubtfulWikidataLinks(db: DatabaseSync): DoubtfulLink[] {
     if (!why.length) continue;
     if (r.y && r.wy && r.y !== r.wy) why.push(`born ${r.y} by the supplier, ${r.wy} on Wikidata`);
     out.push({ qid: r.qid, method: r.m, name: r.name, ext: r.ext, why });
+  }
+  return out;
+}
+
+export interface CopiedHeight { name: string; ext: string; heightCm: number; fought: string[]; range: string; from: { ext: string; weightClass: string } }
+/**
+ * Read-only. The supplier copies height (and often reach and nickname) between fighters who share a name. A height is listed when it is the same as a
+ * namesake's, fits the namesake's division, and is outside the range (1st to 99th percentile of fighters with no namesake) of every division this
+ * fighter fought at: a 152 cm light heavyweight, a 188 cm lightweight.
+ */
+export function copiedHeights(db: DatabaseSync, minPerDivision = 50): CopiedHeight[] {
+  type R = { id: number; ext: string; name: string; wc: string | null; h: number | null; fought: string | null };
+  const rows = db.prepare(`SELECT id, external_id ext, name, weight_class wc, height_cm h,
+    (SELECT group_concat(DISTINCT b.weight_class) FROM bouts b WHERE x.id IN (b.red_id, b.blue_id) AND b.weight_class IS NOT NULL) fought FROM boxers x`).all() as R[];
+  const byName = new Map<string, R[]>();
+  for (const r of rows) { const k = normaliseName(r.name); if (k) byName.set(k, [...(byName.get(k) ?? []), r]); }
+  const hs = new Map<string, number[]>();
+  for (const g of byName.values()) if (g.length === 1 && g[0].h && g[0].wc) hs.set(g[0].wc, [...(hs.get(g[0].wc) ?? []), g[0].h]);
+  const range = new Map<string, [number, number]>();
+  for (const [wc, v] of hs) { if (v.length < minPerDivision) continue; v.sort((a, b) => a - b); range.set(wc, [v[Math.floor(0.01 * (v.length - 1))], v[Math.floor(0.99 * (v.length - 1))]]); }
+  const fits = (h: number, wc: string) => { const r = range.get(wc); return !r || (h >= r[0] && h <= r[1]); };
+  const out: CopiedHeight[] = [];
+  for (const g of byName.values()) {
+    if (g.length < 2) continue;
+    for (const a of g) {
+      if (!a.h) continue;
+      const fought = a.fought ? a.fought.split(",") : a.wc ? [a.wc] : [];
+      if (!fought.length || fought.some((wc) => fits(a.h!, wc) || !range.has(wc))) continue;
+      const src = g.find((b) => b !== a && b.h === a.h && b.wc && range.has(b.wc) && fits(b.h!, b.wc));
+      if (!src) continue;
+      const r = range.get(fought[0])!;
+      out.push({ name: a.name, ext: a.ext, heightCm: a.h, fought, range: `${fought[0]} ${r[0]}-${r[1]} cm`, from: { ext: src.ext, weightClass: src.wc! } });
+    }
   }
   return out;
 }

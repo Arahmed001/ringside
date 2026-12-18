@@ -2417,3 +2417,20 @@ side; seven are two people and are marked `different` in data/corrections/fighte
   they are one man or two.
 The report now lists that one pair, no shared identifier and no doubtful Wikidata link. Backup before: ~/ringside-real/backups/real-before-r190.db.
 On Fly after the deploy: `npm run fight-corrections`.
+
+## 317. Round 191: details copied between namesakes, and two more people under two profiles
+
+The supplier copies height, reach and nickname between fighters who share a name (round 190). Looking for them found two kinds of thing:
+- Copied heights: `copiedHeights` (lib/fighter-merge.ts) lists a height equal to a namesake's, inside the namesake's division and outside every
+  division this fighter fought at (1st-99th percentile of fighters with no namesake). Five, cleared in data/corrections/fighters.json: Jose
+  Hernandez (165 cm cruiserweight), Ricardo Rodriguez (152 cm light heavyweight, and the reach), Muhammad Qasim (165 cm cruiserweight), Anthony
+  Woods (188 cm super lightweight), Eduardo Martinez (188 cm lightweight).
+- Same person, missed: a nickname tier in `findDuplicateFighters` (same name, country and nickname; birth years at most one apart; both with fights;
+  never one night, never opponents). Robson Conceição (two profiles, 2016-2026 and 2021-2024 with Valdez, Stevenson and both Foster fights; born
+  1988 / 1989) and Carlos Cruzat (2-0 then 5-0, Puerto Montt) merged. Seven more are two people (records that cannot be one career): Nicholas
+  Molina, Anthony Mora, Pedro Delgado, Miguel Flores, Eduardo Gonzalez, Fernando Flores, Jose Luis Cruz, marked different.
+- Open in the report: Eric Hernandez (round 190) and Leonardo Baez (5-16 in the United States to October 2025, 5-18 in France and England after:
+  one journeyman's record, or two).
+On the Mac (backups ~/ringside-real/backups/real-before-r191.db, accounts-before-r191.db): 33,608 fighters; /boxers/robson-conceicao-2 and
+/boxers/carlos-cruzat-2 redirect. Tests: fighter-merge (nickname tier, copied heights); full suite 1,621 passed. On Fly after the deploy:
+`npm run fight-corrections`.

@@ -137,3 +137,27 @@ test("unlink takes a wrong Wikidata link back (what it brought in goes, the enti
   const shared = fm.sharedIdentifiers(db).filter((g) => g.value === "8789");
   assert.equal(shared.length, 0, "after the unlink only the champion holds the BoxRec number");
 });
+
+test("the nickname tier finds one person whose birth years differ by one; a copied height that fits no division fought at is listed", () => {
+  const ev = (d: string) => { db.prepare("INSERT INTO events (external_id, name, date, city, country) VALUES (?, ?, ?, 'X', 'X')").run(`nk-${d}`, `Card ${d}`, d); return (db.prepare("SELECT id FROM events WHERE external_id = ?").get(`nk-${d}`) as { id: number }).id; };
+  const bx = (ext: string, name: string, extra: Record<string, unknown>) => {
+    const cols = ["external_id", "slug", "name", ...Object.keys(extra)];
+    db.prepare(`INSERT INTO boxers (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).run(ext, ext, name, ...(Object.values(extra) as (string | number)[]));
+    return row(ext)!.id;
+  };
+  const opp = bx("NK-OPP", "Nick Opponent", {});
+  let n = 0;
+  const fight = (id: number, date: string, wc: string) => db.prepare("INSERT INTO bouts (external_id, event_id, red_id, blue_id, weight_class, method, winner_id) VALUES (?, ?, ?, ?, ?, 'UD', ?)").run(`nk-b${n++}`, ev(date), id, opp, wc, id);
+  const a = bx("NK-A", "Nino Test", { country: "Brazil", nickname: "Nino", birth_year: 1988 }), b = bx("NK-B", "Nino Test", { country: "Brazil", nickname: "Nino", birth_year: 1989 });
+  fight(a, "2018-01-01", "Lightweight"); fight(b, "2022-01-01", "Super Featherweight");
+  const c = bx("NK-C", "Far Apart Test", { country: "Brazil", nickname: "Far", birth_year: 1980 }), d = bx("NK-D", "Far Apart Test", { country: "Brazil", nickname: "Far", birth_year: 1990 });
+  fight(c, "2018-02-01", "Lightweight"); fight(d, "2022-02-01", "Lightweight");
+  const nick = fm.findDuplicateFighters(db, []).filter((x) => x.level === "same country and nickname");
+  assert.deepEqual(nick.map((x) => x.profiles.map((p) => p.ext).sort().join("|")), ["NK-A|NK-B"], "birth years ten apart are not listed");
+  // heights: a division's range comes from fighters with no namesake
+  for (let i = 0; i < 5; i++) { fight(bx(`HL-${i}`, `Light Height ${i}`, { height_cm: 170 + i, weight_class: "Lightweight" }), `2019-0${i + 1}-01`, "Lightweight"); fight(bx(`HC-${i}`, `Cruiser Height ${i}`, { height_cm: 186 + i, weight_class: "Cruiserweight" }), `2019-0${i + 1}-02`, "Cruiserweight"); }
+  const lw = bx("HT-LW", "Tall Copy Test", { height_cm: 188, weight_class: "Lightweight" }), cw = bx("HT-CW", "Tall Copy Test", { height_cm: 188, weight_class: "Cruiserweight" });
+  fight(lw, "2020-01-01", "Lightweight"); fight(cw, "2020-01-02", "Cruiserweight");
+  const h = fm.copiedHeights(db, 3).filter((x) => x.name === "Tall Copy Test");
+  assert.deepEqual(h.map((x) => [x.ext, x.heightCm, x.from.ext]), [["HT-LW", 188, "HT-CW"]]);
+});

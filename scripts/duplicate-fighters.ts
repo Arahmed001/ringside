@@ -8,7 +8,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sharedIdentifiers } from "../lib/fighter-merge";
+import { copiedHeights, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sharedIdentifiers } from "../lib/fighter-merge";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -16,11 +16,11 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
 
 try {
   const db = new DatabaseSync(dbPath, { readOnly: true });
-  const found = findDuplicateFighters(db, loadFighterCorrections()), shared = sharedIdentifiers(db), doubtful = doubtfulWikidataLinks(db);
-  if (argv.includes("--json")) { console.log(JSON.stringify({ candidates: found, sharedIdentifiers: shared, doubtfulWikidataLinks: doubtful }, null, 1)); process.exit(0); }
+  const found = findDuplicateFighters(db, loadFighterCorrections()), shared = sharedIdentifiers(db), doubtful = doubtfulWikidataLinks(db), heights = copiedHeights(db);
+  if (argv.includes("--json")) { console.log(JSON.stringify({ candidates: found, sharedIdentifiers: shared, doubtfulWikidataLinks: doubtful, copiedHeights: heights }, null, 1)); process.exit(0); }
   const open = found.filter((c) => !c.decided);
   console.log(`${open.length} group(s) of profiles that may be one person (${dbPath}); ${found.length - open.length} already marked different.`);
-  for (const level of ["same birth date", "same year, country and height"] as const) {
+  for (const level of ["same birth date", "same year, country and height", "same country and nickname"] as const) {
     const g = open.filter((c) => c.level === level);
     if (!g.length) continue;
     console.log(`\n== ${level} (${g.length})`);
@@ -36,5 +36,7 @@ try {
   }
   console.log(`\n== Wikidata links made on a name alone that Wikidata's own facts argue against (${doubtful.length})`);
   for (const d of doubtful) console.log(`  ${d.name} (${d.ext}) -> ${d.qid} [${d.method}]: ${d.why.join("; ")}`);
-  if (shared.length || doubtful.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
+  console.log(`\n== a namesake's height that fits no division this fighter fought at (${heights.length})`);
+  for (const h of heights) console.log(`  ${h.name} (${h.ext}): ${h.heightCm} cm, fought at ${h.fought.join(", ")} (${h.range}); the same as ${h.from.ext} (${h.from.weightClass})`);
+  if (shared.length || doubtful.length || heights.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }
