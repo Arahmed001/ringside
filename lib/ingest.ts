@@ -1,6 +1,7 @@
 import { applyCorrections } from "./accounts/corrections";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
 import { placeStoredCards } from "./card-places";
+import { countriesFromWikidata } from "./fighter-places";
 import { applyFighterCorrections } from "./fighter-merge";
 import type { DatabaseSync } from "node:sqlite";
 import { demoProvider } from "./providers/demo";
@@ -210,6 +211,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }
   // cards the supplier placed in one piece ("Mexico", "Las Vegas"): a country from their own text, or from their city
   try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
+  // fighters the supplier gave no country, whose Wikidata person names one
+  try { for (const f of countriesFromWikidata(db)) console.log(`[fighter-places] ${f.name}: ${f.country} (Wikidata ${f.qid})`); } catch (e) { console.error("fighter countries not filled:", (e as Error).message); }
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----

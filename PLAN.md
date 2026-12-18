@@ -2494,3 +2494,12 @@ site's own Arabic-leak check: 32 of 71 pages had the English word before, 0 afte
   from their city when at least 5 other cards there have a country and 95% agree (Las Vegas: 306 United States, one Argentina slip).
 On the Mac (backup real-before-r196.db): all 39 placed, 0 left: 38 from their own text, Mayweather vs. Mosley from Las Vegas. Tests: card-places.
 On Fly after the deploy: `npm run fight-corrections` places them (the nightly load would too).
+
+## 323. Round 197: a fighter's country from Wikidata
+31 fighters stand with the country "Unknown" (the supplier gave none). Two are linked to Wikidata; the link step filled their birth date and place but
+never the country. `countriesFromWikidata` (lib/fighter-places.ts) gives a fighter stored as "Unknown" (or blank) his linked person's country of
+citizenship, in the site's spelling, when it is a country the site can name (an ISO country or a home nation); a fighter with a country is never
+touched. It runs after every load and in `npm run fight-corrections`, so a supplier update writing "Unknown" again is filled again.
+On the Mac (backup real-before-r197.db): one fighter, Armando Torres (Q4792839, born 1981 in Mexico City, linked on name and birth year; the news
+pages show him as a Mexico City flyweight journeyman, 21-13 to 21-16): Mexico. José Salas's person has no country. The other 29 have no link.
+Tests: fighter-places.
