@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 
 interface Summary { teamEdits: number; reports: number; forum: number; updates: number; posts: number; pictures: number }
 

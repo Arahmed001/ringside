@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "@/components/L";
 import { useLocale, useT } from "@/components/i18n";
-import { api, refreshAccount, setSignedIn, useAccount, type Me } from "@/lib/useAccount";
+import { api, refreshAccount, setSignedIn, useAccount, type Me } from "@/components/hooks/useAccount";
 import type { SessionInfo } from "@/lib/accounts/users";
-import { PICKS_KEY } from "@/lib/usePicks";
+import { PICKS_KEY } from "@/components/hooks/usePicks";
 import { explain } from "@/lib/account-text";
 
 const input = "w-full rounded-xl border border-line bg-panel2 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-gold/60";

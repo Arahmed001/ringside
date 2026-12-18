@@ -7,7 +7,7 @@ import { sizedCommons } from "@/lib/commons-thumb";
 
 type P = Pick<Boxer, "id" | "slug" | "weightClass" | "stance">;
 
-/** A licensed photo when we have one, otherwise the generated portrait (drawn by PortraitArt, served from /api/art/portrait). */
+/** A licensed photo when we have one, otherwise the generated portrait (drawn by lib/portrait-art.tsx, served from /api/art/portrait). */
 export async function Headshot({ boxer, size = 64, className = "", rounded = true, priority = false }: { boxer: P & { name: string; photoUrl?: string | null }; size?: number; className?: string; rounded?: boolean; /** the picture the page is waiting to paint (the fighter page's portrait): fetched at once and first, not lazily */ priority?: boolean }) {
   const load = priority ? ({ loading: "eager", fetchPriority: "high" } as const) : ({ loading: "lazy" } as const);
   const t = await getT();

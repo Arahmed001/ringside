@@ -39,7 +39,6 @@ test("no Tailwind default-palette colour (text-gray-500, bg-zinc-900 ...) and no
 const OFF_TOKEN_ALLOWED: Record<string, number> = {
   "app/global-error.tsx": 4,
   "components/EmbedFrame.tsx": 9,
-  "components/PortraitArt.tsx": 999, // generated illustration: skin, hair and background palettes
   "components/Poster.tsx": 999, // generated poster art
 };
 test("a hex colour in a component is a design token, or the file is on the reviewed list", () => {

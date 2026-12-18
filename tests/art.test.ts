@@ -16,12 +16,12 @@ type World = Awaited<ReturnType<typeof import("../lib/world").getWorld>>;
 let w: World;
 let art: typeof import("../lib/art");
 let route: typeof import("../app/api/art/portrait/[slug]/route");
-let PortraitArt: typeof import("../components/PortraitArt").Portrait;
+let PortraitArt: typeof import("../lib/portrait-art").Portrait;
 before(async () => {
   w = await (await import("../lib/world")).getWorld();
   art = await import("../lib/art");
   route = await import("../app/api/art/portrait/[slug]/route");
-  PortraitArt = (await import("../components/PortraitArt")).Portrait;
+  PortraitArt = (await import("../lib/portrait-art")).Portrait;
 });
 
 const get = (slug: string, headers: Record<string, string> = {}) =>

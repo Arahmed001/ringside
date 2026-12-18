@@ -2,7 +2,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { useAccount } from "@/lib/useAccount";
+import { useAccount } from "@/components/hooks/useAccount";
 
 const input = "w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-gold/60";
 const label = "mb-1 block text-xs uppercase tracking-widest text-muted";

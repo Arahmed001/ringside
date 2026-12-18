@@ -1,5 +1,5 @@
 import { currentYear, nowMs } from "./clock";
-import { getWorld, whenRebuilt } from "./world";
+import { getWorld, setRebuildWarmUp, whenRebuilt } from "./world";
 import { collectGarbage } from "./gc";
 import type { World } from "./world";
 import { signalLift, upsetRecord } from "./upsets";
@@ -93,6 +93,9 @@ export async function warmAggregates(w: World, opts: { gentle?: boolean } = {}):
   }
   return out;
 }
+
+// A background rebuild (a new day, new data) warms the new world before showing it; lib/world.ts asks for this through its hook instead of importing this file.
+setRebuildWarmUp(async (w) => { await warmAggregates(w, { gentle: true }); });
 
 /**
  * Builds the in-memory world (and seeds an empty database) so the first visitor doesn't pay for it: about 0.1 s at the

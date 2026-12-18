@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 
 interface Row { id: number; provider: string; url: string; subjectKind: string; subjectExt: string | null; account: string | null; note: string | null; addedAt: string }
 

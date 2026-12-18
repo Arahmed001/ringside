@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 
 interface Row { id: number; slug: string; imageUrl: string; licence: string; credit: string; sourceUrl: string; evidence: string | null; addedAt: string }
 const LICENCES = ["CC0", "Public domain", "CC BY", "CC BY-SA", "By permission"];

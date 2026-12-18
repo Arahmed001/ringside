@@ -178,16 +178,8 @@ function addMissingColumns(db: DatabaseSync) {
   }
 }
 
-/**
- * Changes whenever the data does. `PRAGMA data_version` moves when ANOTHER connection commits (a CLI importer, the
- * headshot resolver); this connection's own writes don't move it, so the latest ingest run id covers a re-ingest here.
- * Two one-row lookups: cheap enough to call on every request, and what the world and coverage caches key on.
- */
-export function dbVersion(db: DatabaseSync): string {
-  const dv = (db.prepare("PRAGMA data_version").get() as { data_version: number }).data_version;
-  const run = (db.prepare("SELECT COALESCE(MAX(id), 0) AS m FROM ingest_runs").get() as { m: number }).m;
-  return `${dv}.${run}.${g.__ringsideBump ?? 0}`;
-}
+// The data version the caches key on lives in its own module, so code that writes (the importer) need not import this one.
+export { dbVersion, bumpDbVersion } from "./db-version";
 
 /** A second, read-only connection with a transaction open (its snapshot starts at its first read), for a long read that must see one consistent state. The caller rolls back and closes it. */
 export function openSnapshot(): DatabaseSync {
@@ -196,10 +188,7 @@ export function openSnapshot(): DatabaseSync {
   return db;
 }
 
-const g = globalThis as unknown as { __ringsideDb?: DatabaseSync; __ringsideReady?: Promise<void>; __ringsideBump?: number };
-
-/** Our own writes do not move PRAGMA data_version, so code that changes the data on this connection (approving a community edit) calls this to make the cached world rebuild. */
-export const bumpDbVersion = () => { g.__ringsideBump = (g.__ringsideBump ?? 0) + 1; };
+const g = globalThis as unknown as { __ringsideDb?: DatabaseSync; __ringsideReady?: Promise<void> };
 
 /** Replays approved community edits (accounts database) into this database. Never lets a problem with the accounts file stop the site opening. */
 function syncCommunity(db: DatabaseSync) {

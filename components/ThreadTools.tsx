@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 import { forumExplain } from "@/lib/forum/text";
 
 /** Lock, unlock or hide a thread: shown to editors and admins only, on the thread's page (round 127). The page reloads after, so the thread shows what it now is. */

@@ -83,7 +83,14 @@ interface Refresh {
   /** the version a rebuild failed on (logged once), and when to try again */
   failedKey?: string; retryAt: number;
 }
-const g = globalThis as unknown as { __world?: World; __worldKey?: string; __worldBuild?: Promise<World>; __worldGen?: number; __worldRefresh?: Refresh };
+const g = globalThis as unknown as { __world?: World; __worldKey?: string; __worldBuild?: Promise<World>; __worldGen?: number; __worldRefresh?: Refresh; __worldWarmUp?: (w: World) => Promise<void> };
+
+/**
+ * What a background rebuild runs on the new world before it is shown: the warm-up of the aggregates the pages share (lib/warm.ts registers it when it loads,
+ * which the server does at start-up). A hook rather than an import, so this module, which nearly every page imports, does not depend on what is built on top
+ * of it. Kept on globalThis, like the world itself, because Next loads separate copies of this module for the start-up hook and for the pages.
+ */
+export function setRebuildWarmUp(fn: ((w: World) => Promise<void>) | undefined): void { g.__worldWarmUp = fn; }
 
 /**
  * A world stays valid until something it was built from changes: the calendar day (upcoming vs past, ages and
@@ -223,7 +230,7 @@ async function rebuildInBackground(db: DatabaseSync, key: string, r: Refresh) {
     try {
       // the aggregates the pages share are computed on the NEW world before it is shown, so the first visitors after the swap do not pay for them
       gentle++;
-      await buildAndPublish(db, key, gen, async (w) => { const { warmAggregates } = await import("./warm"); await warmAggregates(w, { gentle: true }); });
+      await buildAndPublish(db, key, gen, g.__worldWarmUp);
       r.failedKey = undefined;
     } catch (e) {
       // keep serving the old world; say so once per version of the data, and try again later

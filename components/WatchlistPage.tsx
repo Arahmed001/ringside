@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { readSeen, useWatchlist, writeSeen } from "@/lib/useWatchlist";
+import { readSeen, useWatchlist, writeSeen } from "@/components/hooks/useWatchlist";
 import type { WatchEntry } from "@/lib/watch";
 import { flag, fmtDate } from "@/lib/format";
 import { useLocale, useT } from "@/components/i18n";

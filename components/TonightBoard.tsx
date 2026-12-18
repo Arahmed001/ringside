@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { TonightBout } from "@/lib/tonight";
-import { usePicks } from "@/lib/usePicks";
+import { usePicks } from "@/components/hooks/usePicks";
 import { useT } from "@/components/i18n";
 import Link from "@/components/L";
 

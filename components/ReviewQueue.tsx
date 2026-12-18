@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
 import type { ContributionView } from "@/lib/accounts/contributions";
 
