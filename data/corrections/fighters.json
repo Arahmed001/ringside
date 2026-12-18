@@ -272,14 +272,21 @@
   {
     "clear": "bda-f-68297d4413cb841653b8c672",
     "fields": [
-      "country",
       "vendor_wins",
       "vendor_losses",
       "vendor_draws",
       "vendor_ko_wins"
     ],
-    "reason": "This is the Mexican Leonardo Baez ('Mexico's Baez (21-5, 12 KOs)', Ring Magazine, Plant City weigh-in; Moloney, Albert Gonzalez); Argentina and 5-16 are the Chubut journeyman's (bda-f-69a7757ccf518f50ea7ee172, '5-16, Chubut, Argentina' at the Liverpool weigh-in, February 2026).",
+    "reason": "This is the Mexican Leonardo Baez ('Mexico's Baez (21-5, 12 KOs)', Ring Magazine, Plant City weigh-in; Moloney, Albert Gonzalez); Argentina and 5-16 are the Chubut journeyman's (bda-f-69a7757ccf518f50ea7ee172, '5-16, Chubut, Argentina' at the Liverpool weigh-in, February 2026). Round 205: the country is set by the entry below, not cleared.",
     "decided": "owner, 2026-12-18 (round 193)"
+  },
+  {
+    "country": "bda-f-68297d4413cb841653b8c672",
+    "to": "Mexico",
+    "instead": "Argentina",
+    "source": "https://www.ringmagazine.com/news/jonhatan-cardoso-eduardo-ramirez-set-for-pro-box-main-event-three-fighters-miss-weight-Of737m0khyamySQe7OLcv",
+    "reason": "Two reports: Ring Magazine, Plant City weigh-in: 'Mexico's Baez (21-5, 12KOs)'; Boxing247, Joseph Diaz vs. Jesus Cuadro card: 'Leonardo \"Leon\" Baez (16-2, 9 KOs) of Mexicali, Mexico' (https://www.boxing247.com/boxing-news/results-joseph-diaz-decisions-jesus-cuadro/127917). Argentina is the Chubut journeyman's (round 193).",
+    "decided": "owner, 2026-12-18 (round 205)"
   },
   {
     "clear": "bda-f-6828821b162efadfc8bc353a",

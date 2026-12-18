@@ -2580,3 +2580,11 @@ An architecture review (import graph of app/, components/, lib/, scripts/ and te
 - **lib/ imported a component**: the demo portrait drawing (only ever turned into an SVG string by lib/art.ts) moved from components/PortraitArt.tsx to lib/portrait-art.tsx; its design-token allowance (999, generated art) went with it, as that check covers app/ and components/ only.
 - Not done, on purpose: the scripts that read question sets and fixtures from tests/ (moving them means the CI shard list and 159 test imports, for no gain); and grouping lib/'s 172 top-level files into folders (vendor/, ops/, model/, search/), which is worth doing one folder per change, with `git mv`, at a time no other session is editing those files.
 - Checks: typecheck, lint (the one warning is an `<img>` that was there before), the full suite (1,635), and a production build; an import-graph scan finds no runtime cycle in lib/ and no import from lib/ into components/ or app/.
+
+## 332. Round 205: Leonardo Baez is Mexican
+Round 193 cleared Leonardo Baez's country and record: the supplier had given him the Chubut journeyman's Argentina and 5-16. Two reports place him:
+Ring Magazine at the Plant City weigh-in ("Mexico's Baez (21-5, 12KOs)") and Boxing247 on the Joseph Diaz vs. Jesus Cuadro card ("Leonardo 'Leon'
+Baez (16-2, 9 KOs) of Mexicali, Mexico", the same career earlier). As for Abraham Alvarez (round 203), his entry in data/corrections/fighters.json
+is now a `country` entry, Mexico `instead` of Argentina; the round-193 `clear` keeps emptying the record only. Of the 29 fighters still without a
+country, he is the only one the cached reports place. On the Mac (backup real-before-r205.db): Mexico, no record; a second fight-corrections run:
+nothing to do. On Fly after the deploy: `npm run fight-corrections`.
