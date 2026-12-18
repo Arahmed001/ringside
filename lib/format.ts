@@ -21,7 +21,7 @@ export const COUNTRY_CODE: Record<string, string> = {
   "United Arab Emirates": "AE", Venezuela: "VE", Panama: "PA", "Dominican Republic": "DO", Nicaragua: "NI", Armenia: "AM", Belarus: "BY", Georgia: "GE", Kenya: "KE", Uganda: "UG", Tanzania: "TZ", Indonesia: "ID", "South Korea": "KR", China: "CN", India: "IN", Turkey: "TR",
 };
 /** "Türkiye", "Côte d’Ivoire", "St. Lucia & the Grenadines" and "turkey" all normalise alike: lower case, no accents or punctuation, "&" as "and". */
-const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/[’'.]/g, "").replace(/\bthe\b/g, "").replace(/\s+/g, " ").trim();
+const norm = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/[’'.]/g, "").replace(/\bthe\b/g, "").replace(/\s+/g, " ").trim();
 
 /** Names the data and the press use that the platform's own region names do not (checked by the round-trip test in tests/countries.test.ts). */
 const ALIASES: Record<string, string> = {
@@ -48,7 +48,7 @@ function countryNames(): Map<string, string> {
   return (byName = m);
 }
 /** ISO country code for a country as written ("Denmark", "Côte d’Ivoire", "usa", "DK"), or undefined when it is not a country we can name. */
-export function countryCode(c: string): string | undefined {
+export function countryCode(c: string | null | undefined): string | undefined {
   const names = countryNames(), key = norm(c);
   if (/^[a-z]{2}$/.test(key) && [...names.values()].includes(key.toUpperCase())) return key.toUpperCase();
   return names.get(key);
@@ -60,7 +60,8 @@ let nameOf: Map<string, string> | null = null;
  * The one English spelling for a country however the feed wrote it ("USA", "U.S.", "United States of America" are all "United States"), so two spellings are
  * one country page. A name that is not a country we can identify (England, Scotland, a typo) is kept exactly as given: nothing is guessed.
  */
-export function canonicalCountry(c: string): string {
+export function canonicalCountry(c: string | null | undefined): string {
+  if (!c?.trim()) return "Unknown";
   const code = countryCode(c);
   if (!code || NATIONS_WITHIN.has(norm(c))) return c.trim();
   if (!nameOf) {
@@ -75,7 +76,8 @@ export function canonicalCountry(c: string): string {
  * them (and Northern Ireland, which `countryCode` folds into the United Kingdom, came out as "the United Kingdom"). Their Arabic names are written here.
  */
 const HOME_NATIONS_AR: Record<string, string> = { england: "إنجلترا", scotland: "اسكتلندا", wales: "ويلز", "northern ireland": "أيرلندا الشمالية", kurdistan: "كردستان" /* a region fighters list as their nation (found on the first real-sized league): no ISO code, so no Arabic name from the platform */ };
-export function countryName(c: string, locale: Locale = "en"): string {
+export function countryName(c: string | null | undefined, locale: Locale = "en"): string {
+  if (!c?.trim()) c = "Unknown"; // a blank country reads as "Unknown", never a crash
   if (locale === "ar") { const home = HOME_NATIONS_AR[norm(c)]; if (home) return home; }
   const code = countryCode(c);
   if (!code || locale === "en") return c;
@@ -90,7 +92,8 @@ const tagFlag = (tag: string) => String.fromCodePoint(0x1f3f4, ...[...tag].map((
 const NATIONS: Record<string, string> = { england: tagFlag("gbeng"), scotland: tagFlag("gbsct"), wales: tagFlag("gbwls") };
 const flagCache = new Map<string, string>();
 /** The flag emoji for any country by name (or ISO code), a white flag when it cannot be told. */
-export const flag = (c: string): string => {
+export const flag = (c: string | null | undefined): string => {
+  if (!c?.trim()) return "🏳️";
   const hit = flagCache.get(c);
   if (hit !== undefined) return hit;
   const code = countryCode(c);

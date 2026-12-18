@@ -2465,3 +2465,14 @@ The other 29 have no page that tells them apart.
 not NULL: the first try left Baez with no country and his page failed (500), since the pages expect one; 30 fighters already stand as "Unknown".
 On the Mac (backup real-before-r193.db): both pages load in English and Arabic. Tests: fighter-merge 7/7; full suite 1,623 passed. On Fly after the
 deploy: `npm run fight-corrections`.
+
+## 320. Round 194: a blank country can no longer crash a page
+The news pages were checked for details the supplier copied between namesakes (records and places printed beside a name, tied to a profile through the
+opponent named in the same story): 267 mentions on 155 profiles. No supplier record was 3 or more fights behind a printed one (only one-fight lags), and
+the country differences were England/United Kingdom or birthplace against boxing nation. One supplier slip, not a copy: Abraham Alvarez (Prograis 2015)
+is listed as American; the story gives El Rosario, Mexico. Left as is. No code from that check.
+The guard: round 193's first try left a fighter with no country and his page failed (500) inside the country helpers. Now
+- the loader (`lib/world.ts`) gives a fighter or card with a blank country, or a card with a blank city, the place "Unknown", as the importer stores it;
+- `countryCode`, `countryName`, `canonicalCountry` and `flag` take null, undefined or blank: "Unknown" and the white flag, never a throw.
+Test: `tests/blank-country.test.ts` (fails without the change): a NULL and an empty country and a NULL event place load as "Unknown", and every
+aggregate of the league runs.

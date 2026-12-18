@@ -272,11 +272,13 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   // Every string the database hands over is a new string, so "Heavyweight" was stored once per fight (160,000 times) and a date once per rating-history row. Values that repeat are
   // kept once: `S` returns the first copy it saw. The pool only lives for the build; the objects keep the strings.
   const pool = new Map<string, string>();
+  // the pages expect every fighter and card to have a place: a blank one (a cleared supplier country, a damaged row) stands as "Unknown", as the importer stores it, so it can never crash a page
+  const placeOr = (v: unknown): string => (typeof v === "string" && v.trim() ? v : "Unknown");
   const S = <T extends string | null | undefined>(v: T): T => { if (typeof v !== "string") return v; const have = pool.get(v); if (have !== undefined) return have as T; pool.set(v, v); return v; };
 
   const boxersBase: Boxer[] = await mapRows(db.prepare("SELECT * FROM boxers"), (r) => ({
     id: r.id as number, slug: r.slug as string, name: r.name as string, nickname: (r.nickname as string) ?? null,
-    country: S(r.country as string), birthYear: known(r.birth_year), stance: S(r.stance as Boxer["stance"]) || null, sex: ((r.sex as string) === "female" ? "female" : "male"),
+    country: S(placeOr(r.country)), birthYear: known(r.birth_year), stance: S(r.stance as Boxer["stance"]) || null, sex: ((r.sex as string) === "female" ? "female" : "male"),
     heightCm: known(r.height_cm), reachCm: known(r.reach_cm), weightClass: S(r.weight_class as string),
     turnedPro: known(r.turned_pro), active: !!r.active, rating: r.rating as number,
     recordDisputed: r.record_disputed === 1,
@@ -292,7 +294,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
 
   const events = (db.prepare("SELECT * FROM events ORDER BY date").all() as Record<string, unknown>[]).map((e): EventRow => ({
     id: e.id as number, name: e.name as string, date: e.date as string, venue: e.venue as string,
-    city: e.city as string, country: e.country as string,
+    city: placeOr(e.city), country: placeOr(e.country),
     // a cancelled event never counts as upcoming; a postponed one does, under its new date
     status: ((e.status as Status | null) ?? ((e.date as string) > today ? "scheduled" : "completed")),
     upcoming: (e.date as string) > today && (e.status as string | null) !== "cancelled",
