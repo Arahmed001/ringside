@@ -61,3 +61,19 @@ test("a country correction fills a fighter who has none and never changes one wh
   assert.ok(fighterCorrectionProblems({ ...entry("f1", "Mexico"), source: undefined }).length, "the source is required");
   assert.ok(fighterCorrectionProblems({ ...entry("f1", "Mexico"), clear: "f1", fields: ["country"] }).length, "one change per entry");
 });
+
+test("a country correction with \"instead\" replaces that one wrong country (the supplier's, sent again by every load) and no other (round 203)", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT, country TEXT, wikidata_id TEXT)");
+  const b = db.prepare("INSERT INTO boxers (external_id, name, country) VALUES (?, ?, ?)");
+  b.run("a1", "Abraham Alvarez", "United States"); b.run("a2", "Other", "Spain"); b.run("a3", "None", "Unknown");
+  const e = (ext: string): FighterCorrection => ({ country: ext, to: "Mexico", instead: "United States", source: "https://www.boxing247.com/boxing-news/broadway-boxing-results-from/76535", reason: "Boxing247: Mexican, from El Rosario", decided: "owner, 2026-12-18" });
+  const list = ["a1", "a2", "a3"].map(e);
+  assert.deepEqual(applyFighterCorrections(db, list, null).placed, ["Abraham Alvarez (a1): Mexico", "None (a3): Mexico"]);
+  assert.deepEqual(applyFighterCorrections(db, list, null).placed, [], "a second run has nothing to do");
+  db.prepare("UPDATE boxers SET country = 'United States' WHERE external_id = 'a1'").run(); // the next load sends the supplier's country again
+  assert.deepEqual(applyFighterCorrections(db, list, null).placed, ["Abraham Alvarez (a1): Mexico"]);
+  assert.deepEqual((db.prepare("SELECT country FROM boxers ORDER BY id").all() as { country: string }[]).map((x) => x.country), ["Mexico", "Spain", "Mexico"]);
+  assert.ok(fighterCorrectionProblems({ ...e("a1"), instead: "Mexico" }).length, "instead is the other, wrong country");
+  assert.ok(fighterCorrectionProblems({ merge: "a1", into: "a2", instead: "United States", reason: "a reason here", decided: "owner, 2026-12-18" }).length, "instead goes with country");
+});

@@ -2549,3 +2549,11 @@ fighter who has no country after every load and in `npm run fight-corrections`, 
 moved from lib/ai.ts to lib/nationalities.ts so the loader can use them without the league model.
 On the Mac (backup real-before-r202.db): José Salas → Mexico; 30 fighters stay "Unknown" (none has an article). Tests: fighter-places (the article
 reader, the entry and its checks). On Fly after the deploy: `npm run fight-corrections`.
+
+## 329. Round 203: Abraham Alvarez is Mexican
+On the owner's word, Abraham Alvarez (round 200: the supplier's "United States" cleared to "Unknown") is given Mexico, from the Boxing247 Butaev
+report ("Mexican Abraham 'The Swift' Alvarez", "El Rosario, Mexico"). A `country` entry fills only a fighter with no country, and the supplier
+sends "United States" again with every load, so the entry takes `"instead": "United States"`: it replaces that one wrong country (and a blank) and
+no other, and replaces his round-200 `clear` entry (one entry, so a second run has nothing to do). On the Mac (backup real-before-r203.db): Mexico,
+record 22-11-1; a second fight-corrections run: nothing to do. Test: fighter-places (instead: the supplier's country sent again is replaced, another
+country is not; fails without the change). On Fly after the deploy: `npm run fight-corrections`.
