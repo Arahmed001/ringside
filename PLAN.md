@@ -2536,3 +2536,16 @@ its own title, description and belts heading (four new sentences, machine Arabic
 Seen there: José Salas, the IBF bantamweight champion, has no country (a lead for a later round).
 Test: blank-country, the embedded fighter card of a fighter with no country shows no "Unknown" and no white flag, in English and Arabic (fails
 without the change).
+
+## 328. Round 202: countries from Wikipedia
+Of the 31 fighters stored as "Unknown", one has a Wikipedia article: José Salas, the IBF bantamweight champion, whose Wikidata person names no
+country (so round 197 could not place him). His article's infobox leaves nationality empty; its opening sentence says "is a Mexican professional
+boxer". `countryFromArticle` (lib/fighter-places.ts) reads the infobox's nationality, else the opening sentence's "is a(n) … boxer", and takes
+one nationality, plainly written, that the site can name; nothing when a place names two ("Mexican-American", "British / Nigerian"), a word it
+cannot place, or when the two places disagree. The birthplace is never used (birthplace and boxing nation differ, round 194).
+It is not read during a load: `npm run countries:wikipedia [-- --write]` reads the articles (cached, one at a time) and drafts entries of a new kind
+in data/corrections/fighters.json, `{ "country": id, "to": country, "source": the article at its revision }`, which the owner commits; they fill a
+fighter who has no country after every load and in `npm run fight-corrections`, and never change one who has a country. The nationality words
+moved from lib/ai.ts to lib/nationalities.ts so the loader can use them without the league model.
+On the Mac (backup real-before-r202.db): José Salas → Mexico; 30 fighters stay "Unknown" (none has an article). Tests: fighter-places (the article
+reader, the entry and its checks). On Fly after the deploy: `npm run fight-corrections`.

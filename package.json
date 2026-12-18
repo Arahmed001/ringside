@@ -47,6 +47,7 @@
     "duplicates": "tsx scripts/duplicate-fights.ts",
     "duplicate-fighters": "tsx scripts/duplicate-fighters.ts",
     "fight-corrections": "tsx scripts/duplicate-fights.ts --apply",
+    "countries:wikipedia": "tsx scripts/countries-wikipedia.ts",
     "scrape": "tsx scripts/scrape.ts",
     "i18n:review": "tsx scripts/i18n-review.ts",
     "accounts": "tsx scripts/accounts.ts",
