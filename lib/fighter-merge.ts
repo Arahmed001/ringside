@@ -19,7 +19,9 @@ import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } fro
  *   { "clear": "<fighter id>", "fields": ["boxrec_id"], ... }  details that belong to someone else are emptied (again after every load, so the supplier sending
  *                                                               them does not bring them back)
  *   { "country": "<fighter id>", "to": "Mexico", "source": "https://...", ... }  a country for a fighter who has none ("Unknown"), from the page
- *                                                               named; a fighter with a country is never changed (`npm run countries:wikipedia` drafts these)
+ *                                                               named; a fighter with a country is never changed (`npm run countries:wikipedia` drafts these),
+ *                                                               except the one wrong country named in "instead" (what the supplier sends: it is replaced after
+ *                                                               every load)
  *
  * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
  */
@@ -34,6 +36,7 @@ export interface FighterCorrection {
   country?: string;
   to?: string;
   source?: string;
+  instead?: string;
   reason: string;
   decided: string;
 }
@@ -54,6 +57,7 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.clear !== undefined && (!ok(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
   if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
+  if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
   const kinds = [c.merge, c.different, c.unlink, c.clear, c.country].filter((x) => x !== undefined).length;
   if (!kinds) p.push("an entry needs merge/into, different, unlink, clear or country");
   if (kinds > 1) p.push("one change per entry");
@@ -143,7 +147,7 @@ function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMer
       const b = db.prepare("SELECT id, name, wikidata_id, country FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null; country: string | null } | undefined;
       if (!b) continue;
       if (c.country) {
-        if (hasCountry(b.country)) continue; // the supplier (or an earlier entry) gave one: never overwritten from here
+        if (b.country === c.to || (hasCountry(b.country) && b.country !== c.instead)) continue; // a country given: never overwritten from here, but for the wrong one named
         db.prepare("UPDATE boxers SET country = ? WHERE id = ?").run(c.to!, b.id);
         out.placed.push(`${b.name} (${ext}): ${c.to}`);
       } else if (c.unlink) {

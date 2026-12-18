@@ -2550,7 +2550,15 @@ moved from lib/ai.ts to lib/nationalities.ts so the loader can use them without 
 On the Mac (backup real-before-r202.db): José Salas → Mexico; 30 fighters stay "Unknown" (none has an article). Tests: fighter-places (the article
 reader, the entry and its checks). On Fly after the deploy: `npm run fight-corrections`.
 
-## 329. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
+## 329. Round 203: Abraham Alvarez is Mexican
+On the owner's word, Abraham Alvarez (round 200: the supplier's "United States" cleared to "Unknown") is given Mexico, from the Boxing247 Butaev
+report ("Mexican Abraham 'The Swift' Alvarez", "El Rosario, Mexico"). A `country` entry fills only a fighter with no country, and the supplier
+sends "United States" again with every load, so the entry takes `"instead": "United States"`: it replaces that one wrong country (and a blank) and
+no other, and replaces his round-200 `clear` entry (one entry, so a second run has nothing to do). On the Mac (backup real-before-r203.db): Mexico,
+record 22-11-1; a second fight-corrections run: nothing to do. Test: fighter-places (instead: the supplier's country sent again is replaced, another
+country is not; fails without the change). On Fly after the deploy: `npm run fight-corrections`.
+
+## 330. Untangling lib/: no import cycles, client hooks out of lib, no SQL in pages (2026-12-18)
 An architecture review (import graph of app/, components/, lib/, scripts/ and tests/) found the layers sound (pages, then components, then lib; nothing unused) and six seams worth fixing; five are fixed here, no behaviour changes.
 - **lib/world.ts depended on what is built on it.** It lazily imported lib/warm.ts to warm a rebuilt world, and lib/warm.ts imports the Ask, AI and search modules, which import lib/world.ts: a seven-file runtime cycle. Now lib/world.ts has a hook (`setRebuildWarmUp`, kept on globalThis like the world, because Next loads separate copies of the module for the start-up hook and the pages) and lib/warm.ts registers the warm-up when it loads, which the server does at start-up (instrumentation.ts). `tests/capacity-update.test.ts` loads lib/warm.ts as the server does; it fails if the hook is not registered.
 - **lib/db.ts and lib/ingest.ts imported each other.** The data version the caches key on (`dbVersion`, `bumpDbVersion`) moved to lib/db-version.ts, which lib/ingest.ts imports; lib/db.ts re-exports it, so no caller changed. Opening an empty database still seeds it (scripts and pages rely on that).

@@ -292,12 +292,12 @@
     "decided": "owner, 2026-12-18 (round 193)"
   },
   {
-    "clear": "bda-f-69a41487df6f0d317421d98c",
-    "fields": [
-      "country"
-    ],
-    "reason": "This is the Mexican Abraham \"The Swift\" Alvarez of El Rosario (Boxing247, Butaev card: 'Mexican Abraham \"The Swift\" Alvarez (20-11-1, 11 KOs)', listed 'El Rosario, Mexico'); the supplier lists him as American. His record in the news (17-7-1 in November 2014, 20-9-1 at the Perrella fight, 20-11-1 at Butaev) is one career that reaches the supplier's 22-11-1, so the record stays.",
-    "decided": "owner, 2026-12-18 (round 200)"
+    "country": "bda-f-69a41487df6f0d317421d98c",
+    "to": "Mexico",
+    "instead": "United States",
+    "source": "https://www.boxing247.com/boxing-news/broadway-boxing-results-from/76535",
+    "reason": "This is the Mexican Abraham \"The Swift\" Alvarez of El Rosario (Boxing247, Butaev card: 'Mexican Abraham \"The Swift\" Alvarez (20-11-1, 11 KOs)', listed 'El Rosario, Mexico'); the supplier lists him as American. His record in the news (17-7-1 in November 2014, 20-9-1 at the Perrella fight, 20-11-1 at Butaev) is one career that reaches the supplier's 22-11-1, so the record stays. Round 200 cleared the country; round 203 gives him Mexico on the owner's word.",
+    "decided": "owner, 2026-12-18 (rounds 200 and 203)"
   },
   {
     "country": "bda-f-6829a2e013cb841653b90906",
