@@ -36,7 +36,7 @@ test("the list is capped", () => {
 });
 
 test("a damaged or foreign value in the browser's storage is treated as no list, never as something to crash on", async () => {
-  const { cleanList } = await import("../lib/useWatchlist");
+  const { cleanList } = await import("../components/hooks/useWatchlist");
   for (const bad of [null, undefined, 123, "str", { a: 1 }, true]) assert.deepEqual(cleanList(bad), []);
   assert.deepEqual(cleanList(["a", "b"]), ["a", "b"]);
   assert.deepEqual(cleanList(["a", 1, null, "", "a", { x: 1 }, "b"]), ["a", "b"], "only non-empty, distinct strings are kept");

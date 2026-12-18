@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "@/components/L";
 import { useHref } from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 import { forumExplain } from "@/lib/forum/text";
 import { checkText, POST_MAX, TITLE_MAX, TITLE_MIN } from "@/lib/forum/rules";
 

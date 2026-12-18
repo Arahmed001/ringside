@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "@/components/i18n";
-import { api } from "@/lib/useAccount";
+import { api } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
 import type { GroupView } from "@/lib/watch/groups";
 import type { Rule } from "@/lib/watch/rules";

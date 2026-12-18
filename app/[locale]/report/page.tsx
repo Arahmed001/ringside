@@ -1,6 +1,7 @@
 import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { getDb } from "@/lib/db";
+import { boutForReport, boxerBySlug } from "@/lib/lookups";
 import { currentValue } from "@/lib/accounts/corrections";
 import { ReportForm, type ReportBout } from "@/components/ReportForm";
 import { siteContact } from "@/lib/site-info";
@@ -13,9 +14,9 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
   const t = await getT();
   const { boxer, bout } = await searchParams;
   const db = await getDb();
-  const row = boxer ? (db.prepare("SELECT slug, name FROM boxers WHERE slug = ?").get(boxer.slice(0, 120)) as { slug: string; name: string } | undefined) : undefined;
+  const row = boxer ? boxerBySlug(db, boxer) : undefined;
   const b = bout && /^\d{1,9}$/.test(bout)
-    ? (db.prepare("SELECT x.external_id ext, x.rounds, x.method, r.name rn, u.name un FROM bouts x JOIN boxers r ON r.id = x.red_id JOIN boxers u ON u.id = x.blue_id WHERE x.id = ?").get(Number(bout)) as { ext: string; rounds: number | null; method: string | null; rn: string; un: string } | undefined)
+    ? boutForReport(db, Number(bout))
     : undefined;
   const fight: ReportBout | undefined = b?.ext && b.method ? { ext: b.ext, red: t.name(b.rn), blue: t.name(b.un), rounds: b.rounds, result: currentValue(db, "bout", b.ext, "result") } : undefined;
   return (

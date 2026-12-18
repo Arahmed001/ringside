@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "@/components/L";
 import { useLocale, useT } from "@/components/i18n";
-import { api } from "@/lib/useAccount";
+import { api } from "@/components/hooks/useAccount";
 import { forumExplain } from "@/lib/forum/text";
 import { checkText, EDIT_WINDOW_MS, POST_MAX, REPORT_REASONS } from "@/lib/forum/rules";
 

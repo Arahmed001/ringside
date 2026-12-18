@@ -1,4 +1,4 @@
-import { createSession, redeemResetCode } from "@/lib/accounts/users";
+import { createSession, redeemResetCode, userIdByName } from "@/lib/accounts/users";
 import { fail, json, postBody, sessionCookie, str } from "@/lib/accounts/api";
 import { hashingAllowed, limits } from "@/lib/accounts/guard";
 
@@ -12,7 +12,8 @@ export async function POST(req: Request) {
   l.loginIp.take(r.ip); l.loginName.take(`reset:${name}`);
   const res = await redeemResetCode(name, str(r.body.code, 100), str(r.body.password, 400));
   if (res !== "ok") return fail(res, 400);
-  const user = (await import("@/lib/accounts/store")).accountsDb().prepare("SELECT id FROM users WHERE username = ?").get(name) as { id: number };
-  const s = createSession(user.id, undefined, undefined, req.headers.get("user-agent"));
+  const userId = userIdByName(name);
+  if (userId === null) return fail("invalid", 400); // the code was just redeemed for this name, so it exists; a user deleted in between gets no session
+  const s = createSession(userId, undefined, undefined, req.headers.get("user-agent"));
   return json({ ok: true }, 200, { "set-cookie": sessionCookie(req, s.token, s.expires) });
 }

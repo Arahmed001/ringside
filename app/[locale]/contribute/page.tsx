@@ -1,6 +1,7 @@
 import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { getDb } from "@/lib/db";
+import { boxerBySlug } from "@/lib/lookups";
 import { ContributeForm } from "@/components/ContributeForm";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string }> }) => metaFor(params, (p, t) => ({
@@ -10,7 +11,7 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string 
 export default async function Contribute({ searchParams }: { searchParams: Promise<{ boxer?: string }> }) {
   const t = await getT();
   const { boxer } = await searchParams;
-  const row = boxer ? ((await getDb()).prepare("SELECT slug, name FROM boxers WHERE slug = ?").get(boxer.slice(0, 120)) as { slug: string; name: string } | undefined) : undefined;
+  const row = boxer ? boxerBySlug(await getDb(), boxer) : undefined;
   return (
     <div className="space-y-8">
       <div>

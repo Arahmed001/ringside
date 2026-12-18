@@ -11,4 +11,4 @@ How it works, and what it does not do:
 - **Next fight.** Shown only within 14 days; a cancelled fight is never a next fight.
 - **Signed in.** The list can come from your account, but the day last seen stays on the device.
 
-`GET /api/watch/digest?slugs=a,b&since=YYYY-MM-DD&lang=ar` returns `{ today, since, clamped, watched, items[] }` (400 for a day that is not real, such as 2026-02-31). Code: `lib/watch-digest.ts` (pure), `app/api/watch/digest/route.ts`, `components/WatchDigest.tsx`, the storage helpers in `lib/useWatchlist.ts`. Tests: `tests/watch-digest.test.ts`.
+`GET /api/watch/digest?slugs=a,b&since=YYYY-MM-DD&lang=ar` returns `{ today, since, clamped, watched, items[] }` (400 for a day that is not real, such as 2026-02-31). Code: `lib/watch-digest.ts` (pure), `app/api/watch/digest/route.ts`, `components/WatchDigest.tsx`, the storage helpers in `components/hooks/useWatchlist.ts`. Tests: `tests/watch-digest.test.ts`.

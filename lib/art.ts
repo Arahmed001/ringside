@@ -1,4 +1,4 @@
-import { Portrait } from "@/components/PortraitArt";
+import { Portrait } from "./portrait-art";
 import { svgString } from "./svg-string";
 import { hash } from "./hash";
 import { isDemoData } from "./seo";

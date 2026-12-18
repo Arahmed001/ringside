@@ -17,7 +17,8 @@ after(cleanup);
 type World = Awaited<ReturnType<typeof import("../lib/world").getWorld>>;
 let W: typeof import("../lib/world");
 let M: typeof import("../lib/memo");
-before(async () => { W = await import("../lib/world"); M = await import("../lib/memo"); await W.getWorld(); });
+// lib/warm.ts registers the warm-up a background rebuild runs (lib/world.ts, setRebuildWarmUp); the server loads it at start-up (instrumentation.ts), so load it here too
+before(async () => { W = await import("../lib/world"); M = await import("../lib/memo"); await import("../lib/warm"); await W.getWorld(); });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** another process, as the nightly update is: its own connection to the same file, one commit per step */

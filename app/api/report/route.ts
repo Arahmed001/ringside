@@ -1,4 +1,5 @@
 import { getDb, bumpDbVersion } from "@/lib/db";
+import { boxerExternalId } from "@/lib/lookups";
 import { recomputeRatings } from "@/lib/ingest";
 import { myOwned, myReports, submitReport, withdrawReport, type ReportInput } from "@/lib/accounts/corrections";
 import { fail, json, postBody, str, userOf } from "@/lib/accounts/api";
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   const b = r.body, db = await getDb();
   const slug = str(b.boxerSlug, 120), bout = str(b.boutId, 120);
   const targetType = bout ? "bout" : "boxer";
-  const targetExt = bout || ((db.prepare("SELECT external_id e FROM boxers WHERE slug = ?").get(slug) as { e: string } | undefined)?.e ?? "");
+  const targetExt = bout || boxerExternalId(db, slug);
   const p: ReportInput = {
     kind: b.kind === "about_me" ? "about_me" : b.kind === "error" ? "error" : (undefined as never), targetType, targetExt, field: str(b.field, 30) || undefined,
     proposed: str(b.proposed, 120) || undefined, proposedMethod: str(b.proposedMethod, 10) || undefined,

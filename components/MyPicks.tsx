@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/L";
-import { usePicks } from "@/lib/usePicks";
+import { usePicks } from "@/components/hooks/usePicks";
 import { useLocale, useT } from "@/components/i18n";
 import { grade, type PickInfo } from "@/lib/picks-grade";
 import { PickStanding } from "@/components/PickStanding";

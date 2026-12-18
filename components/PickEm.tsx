@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { usePicks } from "@/lib/usePicks";
+import { usePicks } from "@/components/hooks/usePicks";
 import { explain } from "@/lib/account-text";
 import { useT } from "@/components/i18n";
 import Link from "@/components/L";

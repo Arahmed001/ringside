@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
-import { api, useAccount } from "@/lib/useAccount";
+import { api, useAccount } from "@/components/hooks/useAccount";
 import { forumExplain } from "@/lib/forum/text";
 
 /** The editors' view of the forum (round 127): the posts that people reported, most reported first, and the newest posts of all, with Hide and Restore on each, and the threads that are hidden. */

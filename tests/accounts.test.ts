@@ -522,11 +522,11 @@ test("links from contributions are only ever http(s), wherever they are shown", 
 test("browser regressions: a stable server snapshot, picks that survive two quick clicks, a header that fits a 320 px screen", () => {
   const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
   // useSyncExternalStore loops forever if getServerSnapshot returns a fresh object each call (it did, in the first version)
-  const acct = read("lib/useAccount.ts");
+  const acct = read("components/hooks/useAccount.ts");
   assert.match(acct, /const SERVER: State = /);
   assert.ok(!/useSyncExternalStore\([^;]*\(\) => \(\{/.test(acct), "no object literal returned from a snapshot function");
   // two clicks in one tick must not overwrite each other (the second used the first render's picks)
-  const picks = read("lib/usePicks.ts");
+  const picks = read("components/hooks/usePicks.ts");
   assert.match(picks, /mirror\.current/); assert.match(picks, /localStorage\.getItem\(PICKS_KEY\)/);
   // the header at 320 px: the account link is an icon below sm, and the spacing tightens
   assert.match(read("components/AccountMenu.tsx"), /hidden[^"]*sm:inline/);

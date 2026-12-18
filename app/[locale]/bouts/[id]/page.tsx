@@ -1,6 +1,7 @@
 import Link from "@/components/L";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { punchLines } from "@/lib/lookups";
 import { getWorld, recordStr } from "@/lib/world";
 import { boutPageNotes } from "@/lib/accounts/corrections";
 import { CorrectionNotes } from "@/components/CorrectionNotes";
@@ -25,7 +26,6 @@ import { divisionLabel } from "@/lib/divisions";
 import { BoutScore } from "@/components/Awards";
 import { PrintButton } from "@/components/PrintButton";
 import { AddToCalendar } from "@/components/AddToCalendar";
-import type { PunchLine } from "@/lib/types";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string; id: string }> }) => metaFor(params, async ({ id }, t) => {
   const w = await getWorld();
@@ -80,7 +80,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
   const recapText = recap ? recapLines(recap, w, t) : [];
   const db = await getDb();
   const locked = b.upcoming && b.status !== "cancelled" ? lockedFor(db, b.id) : null;
-  const punches = (db.prepare("SELECT bout_id AS boutId, boxer_id AS boxerId, round, thrown, landed, power_thrown AS powerThrown, power_landed AS powerLanded, jab_thrown AS jabThrown, jab_landed AS jabLanded FROM punch_stats WHERE bout_id = ? ORDER BY round").all(b.id)) as unknown as PunchLine[];
+  const punches = punchLines(db, b.id);
   const winner = b.winnerId ? (b.winnerId === red.id ? red : blue) : null;
   const surname = (n: string) => t.name(n).split(" ").slice(-1)[0];
   const missed = (name: string, x: { officialLb: number | null; limitLb: number | null }) => t("{name} (+{n} lb)", { name: t.name(name), n: ((x.officialLb ?? 0) - (x.limitLb ?? 0)).toFixed(1) });

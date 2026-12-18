@@ -45,6 +45,11 @@ export async function checkLogin(username: string, password: string, db: Databas
 }
 
 /** A new session: returns the secret to put in the cookie. Only its hash is stored, so a copy of the database cannot be used to sign in. */
+/** A user's id by name (names are stored lower-case), or null when there is no such user. */
+export function userIdByName(username: string, db: DatabaseSync = accountsDb()): number | null {
+  return (db.prepare("SELECT id FROM users WHERE username = ?").get(username) as { id: number } | undefined)?.id ?? null;
+}
+
 export function createSession(userId: number, db: DatabaseSync = accountsDb(), now = Date.now(), userAgent?: string | null): { token: string; expires: Date } {
   const token = crypto.randomBytes(32).toString("base64url");
   const expires = new Date(now + SESSION_DAYS * 86400000);

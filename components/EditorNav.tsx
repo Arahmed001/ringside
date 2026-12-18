@@ -2,7 +2,7 @@
 import { NavLink } from "@/components/NavLink";
 import { Icon } from "@/components/NavIcons";
 import { useT } from "@/components/i18n";
-import { useAccount } from "@/lib/useAccount";
+import { useAccount } from "@/components/hooks/useAccount";
 import { EDITOR_NAV, editorNavItems } from "@/lib/nav";
 
 /** The rail's last group, for editors and administrators only. It asks who is signed in in the browser (as the header does), so no page reads a cookie and every page stays cacheable. */

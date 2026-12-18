@@ -15,7 +15,7 @@ import { loadFeed } from "./feed";
 import { countBySeverity, sanitizeFeed, type Issue } from "./validate";
 import { writeMoney } from "./ingest-money";
 import { slugify } from "./slug";
-import { bumpDbVersion } from "./db";
+import { bumpDbVersion } from "./db-version";
 import type { GateHooks } from "./watch/vendor-gate";
 
 const K = 24;

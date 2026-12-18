@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/L";
 import { useLocale, useT } from "@/components/i18n";
-import { api } from "@/lib/useAccount";
+import { api } from "@/components/hooks/useAccount";
 import type { MyStanding, Recap } from "@/lib/accounts/leaderboard";
 
 /** A signed-in person's own place on the pick'em board, and what was graded since they last looked. Only they see this: it counts even if they are hidden from the board. */
