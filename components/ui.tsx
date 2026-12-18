@@ -4,7 +4,7 @@ import { Headshot } from "./Portrait";
 import { FightRow } from "./FightRow";
 import { CountUp } from "./CountUp";
 import { archetype, ARCH_COLOR } from "@/lib/style";
-import { countryName, flag, fmtDate, methodLabel } from "@/lib/format";
+import { countryName, flag, fmtDate, hasCountry, methodLabel } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
 import { koView, recordStr } from "@/lib/world";
 import { getT } from "@/lib/i18n/server";
@@ -49,7 +49,7 @@ export async function BoxerCard({ b, rank, badge, featured }: { b: BoxerFull; ra
           <div className={`min-w-0 break-words font-display font-bold leading-tight ${featured ? "text-2xl" : "text-xl"}`}>{rank ? <span className={`me-1.5 text-gold ${featured ? "text-3xl" : ""}`}>{rank}</span> : null}{t.name(b.name)}</div>
           {badge && <span className="chip shrink-0 whitespace-nowrap !border-gold/40 !text-gold">{badge}</span>}
         </div>
-        <div className="text-xs text-muted">{flag(b.country)} {countryName(b.country, t.locale)} · {divisionLabel(b.weightClass, b.sex, t)}</div>
+        <div className="text-xs text-muted">{hasCountry(b.country) && <>{flag(b.country)} {countryName(b.country, t.locale)} · </>}{divisionLabel(b.weightClass, b.sex, t)}</div>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="tabular text-sm font-semibold">{recordStr(b)}</span>
           <span className="tabular text-xs text-muted">{t("{n} KO", { n: koView(b).kos })}</span>

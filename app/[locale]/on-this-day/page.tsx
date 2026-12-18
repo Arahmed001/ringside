@@ -6,7 +6,7 @@ import { LEAP, dayOf, nearestWithContent, onThisDay, parseDay, shiftDay, type Da
 import { ScoreBadge } from "@/components/Awards";
 import { SectionTitle } from "@/components/ui";
 import { resultLine } from "@/lib/fight-score";
-import { countryName, flag, fmtDate, methodLabel } from "@/lib/format";
+import { countryName, flag, fmtDate, hasCountry, methodLabel } from "@/lib/format";
 import { hasWinner } from "@/lib/methods";
 import { getT, getTFor } from "@/lib/i18n/server";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -111,7 +111,7 @@ export default async function OnThisDay({ searchParams }: { searchParams: Promis
               <li key={b.id}>
                 <Link href={`/boxers/${b.slug}`} className="card card-hover block p-4">
                   <div className="font-semibold">{t.name(b.name)}</div>
-                  <div className="text-sm text-muted">{t("Born {year}", { year: b.birthDate!.slice(0, 4) })} · {flag(b.country)} {countryName(b.country, t.locale)}</div>
+                  <div className="text-sm text-muted">{t("Born {year}", { year: b.birthDate!.slice(0, 4) })}{hasCountry(b.country) && <> · {flag(b.country)} {countryName(b.country, t.locale)}</>}</div>
                   <div className="text-xs text-muted tabular">{recordStr(b)}</div>
                 </Link>
               </li>

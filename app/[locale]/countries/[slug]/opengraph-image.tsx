@@ -3,7 +3,7 @@ import { getTFor } from "@/lib/i18n/dicts";
 import { OG_SIZE, OG_TYPE, ogCard } from "@/lib/og";
 import { getWorld } from "@/lib/world";
 import { countryView } from "@/lib/countries";
-import { countryName } from "@/lib/format";
+import { countryName, hasCountry } from "@/lib/format";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
@@ -19,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   return ogCard({
     locale: l, t, accent: "gold",
     kicker: t("Boxing by country"),
-    title: countryName(v.name, l),
+    title: hasCountry(v.name) ? countryName(v.name, l) : t("No country on record"),
     subtitle: v.top[0] ? t.name(v.top[0].name) : undefined,
     stats: [{ label: t("Fighters"), value: String(v.fighters) }, { label: t("Active"), value: String(v.active) }, { label: t("Champions"), value: String(v.champions.length) }],
   });

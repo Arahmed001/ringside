@@ -14,7 +14,7 @@ import { SortTh } from "@/components/SortTh";
 import { parseSort, sortQuery, sortRanked, type Sort } from "@/lib/table-sort";
 import { careerView } from "@/lib/career";
 import type { BoxerFull } from "@/lib/types";
-import { countryName, flag, fmtDate } from "@/lib/format";
+import { countryName, flag, fmtDate, hasCountry } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { OfficialListView } from "@/components/OfficialList";
 import { BODY_PAGES, bodyPage } from "@/lib/official-links";
@@ -100,7 +100,7 @@ export default async function DivisionRankings({ params, searchParams }: { param
           <div>
             <div className="eyebrow">{t("Top rated")}</div>
             <div className="font-display text-4xl font-extrabold uppercase leading-tight">{t.name(champ.boxer.name)}</div>
-            <div className="text-sm text-muted">{flag(champ.boxer.country)} {countryName(champ.boxer.country, t.locale)} · <bdi dir="ltr">{recordStr(champ.boxer)}</bdi> · {t("{n} KO", { n: champ.boxer.kos })}</div>
+            <div className="text-sm text-muted">{hasCountry(champ.boxer.country) && <>{flag(champ.boxer.country)} {countryName(champ.boxer.country, t.locale)} · </>}<bdi dir="ltr">{recordStr(champ.boxer)}</bdi> · {t("{n} KO", { n: champ.boxer.kos })}</div>
           </div>
           <div className="ms-auto text-end"><div className="font-display text-5xl font-bold text-gold tabular"><CountUp value={Math.round(champ.boxer.rating)} /></div><div className="text-xs text-muted">{t("Elo rating")}</div></div>
         </Link>
@@ -124,7 +124,7 @@ export default async function DivisionRankings({ params, searchParams }: { param
             {rows.map((r) => (
               <tr key={r.boxer.id} className="row-hl border-t border-line/60 transition hover:bg-panel2/50">
                 <td className={`p-3 font-display text-xl font-bold ${r.rank === 1 ? "text-gold" : ""}`}>{r.rank}</td>
-                <td><Link href={`/boxers/${r.boxer.slug}`} className="flex items-center gap-3 py-2"><Headshot boxer={r.boxer} size={36} /><span><b>{t.name(r.boxer.name)}</b><span className="block text-xs text-muted">{flag(r.boxer.country)} {countryName(r.boxer.country, t.locale)} · {r.boxer.age}</span></span></Link></td>
+                <td><Link href={`/boxers/${r.boxer.slug}`} className="flex items-center gap-3 py-2"><Headshot boxer={r.boxer} size={36} /><span><b>{t.name(r.boxer.name)}</b><span className="block text-xs text-muted">{hasCountry(r.boxer.country) && <>{flag(r.boxer.country)} {countryName(r.boxer.country, t.locale)} · </>}{r.boxer.age}</span></span></Link></td>
                 <td className="hidden sm:table-cell"><ArchBadge b={r.boxer} /></td>
                 <td className="hidden tabular min-[480px]:table-cell">{recordStr(r.boxer)}</td>
                 <td className="hidden tabular text-muted md:table-cell">{Math.round(koView(r.boxer).rate * 100)}%</td>

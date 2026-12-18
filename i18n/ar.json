@@ -3343,5 +3343,9 @@
  "a country": "البلد",
  "{name} is a {age}-year-old {division}: {record}, rated {elo}{rank}.": "{name}: {division} بعمر {age} عامًا، السجل {record}، والتصنيف {elo}{rank}.",
  "{name} is a {division}: {record}, rated {elo}{rank}.": "{name}: {division}، السجل {record}، والتصنيف {elo}{rank}.",
- "{name}: {division} boxer. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وعدد الضربات القاضية {kos} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف."
+ "{name}: {division} boxer. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وعدد الضربات القاضية {kos} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف.",
+ "No country on record": "بلد غير مسجّل",
+ "Boxers with no country on record": "ملاكمون بلا بلد مسجّل",
+ "Belts held by a fighter with no country on record": "أحزمة بحوزة ملاكم بلا بلد مسجّل",
+ "Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.": "ملاكمون في قاعدة بيانات Ringside بلا بلد مسجّل: الأبطال الحاليون والنزالات القادمة. {n} ملاكمًا."
 }
