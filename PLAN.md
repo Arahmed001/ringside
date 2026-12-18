@@ -2510,3 +2510,11 @@ seed in 0-199; the server refuses a picture already sent for a fighter as a dupl
 earlier random draw got "duplicate" instead of "ok", a few times in a hundred. Default pictures now count up from 100 (a seed is one byte; the file's
 own seeds are 1 to 77), with a check that they never run out. The other random values in the tests were checked: the forum API test's random addresses
 cannot reach the per-address limit (21 posts against 30 an address), and the rest only name temporary files.
+
+## 325. Round 199: never "from Unknown"
+The 30 fighters with no country read "a 31-year-old orthodox super bantamweight from Unknown" in the scouting report and "boxer from Unknown" in the
+page description (Arabic: "من بلد غير معروف" since round 195). `hasCountry` (lib/format.ts) says whether a country is known; when it is not, the
+sentences leave the country out: the scouting report's four forms, the page description, the Ask fighter summary (two forms), and Ask's "where is he
+from" answers "The data does not give a country for …". Two fighters with no country are no longer "An all-Unknown fight". Eight new sentences, with
+machine Arabic made from the existing ones by dropping "من {country}". The header still shows the white flag and links to /countries/unknown.
+Checked on the Mac: the English and Arabic pages of the 30 fighters stored as "Unknown". Test: blank-country (fails without the change).

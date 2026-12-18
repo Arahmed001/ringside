@@ -18,7 +18,7 @@ import { topGates, topPpv, topPurses, topEarners, usd } from "../money";
 import { predict } from "../predict";
 import { divisionLabel } from "../divisions";
 import { archetype } from "../style";
-import { countryName, fmtDate, methodLabel } from "../format";
+import { countryName, fmtDate, hasCountry, methodLabel } from "../format";
 import { normalize } from "../fighter-search";
 import { msg } from "../i18n/t";
 import type { ArgSpec, Cell, Ctx, Tool, ToolResult } from "./types";
@@ -123,7 +123,7 @@ function factSentence(ctx: Ctx, b: BoxerFull, fact: FighterFact, more: { rank: n
     case "reach": return b.reachCm !== null ? t("{name}’s reach is {cm} cm.", { name, cm: b.reachCm }) : gap(t("a reach"));
     case "age": return b.age !== null ? t("{name} is {age} years old.", { name, age: b.age }) : gap(t("an age"));
     case "stance": return b.stance ? t("{name}’s stance is {stance}.", { name, stance: t(b.stance) }) : gap(t("a stance"));
-    case "country": return t("{name} is from {country}.", { name, country: countryName(b.country, t.locale) });
+    case "country": return hasCountry(b.country) ? t("{name} is from {country}.", { name, country: countryName(b.country, t.locale) }) : gap(t("a country"));
     case "division": return t("{name} fights at {division}.", { name, division: divisionLabel(b.weightClass, b.sex, t) });
     case "trainer": return more.trainer ? t("{name}’s head trainer is {trainer}.", { name, trainer: t.name(more.trainer.name) }) : t("The data has no current head trainer for {name}.", { name });
     case "gym": {
@@ -217,6 +217,7 @@ const fighter: Tool = {
       tool: "fighter", args,
       summary: direct ?? (() => {
         const v = { name: t.name(b.name), division: divisionLabel(b.weightClass, b.sex, t), country: countryName(b.country, t.locale), record: recordStr(b), elo: Math.round(b.rating), rank: rank ? t(", number {n} in the division", { n: rank }) : "" };
+        if (!hasCountry(b.country)) return b.age !== null ? t("{name} is a {age}-year-old {division}: {record}, rated {elo}{rank}.", { ...v, age: b.age }) : t("{name} is a {division}: {record}, rated {elo}{rank}.", v); // an unknown country is left out too
         return b.age !== null ? t("{name} is a {age}-year-old {division} from {country}: {record}, rated {elo}{rank}.", { ...v, age: b.age }) : t("{name} is a {division} from {country}: {record}, rated {elo}{rank}.", v); // an unknown age is left out, not guessed
       })(),
       lines: [

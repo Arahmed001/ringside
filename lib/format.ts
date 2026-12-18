@@ -76,6 +76,8 @@ export function canonicalCountry(c: string | null | undefined): string {
  * them (and Northern Ireland, which `countryCode` folds into the United Kingdom, came out as "the United Kingdom"). Their Arabic names are written here.
  */
 const HOME_NATIONS_AR: Record<string, string> = { england: "إنجلترا", scotland: "اسكتلندا", wales: "ويلز", "northern ireland": "أيرلندا الشمالية", kurdistan: "كردستان" /* a region fighters list as their nation (found on the first real-sized league): no ISO code, so no Arabic name from the platform */ };
+/** Whether a fighter or card has a country the data knows: not blank and not the stored "Unknown". A sentence says "from …" only when it does. */
+export const hasCountry = (c: string | null | undefined): boolean => !!c?.trim() && norm(c) !== "unknown";
 export function countryName(c: string | null | undefined, locale: Locale = "en"): string {
   if (!c?.trim()) c = "Unknown"; // a blank country reads as "Unknown", never a crash
   // "Unknown" is how a fighter or card without a country is stored: in Arabic it reads "an unknown country", so it also sits in "from …" and "(…)"

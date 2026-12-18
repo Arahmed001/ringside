@@ -2,7 +2,9 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { miniFeed, providerOf, tempDb } from "./helpers";
 import { sweepAggregates } from "./league-sweep";
-import { canonicalCountry, countryCode, countryName, flag } from "../lib/format";
+import { canonicalCountry, countryCode, countryName, flag, hasCountry } from "../lib/format";
+import { makeT } from "../lib/i18n/t";
+import ar from "../i18n/ar.json";
 
 /**
  * A fighter or card with no country (a correction that cleared it, a damaged row) once crashed the fighter page: the country helpers read a null.
@@ -40,4 +42,16 @@ test("a fighter or card stored with no country loads as Unknown, and every view 
   assert.deepEqual(w.boxers.map((x) => x.country), ["Unknown", "Unknown"]);
   assert.ok(w.events.length > 0 && w.events.every((e) => e.country === "Unknown" && e.city === "Unknown"));
   assert.deepEqual(await sweepAggregates(w), []);
+});
+
+test("a fighter with no country is never \"from Unknown\": the scouting report and the dream-fight flags leave the country out, in English and Arabic (round 199)", async () => {
+  assert.equal(hasCountry("Unknown"), false); assert.equal(hasCountry(""), false); assert.equal(hasCountry(null), false); assert.equal(hasCountry("Mexico"), true);
+  const w = await wm.getWorld(); // both fighters were stored with no country by the test above
+  const { rulesReport } = await import("../lib/ai"), { dreamFight } = await import("../lib/matchmaking");
+  const tAr = makeT("ar", ar as unknown as Parameters<typeof makeT>[1]);
+  const [a, b] = w.boxers;
+  const en = rulesReport(a, w), arText = rulesReport(a, w, tAr);
+  assert.doesNotMatch(en, /from Unknown|Unknown/); assert.match(en, /^Fighter \S+ is a /);
+  assert.doesNotMatch(arText, /Unknown|غير معروف/);
+  assert.ok(!dreamFight(w, a, b).flags.some((f) => /Unknown/.test(f)), "two fighters with no country are not an all-Unknown fight");
 });

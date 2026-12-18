@@ -9,7 +9,7 @@ import { recentTrainerChanges } from "./team";
 import { belts, reignsOf } from "./lineage";
 import { msg, tEn, type T } from "./i18n/t";
 import { divisionLabel } from "./divisions";
-import { countryName, fmtDate } from "./format";
+import { countryName, fmtDate, hasCountry } from "./format";
 import { DIVISIONS } from "./divisions";
 import { normalize, isEmptyTable } from "./fighter-search";
 import { sharedWeakMap } from "./memo";
@@ -506,7 +506,12 @@ export function rulesReport(b: BoxerFull, w: World, t: T = tEn): string {
   const parts: string[] = [];
   const intro = { name: t.name(b.name), nick: b.nickname ? ` “${t.name(b.nickname)}”` : "", division, country: countryName(b.country, t.locale), record: recordStr(b), kos: koView(b).kos, pct: Math.round(koView(b).rate * 100) };
   // a fact the data does not have is left out of the sentence, not guessed
-  parts.push(b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+  // (so is the country: a fighter stored as "Unknown" is never "from Unknown")
+  parts.push(!hasCountry(b.country) ? (b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+    : b.age !== null ? t("{name}{nick} is a {age}-year-old {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
+    : b.stance ? t("{name}{nick} is a {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
+    : t("{name}{nick} is a {division}, {record} with {kos} knockouts ({pct}% of wins).", intro))
+    : b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
     : b.age !== null ? t("{name}{nick} is a {age}-year-old {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
     : b.stance ? t("{name}{nick} is a {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
     : t("{name}{nick} is a {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", intro));

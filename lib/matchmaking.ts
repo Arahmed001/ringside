@@ -5,7 +5,7 @@ import { archetype } from "./style";
 import { featuresOf, predict, winChances } from "./predict";
 import { rankDivision } from "./rankings";
 import { belts, beltsHeld } from "./lineage";
-import { countryName } from "./format";
+import { countryName, hasCountry } from "./format";
 import { tEn, type T } from "./i18n/t";
 import { memo } from "./memo";
 
@@ -204,7 +204,7 @@ export function dreamFight(w: World, a: BoxerFull, b: BoxerFull, t: T = tEn): Dr
   if (p.meetings.length) flags.push(t.n(p.meetings.length, "They have already fought {n} time", "They have already fought {n} times"));
   if (booked(w, a.id) || booked(w, b.id)) flags.push(t("At least one of them is already booked"));
   if (a.reachCm !== null && b.reachCm !== null && Math.abs(a.reachCm - b.reachCm) >= 10) flags.push(t("A big reach gap: {a} cm against {b} cm", { a: a.reachCm, b: b.reachCm }));
-  if (a.country === b.country) flags.push(t("An all-{country} fight", { country: countryName(a.country, t.locale) }));
+  if (a.country === b.country && hasCountry(a.country)) flags.push(t("An all-{country} fight", { country: countryName(a.country, t.locale) }));
 
   const opp = (x: BoxerFull) => new Map((w.boutsByBoxer.get(x.id) ?? []).filter((y) => !y.upcoming && y.method && y.method !== "NC").map((y) => [y.redId === x.id ? y.blueId : y.redId, y]));
   const oa = opp(a), ob = opp(b);

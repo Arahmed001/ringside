@@ -48,7 +48,7 @@ import { opponentsLastFive } from "@/lib/opponents-last-five";
 import { reachIndex } from "@/lib/reach";
 import { finishRoundsOf } from "@/lib/finish-rounds";
 import { oppositionOf } from "@/lib/opposition";
-import { countryName, flag, fmtDate, fmtPartialDate, methodLabel, pct } from "@/lib/format";
+import { countryName, flag, fmtDate, fmtPartialDate, hasCountry, methodLabel, pct } from "@/lib/format";
 import { msg } from "@/lib/i18n/t";
 import { countsInRecord, isDecision, isStoppage } from "@/lib/methods";
 import { EDIT_SOURCE } from "@/lib/accounts/edit-source";
@@ -65,7 +65,9 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
     if (!b) return { path: `/boxers/${slug}`, title: t("Fighter"), description: t("Fighter profile on Ringside: record, ratings, team and fight history.") };
     return {
       path: `/boxers/${b.slug}`, type: "profile" as const, title: t.name(b.name), noindex: !isListedBoxer(b), // a fighter with no fights on record is a name and nothing else
-      description: t("{name}: {division} boxer from {country}. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", {
+      description: ((v) => hasCountry(b.country) // a fighter stored as "Unknown" is never "from Unknown"
+        ? t("{name}: {division} boxer from {country}. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v)
+        : t("{name}: {division} boxer. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v))({
         name: t.name(b.name), division: divisionLabel(b.weightClass, b.sex, t), country: countryName(b.country, t.locale), record: recordStr(b), kos: koView(b).kos, rating: Math.round(b.rating),
       }),
     };

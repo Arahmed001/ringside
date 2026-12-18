@@ -3335,5 +3335,13 @@
  "Until about": "حتى نحو",
  "Trainers a news story says a fighter started with": "مدربون يقول خبر صحفي إن الملاكم بدأ العمل معهم",
  "Trainers a news story says a fighter split with": "مدربون يقول خبر صحفي إن الملاكم انفصل عنهم",
- "The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.": "التاريخ هو تاريخ الخبر: وقع التغيير فيه أو قبله بأيام قليلة. وافق عليه فقط إذا كانت الجملة تذكر هذا الملاكم وهذا المدرب."
+ "The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.": "التاريخ هو تاريخ الخبر: وقع التغيير فيه أو قبله بأيام قليلة. وافق عليه فقط إذا كانت الجملة تذكر هذا الملاكم وهذا المدرب.",
+ "{name}{nick} is a {age}-year-old {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).": "{name}{nick}: {division}، العمر {age} عامًا، الوقفة {stance}، والسجل {record} وعدد الضربات القاضية {kos} ({pct}% من الانتصارات).",
+ "{name}{nick} is a {age}-year-old {division}, {record} with {kos} knockouts ({pct}% of wins).": "{name}{nick}: {division}، العمر {age} عامًا، والسجل {record} وعدد الضربات القاضية {kos} ({pct}% من الانتصارات).",
+ "{name}{nick} is a {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).": "{name}{nick}: {division}، الوقفة {stance}، والسجل {record} وعدد الضربات القاضية {kos} ({pct}% من الانتصارات).",
+ "{name}{nick} is a {division}, {record} with {kos} knockouts ({pct}% of wins).": "{name}{nick}: {division}، والسجل {record} وعدد الضربات القاضية {kos} ({pct}% من الانتصارات).",
+ "a country": "البلد",
+ "{name} is a {age}-year-old {division}: {record}, rated {elo}{rank}.": "{name}: {division} بعمر {age} عامًا، السجل {record}، والتصنيف {elo}{rank}.",
+ "{name} is a {division}: {record}, rated {elo}{rank}.": "{name}: {division}، السجل {record}، والتصنيف {elo}{rank}.",
+ "{name}: {division} boxer. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وعدد الضربات القاضية {kos} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف."
 }
