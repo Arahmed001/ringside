@@ -2588,3 +2588,12 @@ Baez (16-2, 9 KOs) of Mexicali, Mexico", the same career earlier). As for Abraha
 is now a `country` entry, Mexico `instead` of Argentina; the round-193 `clear` keeps emptying the record only. Of the 29 fighters still without a
 country, he is the only one the cached reports place. On the Mac (backup real-before-r205.db): Mexico, no record; a second fight-corrections run:
 nothing to do. On Fly after the deploy: `npm run fight-corrections`.
+
+## 333. Round 206: the shared-gap timing test made steady
+Round 205's first CI run failed on "two fetchers sharing a cache keep the gap to a site between them" (tests/scrape-weighins.test.ts): it timed
+real fetches with Date.now() and wanted 140 ms between them, so a busy runner could fail it. The reason it could only use real time: the shared-gap
+path of PoliteFetcher.wait (lib/research/fetcher.ts) read Date.now() itself rather than the fetcher's `now` option. It now uses `now` for the gap
+and the stamp file (the default is still Date.now(), and nothing else passes `now` with a shared cache); the stale-lock check stays on real time,
+since it compares with the lock file's own time. The test gives both fetchers a made-up clock and sleep that never wait on real time, with a gap
+of 1,000 ms, longer than the 250 ms lock polling, so a short gap cannot hide behind it. Checked that it fails when the gap is halved (gap 500 ms)
+and when the shared path goes back to Date.now() (gap 0 ms).

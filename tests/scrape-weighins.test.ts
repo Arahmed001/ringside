@@ -142,16 +142,39 @@ test("raw mode reads sitemaps (XML) and fills the text cache the checker reads",
 });
 
 test("two fetchers sharing a cache keep the gap to a site between them", async () => {
+  // a made-up clock: sleeps wait on it rather than on real time, so a slow or busy machine cannot shorten a gap;
+  // the gap is longer than the 250 ms a waiting fetcher polls the lock at, so a short gap cannot hide behind the polling
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scrape-gap-"));
+  let clock = 1_000_000;
+  const timers: { due: number; seq: number; done: () => void }[] = [];
+  let seq = 0, pumping = false;
+  const pump = () => {
+    if (pumping) return;
+    pumping = true;
+    setImmediate(() => {
+      pumping = false;
+      timers.sort((x, y) => x.due - y.due || x.seq - y.seq);
+      const t = timers.shift();
+      if (!t) return;
+      clock = Math.max(clock, t.due);
+      t.done();
+      if (timers.length) pump();
+    });
+  };
+  const sleep = (ms: number) => new Promise<void>((done) => { timers.push({ due: clock + ms, seq: seq++, done }); pump(); });
   const times: number[] = [];
   const fetchImpl = (async (input: RequestInfo | URL) => {
-    if (!String(input).endsWith("robots.txt")) times.push(Date.now());
+    if (!String(input).endsWith("robots.txt")) times.push(clock);
     return new Response(String(input).endsWith("robots.txt") ? "" : "<p>x</p>", { headers: { "content-type": String(input).endsWith("robots.txt") ? "text/plain" : "text/html" } });
   }) as typeof fetch;
-  const mk = () => new PoliteFetcher({ contact: "research@example.org", fetchImpl, cacheDir: dir, delayMs: 150, sharedGap: true });
+  const mk = () => new PoliteFetcher({ contact: "research@example.org", fetchImpl, cacheDir: dir, delayMs: 1000, sharedGap: true, sleep, now: () => clock });
   const a = mk(), b = mk();
-  await Promise.all([a.get("https://d.com/1"), b.get("https://d.com/2"), a.get("https://d.com/3"), b.get("https://d.com/4")]);
+  const got = await Promise.all([a.get("https://d.com/1"), b.get("https://d.com/2"), a.get("https://d.com/3"), b.get("https://d.com/4")]);
+  assert.ok(got.every((g) => g.ok && !g.fromCache), "all four pages fetched from the site");
+  assert.equal(times.length, 4);
   times.sort((x, y) => x - y);
-  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 140, `gap ${times[i] - times[i - 1]} ms`);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 1000, `gap ${times[i] - times[i - 1]} ms`);
+  // the stamp the two share is in the fetchers' own clock, not real time
+  assert.ok(Math.abs(Number(fs.readFileSync(path.join(dir, "hosts", "d.com.last"), "utf8")) - clock) < 1000);
   fs.rmSync(dir, { recursive: true });
 });

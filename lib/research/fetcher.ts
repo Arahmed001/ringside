@@ -152,16 +152,18 @@ export class PoliteFetcher {
     const lock = path.join(dir, `${host}.lock`), stamp = path.join(dir, `${host}.last`);
     for (;;) {
       try { fs.closeSync(fs.openSync(lock, "wx")); break; } catch {
+        // the lock file's age is real time (file times), whatever clock the fetcher was given
         try { if (Date.now() - fs.statSync(lock).mtimeMs > 60_000) fs.rmSync(lock, { force: true }); } catch { /* gone meanwhile */ }
         await this.o.sleep(250);
       }
     }
     try {
       const last = Math.max(this.last.get(host) ?? 0, Number(fs.existsSync(stamp) ? fs.readFileSync(stamp, "utf8") : 0) || 0);
-      const since = Date.now() - last;
+      const since = this.o.now() - last;
       if (since < gap) await this.o.sleep(gap - since);
-      this.last.set(host, Date.now());
-      fs.writeFileSync(stamp, String(Date.now()));
+      const at = this.o.now();
+      this.last.set(host, at);
+      fs.writeFileSync(stamp, String(at));
     } finally { fs.rmSync(lock, { force: true }); }
   }
 
