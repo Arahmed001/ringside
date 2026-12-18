@@ -2518,3 +2518,10 @@ sentences leave the country out: the scouting report's four forms, the page desc
 from" answers "The data does not give a country for …". Two fighters with no country are no longer "An all-Unknown fight". Eight new sentences, with
 machine Arabic made from the existing ones by dropping "من {country}". The header still shows the white flag and links to /countries/unknown.
 Checked on the Mac: the English and Arabic pages of the 30 fighters stored as "Unknown". Test: blank-country (fails without the change).
+
+## 326. Round 200: Abraham Alvarez is not American
+The supplier lists Abraham Alvarez (Prograis, Uncasville, April 2015) as American. Boxing247's Butaev report calls him "Mexican Abraham 'The Swift'
+Alvarez" and lists him from El Rosario, Mexico. Every record the news prints for him (17-7-1 in November 2014, 20-9-1 at Perrella, 20-11-1 at
+Butaev) fits one career that reaches the supplier's 22-11-1, so this is a wrong country, not a record copied from a namesake. A `clear` entry in
+data/corrections/fighters.json empties the country, which leaves him "Unknown", as Leonardo Baez was in round 193. With round 199 his page no longer
+says "from Unknown". No code. On the Mac (backup real-before-r200.db). On Fly after the deploy: `npm run fight-corrections`.
