@@ -213,5 +213,52 @@
     ],
     "reason": "188 cm is the cruiserweight Eduardo Martinez's (bda-f-69a77630cf518f50ea7ee2a8); this one fights at lightweight and super lightweight (154-185 cm).",
     "decided": "owner, 2026-12-18 (round 191)"
+  },
+  {
+    "merge": "bda-f-6abbb8e6eaff842313cb7eab",
+    "into": "bda-f-6715fc1faf69bb50508b7a0e",
+    "reason": "Jezzrel Corrales (Panama, 'El Invisible', 26-8, 168 cm, 170 cm reach) under two profiles: the second holds only a cancelled 2019 Las Vegas bout against Richard Zamora, so the report's nickname tier (which needs fights) passed it over. Same record, nickname, height and reach; birth years 1991 and 1992.",
+    "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "clear": "bda-f-69a77693cf518f50ea7ee392",
+    "fields": [
+      "nickname",
+      "height_cm"
+    ],
+    "reason": "\"KO'reano\" and 170 cm are Eduardo Ramirez the former featherweight title holder's (bda-f-6715fc1faf69bb50508b7be2, Q106685256: Selby, Marriaga, Magsayo). This is another Eduardo Ramirez, a Sonora super bantamweight (Nick Ball, Akitsugi), born 1995.",
+    "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "clear": "bda-f-69a7dc2d28e0fadf10db349c",
+    "fields": [
+      "nickname"
+    ],
+    "reason": "\"Predicador\" is Miguel Flores the former title challenger's (bda-f-68287dda162efadfc8bc2c0b, Q3535994); this is a 3-6-2 bantamweight.",
+    "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "clear": "bda-f-68288255162efadfc8bc35a2",
+    "fields": [
+      "nickname"
+    ],
+    "reason": "\"Baby Bull\" is Juan Diaz the former lightweight champion's (bda-f-69a776d7cf518f50ea7ee420, Q1377776); this is a Venezuelan cruiserweight.",
+    "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "clear": "bda-f-68289dff162efadfc8bc690c",
+    "fields": [
+      "reach_cm"
+    ],
+    "reason": "A 193 cm reach is the middleweight Juan Ruiz's (bda-f-69751cba8e7447e47aab2388, 175 cm tall); this one is 165 cm tall.",
+    "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "clear": "bda-f-6828b161162efadfc8bc8c67",
+    "fields": [
+      "reach_cm"
+    ],
+    "reason": "A 183 cm reach is the welterweight Edwin Reyes's (bda-f-69a775e2cf518f50ea7ee21b, 180 cm tall); this one is a 157 cm light flyweight.",
+    "decided": "owner, 2026-12-18 (round 192)"
   }
 ]

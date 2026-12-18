@@ -25,6 +25,11 @@ the same career record; profiles that differ on any of those stay apart until a 
 6. **A namesake's height that fits no division this fighter fought at**: the same height as a namesake, inside the namesake's division and outside
    (1st to 99th percentile of fighters with no namesake) every division this one fought at: a 152 cm light heavyweight, a 188 cm lightweight.
    Clear it with `{ clear, fields: ["height_cm"] }` (and reach when that is the namesake's too).
+7. **A namesake's reach that does not suit this fighter's height**: the same reach as a namesake's, while reach minus height is outside the 1st to
+   99th percentile of fighters with no namesake (a 157 cm light flyweight with a 183 cm reach). Clear `reach_cm`.
+8. **A nickname that belongs to the namesake linked to Wikidata**: the supplier copies nicknames between namesakes (36 pairs in December 2026);
+   when exactly one of them is linked to Wikidata, the nickname is that fighter's. Clear `nickname` on the others. Without a link the owner cannot
+   be told from our data, and the pair is not listed.
 
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.

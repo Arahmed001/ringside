@@ -161,3 +161,20 @@ test("the nickname tier finds one person whose birth years differ by one; a copi
   const h = fm.copiedHeights(db, 3).filter((x) => x.name === "Tall Copy Test");
   assert.deepEqual(h.map((x) => [x.ext, x.heightCm, x.from.ext]), [["HT-LW", 188, "HT-CW"]]);
 });
+
+test("a copied reach that does not suit the fighter's height is listed; a nickname goes back to the namesake linked to Wikidata", () => {
+  const bx = (ext: string, name: string, extra: Record<string, unknown>) => {
+    const cols = ["external_id", "slug", "name", ...Object.keys(extra)];
+    db.prepare(`INSERT INTO boxers (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).run(ext, ext, name, ...(Object.values(extra) as (string | number)[]));
+  };
+  for (let i = 0; i < 60; i++) bx(`RH-${i}`, `Reach Height ${i}`, { height_cm: 160 + (i % 30), reach_cm: 160 + (i % 30) + (i % 7) - 2 });
+  bx("RC-SHORT", "Reach Copy Test", { height_cm: 157, reach_cm: 183 });
+  bx("RC-TALL", "Reach Copy Test", { height_cm: 180, reach_cm: 183 });
+  assert.deepEqual(fm.copiedReaches(db).filter((r) => r.name === "Reach Copy Test").map((r) => [r.ext, r.reachCm, r.from.ext]), [["RC-SHORT", 183, "RC-TALL"]]);
+  bx("NN-OWN", "Nick Owner Test", { nickname: "Baby Bull", wikidata_id: "Q999001" });
+  bx("NN-COPY", "Nick Owner Test", { nickname: "baby bull" });
+  bx("NN-X1", "Nick Nobody Test", { nickname: "Toro" });
+  bx("NN-X2", "Nick Nobody Test", { nickname: "Toro" });
+  const n = fm.borrowedNicknames(db).filter((x) => x.name.startsWith("Nick "));
+  assert.deepEqual(n.map((x) => [x.owner.ext, x.others]), [["NN-OWN", ["NN-COPY"]]], "without a Wikidata link the owner cannot be told, so nothing is listed");
+});

@@ -2434,3 +2434,17 @@ The supplier copies height, reach and nickname between fighters who share a name
 On the Mac (backups ~/ringside-real/backups/real-before-r191.db, accounts-before-r191.db): 33,608 fighters; /boxers/robson-conceicao-2 and
 /boxers/carlos-cruzat-2 redirect. Tests: fighter-merge (nickname tier, copied heights); full suite 1,621 passed. On Fly after the deploy:
 `npm run fight-corrections`.
+
+## 318. Round 192: copied reaches and nicknames
+
+Round 191 caught heights copied between namesakes; this round does reach and nickname (lib/fighter-merge.ts, shown by `npm run duplicate-fighters`):
+- `copiedReaches`: a reach equal to a namesake's, where reach minus height is outside the 1st-99th percentile (-45 to +18 cm) of fighters with no
+  namesake. Two cleared: Juan Ruiz (193 cm reach at 165 cm) and Edwin Reyes (183 cm at 157 cm).
+- `borrowedNicknames`: 36 pairs of namesakes share a nickname. Where exactly one is linked to Wikidata it is the owner; cleared on the other for
+  Miguel Flores "Predicador", Juan Díaz "Baby Bull" and Eduardo Ramirez "KO'reano" (with the copied 170 cm). The other 33 cannot be settled from
+  our data and stay as they are.
+- Jezzrel Corrales merged by hand: the second profile's only bout is cancelled, so the nickname tier (which needs fights) skipped it.
+- Still open: Eric Hernandez (a Washington and Hanover winner against a 17-12 veteran, and a 2-2 fighter in Santiago de los Caballeros) and
+  Leonardo Baez.
+On the Mac (backups real-before-r192.db, accounts-before-r192.db): 33,607 fighters; /boxers/jezzrel-corrales-2 redirects. Tests: fighter-merge 6/6;
+full suite 1,622 passed. On Fly after the deploy: `npm run fight-corrections`.

@@ -319,3 +319,55 @@ export function copiedHeights(db: DatabaseSync, minPerDivision = 50): CopiedHeig
   }
   return out;
 }
+
+export interface CopiedReach { name: string; ext: string; heightCm: number; reachCm: number; from: { ext: string; heightCm: number | null } }
+/**
+ * Read-only. A reach the supplier copied from a namesake: the same reach as the namesake's, which suits the namesake's height, while this fighter's
+ * reach minus height is outside the 1st to 99th percentile of fighters with no namesake (a 157 cm light flyweight with a 183 cm reach).
+ */
+export function copiedReaches(db: DatabaseSync): CopiedReach[] {
+  type R = { ext: string; name: string; h: number | null; r: number | null };
+  const rows = db.prepare("SELECT external_id ext, name, height_cm h, reach_cm r FROM boxers").all() as R[];
+  const byName = new Map<string, R[]>();
+  for (const r of rows) { const k = normaliseName(r.name); if (k) byName.set(k, [...(byName.get(k) ?? []), r]); }
+  const d: number[] = [];
+  for (const g of byName.values()) if (g.length === 1 && g[0].h && g[0].r) d.push(g[0].r - g[0].h);
+  if (d.length < 50) return [];
+  d.sort((a, b) => a - b);
+  const lo = d[Math.floor(0.01 * (d.length - 1))], hi = d[Math.floor(0.99 * (d.length - 1))];
+  const suits = (h: number | null, r: number) => !h || (r - h >= lo && r - h <= hi);
+  const out: CopiedReach[] = [];
+  for (const g of byName.values()) {
+    if (g.length < 2) continue;
+    for (const a of g) {
+      if (!a.h || !a.r || suits(a.h, a.r)) continue;
+      const src = g.find((b) => b !== a && b.r === a.r && suits(b.h, a.r!));
+      if (src) out.push({ name: a.name, ext: a.ext, heightCm: a.h, reachCm: a.r, from: { ext: src.ext, heightCm: src.h } });
+    }
+  }
+  return out;
+}
+
+export interface BorrowedNickname { name: string; nickname: string; owner: { ext: string; wikidata: string }; others: string[] }
+/**
+ * Read-only. A nickname shared by namesakes where one of them is linked to Wikidata and the others are not: the supplier copies nicknames between
+ * fighters who share a name, and the famous one is where it came from (Juan Diaz "Baby Bull", Miguel Flores "Predicador"). Without such a link the
+ * owner cannot be told from our data, and nothing is listed.
+ */
+export function borrowedNicknames(db: DatabaseSync): BorrowedNickname[] {
+  type R = { ext: string; name: string; n: string | null; wd: string | null };
+  const rows = db.prepare("SELECT external_id ext, name, nickname n, wikidata_id wd FROM boxers WHERE nickname IS NOT NULL AND trim(nickname) <> ''").all() as R[];
+  const g = new Map<string, R[]>();
+  for (const r of rows) {
+    if (/^(n\/?a|none|-|\?)$/i.test(r.n!.trim())) continue;
+    const k = `${normaliseName(r.name)}|${r.n!.trim().toLowerCase()}`;
+    g.set(k, [...(g.get(k) ?? []), r]);
+  }
+  const out: BorrowedNickname[] = [];
+  for (const v of g.values()) {
+    const linked = v.filter((r) => r.wd);
+    if (v.length < 2 || linked.length !== 1) continue;
+    out.push({ name: v[0].name, nickname: v[0].n!.trim(), owner: { ext: linked[0].ext, wikidata: linked[0].wd! }, others: v.filter((r) => !r.wd).map((r) => r.ext) });
+  }
+  return out;
+}
