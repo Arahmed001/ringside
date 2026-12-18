@@ -178,3 +178,14 @@ test("a copied reach that does not suit the fighter's height is listed; a nickna
   const n = fm.borrowedNicknames(db).filter((x) => x.name.startsWith("Nick "));
   assert.deepEqual(n.map((x) => [x.owner.ext, x.others]), [["NN-OWN", ["NN-COPY"]]], "without a Wikidata link the owner cannot be told, so nothing is listed");
 });
+
+test("a correction can clear a namesake's country (to Unknown, as the importer stores it) and supplier record", () => {
+  db.prepare("INSERT INTO boxers (external_id, slug, name, country, vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins) VALUES ('CR-1', 'cr-1', 'Country Record Test', 'Argentina', 5, 16, 0, 0)").run();
+  const list = [{ clear: "CR-1", fields: ["country", "vendor_wins", "vendor_losses", "vendor_draws", "vendor_ko_wins"], reason: "the namesake's", decided: "owner, 2026-12-18" }];
+  assert.deepEqual(fm.fighterCorrectionProblems(list[0]), []);
+  const r = fm.applyFighterCorrections(db, list);
+  assert.equal(r.cleared.length, 1);
+  assert.deepEqual({ ...(db.prepare("SELECT country, vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins FROM boxers WHERE external_id = 'CR-1'").get() as object) },
+    { country: "Unknown", vendor_wins: null, vendor_losses: null, vendor_draws: null, vendor_ko_wins: null });
+  assert.equal(fm.applyFighterCorrections(db, list).cleared.length, 0, "nothing left to clear the second time");
+});

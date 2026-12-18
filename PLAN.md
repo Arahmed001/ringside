@@ -2448,3 +2448,20 @@ Round 191 caught heights copied between namesakes; this round does reach and nic
   Leonardo Baez.
 On the Mac (backups real-before-r192.db, accounts-before-r192.db): 33,607 fighters; /boxers/jezzrel-corrales-2 redirects. Tests: fighter-merge 6/6;
 full suite 1,622 passed. On Fly after the deploy: `npm run fight-corrections`.
+
+## 319. Round 193: shared nicknames settled from the news pages
+
+Round 192 left 32 pairs of namesakes sharing a nickname with no Wikidata link to say whose it is. Wikidata has no entity for any of them, so the
+cached news pages (data/research/cache, 17,420 pages) were searched for each name with its nickname:
+- Jonathan Navarro: "Jonathan \"Thunder\" Navarro of East Los Angeles" (Boxing247, Ring Magazine) is the 18-3 super lightweight; "Thunder", 173 cm
+  and the 170 cm reach cleared on a 0-1 super middleweight beaten in Tijuana.
+- Leonardo Baez: two men. The Mexican contender ("Mexico's Baez (21-5)": Rey Vargas, Moloney, Albert Gonzalez, Luis Nunez) carried the Argentine
+  journeyman's country and supplier record ("Leonardo Baez (5-16), Chubut, Argentina", Liverpool, February 2026). Marked different; country and
+  supplier record cleared on the Mexican.
+- Rafael Vazquez "Dynamite" (Brooklyn, 16-2): the two profiles may be one man late in his career (2015 Brooklyn, 2016 Ishchenko and Haney) with
+  different birth years and heights; left as is.
+The other 29 have no page that tells them apart.
+`clear` now also takes country and the supplier's record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins). Country is set to "Unknown",
+not NULL: the first try left Baez with no country and his page failed (500), since the pages expect one; 30 fighters already stand as "Unknown".
+On the Mac (backup real-before-r193.db): both pages load in English and Arabic. Tests: fighter-merge 7/7; full suite 1,623 passed. On Fly after the
+deploy: `npm run fight-corrections`.

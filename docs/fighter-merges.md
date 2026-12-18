@@ -29,7 +29,12 @@ the same career record; profiles that differ on any of those stay apart until a 
    99th percentile of fighters with no namesake (a 157 cm light flyweight with a 183 cm reach). Clear `reach_cm`.
 8. **A nickname that belongs to the namesake linked to Wikidata**: the supplier copies nicknames between namesakes (36 pairs in December 2026);
    when exactly one of them is linked to Wikidata, the nickname is that fighter's. Clear `nickname` on the others. Without a link the owner cannot
-   be told from our data, and the pair is not listed.
+   be told from our data, and the pair is not listed. The cached news pages (data/research/cache) sometimes settle one: "Jonathan \"Thunder\" Navarro
+   of East Los Angeles", "Leonardo Baez (5-16), Chubut, Argentina".
+
+`clear` takes these fields: birth_date, birth_year, birth_place, residence, boxrec_id, wikipedia_title, nickname, height_cm, reach_cm, stance,
+ibhof_id, olympedia_id, country (set to "Unknown", as the importer stores a fighter without one: the pages expect a country), and the supplier's
+stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.

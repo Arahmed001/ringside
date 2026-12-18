@@ -260,5 +260,35 @@
     ],
     "reason": "A 183 cm reach is the welterweight Edwin Reyes's (bda-f-69a775e2cf518f50ea7ee21b, 180 cm tall); this one is a 157 cm light flyweight.",
     "decided": "owner, 2026-12-18 (round 192)"
+  },
+  {
+    "different": [
+      "bda-f-68297d4413cb841653b8c672",
+      "bda-f-69a7757ccf518f50ea7ee172"
+    ],
+    "reason": "Two men named Leonardo Baez. The Mexican contender (21-5 when he fought Rey Vargas in 2021; Jason Moloney 2020, Albert Gonzalez 2025, Luis Nunez in Plant City) and a journeyman from Chubut, Argentina, 5-16 when Hassan Ishaq stopped him in Liverpool in February 2026 (Ring Magazine weights; Elancourt, Doncaster).",
+    "decided": "owner, 2026-12-18 (round 193)"
+  },
+  {
+    "clear": "bda-f-68297d4413cb841653b8c672",
+    "fields": [
+      "country",
+      "vendor_wins",
+      "vendor_losses",
+      "vendor_draws",
+      "vendor_ko_wins"
+    ],
+    "reason": "This is the Mexican Leonardo Baez ('Mexico's Baez (21-5, 12 KOs)', Ring Magazine, Plant City weigh-in; Moloney, Albert Gonzalez); Argentina and 5-16 are the Chubut journeyman's (bda-f-69a7757ccf518f50ea7ee172, '5-16, Chubut, Argentina' at the Liverpool weigh-in, February 2026).",
+    "decided": "owner, 2026-12-18 (round 193)"
+  },
+  {
+    "clear": "bda-f-6828821b162efadfc8bc353a",
+    "fields": [
+      "nickname",
+      "height_cm",
+      "reach_cm"
+    ],
+    "reason": "\"Thunder\", 173 cm and a 170 cm reach are Jonathan Navarro of East Los Angeles's (bda-f-69a7dc0428e0fadf10db341c, 18-3, Liam Paro, Bryan Flores; Boxing247 and Ring Magazine name him Jonathan \"Thunder\" Navarro). This is a 0-1 super middleweight beaten in Tijuana in August 2025.",
+    "decided": "owner, 2026-12-18 (round 193)"
   }
 ]

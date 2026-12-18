@@ -32,7 +32,7 @@ export interface FighterCorrection {
 }
 
 /** Profile details a `clear` entry may empty. */
-export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence", "boxrec_id", "wikipedia_title", "nickname", "height_cm", "reach_cm", "stance", "ibhof_id", "olympedia_id"] as const;
+export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence", "boxrec_id", "wikipedia_title", "nickname", "height_cm", "reach_cm", "stance", "ibhof_id", "olympedia_id", "country", "vendor_wins", "vendor_losses", "vendor_draws", "vendor_ko_wins"] as const;
 
 export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
 
@@ -140,9 +140,11 @@ function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMer
         else db.prepare("UPDATE boxers SET wikidata_id = NULL WHERE id = ?").run(b.id);
         out.unlinked.push(`${b.name} (${ext}): ${c.wikidata} taken back`);
       } else {
-        const set = c.fields!.filter((f) => (db.prepare(`SELECT ${f} v FROM boxers WHERE id = ?`).get(b.id) as { v: unknown }).v !== null);
+        // the site expects every fighter to have a country: "Unknown" is how one without stands, as the importer stores it
+        const blank = (f: string) => (f === "country" ? "Unknown" : null);
+        const set = c.fields!.filter((f) => (db.prepare(`SELECT ${f} v FROM boxers WHERE id = ?`).get(b.id) as { v: unknown }).v !== blank(f));
         if (!set.length) continue;
-        db.prepare(`UPDATE boxers SET ${set.map((f) => `${f} = NULL`).join(", ")} WHERE id = ?`).run(b.id);
+        db.prepare(`UPDATE boxers SET ${set.map((f) => `${f} = ?`).join(", ")} WHERE id = ?`).run(...set.map(blank), b.id);
         out.cleared.push(`${b.name} (${ext}): ${set.join(", ")}`);
       }
     }
