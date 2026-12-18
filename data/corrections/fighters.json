@@ -38,5 +38,71 @@
     "wikidata": "Q21099059",
     "reason": "Q21099059 is a Russian amateur boxer born 24 June 1983 in Cherepovets, 178 cm, with no BoxRec number. Ours is a 190 cm professional heavyweight (11-4, fights 2025-26) whom the supplier says was born in 1982. Linked on name and country alone; the amateur's birth date and birthplace came with it.",
     "decided": "owner, 2026-12-18 (round 189)"
+  },
+  {
+    "different": [
+      "bda-f-6828d3ad162efadfc8bcc8f6",
+      "bda-f-6a0b3805878016fc0bc47999"
+    ],
+    "reason": "Two men named Daiki Yamamoto: a 0-3 welterweight (stopped by Riki Hino in October 2025 and Koya Yoneda in August 2026) and a 2-1 featherweight (lost to Kota Takeuchi in May 2026), 21 lb apart within three months.",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-685f36934138a25d1a6864e7",
+      "bda-f-69a7dc1428e0fadf10db344d"
+    ],
+    "reason": "Two men named Antonio Flores: an unbeaten (11-0-2) super featherweight fighting in Mexico, and an 8-4 lightweight stopped in Denver in July 2025, between the first one's June and October fights.",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-6a01fd973bf1a1833b92acc8",
+      "bda-f-68297a5013cb841653b8c1fe"
+    ],
+    "reason": "Two men named Muhammad Qasim: a cruiserweight stopped in Islamabad on 18 October 2025 and a flyweight who fought at featherweight in Abbottabad two days later.",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-6970c11b83b93e0e52c8e08b",
+      "bda-f-6abbb4c632ecd06c4340dff2"
+    ],
+    "reason": "Two men named German Perez: an 11-7-3 cruiserweight in 2019 and a 3-10-2 welterweight in 2026 (a win count does not go down).",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-684b6c3e1d8d45072e09ab72",
+      "bda-f-69a776e2cf518f50ea7ee433"
+    ],
+    "reason": "Two men named Jose Vazquez: a 190 cm cruiserweight (7-5-1, stopped by Isaac Munoz in 2022) and a super featherweight with no record who fought at super bantamweight in 2026; the supplier gave the second the first one's height, reach and nickname.",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-69a7758fcf518f50ea7ee18c",
+      "bda-f-68477848af3b5717fa85df4c"
+    ],
+    "reason": "Two men named Hector Perez: a 7-8 heavyweight (Jared Anderson 2020, Lenier Pero 2022, Aleksei Dronov 2025) and a 1-4-2 welterweight (Genesis Wynn 2022).",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "different": [
+      "bda-f-69a776f9cf518f50ea7ee460",
+      "bda-f-696fe4010a37337aabf57e82"
+    ],
+    "reason": "Two men named Jorge Romero: a 25-10 welterweight (stopped by John Molina Jr. in 2015) and a 0-2 super bantamweight (stopped by Leo Santa Cruz in 2011); both records are the supplier's current totals, so they cannot be one man.",
+    "decided": "owner, 2026-12-18 (round 190)"
+  },
+  {
+    "clear": "bda-f-684b6c3e1d8d45072e09ab72",
+    "fields": [
+      "height_cm",
+      "reach_cm",
+      "nickname"
+    ],
+    "reason": "190 cm, a 193 cm reach and 'El Titan' are the cruiserweight Jose Vazquez's (bda-f-69a776e2cf518f50ea7ee433); this Jose Vazquez fought at super bantamweight.",
+    "decided": "owner, 2026-12-18 (round 190)"
   }
 ]

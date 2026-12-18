@@ -2402,3 +2402,18 @@ were tested on the Mac database:
 - `npm run duplicate-fighters` adds `doubtfulWikidataLinks`: links made on a name alone, no BoxRec on the entity, heights 10 cm apart (only Ivanov).
 Backup before: ~/ringside-real/backups/real-before-r189.db. Tests: wikidata (veteran fits, a refused link is not made again; a fixture moved from
 60 to 70 years); full suite 1,620 passed. On Fly after the deploy: `npm run fight-corrections` (also Chávez and Parwani if not run since round 188).
+
+## 316. Round 190: the weak "maybe one person" pairs settled
+
+`npm run duplicate-fighters` listed 8 pairs sharing a name, birth year, country and height (no full birth dates). Each pair's fights were read side by
+side; seven are two people and are marked `different` in data/corrections/fighters.json:
+- Daiki Yamamoto (0-3 welterweight / 2-1 featherweight, 21 lb apart within three months), Antonio Flores (unbeaten in Mexico / stopped in Denver
+  between the first one's fights), Muhammad Qasim (cruiserweight in Islamabad, featherweight in Abbottabad two days later), German Perez (11-7-3
+  in 2019, 3-10-2 in 2026), Jose Vazquez (190 cm cruiserweight / super featherweight with no record), Hector Perez (heavyweight / welterweight),
+  Jorge Romero (25-10 / 0-2, both current totals).
+- The super-featherweight Jose Vazquez carried the cruiserweight's 190 cm, 193 cm reach and nickname: cleared. Shared nicknames and heights are not
+  evidence of one person here: the supplier copies them between namesakes (Flores, Vazquez, Romero).
+- Left open: Eric Hernandez (both US lightweights, 168 cm, "El Torito", fights interleave Sep 2025 / Dec 2025 / May 2026); nothing held shows
+  they are one man or two.
+The report now lists that one pair, no shared identifier and no doubtful Wikidata link. Backup before: ~/ringside-real/backups/real-before-r190.db.
+On Fly after the deploy: `npm run fight-corrections`.
