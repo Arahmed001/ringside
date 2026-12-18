@@ -7,7 +7,7 @@ import type { Method, Stance } from "../types";
 import { DIVISIONS, normalizeDivision } from "../divisions";
 import { hasScorecards, hasWinner, normalizeMethod } from "../methods";
 import { currentYear, nowMs, todayIso } from "../clock";
-import { canonicalCountry, flag } from "../format";
+import { canonicalCountry, countryCode, flag } from "../format";
 import { MAX_SCHEDULED_ROUNDS } from "../validate";
 
 /**
@@ -127,7 +127,7 @@ region("Germany", "Berlin, Hamburg, Brandenburg, Baden-Wurttemberg, Baden Wurtte
 region("Japan", "Aichi, Fukuoka, Hyogo, Kanagawa, Osaka, Shizuoka, Tokyo, Saitama, Chiba, Kyoto, Hokkaido, Okinawa");
 region("Spain", "Andalucia, Andalucía, Basque Country, Castilla La Mancha, Communidad Madrid, Comunidad Valenciana, Islas Canarias, Catalonia, Cataluña, Galicia");
 region("France", "Calvados, Hauts de Seine, Hauts-de-Seine, Haut-Rhin. France, Paris, val d'Oise, Seine-Saint-Denis, Val-de-Marne");
-region("Argentina", "Buenos Aires, Mendoza, Neuquen, Neuquén, Santa Fe, Chubut, Misiones, Salta, Tucumán");
+region("Argentina", "Corrientes, Buenos Aires, Mendoza, Neuquen, Neuquén, Santa Fe, Chubut, Misiones, Salta, Tucumán");
 region("Mexico", "Michoacan, M xico, Coahuila de Zaragoza, Distrito Federal, Yucatan, Zapopan");
 region("Italy", "Lombardia, Lazio, Campania, Sicilia, Piemonte, Veneto, Toscana");
 region("South Africa", "Gauteng, KwaZulu-Natal, Western Cape, Eastern Cape, Free State, Limpopo, Mpumalanga");
@@ -176,11 +176,42 @@ export function cleanText(raw: unknown, notes: Notes, max = MAX_TEXT): string | 
 /** "Quebec City, Quebec" -> city "Quebec City", country Canada; "Las Vegas, Nevada, United States" -> "Las Vegas", "United States". The feed's text is "City, Region" or "City, Country", so the last part is looked up as a region first; anything else is taken as the country, and what cannot be split is counted. */
 export function parseLocation(raw: string | null | undefined, notes: Notes): { city: string; country: string } {
   const parts = (cleanText(raw, notes) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (parts.length < 2) { notes.locationUnparsed++; return { city: parts[0] ?? "Unknown", country: "Unknown" }; }
+  if (parts.length < 2) {
+    const placed = parts[0] ? placeOnly(parts[0]) : null;
+    if (placed) { notes.locationCountryInferred++; return placed; }
+    notes.locationUnparsed++; return { city: parts[0] ?? "Unknown", country: "Unknown" };
+  }
   const last = parts[parts.length - 1], key = last.toLowerCase();
   if (AMBIGUOUS_REGIONS.has(key)) notes.locationRegionAmbiguous++;
   else if (REGIONS[key]) { notes.locationCountryInferred++; return { city: parts[0], country: REGIONS[key] }; }
   return { city: parts[0], country: eventCountry(last) };
+}
+/** The country a place's own text names, or null: a region ("Queensland"), a country, or a home nation; never an ambiguous region ("Georgia"). */
+function countryOfText(t: string): string | null {
+  const key = t.toLowerCase();
+  if (AMBIGUOUS_REGIONS.has(key)) return null;
+  if (REGIONS[key]) return REGIONS[key];
+  return countryCode(t) ? eventCountry(t) : null;
+}
+/**
+ * A card's place written as one piece, with no comma: "Mexico", "in Russia", "Matagalpa Nicaragua", "Leicester England", "Tennyson. Queensland", "Buenos Aires".
+ * The country is read only from what the text itself names (the whole text, the part after a full stop, or its last one or two words); the city keeps the
+ * supplier's words. Null when the text names no country ("Las Vegas"): such a card stays "Unknown" here (a stored card may take its city's country, see lib/card-places.ts).
+ */
+export function placeOnly(raw: string): { city: string; country: string } | null {
+  const t = raw.trim().replace(/^in\s+/i, "").trim();
+  if (!t) return null;
+  const whole = countryOfText(t);
+  if (whole) return { city: t, country: whole };
+  const dot = t.split(/\.\s+/);
+  if (dot.length === 2 && dot[0] && dot[1]) { const c = countryOfText(dot[1]); if (c) return { city: dot[0], country: c }; }
+  const words = t.split(/\s+/);
+  for (const k of [2, 1]) {
+    if (words.length <= k) continue;
+    const c = countryOfText(words.slice(-k).join(" "));
+    if (c) return { city: words.slice(0, -k).join(" "), country: c };
+  }
+  return null;
 }
 /** A country as the feed spelled it for a card ("USA", "UAE", "Czech Republic", "México", "DRC") in the one spelling fighters' nationalities have, so the fighters of a country and the cards held there meet on one page. A two-letter code is a state or a province ("SC") unless it is UK or US. */
 function eventCountry(c: string): string {

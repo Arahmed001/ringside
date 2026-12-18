@@ -2483,3 +2483,14 @@ scouting sentence ("وزن فوق الديك من Unknown"), and the page descri
 also reads right after "من" and in brackets; English and the link (/countries/unknown) and white flag are unchanged.
 Checked on the Mac against the real data: the Arabic pages of the 31 fighters and 39 cards stored as "Unknown", and the Unknown country page, with the
 site's own Arabic-leak check: 32 of 71 pages had the English word before, 0 after. Tests: countries + blank-country.
+
+## 322. Round 196: cards with no country placed
+39 cards stood with the country "Unknown" because the supplier wrote their place in one piece, with no comma ("Mexico", "Macao", "in Russia",
+"Matagalpa Nicaragua", "Tennyson. Queensland", "Las Vegas"). Now
+- the importer (`placeOnly` in lib/providers/boxing-data-api.ts) reads the country from what the text itself names: the whole text, the part after a
+  full stop, or its last one or two words, as a country, a home nation or a known region; never an ambiguous region ("Georgia"). "in " is dropped.
+  The city keeps the supplier's words. Corrientes joins the Argentine regions.
+- `placeStoredCards` (lib/card-places.ts) places cards already stored, after every load and in `npm run fight-corrections`: from their own text, else
+  from their city when at least 5 other cards there have a country and 95% agree (Las Vegas: 306 United States, one Argentina slip).
+On the Mac (backup real-before-r196.db): all 39 placed, 0 left: 38 from their own text, Mayweather vs. Mosley from Las Vegas. Tests: card-places.
+On Fly after the deploy: `npm run fight-corrections` places them (the nightly load would too).

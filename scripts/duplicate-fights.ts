@@ -29,6 +29,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const fighters = loadFighterCorrections(), f = applyFighterCorrections(db, fighters);
     const r = applyFightCorrections(db, list);
     const merged = mergeStoredDuplicates(db);
+    const { placeStoredCards } = await import("../lib/card-places");
+    const placed = placeStoredCards(db);
     recomputeRatings(db);
     bumpDbVersion();
     console.log(`${fighters.filter((c) => c.merge).length} profile merge(s) in data/corrections/fighters.json: ${f.merged.length} merged now.`);
@@ -40,7 +42,9 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
     console.log(`${merged.length} more fight(s) listed twice merged by the importer's rule (a day apart, or a week when a result tells the copies apart):`);
     for (const m of merged) console.log(`  ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`);
-    if (!f.merged.length && !f.unlinked.length && !f.cleared.length && !r.dropped && !r.cardsMoved && !merged.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    console.log(`${placed.length} card(s) with no country placed from their own text or their city:`);
+    for (const c of placed) console.log(`  ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`);
+    if (!f.merged.length && !f.unlinked.length && !f.cleared.length && !r.dropped && !r.cardsMoved && !merged.length && !placed.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

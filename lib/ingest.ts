@@ -1,5 +1,6 @@
 import { applyCorrections } from "./accounts/corrections";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
+import { placeStoredCards } from "./card-places";
 import { applyFighterCorrections } from "./fighter-merge";
 import type { DatabaseSync } from "node:sqlite";
 import { demoProvider } from "./providers/demo";
@@ -207,6 +208,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { const r = applyFightCorrections(db); for (const w of r.waiting) console.warn(`[fight-corrections] waiting: ${w}`); } catch (e) { console.error("fight corrections not applied:", (e as Error).message); }
   // and copies of one fight that came in on different nights (an update merges only within its own batch)
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }
+  // cards the supplier placed in one piece ("Mexico", "Las Vegas"): a country from their own text, or from their city
+  try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----
