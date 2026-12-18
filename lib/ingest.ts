@@ -203,7 +203,7 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { applyCorrections(db); } catch (e) { console.error("corrections not applied:", (e as Error).message); }
   // profiles and fights the owner fixed by hand (one person under two profiles, a fight listed twice): put back over what the supplier just wrote,
   // before the ratings count them
-  try { const r = applyFighterCorrections(db); for (const m of r.merged) console.log(`[fighter-corrections] ${m.name}: ${m.from} merged into ${m.into} (${m.fights} fight(s))`); for (const w of [...r.waiting, ...r.refused]) console.warn(`[fighter-corrections] ${w}`); } catch (e) { console.error("fighter corrections not applied:", (e as Error).message); }
+  try { const r = applyFighterCorrections(db); for (const m of r.merged) console.log(`[fighter-corrections] ${m.name}: ${m.from} merged into ${m.into} (${m.fights} fight(s))`); for (const x of [...r.unlinked, ...r.cleared]) console.log(`[fighter-corrections] ${x}`); for (const w of [...r.waiting, ...r.refused]) console.warn(`[fighter-corrections] ${w}`); } catch (e) { console.error("fighter corrections not applied:", (e as Error).message); }
   try { const r = applyFightCorrections(db); for (const w of r.waiting) console.warn(`[fight-corrections] waiting: ${w}`); } catch (e) { console.error("fight corrections not applied:", (e as Error).message); }
   // and copies of one fight that came in on different nights (an update merges only within its own batch)
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }

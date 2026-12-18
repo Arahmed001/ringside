@@ -10,5 +10,27 @@
     "into": "bda-f-6829b83113cb841653b9312e",
     "reason": "Jonathan Guzman under two profiles: the same birth date and birthplace (Boca Chica); the first holds only the December 2016 title loss to Yukinori Oguni (super bantamweight, listed as United States), the second his other fights 2016-2026 (Dominican Republic). One career, kept on the profile with the latest fights.",
     "decided": "owner, 2026-12-18 (round 187)"
+  },
+  {
+    "different": [
+      "bda-f-69a776e4cf518f50ea7ee439",
+      "bda-f-696fa36b112ecc42c354a131"
+    ],
+    "reason": "Two men named Jesús Chávez: the 44-8 champion (fights 2001-2009 here, Mayweather 2001, Morales, Katsidis) and a 3-22-1 journeyman (1996-97, stopped by Mayweather in 1997). The second carries the champion's birth date, birthplace and identifiers by mistake.",
+    "decided": "owner, 2026-12-18 (round 188)"
+  },
+  {
+    "unlink": "bda-f-696fa36b112ecc42c354a131",
+    "wikidata": "Q2058591",
+    "reason": "Q2058591 is the champion Jesús Chávez (44-8), already on bda-f-69a776e4cf518f50ea7ee439. The matcher gave it to this 3-22-1 journeyman on name and birth year when his profile arrived, with the champion's birth date, birthplace, BoxRec number and article.",
+    "decided": "owner, 2026-12-18 (round 188)"
+  },
+  {
+    "clear": "bda-f-68288985162efadfc8bc4393",
+    "fields": [
+      "boxrec_id"
+    ],
+    "reason": "BoxRec 208432 is Arthur Abraham's (pro from 2003; Parwani turned pro in 2022). Wikidata's entry for Shokran Parwani (Q96280172) carries Abraham's number by mistake, and the matcher copied it.",
+    "decided": "owner, 2026-12-18 (round 188)"
   }
 ]

@@ -33,12 +33,14 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     bumpDbVersion();
     console.log(`${fighters.filter((c) => c.merge).length} profile merge(s) in data/corrections/fighters.json: ${f.merged.length} merged now.`);
     for (const m of f.merged) console.log(`  ${m.name}: ${m.from} merged into ${m.into} (${m.fights} fight(s) moved)`);
+    for (const x of f.unlinked) console.log(`  unlinked: ${x}`);
+    for (const x of f.cleared) console.log(`  cleared: ${x}`);
     for (const w of [...f.waiting, ...f.refused]) console.log(`  ${w}`);
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s); ratings recomputed.`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
     console.log(`${merged.length} more fight(s) listed twice merged by the importer's rule (a day apart, or a week when a result tells the copies apart):`);
     for (const m of merged) console.log(`  ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`);
-    if (!f.merged.length && !r.dropped && !r.cardsMoved && !merged.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !f.unlinked.length && !f.cleared.length && !r.dropped && !r.cardsMoved && !merged.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

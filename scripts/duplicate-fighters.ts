@@ -8,7 +8,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { findDuplicateFighters, loadFighterCorrections } from "../lib/fighter-merge";
+import { findDuplicateFighters, loadFighterCorrections, sharedIdentifiers } from "../lib/fighter-merge";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -16,8 +16,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
 
 try {
   const db = new DatabaseSync(dbPath, { readOnly: true });
-  const found = findDuplicateFighters(db, loadFighterCorrections());
-  if (argv.includes("--json")) { console.log(JSON.stringify(found, null, 1)); process.exit(0); }
+  const found = findDuplicateFighters(db, loadFighterCorrections()), shared = sharedIdentifiers(db);
+  if (argv.includes("--json")) { console.log(JSON.stringify({ candidates: found, sharedIdentifiers: shared }, null, 1)); process.exit(0); }
   const open = found.filter((c) => !c.decided);
   console.log(`${open.length} group(s) of profiles that may be one person (${dbPath}); ${found.length - open.length} already marked different.`);
   for (const level of ["same birth date", "same year, country and height"] as const) {
@@ -29,4 +29,10 @@ try {
       for (const p of c.profiles) console.log(`  ${p.ext}  /boxers/${p.slug}  ${p.country ?? "?"}, ${p.birthDate ?? "no date"}, ${p.birthPlace ?? "?"}, ${p.heightCm ?? "?"} cm, ${p.weightClass ?? "?"}; supplier record ${p.record}; ${p.fights} fight(s) here ${p.first ?? ""}..${p.last ?? ""}`);
     }
   }
+  console.log(`\n== an outside identifier on two profiles (${shared.length}): someone else's details, or one person`);
+  for (const g of shared) {
+    console.log(`\n${g.field} ${g.value}`);
+    for (const p of g.profiles) console.log(`  ${p.ext}  ${p.name}, born ${p.birthDate ?? "?"}; supplier record ${p.record}; fights here ${p.first ?? ""}..${p.last ?? ""}`);
+  }
+  if (shared.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }

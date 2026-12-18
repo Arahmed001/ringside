@@ -111,3 +111,29 @@ test("a pair marked different is listed as decided, not as open", () => {
   assert.equal(p.decided, "different");
   assert.match(p.against.join(), /fought each other/);
 });
+
+test("unlink takes a wrong Wikidata link back (what it brought in goes, the entity returns to the fighter who holds it); clear empties a field; again does nothing", () => {
+  const ins = db.prepare("INSERT INTO boxers (external_id, slug, name, birth_year, birth_date, birth_place, boxrec_id, wikidata_id, wikipedia_title, height_cm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  ins.run("CH-1", "ch-1", "Champ Test", 1972, "1972-11-12", "Parral", "8789", "QCH2", "Champ Test", 165);
+  ins.run("CH-2", "ch-2", "Champ Test", 1972, "1972-11-12", "Parral", "8789", "QCH2", "Champ Test", 165);
+  ins.run("PW", "pw", "Parwani Test", 1992, "1992-01-16", "Kabul", "208432", null, null, 192);
+  const c2 = row("CH-2")!.id;
+  db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_date, birth_year, birth_place, boxrec_id, enwiki, matched_boxer_id, match_method) VALUES ('QCH2', 'Champ Test', '1972-11-12', 1972, 'Parral', '8789', 'Champ Test', ?, 'name+birth_year')").run(c2);
+  const list: FighterCorrection[] = [
+    { unlink: "CH-2", wikidata: "QCH2", reason: "the champion's entity on a journeyman", decided: "owner, 2026-12-18" },
+    { clear: "PW", fields: ["boxrec_id"], reason: "someone else's BoxRec number", decided: "owner, 2026-12-18" },
+  ];
+  const r = fm.applyFighterCorrections(db, list, null);
+  assert.equal(r.unlinked.length, 1); assert.equal(r.cleared.length, 1);
+  const f = (ext: string) => ({ ...(db.prepare("SELECT birth_date, birth_place, boxrec_id, wikidata_id, wikipedia_title, height_cm FROM boxers WHERE external_id = ?").get(ext) as Record<string, unknown>) });
+  assert.deepEqual(f("CH-2"), { birth_date: null, birth_place: null, boxrec_id: null, wikidata_id: null, wikipedia_title: null, height_cm: 165 }, "what the link brought in goes; the supplier's height stays");
+  assert.deepEqual(f("CH-1"), { birth_date: "1972-11-12", birth_place: "Parral", boxrec_id: "8789", wikidata_id: "QCH2", wikipedia_title: "Champ Test", height_cm: 165 });
+  assert.equal((db.prepare("SELECT matched_boxer_id m FROM wikidata_boxers WHERE qid = 'QCH2'").get() as { m: number }).m, row("CH-1")!.id, "the entity goes back to the fighter who held it");
+  assert.equal(f("PW").boxrec_id, null);
+  const again = fm.applyFighterCorrections(db, list, null);
+  assert.deepEqual([again.unlinked.length, again.cleared.length], [0, 0]);
+  assert.deepEqual(fm.fighterCorrectionProblems({ clear: "PW", fields: ["name"], reason: "not a field to clear", decided: "owner, 2026-12-18" }).length, 1);
+  assert.deepEqual(fm.fighterCorrectionProblems({ unlink: "PW", wikidata: "X1", reason: "not a Q-id at all", decided: "owner, 2026-12-18" }).length, 1);
+  const shared = fm.sharedIdentifiers(db).filter((g) => g.value === "8789");
+  assert.equal(shared.length, 0, "after the unlink only the champion holds the BoxRec number");
+});

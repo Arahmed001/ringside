@@ -329,30 +329,42 @@ export function repairWikidataLinks(db: DatabaseSync): number {
     { id: number; name: string; qid: string; wy: number | null; death_date: string | null; wd: string | null; wp: string | null; wr: string | null; wbx: string | null; enwiki: string | null; wn: string | null; wi: string | null; wo: string | null; first: number | null; last: number | null }[];
   const bad = rows.filter((r) => !careerFits(r.wy, r.death_date, r.first ?? undefined, r.last ?? undefined));
   if (!bad.length) return 0;
-  const clear = (col: string) => db.prepare(`UPDATE boxers SET ${col} = NULL WHERE id = ? AND ${col} = ?`);
-  const own = { birth_year: clear("birth_year"), birth_date: clear("birth_date"), birth_place: clear("birth_place"), residence: clear("residence"), boxrec_id: clear("boxrec_id"), nickname: clear("nickname"), ibhof_id: clear("ibhof_id"), olympedia_id: clear("olympedia_id") };
-  const hasMedia = (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='boxer_media'").get() as unknown) !== undefined;
   db.exec("BEGIN");
-  for (const r of bad) {
-    if (r.wy !== null) own.birth_year.run(r.id, r.wy);
-    if (r.wd) own.birth_date.run(r.id, r.wd);
-    if (r.wp) own.birth_place.run(r.id, r.wp);
-    if (r.wr) own.residence.run(r.id, r.wr);
-    if (r.wbx) own.boxrec_id.run(r.id, r.wbx);
-    if (r.wn) own.nickname.run(r.id, r.wn);
-    if (r.wi) own.ibhof_id.run(r.id, r.wi);
-    if (r.wo) own.olympedia_id.run(r.id, r.wo);
-    if (r.enwiki) db.prepare("UPDATE boxers SET wikipedia_title = NULL WHERE id = ? AND REPLACE(wikipedia_title, '_', ' ') = REPLACE(?, '_', ' ')").run(r.id, r.enwiki);
-    db.prepare("DELETE FROM honours WHERE boxer_id = ? AND source = 'wikidata'").run(r.id);
-    if (hasMedia) { const m = db.prepare("SELECT status FROM boxer_media WHERE boxer_id = ?").get(r.id) as { status: string } | undefined; if (m?.status === "matched") db.prepare("UPDATE boxers SET photo_url = NULL, photo_credit = NULL WHERE id = ?").run(r.id); db.prepare("DELETE FROM boxer_media WHERE boxer_id = ?").run(r.id); }
-    // the Arabic name Wikidata gave belongs to the other person: gone, unless another of our fighters of that name is linked on a firmer ground
-    db.prepare(`DELETE FROM name_translations WHERE en = ? AND locale = 'ar' AND source = 'wikidata'
-      AND NOT EXISTS (SELECT 1 FROM boxers o JOIN wikidata_boxers w2 ON w2.matched_boxer_id = o.id WHERE o.name = ? AND o.id <> ? AND w2.match_method <> 'name+country')`).run(r.name, r.name, r.id);
-    db.prepare("UPDATE boxers SET wikidata_id = NULL WHERE id = ?").run(r.id);
-    db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = NULL, match_method = NULL WHERE qid = ?").run(r.qid);
-  }
+  for (const r of bad) takeBackWikidataLink(db, r);
   db.exec("COMMIT");
   return bad.length;
+}
+
+export interface WikidataLinkRow { id: number; name: string; qid: string; wy: number | null; wd: string | null; wp: string | null; wr: string | null; wbx: string | null; enwiki: string | null; wn: string | null; wi: string | null; wo: string | null }
+/** The staged entity's values, in the shape `takeBackWikidataLink` reads (`id` is the fighter the link is taken from). */
+export const WIKIDATA_LINK_COLUMNS = "w.qid, w.birth_year wy, w.birth_date wd, w.birth_place wp, w.residence wr, w.boxrec_id wbx, w.enwiki, w.nickname wn, w.ibhof_id wi, w.olympedia_id wo";
+
+/**
+ * Takes one wrong link back: everything it brought in is taken out again where it is still the entity's own value (the Wikidata ID, birth details, article title, nickname,
+ * Hall of Fame and Olympedia IDs, a Commons headshot, the honours and the Wikidata Arabic name). The caller holds the transaction. The staged row is left unmatched,
+ * or given back to another of our fighters that holds the same entity (the one linked first).
+ */
+export function takeBackWikidataLink(db: DatabaseSync, r: WikidataLinkRow): void {
+  const clear = (col: string, v: unknown) => db.prepare(`UPDATE boxers SET ${col} = NULL WHERE id = ? AND ${col} = ?`).run(r.id, v as string);
+  if (r.wy !== null) clear("birth_year", r.wy);
+  if (r.wd) clear("birth_date", r.wd);
+  if (r.wp) clear("birth_place", r.wp);
+  if (r.wr) clear("residence", r.wr);
+  if (r.wbx) clear("boxrec_id", r.wbx);
+  if (r.wn) clear("nickname", r.wn);
+  if (r.wi) clear("ibhof_id", r.wi);
+  if (r.wo) clear("olympedia_id", r.wo);
+  if (r.enwiki) db.prepare("UPDATE boxers SET wikipedia_title = NULL WHERE id = ? AND REPLACE(wikipedia_title, '_', ' ') = REPLACE(?, '_', ' ')").run(r.id, r.enwiki);
+  db.prepare("DELETE FROM honours WHERE boxer_id = ? AND source = 'wikidata'").run(r.id);
+  const hasMedia = (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='boxer_media'").get() as unknown) !== undefined;
+  if (hasMedia) { const m = db.prepare("SELECT status FROM boxer_media WHERE boxer_id = ?").get(r.id) as { status: string } | undefined; if (m?.status === "matched") db.prepare("UPDATE boxers SET photo_url = NULL, photo_credit = NULL WHERE id = ?").run(r.id); db.prepare("DELETE FROM boxer_media WHERE boxer_id = ?").run(r.id); }
+  // the Arabic name Wikidata gave belongs to the other person: gone, unless another of our fighters of that name is linked on a firmer ground
+  db.prepare(`DELETE FROM name_translations WHERE en = ? AND locale = 'ar' AND source = 'wikidata'
+    AND NOT EXISTS (SELECT 1 FROM boxers o JOIN wikidata_boxers w2 ON w2.matched_boxer_id = o.id WHERE o.name = ? AND o.id <> ? AND w2.match_method <> 'name+country')`).run(r.name, r.name, r.id);
+  db.prepare("UPDATE boxers SET wikidata_id = NULL WHERE id = ?").run(r.id);
+  const other = db.prepare("SELECT id FROM boxers WHERE wikidata_id = ? AND id <> ? ORDER BY id LIMIT 1").get(r.qid, r.id) as { id: number } | undefined;
+  if (other) db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ? WHERE qid = ?").run(other.id, r.qid);
+  else db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = NULL, match_method = NULL WHERE qid = ? AND matched_boxer_id = ?").run(r.qid, r.id);
 }
 
 const foldName = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[łđðøı]/g, (c) => ({ ł: "l", đ: "d", ð: "d", ø: "o", ı: "i" })[c as "ł"]).replace(/[^a-z0-9]+/g, " ").trim();
@@ -364,7 +376,7 @@ function linkVariants(db: DatabaseSync, s: EnrichSummary): void {
   const nation = (c: unknown) => { const n = typeof c === "string" ? foldName(c) : ""; return /^(england|scotland|wales|northern ireland|great britain)$/.test(n) ? "united kingdom" : n; };
   const era = new Map((db.prepare("SELECT b.id AS id, MIN(CAST(substr(e.date, 1, 4) AS INTEGER)) AS first, MAX(CAST(substr(e.date, 1, 4) AS INTEGER)) AS last FROM boxers b JOIN bouts x ON x.red_id = b.id OR x.blue_id = b.id JOIN events e ON e.id = x.event_id WHERE b.wikidata_id IS NULL GROUP BY b.id").all() as { id: number; first: number; last: number }[]).map((r) => [r.id, r] as const));
   const mine = db.prepare("SELECT id, name, birth_year, country, boxrec_id, birth_date, birth_place, residence FROM boxers WHERE wikidata_id IS NULL AND birth_year IS NOT NULL").all() as { id: number; name: string; birth_year: number; country: string; boxrec_id: string | null; birth_date: string | null; birth_place: string | null; residence: string | null }[];
-  const staged = db.prepare("SELECT * FROM wikidata_boxers WHERE matched_boxer_id IS NULL AND birth_year IS NOT NULL").all() as Record<string, unknown>[];
+  const staged = db.prepare("SELECT * FROM wikidata_boxers WHERE matched_boxer_id IS NULL AND birth_year IS NOT NULL AND qid NOT IN (SELECT wikidata_id FROM boxers WHERE wikidata_id IS NOT NULL)").all() as Record<string, unknown>[];
   const byKey = new Map<string, Record<string, unknown>[]>();
   for (const w of staged) { const k = `${w.birth_year}|${nation(w.country)}`; (byKey.get(k) ?? byKey.set(k, []).get(k)!).push(w); }
   const hits = new Map<string, typeof mine>(); // qid -> our fighters that would claim it
@@ -396,7 +408,7 @@ function linkCurated(db: DatabaseSync, s: EnrichSummary): void {
     if (typeof label !== "string" || vendorName.startsWith("_")) continue;
     const ours = db.prepare("SELECT id, name, birth_year, boxrec_id, birth_date, birth_place, residence FROM boxers WHERE name = ? AND wikidata_id IS NULL").all(vendorName) as { id: number; name: string; birth_year: number | null; boxrec_id: string | null; birth_date: string | null; birth_place: string | null; residence: string | null }[];
     if (ours.length !== 1) continue;
-    const cand = (db.prepare("SELECT * FROM wikidata_boxers WHERE matched_boxer_id IS NULL").all() as Record<string, unknown>[]).filter((w) => foldName(w.name as string) === foldName(label) && (ours[0].birth_year === null || typeof w.birth_year !== "number" || Math.abs(w.birth_year - ours[0].birth_year) <= 1));
+    const cand = (db.prepare("SELECT * FROM wikidata_boxers WHERE matched_boxer_id IS NULL AND qid NOT IN (SELECT wikidata_id FROM boxers WHERE wikidata_id IS NOT NULL)").all() as Record<string, unknown>[]).filter((w) => foldName(w.name as string) === foldName(label) && (ours[0].birth_year === null || typeof w.birth_year !== "number" || Math.abs(w.birth_year - ours[0].birth_year) <= 1));
     if (cand.length === 1) pairs.push([ours[0], cand[0]] as const);
   }
   linkRows(db, s, pairs as never, "curated");
@@ -461,7 +473,11 @@ export function enrichFromWikidata(db: DatabaseSync): EnrichSummary {
   }
   const mine = db.prepare("SELECT id, name, birth_year, boxrec_id, birth_date, birth_place, residence FROM boxers WHERE wikidata_id IS NULL").all() as
     { id: number; name: string; birth_year: number | null; boxrec_id: string | null; birth_date: string | null; birth_place: string | null; residence: string | null }[];
-  const claimed = new Set<string>();
+  // an entity one of our fighters already holds is never given to another (a profile that arrives later with the same name and year took the champion's entity)
+  const claimed = new Set((db.prepare("SELECT wikidata_id q FROM boxers WHERE wikidata_id IS NOT NULL").all() as { q: string }[]).map((r) => r.q));
+  // a name and year that two of our fighters share is not enough to say which one an entity is
+  const oursByNameYear = new Map<string, number>();
+  for (const r of db.prepare("SELECT name, birth_year FROM boxers WHERE birth_year IS NOT NULL").all() as { name: string; birth_year: number }[]) { const k = `${norm(r.name)}|${r.birth_year}`; oursByNameYear.set(k, (oursByNameYear.get(k) ?? 0) + 1); }
   const upd = db.prepare(`UPDATE boxers SET wikidata_id = ?, boxrec_id = COALESCE(boxrec_id, ?), birth_year = COALESCE(birth_year, ?), birth_date = COALESCE(birth_date, ?), birth_place = COALESCE(birth_place, ?), residence = COALESCE(residence, ?) WHERE id = ?`);
   const mark = db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ?, match_method = ? WHERE qid = ?");
   const s: EnrichSummary = { linked: 0, byBoxrecId: 0, byNameYear: 0, byNameCountry: 0, ambiguous: 0, names: { added: 0, kept: 0 }, filled: { nickname: 0, wikipedia: 0, birthYear: 0, birthDate: 0, birthPlace: 0, residence: 0, boxrecId: 0 }, honours: { boxers: 0, rows: 0, hallOfFame: 0, olympedia: 0 } };
@@ -471,7 +487,7 @@ export function enrichFromWikidata(db: DatabaseSync): EnrichSummary {
     if (b.boxrec_id && byBoxrec.has(b.boxrec_id)) { hit = byBoxrec.get(b.boxrec_id); method = "boxrec_id"; }
     else {
       const c = byNameYear.get(`${norm(b.name)}|${b.birth_year}`) ?? [];
-      if (c.length === 1) { hit = c[0]; method = "name+birth_year"; } else if (c.length > 1) s.ambiguous++;
+      if (c.length === 1 && (oursByNameYear.get(`${norm(b.name)}|${b.birth_year}`) ?? 0) === 1) { hit = c[0]; method = "name+birth_year"; } else if (c.length) s.ambiguous++;
     }
     if (!hit || claimed.has(hit.qid as string)) continue;
     claimed.add(hit.qid as string);

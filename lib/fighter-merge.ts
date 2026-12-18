@@ -3,6 +3,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { accountsDbIfAny } from "./accounts/store";
 import { normaliseName } from "./post-load";
+import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } from "./importers/wikidata";
 
 /**
  * One person under two fighter profiles (the supplier keeps two records for some fighters). The owner decides each case in
@@ -12,6 +13,9 @@ import { normaliseName } from "./post-load";
  *   { "merge": "<fighter id>", "into": "<fighter id>", ... }   the profile `merge` goes; its fights and everything that hangs on it move to `into`,
  *                                                               blanks on `into` are filled from it, and its page address leads to `into`
  *   { "different": ["<fighter id>", "<fighter id>"], ... }     two people who only look alike: `npm run duplicate-fighters` stops listing them
+ *   { "unlink": "<fighter id>", "wikidata": "Q..." , ... }     a Wikidata entity that is someone else's: the link and everything it brought in are taken back
+ *   { "clear": "<fighter id>", "fields": ["boxrec_id"], ... }  details that belong to someone else are emptied (again after every load, so the supplier sending
+ *                                                               them does not bring them back)
  *
  * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
  */
@@ -19,9 +23,16 @@ export interface FighterCorrection {
   merge?: string;
   into?: string;
   different?: [string, string];
+  unlink?: string;
+  wikidata?: string;
+  clear?: string;
+  fields?: string[];
   reason: string;
   decided: string;
 }
+
+/** Profile details a `clear` entry may empty. */
+export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence", "boxrec_id", "wikipedia_title", "nickname", "height_cm", "reach_cm", "stance", "ibhof_id", "olympedia_id"] as const;
 
 export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
 
@@ -32,8 +43,11 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.merge && c.into && (!ok(c.merge) || !ok(c.into))) p.push("merge and into must be fighter ids");
   if (c.merge && c.merge === c.into) p.push("merge and into are the same fighter");
   if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(ok) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
-  if (!c.merge && !c.different) p.push("an entry needs merge/into or different");
-  if (c.merge && c.different) p.push("one change per entry");
+  if (c.unlink !== undefined && (!ok(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
+  if (c.clear !== undefined && (!ok(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
+  const kinds = [c.merge, c.different, c.unlink, c.clear].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink or clear");
+  if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -55,14 +69,15 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; waiting: string[]; refused: string[] }
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; waiting: string[]; refused: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
 /** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
-  const out: FighterMergeResult = { merged: [], waiting: [], refused: [] };
+  const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], waiting: [], refused: [] };
   const merges = list.filter((c) => c.merge && c.into);
+  fixDetails(db, list, out);
   if (!merges.length) return out;
   const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
   const tables = FIGHTER_TABLES.filter((t) => tableExists(db, t));
@@ -106,6 +121,33 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   const a = moved.length ? (acc === undefined ? accountsDbIfAny() : acc) : null; // opened only when there is something to move
   if (a) for (const m of moved) moveAccounts(a, m.from, m.into);
   return out;
+}
+
+/** The `unlink` and `clear` entries, in one transaction; each says what it changed, and nothing the second time. */
+function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
+  const todo = list.filter((c) => c.unlink || c.clear);
+  if (!todo.length) return;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const c of todo) {
+      const ext = (c.unlink ?? c.clear)!;
+      const b = db.prepare("SELECT id, name, wikidata_id FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null } | undefined;
+      if (!b) continue;
+      if (c.unlink) {
+        if (b.wikidata_id !== c.wikidata) continue; // already taken back
+        const entity = tableExists(db, "wikidata_boxers") ? db.prepare(`SELECT ${WIKIDATA_LINK_COLUMNS} FROM wikidata_boxers w WHERE w.qid = ?`).get(c.wikidata) as Omit<WikidataLinkRow, "id" | "name"> | undefined : undefined;
+        if (entity) takeBackWikidataLink(db, { ...entity, id: b.id, name: b.name });
+        else db.prepare("UPDATE boxers SET wikidata_id = NULL WHERE id = ?").run(b.id);
+        out.unlinked.push(`${b.name} (${ext}): ${c.wikidata} taken back`);
+      } else {
+        const set = c.fields!.filter((f) => (db.prepare(`SELECT ${f} v FROM boxers WHERE id = ?`).get(b.id) as { v: unknown }).v !== null);
+        if (!set.length) continue;
+        db.prepare(`UPDATE boxers SET ${set.map((f) => `${f} = NULL`).join(", ")} WHERE id = ?`).run(b.id);
+        out.cleared.push(`${b.name} (${ext}): ${set.join(", ")}`);
+      }
+    }
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
 }
 
 /** What people attached to the removed profile in the accounts database: follows, picks, suggested team history, reports, owner links, its forum thread, posts and pictures. */
@@ -194,6 +236,21 @@ export function findDuplicateFighters(db: DatabaseSync, list: FighterCorrection[
     const done = new Set(list.filter((c) => c.merge).map((c) => c.merge));
     if (rs.some((r) => done.has(r.ext))) continue; // already decided: merged on the next apply
     out.push({ level: g.level, name: rs[0].name, profiles, against, ...(different.has(pk) ? { decided: "different" as const } : {}) });
+  }
+  return out;
+}
+
+export interface SharedIdentifier { field: "wikidata_id" | "boxrec_id" | "ibhof_id" | "olympedia_id"; value: string; profiles: { ext: string; name: string; birthDate: string | null; record: string; first: string | null; last: string | null }[] }
+/** Read-only. An outside identifier (Wikidata, BoxRec, Hall of Fame, Olympedia) on two profiles: one of them carries someone else's (twins have their own), or the two are one person. */
+export function sharedIdentifiers(db: DatabaseSync): SharedIdentifier[] {
+  const out: SharedIdentifier[] = [];
+  const career = db.prepare(`SELECT min(e.date) f, max(e.date) t FROM bouts b JOIN events e ON e.id = b.event_id WHERE ? IN (b.red_id, b.blue_id) AND COALESCE(b.status, '') <> 'cancelled'`);
+  for (const field of ["wikidata_id", "boxrec_id", "ibhof_id", "olympedia_id"] as const) {
+    const groups = db.prepare(`SELECT ${field} v FROM boxers WHERE ${field} IS NOT NULL AND ${field} <> '' GROUP BY 1 HAVING count(*) > 1 ORDER BY 1`).all() as { v: string }[];
+    for (const g of groups) {
+      const rows = db.prepare(`SELECT id, external_id ext, name, birth_date bd, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE ${field} = ? ORDER BY id`).all(g.v) as { id: number; ext: string; name: string; bd: string | null; w: number | null; l: number | null; d: number | null }[];
+      out.push({ field, value: g.v, profiles: rows.map((r) => { const c = career.get(r.id) as { f: string | null; t: string | null }; return { ext: r.ext, name: r.name, birthDate: r.bd, record: r.w === null ? "no record" : `${r.w}-${r.l}-${r.d}`, first: c.f, last: c.t }; }) });
+    }
   }
   return out;
 }

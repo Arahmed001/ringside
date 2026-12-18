@@ -280,3 +280,22 @@ test("a name that differs from the label only by Jr. or III keeps the suffix", (
   const r = db.prepare("SELECT name, wikidata_id FROM boxers WHERE id = ?").get(b.id) as { name: string; wikidata_id: string | null };
   assert.equal(r.wikidata_id, "QD9", "linked"); assert.equal(r.name, `${b.name} Jr.`, "and still named with the suffix");
 });
+
+test("an entity one of our fighters holds is not given to a second profile of the same name and year; a name and year two of ours share links neither", () => {
+  const ins = db.prepare("INSERT INTO boxers (external_id, slug, name, birth_year) VALUES (?, ?, ?, ?)");
+  ins.run("wd-champ", "wd-champ", "Jesus Chavez Test", 1972);
+  const champ = (db.prepare("SELECT id FROM boxers WHERE external_id = 'wd-champ'").get() as { id: number }).id;
+  db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_date, birth_year, birth_place, country, boxrec_id) VALUES ('QCH', 'Jesus Chavez Test', '1972-11-12', 1972, 'Parral', 'Mexico', '8789')").run();
+  wd.enrichFromWikidata(db);
+  assert.equal((db.prepare("SELECT wikidata_id q FROM boxers WHERE id = ?").get(champ) as { q: string }).q, "QCH");
+  // a journeyman of the same name and year arrives later: the champion's entity stays the champion's
+  ins.run("wd-journey", "wd-journey", "Jesús Chávez Test", 1972);
+  wd.enrichFromWikidata(db);
+  const j = db.prepare("SELECT wikidata_id q, birth_date d, boxrec_id bx FROM boxers WHERE external_id = 'wd-journey'").get() as { q: string | null; d: string | null; bx: string | null };
+  assert.deepEqual({ ...j }, { q: null, d: null, bx: null });
+  // two of ours share a name and year, neither linked yet: an entity of that name and year goes to neither
+  ins.run("wd-twin-a", "wd-twin-a", "Same Name Test", 1990); ins.run("wd-twin-b", "wd-twin-b", "Same Name Test", 1990);
+  db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_year, country) VALUES ('QSN', 'Same Name Test', 1990, 'X')").run();
+  wd.enrichFromWikidata(db);
+  assert.equal((db.prepare("SELECT count(*) n FROM boxers WHERE wikidata_id = 'QSN'").get() as { n: number }).n, 0);
+});

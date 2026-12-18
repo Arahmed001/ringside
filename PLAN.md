@@ -2368,3 +2368,23 @@ supplier copied the champion's details onto the other. Left open for the owner.
   profiles. Backups before: ~/ringside-real/backups/real-before-r187.db, accounts-before-r187.db. Tests: tests/fighter-merge.test.ts (3); full suite
   1,617 passed. Docs: docs/fighter-merges.md.
 On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"` (also removes Morejon if not done).
+
+## 314. Round 188: details copied onto the wrong fighter
+
+Profiles sharing a birth date and birthplace under different names are twins (Charlo, Moloney, McDonnell, Walsh, Arroyo, Alvarado, Croft, Pat and Luke
+McCormack): not a fault. Outside identifiers on two profiles: three, two causes.
+- Jesús Chávez: the Wikidata matcher gave the champion's entity Q2058591 (already on the champion's profile from an earlier run) to the 3-22-1
+  journeyman by name and birth year when his profile arrived, bringing the champion's birth date, birthplace, BoxRec 8789 and article. The supplier
+  itself sends the journeyman only a birth year (1972), height and reach.
+- Shokran Parwani: Wikidata's own entry (Q96280172) carries Arthur Abraham's BoxRec number 208432.
+Fixes:
+- lib/importers/wikidata.ts: an entity one of our fighters holds is claimed from the start (the name+year, name+country, variant and curated passes);
+  a name+year link needs the name and year unique on our side too. The take-back of a wrong link is `takeBackWikidataLink` (shared with
+  repairWikidataLinks); the entity goes back to the fighter who held it first.
+- data/corrections/fighters.json: `{unlink, wikidata}` and `{clear, fields}` entries (lib/fighter-merge.ts), applied after every load and by
+  `npm run fight-corrections`. Entries: Chávez marked different, Q2058591 unlinked from the journeyman, Parwani's boxrec_id cleared.
+- `npm run duplicate-fighters` adds identifiers on two profiles (`sharedIdentifiers`): none left on the Mac.
+On the Mac (backup ~/ringside-real/backups/real-before-r188.db): the journeyman's page shows no birth date, BoxRec or Wikidata; the champion's keeps
+them; Parwani shows no BoxRec. Tests: fighter-merge (unlink, clear, shared identifiers), wikidata (an entity held is not given again; a shared name
+and year links neither); full suite 1,618 passed before a source check flagged a variable named like the world (renamed; that test passes).
+On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"`.
