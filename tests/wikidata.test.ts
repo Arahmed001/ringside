@@ -217,15 +217,17 @@ test("a life that does not fit the career is not a match, and a link made on a n
   assert.ok(!wd.careerFits(2000, null, 2012, 2020), "a debut at 12");
   assert.ok(!wd.careerFits(1960, "1999-01-01", 1985, 2005), "a fight after the death");
   assert.ok(wd.careerFits(null, null, 2010, 2024), "no birth year, nothing to disagree with");
+  assert.ok(wd.careerFits(1966, null, 1985, 2024), "a veteran's exhibition at 58 (Tyson v Paul) fits");
+  assert.ok(!wd.careerFits(1940, null, 1960, 2024), "a fight at 84 does not");
   const rows = db.prepare(`SELECT b.id, b.name, (SELECT MIN(CAST(substr(e.date,1,4) AS INTEGER)) FROM bouts x JOIN events e ON e.id = x.event_id WHERE x.red_id = b.id OR x.blue_id = b.id) first,
     (SELECT MAX(CAST(substr(e.date,1,4) AS INTEGER)) FROM bouts x JOIN events e ON e.id = x.event_id WHERE x.red_id = b.id OR x.blue_id = b.id) last FROM boxers b WHERE b.wikidata_id IS NULL ORDER BY b.id LIMIT 40`).all() as { id: number; name: string; first: number | null; last: number | null }[];
   const withBouts = rows.filter((r) => r.first !== null && new Set(rows.filter((x) => x.name === r.name).map((x) => x.id)).size === 1);
   const [wrong, right, byYear] = withBouts;
   const stage = db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_date, birth_year, birth_place, country, residence, nickname, enwiki, matched_boxer_id, match_method) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-  stage.run("QW1", wrong.name, `${wrong.last! - 60}-01-01`, wrong.last! - 60, "Wrong Town", "X", "Wrong Home", "The Wrong One", "Wrong_Person", wrong.id, "name+country");
+  stage.run("QW1", wrong.name, `${wrong.last! - 70}-01-01`, wrong.last! - 70, "Wrong Town", "X", "Wrong Home", "The Wrong One", "Wrong_Person", wrong.id, "name+country");
   stage.run("QW2", right.name, `${right.last! - 25}-01-01`, right.last! - 25, "Right Town", "X", null, null, null, right.id, "name+country");
-  stage.run("QW3", byYear.name, `${byYear.last! - 60}-01-01`, byYear.last! - 60, "Year Town", "X", null, null, null, byYear.id, "name+birth_year");
-  for (const [id, q, y, place] of [[wrong.id, "QW1", wrong.last! - 60, "Wrong Town"], [right.id, "QW2", right.last! - 25, "Right Town"], [byYear.id, "QW3", byYear.last! - 60, "Year Town"]] as [number, string, number, string][])
+  stage.run("QW3", byYear.name, `${byYear.last! - 70}-01-01`, byYear.last! - 70, "Year Town", "X", null, null, null, byYear.id, "name+birth_year");
+  for (const [id, q, y, place] of [[wrong.id, "QW1", wrong.last! - 70, "Wrong Town"], [right.id, "QW2", right.last! - 25, "Right Town"], [byYear.id, "QW3", byYear.last! - 70, "Year Town"]] as [number, string, number, string][])
     db.prepare("UPDATE boxers SET wikidata_id = ?, birth_year = ?, birth_date = ?, birth_place = ?, wikipedia_title = ? WHERE id = ?").run(q, y, `${y}-01-01`, place, id === wrong.id ? "Wrong Person" : null, id);
   db.prepare("UPDATE boxers SET residence = 'Wrong Home', nickname = 'The Wrong One', photo_url = 'x', photo_credit = 'y' WHERE id = ?").run(wrong.id);
   db.prepare("INSERT OR REPLACE INTO honours (boxer_id, kind, label, year, source) VALUES (?, 'award', 'A wrong award', 2000, 'wikidata')").run(wrong.id);
@@ -298,4 +300,16 @@ test("an entity one of our fighters holds is not given to a second profile of th
   db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_year, country) VALUES ('QSN', 'Same Name Test', 1990, 'X')").run();
   wd.enrichFromWikidata(db);
   assert.equal((db.prepare("SELECT count(*) n FROM boxers WHERE wikidata_id = 'QSN'").get() as { n: number }).n, 0);
+});
+
+test("a link the owner took back (an unlink entry in data/corrections/fighters.json) is not made again on the next run", () => {
+  const file = path.join(os.tmpdir(), `wd-refused-${process.pid}.json`);
+  fs.writeFileSync(file, JSON.stringify([{ unlink: "wd-ivanov", wikidata: "QIV", reason: "an amateur of the same name", decided: "owner, 2026-12-18" }]));
+  process.env.FIGHTER_CORRECTIONS = file;
+  try {
+    db.prepare("INSERT INTO boxers (external_id, slug, name, birth_year, country) VALUES ('wd-ivanov', 'wd-ivanov', 'Refused Ivanov Test', 1982, 'Russia')").run();
+    db.prepare("INSERT INTO wikidata_boxers (qid, name, birth_date, birth_year, birth_place, country) VALUES ('QIV', 'Refused Ivanov Test', '1983-06-24', 1983, 'Cherepovets', 'Russia')").run();
+    wd.enrichFromWikidata(db);
+    assert.deepEqual({ ...(db.prepare("SELECT wikidata_id q, birth_date d FROM boxers WHERE external_id = 'wd-ivanov'").get() as object) }, { q: null, d: null });
+  } finally { delete process.env.FIGHTER_CORRECTIONS; fs.rmSync(file, { force: true }); }
 });

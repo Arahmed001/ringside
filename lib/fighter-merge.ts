@@ -254,3 +254,24 @@ export function sharedIdentifiers(db: DatabaseSync): SharedIdentifier[] {
   }
   return out;
 }
+
+export interface DoubtfulLink { qid: string; method: string; name: string; ext: string; why: string[] }
+/**
+ * Read-only. Wikidata links made on a name alone (name and country, name and year and country, curated) that Wikidata's own facts argue against: a height
+ * 10 cm or more apart, and no BoxRec number on the entity (an entity with one is a professional's record; heights on Wikidata are often typed wrong).
+ * Links made by BoxRec number, or by a name and year unique on both sides, are not listed.
+ */
+export function doubtfulWikidataLinks(db: DatabaseSync): DoubtfulLink[] {
+  if (!tableExists(db, "wikidata_boxers")) return [];
+  const rows = db.prepare(`SELECT w.qid, w.match_method m, b.name, b.external_id ext, b.height_cm h, w.height_cm wh, w.birth_year wy, b.birth_year y FROM wikidata_boxers w JOIN boxers b ON b.id = w.matched_boxer_id
+    WHERE w.match_method IN ('name+country', 'name+year+country', 'curated') AND (w.boxrec_id IS NULL OR w.boxrec_id = '')`).all() as { qid: string; m: string; name: string; ext: string; h: number | null; wh: number | null; wy: number | null; y: number | null }[];
+  const out: DoubtfulLink[] = [];
+  for (const r of rows) {
+    const why: string[] = [];
+    if (r.h && r.wh && Math.abs(r.h - r.wh) >= 10) why.push(`height ${r.h} cm here, ${r.wh} cm on Wikidata`);
+    if (!why.length) continue;
+    if (r.y && r.wy && r.y !== r.wy) why.push(`born ${r.y} by the supplier, ${r.wy} on Wikidata`);
+    out.push({ qid: r.qid, method: r.m, name: r.name, ext: r.ext, why });
+  }
+  return out;
+}

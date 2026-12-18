@@ -304,12 +304,13 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /**
  * Does a Wikidata person's life fit our fighter's career? Used for the one link kind with nothing to corroborate it (a name unique on both sides in one country): the first fight at 14
- * or later, the last fight no later than 50 years after birth (a comeback at 55 is a tournament link by birth year, not this), and none after the person's death.
+ * or later, the last fight no later than 60 years after birth (veterans fight exhibitions past 50: Tyson at 58, Holyfield, Hopkins, Roy Jones, McCall at 60), and none
+ * after the person's death.
  */
 export function careerFits(birthYear: number | null, deathDate: string | null, firstYear: number | undefined, lastYear: number | undefined): boolean {
   if (typeof birthYear === "number") {
     if (firstYear !== undefined && firstYear < birthYear + 14) return false;
-    if (lastYear !== undefined && lastYear > birthYear + 50) return false;
+    if (lastYear !== undefined && lastYear > birthYear + 60) return false;
   }
   const died = typeof deathDate === "string" ? parseInt(deathDate.slice(0, 4), 10) : NaN;
   if (Number.isFinite(died) && lastYear !== undefined && lastYear > died) return false;
@@ -414,7 +415,25 @@ function linkCurated(db: DatabaseSync, s: EnrichSummary): void {
   linkRows(db, s, pairs as never, "curated");
 }
 
+/** Links the owner took back (`unlink` entries in data/corrections/fighters.json): "fighter id|Q-id", never made again. */
+function refusedLinks(db: DatabaseSync): Set<string> {
+  const file = process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
+  if (!fs.existsSync(file)) return new Set();
+  let list: unknown;
+  try { list = JSON.parse(fs.readFileSync(file, "utf8")); } catch { return new Set(); }
+  if (!Array.isArray(list)) return new Set();
+  const out = new Set<string>(), id = db.prepare("SELECT id FROM boxers WHERE external_id = ?");
+  for (const c of list as { unlink?: unknown; wikidata?: unknown }[]) {
+    if (typeof c.unlink !== "string" || typeof c.wikidata !== "string") continue;
+    const r = id.get(c.unlink) as { id: number } | undefined;
+    if (r) out.add(`${r.id}|${c.wikidata}`);
+  }
+  return out;
+}
+
 function linkRows(db: DatabaseSync, s: EnrichSummary, pairs: readonly (readonly [{ id: number; boxrec_id: string | null; birth_year?: number | null; birth_date?: string | null; birth_place?: string | null; residence?: string | null }, Record<string, unknown>])[], method: string): void {
+  const refused = refusedLinks(db);
+  pairs = pairs.filter(([b, hit]) => !refused.has(`${b.id}|${hit.qid as string}`));
   if (!pairs.length) return;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
   const upd = db.prepare("UPDATE boxers SET wikidata_id = ?, boxrec_id = COALESCE(boxrec_id, ?), birth_year = COALESCE(birth_year, ?), birth_date = COALESCE(birth_date, ?), birth_place = COALESCE(birth_place, ?), residence = COALESCE(residence, ?) WHERE id = ?");
@@ -475,6 +494,7 @@ export function enrichFromWikidata(db: DatabaseSync): EnrichSummary {
     { id: number; name: string; birth_year: number | null; boxrec_id: string | null; birth_date: string | null; birth_place: string | null; residence: string | null }[];
   // an entity one of our fighters already holds is never given to another (a profile that arrives later with the same name and year took the champion's entity)
   const claimed = new Set((db.prepare("SELECT wikidata_id q FROM boxers WHERE wikidata_id IS NOT NULL").all() as { q: string }[]).map((r) => r.q));
+  const refused = refusedLinks(db); // links the owner took back
   // a name and year that two of our fighters share is not enough to say which one an entity is
   const oursByNameYear = new Map<string, number>();
   for (const r of db.prepare("SELECT name, birth_year FROM boxers WHERE birth_year IS NOT NULL").all() as { name: string; birth_year: number }[]) { const k = `${norm(r.name)}|${r.birth_year}`; oursByNameYear.set(k, (oursByNameYear.get(k) ?? 0) + 1); }
@@ -489,7 +509,7 @@ export function enrichFromWikidata(db: DatabaseSync): EnrichSummary {
       const c = byNameYear.get(`${norm(b.name)}|${b.birth_year}`) ?? [];
       if (c.length === 1 && (oursByNameYear.get(`${norm(b.name)}|${b.birth_year}`) ?? 0) === 1) { hit = c[0]; method = "name+birth_year"; } else if (c.length) s.ambiguous++;
     }
-    if (!hit || claimed.has(hit.qid as string)) continue;
+    if (!hit || claimed.has(hit.qid as string) || refused.has(`${b.id}|${hit.qid as string}`)) continue;
     claimed.add(hit.qid as string);
     // If our feed has a birth year and Wikidata disagrees by more than one, don't link: the match is wrong. (A fighter whose birth year is unknown has nothing to disagree with.)
     if (hit.birth_year && b.birth_year !== null && Math.abs((hit.birth_year as number) - b.birth_year) > 1) continue;
@@ -519,9 +539,10 @@ export function enrichFromWikidata(db: DatabaseSync): EnrichSummary {
     const ms = meByName.get(k);
     if (ws.length !== 1 || !ms || ms.length !== 1) continue;
     const hit = ws[0], b = ms[0];
+    if (refused.has(`${b.id}|${hit.qid as string}`)) continue;
     if (!hit.country || nation(hit.country) !== nation(b.country)) continue;
     if (typeof hit.birth_year === "number" && b.birth_year !== null && Math.abs(hit.birth_year - b.birth_year) > 1) continue;
-    // the life must fit the career, at both ends: not a debut before 14, not a last fight more than 50 years after birth, none after the death
+    // the life must fit the career, at both ends: not a debut before 14, not a last fight more than 60 years after birth, none after the death
     if (!careerFits(typeof hit.birth_year === "number" ? hit.birth_year : null, typeof hit.death_date === "string" ? hit.death_date : null, firstYear.get(b.id), lastYear.get(b.id))) continue;
     claimed.add(hit.qid as string);
     const str = (v: unknown) => (typeof v === "string" ? v : null);

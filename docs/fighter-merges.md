@@ -15,6 +15,10 @@ the same career record; profiles that differ on any of those stay apart until a 
 3. **An outside identifier on two profiles**: a Wikidata, BoxRec, Hall of Fame or Olympedia number that two profiles carry. Twins have their own
    numbers, so one of the two carries someone else's (or they are one person).
 
+4. **A Wikidata link made on a name alone that Wikidata's own facts argue against**: linked by name and country (or name, year and country, or the
+   curated list), the entity has no BoxRec number, and the heights are 10 cm or more apart. Links made by BoxRec number or by a name and year unique
+   on both sides are not listed (heights on Wikidata are often typed wrong: Jon Fernández at 143 cm).
+
 Each group of the first two shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.
 
@@ -49,3 +53,15 @@ Alvarado, Croft and McCormack twins on the Mac database), so that alone is not l
 champion Jesús Chávez's entity to a journeyman of the same name and birth year whose profile arrived later, and Wikidata's entry for Shokran Parwani
 carries Arthur Abraham's BoxRec number. Since round 188 the matcher never gives an entity one of our fighters already holds to another, and links by
 name and birth year only when the name and year are unique on our side too.
+
+An `unlink` entry also stops the matcher making the same link again on its next run (the name-and-country pass would otherwise find the same entity).
+
+## Checking every Wikidata link (round 189)
+
+All 2,653 links on the Mac database were tested against the career, the country and the height:
+- the career test (first fight at 14 or later, last within 60 years of birth, none after death) found 10 that did not fit at the old 50-year limit,
+  all right: veterans' exhibitions (Tyson at 58, Holyfield, Hopkins, Roy Jones, McCall, Ibeabuchi). The limit is now 60.
+- 148 links disagree on country: citizenship against birthplace (Puerto Rico and the United States, Denmark and the Kingdom of Denmark, Chisora,
+  Beterbiev, Lennox Lewis), not other people.
+- 10 disagree on height by 10 cm or more: Wikidata typos, except Dmitry Ivanov (linked on name and country to a Russian amateur born 1983, 178 cm,
+  no BoxRec; ours is a 190 cm professional heavyweight born 1982), taken back.

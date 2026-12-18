@@ -2388,3 +2388,17 @@ On the Mac (backup ~/ringside-real/backups/real-before-r188.db): the journeyman'
 them; Parwani shows no BoxRec. Tests: fighter-merge (unlink, clear, shared identifiers), wikidata (an entity held is not given again; a shared name
 and year links neither); full suite 1,618 passed before a source check flagged a variable named like the world (renamed; that test passes).
 On Fly after the deploy: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-corrections'"`.
+
+## 315. Round 189: every Wikidata link tested against the career
+
+Only the 257 name-and-country links had ever been tested against the career; the 2,297 made by name and birth year (and the rest) had not. All 2,653
+were tested on the Mac database:
+- career: 10 did not fit the 50-year limit for a last fight, all right (veterans' exhibitions: Tyson at 58, Holyfield, Hopkins, Roy Jones, McCall,
+  Ibeabuchi; BoxRec numbers agree). `careerFits` now allows 60 years, so the name-and-country repair cannot take back a real veteran.
+- country: 148 differ, all citizenship against birthplace. Height: 10 differ by 10 cm or more, Wikidata typos except one.
+- Dmitry Ivanov (bda-f-68289f24162efadfc8bc6b54): linked on name and country to Q21099059, a Russian amateur (born 1983 Cherepovets, 178 cm, no
+  BoxRec) where ours is a 190 cm professional heavyweight born 1982. Unlinked in data/corrections/fighters.json; his page keeps the supplier's 1982.
+- The matcher now skips links an `unlink` entry took back (`refusedLinks` in lib/importers/wikidata.ts), in every pass.
+- `npm run duplicate-fighters` adds `doubtfulWikidataLinks`: links made on a name alone, no BoxRec on the entity, heights 10 cm apart (only Ivanov).
+Backup before: ~/ringside-real/backups/real-before-r189.db. Tests: wikidata (veteran fits, a refused link is not made again; a fixture moved from
+60 to 70 years); full suite 1,620 passed. On Fly after the deploy: `npm run fight-corrections` (also Chávez and Parwani if not run since round 188).

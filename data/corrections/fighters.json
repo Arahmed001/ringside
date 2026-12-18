@@ -32,5 +32,11 @@
     ],
     "reason": "BoxRec 208432 is Arthur Abraham's (pro from 2003; Parwani turned pro in 2022). Wikidata's entry for Shokran Parwani (Q96280172) carries Abraham's number by mistake, and the matcher copied it.",
     "decided": "owner, 2026-12-18 (round 188)"
+  },
+  {
+    "unlink": "bda-f-68289f24162efadfc8bc6b54",
+    "wikidata": "Q21099059",
+    "reason": "Q21099059 is a Russian amateur boxer born 24 June 1983 in Cherepovets, 178 cm, with no BoxRec number. Ours is a 190 cm professional heavyweight (11-4, fights 2025-26) whom the supplier says was born in 1982. Linked on name and country alone; the amateur's birth date and birthplace came with it.",
+    "decided": "owner, 2026-12-18 (round 189)"
   }
 ]
