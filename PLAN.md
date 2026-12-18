@@ -2597,3 +2597,13 @@ and the stamp file (the default is still Date.now(), and nothing else passes `no
 since it compares with the lock file's own time. The test gives both fetchers a made-up clock and sleep that never wait on real time, with a gap
 of 1,000 ms, longer than the 250 ms lock polling, so a short gap cannot hide behind it. Checked that it fails when the gap is halved (gap 500 ms)
 and when the shared path goes back to Date.now() (gap 0 ms).
+
+## 334. Round 208: no country on record is not a country
+Round 207's check after #218 found nothing broken by it, but two lists still named "Unknown" as a country: the countries page's "All countries as
+a list" had a card "🏳️ Unknown" (Arabic "بلد غير معروف") among the real countries, and the country filter on the fighters page offered "Unknown".
+Both now say "No country on record" ("بلد غير مسجّل", as round 201's country page does) and come after every real country. The page's "{n}
+countries" and the analytics page's country count no longer count it (193 → 192 on the Mac), and a fighter's "Fought in" (lib/by-the-numbers.ts)
+leaves out a card with no country, which could otherwise read "Unknown" among the countries fought in. The card counts 15 fighters, not the 28 with
+no country: like every country, only fighters who have fought are counted (13 of the 28 have not fought yet). Checks: the round 207
+scan (28 fighters' profiles and matchups, the countries, fighters, on-this-day, rankings and news pages, English and Arabic): 124 pages, none with
+"Unknown" as a country; the filter's "No country on record" still finds the 15.

@@ -10,7 +10,7 @@ import { getT } from "@/lib/i18n/server";
 import { getNames } from "@/lib/i18n/names";
 import { searchFighters } from "@/lib/fighter-search";
 import { applyControls, asSort, asStatus, optionsOf, KO_RATE_MIN_WINS } from "@/lib/fighter-list";
-import { countryName } from "@/lib/format";
+import { countryName, hasCountry } from "@/lib/format";
 import { metaFor, pagedTitle, type SearchParams } from "@/lib/seo-server";
 
 export const generateMetadata = ({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> }) =>
@@ -68,7 +68,7 @@ export default async function Boxers({ searchParams }: { searchParams: Promise<{
         {wc && <input type="hidden" name="wc" value={wc} />}
         {sex && <input type="hidden" name="sex" value={sex} />}
         {([
-          ["country", t("Country"), country, [["", t("All countries")], ...options.countries.map((c) => [c, countryName(c, t.locale)] as const).sort((a, b) => a[1].localeCompare(b[1], t.locale))]],
+          ["country", t("Country"), country, [["", t("All countries")], ...options.countries.filter(hasCountry).map((c) => [c, countryName(c, t.locale)] as const).sort((a, b) => a[1].localeCompare(b[1], t.locale)), ...options.countries.filter((c) => !hasCountry(c)).slice(0, 1).map((c) => [c, t("No country on record")] as const)]],
           ["stance", t("Stance"), stance, [["", t("Any stance")], ...options.stances.map((x) => [x, t(x)] as const)]],
           ["status", t("Status"), asStatus(status), [["", t("Active and retired")], ["active", t("Active")], ["retired", t("Retired")]]],
           ["sort", t("Sort by"), asSort(sort), [["rating", t("Rating")], ["recent", t("Latest fight")], ["wins", t("Most wins")], ["ko", t("Knockout rate")]]],

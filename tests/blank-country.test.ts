@@ -68,3 +68,15 @@ test("a fighter with no country shows no \"Unknown\" beside the name: the embedd
     assert.match(html, locale === "en" ? /Lightweight|weight/ : /وزن/, `${locale}: the division still shows`);
   }
 });
+
+test("no country on record is not a country: a fighter's \"Fought in\" and the analytics count leave it out (round 208)", async () => {
+  const w = await wm.getWorld(); // both fighters, and every card, were stored with no country by the test above
+  const { overview } = await import("../lib/analytics"), { numbersOf } = await import("../lib/by-the-numbers");
+  assert.equal(overview(w).countries, 0, "two fighters with no country are no country at all");
+  const a = w.boxers[0];
+  const mine = w.bouts.filter((x) => (x.redId === a.id || x.blueId === a.id) && !x.upcoming).sort((x, y) => (x.date < y.date ? -1 : 1));
+  assert.ok(mine.length > 0);
+  const byId = new Map(w.events.map((e) => [e.id, e]));
+  assert.deepEqual(numbersOf(mine, a.id, (id) => byId.get(id)).countries, [], "cards with no country are not a country fought in");
+  assert.deepEqual(numbersOf(mine, a.id, (id) => ({ ...byId.get(id)!, country: "Mexico" })).countries.map((c) => c.name), ["Mexico"], "a card with a country still counts");
+});

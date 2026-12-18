@@ -1,7 +1,7 @@
 import Link from "@/components/L";
 import { getWorld } from "@/lib/world";
 import { countryList } from "@/lib/countries";
-import { countryName, flag, countryCode } from "@/lib/format";
+import { countryName, flag, countryCode, hasCountry } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { localePath } from "@/lib/i18n/config";
@@ -23,7 +23,9 @@ const levelOf = (n: number): 1 | 2 | 3 | 4 | 5 => (n >= 1000 ? 5 : n >= 200 ? 4 
 export default async function Countries() {
   const t = await getT();
   const w = await getWorld();
-  const list = countryList(w);
+  const all = countryList(w);
+  // fighters with no country on record are a card of their own at the end, not a country: they are left out of the count and the map
+  const list = all.filter((c) => hasCountry(c.name)), none = all.find((c) => !hasCountry(c.name));
   const shades: Record<string, Shade> = {};
   for (const c of list) {
     const iso = countryCode(c.name);
@@ -39,7 +41,7 @@ export default async function Countries() {
         <h1 className="font-display text-5xl font-extrabold uppercase">{t("Boxing by country")}</h1>
         <p className="mt-2 max-w-3xl text-muted">{t("{n} countries, shaded by the number of fighters. Press a country for its best fighters, its champions, its coming fights and the venues where fights are held.", { n: list.length })}</p>
       </div>
-      {list.length ? (
+      {all.length ? (
         <section>
           <WorldMap shades={shades} dots={dots} label={t("World map of boxing by country")} />
           <MapKey none={t("No fighters")} steps={[{ level: 1, text: t("1-9") }, { level: 2, text: t("10-49") }, { level: 3, text: t("50-199") }, { level: 4, text: t("200-999") }, { level: 5, text: t("1,000 or more") }]} />
@@ -56,7 +58,7 @@ export default async function Countries() {
         </section>
       )}
 
-      {list.length > 0 && (
+      {all.length > 0 && (
         <details className="group">
           <summary className="cursor-pointer select-none py-2 font-display text-xl font-bold uppercase text-muted hover:text-ink">{t("All countries as a list")}</summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -66,6 +68,12 @@ export default async function Countries() {
                 <div className="mt-1 text-xs text-muted">{t("{fighters} · {active} active", { fighters: t.n(c.fighters, "{n} fighter", "{n} fighters"), active: c.active })}</div>
               </Link>
             ))}
+            {none && (
+              <Link href={`/countries/${none.slug}`} className="card card-hover p-4">
+                <div className="font-display text-xl font-bold leading-tight">{flag(none.name)} {t("No country on record")}</div>
+                <div className="mt-1 text-xs text-muted">{t("{fighters} · {active} active", { fighters: t.n(none.fighters, "{n} fighter", "{n} fighters"), active: none.active })}</div>
+              </Link>
+            )}
           </div>
         </details>
       )}

@@ -9389,8 +9389,10 @@
  {
   "key": "No country on record",
   "files": [
+   "app/[locale]/boxers/page.tsx",
    "app/[locale]/countries/[slug]/opengraph-image.tsx",
-   "app/[locale]/countries/[slug]/page.tsx"
+   "app/[locale]/countries/[slug]/page.tsx",
+   "app/[locale]/countries/page.tsx"
   ]
  },
  {

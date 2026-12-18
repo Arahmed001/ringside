@@ -3,7 +3,7 @@ import type { BoutRow } from "./types";
 import { WEIGHT_CLASSES } from "./types";
 import { METHODS, countsInRecord, isStoppage } from "./methods";
 import { memo } from "./memo";
-import { canonicalCountry } from "./format";
+import { canonicalCountry, hasCountry } from "./format";
 
 /** Completed bouts that count toward records, chronological. Shared by every aggregate below. */
 const done = (w: World): BoutRow[] => memo(w, "done", () => w.bouts.filter((b) => !b.upcoming && countsInRecord(b.method)));
@@ -18,7 +18,7 @@ export const overview = (w: World) => memo(w, "overview", () => {
     boxers: fought(w).length,
     bouts: d.length,
     events: w.events.filter((e) => !e.upcoming).length,
-    countries: new Set(fought(w).map((b) => canonicalCountry(b.country))).size,
+    countries: new Set(fought(w).filter((b) => hasCountry(b.country)).map((b) => canonicalCountry(b.country))).size,
     finishRate: d.length ? d.filter((b) => isKO(b.method)).length / d.length : 0,
   };
 });
