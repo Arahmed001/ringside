@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EmbedFrame, parseTheme } from "@/components/EmbedFrame";
-import { countryName, flag } from "@/lib/format";
+import { countryName, flag, hasCountry } from "@/lib/format";
 import { isLocale } from "@/lib/i18n/config";
 import { getTFor } from "@/lib/i18n/dicts";
 import { apiFighter, dataOf, publicApiGate } from "@/lib/public-api";
@@ -37,7 +37,7 @@ export default async function EmbedFighter({ params, searchParams }: { params: P
   return (
     <EmbedFrame theme={theme} locale={locale} t={t} path={`/boxers/${slug}`}>
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none">{f.name}</h1>
-      <p className="mt-1.5 text-sm text-muted"><span aria-hidden="true">{flag(f.country)} </span>{countryName(f.country, locale)} · {t(f.division)}{f.active ? "" : ` · ${t("Retired")}`}</p>
+      <p className="mt-1.5 text-sm text-muted">{hasCountry(f.country) && <><span aria-hidden="true">{flag(f.country)} </span>{countryName(f.country, locale)} · </>}{t(f.division)}{f.active ? "" : ` · ${t("Retired")}`}</p>
       <dl className="mt-4 grid grid-cols-3 gap-3">
         <div><dt className="eyebrow">{t("Record")}</dt><dd className="tabular mt-0.5 text-2xl font-bold" dir="ltr">{rec}</dd></div>
         <div><dt className="eyebrow">{t("Knockouts")}</dt><dd className="tabular mt-0.5 text-2xl font-bold">{f.knockouts.wins}</dd></div>

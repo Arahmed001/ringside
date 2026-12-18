@@ -2525,3 +2525,14 @@ Alvarez" and lists him from El Rosario, Mexico. Every record the news prints for
 Butaev) fits one career that reaches the supplier's 22-11-1, so this is a wrong country, not a record copied from a namesake. A `clear` entry in
 data/corrections/fighters.json empties the country, which leaves him "Unknown", as Leonardo Baez was in round 193. With round 199 his page no longer
 says "from Unknown". No code. On the Mac (backup real-before-r200.db). On Fly after the deploy: `npm run fight-corrections`.
+
+## 327. Round 201: no "Unknown" beside a fighter's name
+Round 199 took "from Unknown" out of the sentences; the short lines under a name still printed it ("🏳️ Unknown · Welterweight", "Unknown · Age 38",
+"22-11-1 · UNKNOWN" on the poster). Wherever a fighter's country is written into a line, a fighter with no country now gets the rest of the line only:
+the profile header (the white flag stays, alone, as the link to the list, read out as "Unknown"), the print sheet, the share image, the fight
+poster, the fighter card, the record rows, On this day, the division rankings, Compare and the embedded fighter card. The countries index and
+Analytics keep "Unknown" as the name of a group. The Unknown country page is no longer "Boxers from Unknown": it is "No country on record", with
+its own title, description and belts heading (four new sentences, machine Arabic).
+Seen there: José Salas, the IBF bantamweight champion, has no country (a lead for a later round).
+Test: blank-country, the embedded fighter card of a fighter with no country shows no "Unknown" and no white flag, in English and Arabic (fails
+without the change).

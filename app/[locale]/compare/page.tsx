@@ -14,7 +14,7 @@ import { Headshot } from "@/components/Portrait";
 import { ProbBar, Radar } from "@/components/charts";
 import { archetype } from "@/lib/style";
 import { SectionTitle } from "@/components/ui";
-import { flag, pct, fmtDate, countryName, methodLabel } from "@/lib/format";
+import { flag, pct, fmtDate, countryName, hasCountry, methodLabel } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
 import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
@@ -119,7 +119,7 @@ async function Result({ A, B, w }: { A: BoxerFull; B: BoxerFull; w: Awaited<Retu
             <Link key={f.id} href={`/boxers/${f.slug}`} className={`flex flex-col items-center gap-2 text-center ${i === 1 ? "order-3" : ""}`}>
               <Headshot boxer={f} size={120} />
               <div className="font-display text-3xl font-bold uppercase leading-tight">{t.name(f.name)}</div>
-              <div className="text-xs text-muted">{flag(f.country)} {countryName(f.country, t.locale)}</div>
+              {hasCountry(f.country) && <div className="text-xs text-muted">{flag(f.country)} {countryName(f.country, t.locale)}</div>}
             </Link>
           ))}
           <div className="order-2 font-display text-4xl font-extrabold text-gold">{t("VS")}</div>

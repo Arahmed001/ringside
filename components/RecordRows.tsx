@@ -5,7 +5,7 @@ import { listDef, rowText, type ListId, type Row } from "@/lib/records";
 import { beltLabel } from "@/lib/lineage";
 import { divisionLabel } from "@/lib/divisions";
 import { resultLine, tier, TIER_LABEL } from "@/lib/fight-score";
-import { countryName, flag, fmtDate } from "@/lib/format";
+import { countryName, flag, fmtDate, hasCountry } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 
 /** One list as ranked rows: who or which fight, the figure that earned the place, and a line of detail under it. */
@@ -32,7 +32,7 @@ export async function RecordRows({ w, id, rows, compact = false }: { w: World; i
                   <Link href={`/boxers/${b.slug}`} className="line-clamp-2 font-semibold hover:text-gold">{t.name(b.name)}</Link>
                   <div className="text-xs text-muted">
                     {r.belt && r.reign ? <><Link href={`/titles/${r.belt.slug}`} className="hover:text-ink">{beltLabel(r.belt, t)}</Link> · {divisionLabel(r.belt.division, r.belt.sex, t)}</>
-                      : <>{flag(b.country)} {countryName(b.country, t.locale)} · {divisionLabel(b.weightClass, b.sex, t)}{!b.active && ` · ${t("retired")}`}</>}
+                      : <>{hasCountry(b.country) && <>{flag(b.country)} {countryName(b.country, t.locale)} · </>}{divisionLabel(b.weightClass, b.sex, t)}{!b.active && ` · ${t("retired")}`}</>}
                   </div>
                 </div>
               </div>

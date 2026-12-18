@@ -55,3 +55,16 @@ test("a fighter with no country is never \"from Unknown\": the scouting report a
   assert.doesNotMatch(arText, /Unknown|غير معروف/);
   assert.ok(!dreamFight(w, a, b).flags.some((f) => /Unknown/.test(f)), "two fighters with no country are not an all-Unknown fight");
 });
+
+test("a fighter with no country shows no \"Unknown\" beside the name: the embedded fighter card leaves the country out, in English and Arabic (round 201)", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  type Page = (a: { params: Promise<Record<string, string>>; searchParams: Promise<Record<string, string | undefined>> }) => Promise<unknown>;
+  const page = (await import("../app/embed/[locale]/fighter/[slug]/page")).default as unknown as Page;
+  const w = await wm.getWorld(); // both fighters were stored with no country by the test above
+  const slug = w.boxers[0].slug;
+  for (const locale of ["en", "ar"]) {
+    const html = renderToStaticMarkup((await page({ params: Promise.resolve({ locale, slug }), searchParams: Promise.resolve({}) })) as never);
+    assert.doesNotMatch(html, /Unknown|غير معروف|🏳/, `${locale}: no country, no word and no white flag`);
+    assert.match(html, locale === "en" ? /Lightweight|weight/ : /وزن/, `${locale}: the division still shows`);
+  }
+});

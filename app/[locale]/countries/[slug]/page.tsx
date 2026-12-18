@@ -14,13 +14,15 @@ import { WorldMap, viewFor, type Dot } from "@/components/WorldMap";
 import { VenueTable } from "@/components/VenueTable";
 import { project } from "@/lib/geo/project";
 import { venuesOfCountry } from "@/lib/venues";
-import { countryCode } from "@/lib/format";
+import { countryCode, hasCountry } from "@/lib/format";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string; slug: string }> }) =>
   metaFor(params, async ({ slug }, t) => {
     const v = countryView(await getWorld(), slug, { top: 0, next: 0, events: 0 });
     if (!v) return { path: `/countries/${slug}`, title: t("Boxing by country"), description: t("Every country with a boxer in the Ringside database: its best fighters, current champions, coming fights and the events held there.") };
     const name = countryName(v.name, t.locale);
+    // the fighters with no country are a list, not a place: never "Boxers from Unknown"
+    if (!hasCountry(v.name)) return { path: `/countries/${v.slug}`, title: t("Boxers with no country on record"), description: t("Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.", { n: v.fighters }) };
     return {
       path: `/countries/${v.slug}`, title: t("Boxers from {country}", { country: name }),
       description: t("The best-rated boxers from {country}: current champions, coming fights and events held there. {n} fighters in the Ringside database.", { country: name, n: v.fighters }),
@@ -33,7 +35,7 @@ export default async function Country({ params }: { params: Promise<{ slug: stri
   const w = await getWorld();
   const v = countryView(w, slug);
   if (!v) notFound();
-  const name = countryName(v.name, t.locale);
+  const known = hasCountry(v.name), name = known ? countryName(v.name, t.locale) : t("No country on record");
   const venues = venuesOfCountry(w, slug), iso = countryCode(v.name);
   const placed = venues.filter((x) => x.lat !== null && x.lon !== null);
   const dots: Dot[] = placed.slice(0, 120).map((x) => { const [px, py] = project(x.lat!, x.lon!); return { x: px, y: py, r: 3, label: `${x.name}, ${x.city}`, href: `#venue-${venues.indexOf(x)}` }; });
@@ -43,7 +45,7 @@ export default async function Country({ params }: { params: Promise<{ slug: stri
       <div className="rise">
         <div className="eyebrow mb-2"><Link href="/countries" className="-my-1.5 inline-block py-1.5 hover:text-ink">{t("Boxing by country")}</Link></div>
         <h1 className="font-display text-6xl font-extrabold uppercase leading-[.95] sm:text-7xl">{flag(v.name)} {name}</h1>
-        <div className="mt-3"><ShareButton title={t("Boxers from {country}", { country: name })} /></div>
+        <div className="mt-3"><ShareButton title={known ? t("Boxers from {country}", { country: name }) : t("Boxers with no country on record")} /></div>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label={t("Fighters")} value={v.fighters.toLocaleString("en-US")} sub={t("who have fought")} />
           <Stat label={t("Active")} value={v.active.toLocaleString("en-US")} sub={t("still fighting")} />
@@ -77,7 +79,7 @@ export default async function Country({ params }: { params: Promise<{ slug: stri
 
       {v.champions.length > 0 && (
         <section>
-          <SectionTitle eyebrow={t("Champions")} title={t("Belts held by a fighter from {country}", { country: name })} href="/titles" cta={t("All belts")} />
+          <SectionTitle eyebrow={t("Champions")} title={known ? t("Belts held by a fighter from {country}", { country: name }) : t("Belts held by a fighter with no country on record")} href="/titles" cta={t("All belts")} />
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {v.champions.map(({ belt, boxerId }) => {
               const champ = w.byId.get(boxerId)!;

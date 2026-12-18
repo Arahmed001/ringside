@@ -193,6 +193,8 @@ const HONOURS_SHOWN = 8;
   const printBelts = (w.official.byBoxer.get(b.id) ?? []).filter((p) => p.sex === "male" && p.place === "champion")
     .map((p) => (p.titleType === "interim" ? t("{body} interim champion", { body: p.body }) : p.titleType === "regular" ? t("{body} regular champion", { body: p.body }) : t("{body} champion", { body: p.body })));
 
+  // the line under the name; a fighter with no country shows the white flag alone (a link, read out as "Unknown"), never the word
+  const headFacts = [b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter((x): x is string => !!x);
   return (
     <>
     <div className="space-y-10 no-print">
@@ -228,7 +230,9 @@ const HONOURS_SHOWN = 8;
           </div>
           <h1 className="mt-3 font-display text-6xl font-extrabold uppercase leading-[.95] sm:text-7xl">{t.name(b.name)}</h1>
           {b.nickname && <div className="mt-1 font-serif text-3xl italic text-gold">“{t.name(b.nickname)}”</div>}
-          <div className="mt-2 text-muted">{flag(b.country)} <Link href={`/countries/${countrySlug(b.country)}`} className="hover:text-ink">{countryName(b.country, t.locale)}</Link>{[b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter(Boolean).map((x) => ` · ${x}`).join("")}</div>
+          <div className="mt-2 text-muted">{hasCountry(b.country)
+            ? <>{flag(b.country)} <Link href={`/countries/${countrySlug(b.country)}`} className="hover:text-ink">{countryName(b.country, t.locale)}</Link>{headFacts.map((x) => ` · ${x}`).join("")}</>
+            : <><Link href={`/countries/${countrySlug(b.country)}`} aria-label={countryName(b.country, t.locale)} title={countryName(b.country, t.locale)} className="hover:text-ink">{flag(b.country)}</Link>{headFacts.length ? ` ${headFacts.join(" · ")}` : ""}</>}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={t("Record")} value={recordStr(b)} sub={career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights")} />
             <Stat label={t("Knockouts")} value={ko.kos} sub={t("{p} of wins", { p: pct(ko.rate) })} />
@@ -524,7 +528,7 @@ const HONOURS_SHOWN = 8;
     <FighterPrintSheet
       name={t.name(b.name)} nickname={b.nickname ? t.name(b.nickname) : null} division={divisionLabel(b.weightClass, b.sex, t)}
       rankLine={rank ? t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) }) : null} belts={printBelts}
-      line={`${countryName(b.country, t.locale)}${[b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter(Boolean).map((x) => ` · ${x}`).join("")}`}
+      line={[hasCountry(b.country) ? countryName(b.country, t.locale) : null, ...headFacts].filter(Boolean).join(" · ")}
       stats={[
         { label: t("Record"), value: recordStr(b), sub: t.n(b.bouts, "{n} fight", "{n} fights") },
         { label: t("Knockouts"), value: String(ko.kos), sub: t("{p} of wins", { p: pct(ko.rate) }) },

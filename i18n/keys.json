@@ -3601,6 +3601,12 @@
   ]
  },
  {
+  "key": "Belts held by a fighter with no country on record",
+  "files": [
+   "app/[locale]/countries/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "belts held now",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
@@ -3836,6 +3842,18 @@
  },
  {
   "key": "Boxers from {country}",
+  "files": [
+   "app/[locale]/countries/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.",
+  "files": [
+   "app/[locale]/countries/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Boxers with no country on record",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
   ]
@@ -9366,6 +9384,13 @@
   "key": "No cookie is set unless you sign in.",
   "files": [
    "app/[locale]/privacy/page.tsx"
+  ]
+ },
+ {
+  "key": "No country on record",
+  "files": [
+   "app/[locale]/countries/[slug]/opengraph-image.tsx",
+   "app/[locale]/countries/[slug]/page.tsx"
   ]
  },
  {
