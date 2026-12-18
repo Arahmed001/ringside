@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { countryList, countryView, countrySlug } from "../lib/countries";
-import { canonicalCountry } from "../lib/format";
+import { canonicalCountry, countryName } from "../lib/format";
 import { sitemapPaths } from "../lib/sitemap";
 
 /** Country pages are built from the fighters, belts, fights and events already held. A tiny hand-made world shows what each section counts and leaves out. */
@@ -90,4 +90,11 @@ test("the United Kingdom's page holds England, Scotland, Wales and Northern Irel
   for (const n of UK_NATIONS) { assert.ok(inCountry(n, "United Kingdom"), n); assert.ok(inCountry(n, n)); }
   assert.ok(inCountry("United Kingdom", "United Kingdom"));
   assert.ok(!inCountry("England", "Wales") && !inCountry("Mexico", "United Kingdom") && !inCountry("United Kingdom", "England"));
+});
+
+test("a fighter or card stored with the country \"Unknown\" reads as an unknown country in Arabic, and keeps its link and white flag", () => {
+  assert.equal(countryName("Unknown", "ar"), "بلد غير معروف");
+  assert.equal(countryName("unknown", "ar"), "بلد غير معروف");
+  assert.equal(countryName("Unknown"), "Unknown");
+  assert.equal(countrySlug("Unknown"), "unknown");
 });

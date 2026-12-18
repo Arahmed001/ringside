@@ -24,7 +24,7 @@ test("the country helpers take a blank country without throwing", () => {
   for (const c of [null, undefined, "", "  "]) {
     assert.equal(countryCode(c), undefined);
     assert.equal(countryName(c), "Unknown");
-    assert.equal(countryName(c, "ar"), "Unknown");
+    assert.equal(countryName(c, "ar"), "بلد غير معروف");
     assert.equal(canonicalCountry(c), "Unknown");
     assert.equal(flag(c), "🏳️");
   }

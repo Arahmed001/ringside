@@ -2476,3 +2476,10 @@ The guard: round 193's first try left a fighter with no country and his page fai
 - `countryCode`, `countryName`, `canonicalCountry` and `flag` take null, undefined or blank: "Unknown" and the white flag, never a throw.
 Test: `tests/blank-country.test.ts` (fails without the change): a NULL and an empty country and a NULL event place load as "Unknown", and every
 aggregate of the league runs.
+
+## 321. Round 195: "Unknown" in Arabic
+A fighter or card without a country is stored as "Unknown", and the Arabic pages printed that English word: in the fighter's header and card, the
+scouting sentence ("وزن فوق الديك من Unknown"), and the page description. `countryName` now gives "بلد غير معروف" (an unknown country) in Arabic, which
+also reads right after "من" and in brackets; English and the link (/countries/unknown) and white flag are unchanged.
+Checked on the Mac against the real data: the Arabic pages of the 31 fighters and 39 cards stored as "Unknown", and the Unknown country page, with the
+site's own Arabic-leak check: 32 of 71 pages had the English word before, 0 after. Tests: countries + blank-country.

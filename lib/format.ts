@@ -78,6 +78,8 @@ export function canonicalCountry(c: string | null | undefined): string {
 const HOME_NATIONS_AR: Record<string, string> = { england: "إنجلترا", scotland: "اسكتلندا", wales: "ويلز", "northern ireland": "أيرلندا الشمالية", kurdistan: "كردستان" /* a region fighters list as their nation (found on the first real-sized league): no ISO code, so no Arabic name from the platform */ };
 export function countryName(c: string | null | undefined, locale: Locale = "en"): string {
   if (!c?.trim()) c = "Unknown"; // a blank country reads as "Unknown", never a crash
+  // "Unknown" is how a fighter or card without a country is stored: in Arabic it reads "an unknown country", so it also sits in "from …" and "(…)"
+  if (norm(c) === "unknown") return locale === "ar" ? "بلد غير معروف" : "Unknown";
   if (locale === "ar") { const home = HOME_NATIONS_AR[norm(c)]; if (home) return home; }
   const code = countryCode(c);
   if (!code || locale === "en") return c;
