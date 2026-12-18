@@ -2557,3 +2557,16 @@ sends "United States" again with every load, so the entry takes `"instead": "Uni
 no other, and replaces his round-200 `clear` entry (one entry, so a second run has nothing to do). On the Mac (backup real-before-r203.db): Mexico,
 record 22-11-1; a second fight-corrections run: nothing to do. Test: fighter-places (instead: the supplier's country sent again is replaced, another
 country is not; fails without the change). On Fly after the deploy: `npm run fight-corrections`.
+
+## 330. Round 204: near names in the news
+A headline is credited to a fighter only by his whole stored name, held by one fighter with at least three fights. Measured on the 213 stored
+headlines, two near forms missed the right man: a nickname in quotes between the names ("Floyd “Kid Austin” Schofield vs. Lucas Bahdi") and a
+name written without the league's suffix ("De La Hoya back with Vergil Ortiz"). A looser probe (any words between first and last name) found
+two wrong men (Charles Lolo Harris Jr. as Charles Scott Jr., Hasim "The Rock" Rahman as Hasim Shariff Rahman), so it was not taken.
+- `lib/news/match.ts` now also reads the text with a quoted nickname between two words taken out (double or curly quotes; straight single quotes
+  only around capitalised words, so an apostrophe is not one); the usual rules then apply.
+- A name without its suffix (Jr, Sr, II, III, IV) is found when no other fighter has the shorter name (whole or suffixed) and the same text
+  names a man he has fought or is booked to fight. 106 fighters could be found this way, but the shorter name is often a famous father's who is
+  not in the league (Julio César Chávez) or a common one (Joe Smith), hence the opponent. The Ortiz headline names only Keith Thurman, whom he has
+  never fought, so it stays uncredited.
+On the stored news: 233 links before, 234 after (Floyd Schofield); none lost. Test: news (fails without the change).

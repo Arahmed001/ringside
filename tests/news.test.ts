@@ -99,6 +99,28 @@ test("a headline is credited to a fighter only by a whole name that is one fight
   assert.deepEqual(m.get(2)!.map((x) => x.id), [1, 2]); assert.deepEqual(m.get(1)!.map((x) => x.id), [2]);
 });
 
+test("near names (round 204): a quoted nickname between the names; a name without the suffix the league gives it when nobody else has the shorter name and an opponent of his is named beside it", () => {
+  const w = { boxers: [
+    { id: 1, name: "Floyd Schofield", bouts: 12 }, { id: 2, name: "Jesse Rodriguez", bouts: 22 }, { id: 3, name: "Vergil Ortiz Jr.", bouts: 11 },
+    { id: 4, name: "Julio Cesar Chavez", bouts: 115 }, { id: 5, name: "Julio Cesar Chavez Jr.", bouts: 60 }, { id: 6, name: "Hasim Rahman Jr", bouts: 2 },
+    { id: 7, name: "Roy Jones Jr", bouts: 75 }, { id: 8, name: "Roy Jones Sr", bouts: 5 }, { id: 9, name: "Lucas Bahdi", bouts: 18 },
+    { id: 10, name: "Eimantas Stanionis", bouts: 16 }, { id: 11, name: "Keith Thurman", bouts: 32 }, { id: 12, name: "Errol Spence Jr.", bouts: 30 },
+  ], bouts: [{ redId: 3, blueId: 10 }, { redId: 12, blueId: 7 }] } as unknown as World;
+  assert.deepEqual(fightersIn(w, "Weigh-In | Floyd “Kid Austin” Schofield vs. Lucas Bahdi"), [9, 1], "curly quotes; found once the nickname is out, after the plain names");
+  assert.deepEqual(fightersIn(w, "Jesse 'Bam' Rodriguez defends"), [2], "straight single quotes");
+  assert.deepEqual(fightersIn(w, `Jesse "Bam" Rodriguez`), [2]);
+  assert.deepEqual(fightersIn(w, "Jesse's Rodriguez plan"), [], "an apostrophe is no nickname");
+  assert.deepEqual(fightersIn(w, "Floyd 'the man who beat everyone in sight' Schofield"), [], "lower-case words in straight quotes are not taken out");
+  assert.deepEqual(fightersIn(w, "Vergil Ortiz Jr. and Vergil Ortiz Junior"), [3], "the whole name, as ever");
+  assert.deepEqual(fightersIn(w, "Vergil Ortiz meets Eimantas Stanionis"), [10, 3], "without his suffix, beside a man he has fought");
+  assert.deepEqual(fightersIn(w, "De La Hoya: Vergil Ortiz wants Keith Thurman"), [11], "beside a man he has never fought: not taken");
+  assert.deepEqual(fightersIn(w, "Vergil Ortiz back in the gym"), [], "alone: not taken");
+  assert.deepEqual(fightersIn(w, "Julio Cesar Chavez at ringside"), [4], "the father keeps his own name");
+  assert.deepEqual(fightersIn(w, "Julio Cesar Chavez Jr. returns"), [5]);
+  assert.deepEqual(fightersIn(w, "Hasim Rahman returns"), [], "a fighter with fewer than three fights is still nobody");
+  assert.deepEqual(fightersIn(w, "Roy Jones in the corner"), [], "a Jr. and a Sr.: the shorter name is nobody's");
+});
+
 test("the sources: every feed is https, noncommercial feeds are read only when the owner says the site earns nothing", () => {
   for (const s of NEWS_SOURCES) { assert.match(s.feed, /^https:\/\//, s.id); assert.ok(s.note.length > 10, `${s.id} says why it is allowed`); }
   assert.ok(sourcesFor(false).every((s) => s.use === "open")); assert.equal(sourcesFor(true).length, ALL_SOURCES.length);
