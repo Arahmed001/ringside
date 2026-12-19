@@ -2761,3 +2761,7 @@ The owner asked for all four open items at once.
    December show no result. A plan covering them, then on this Mac
    `DATABASE_PATH=$HOME/ringside-real/real.db npm run vendor:fetch -- --update --since 2026-11-29 --cache-dir $HOME/ringside-real/vendor-cache`
    (writes the database), and live's nightly update after it with `--since 2026-11-29` once.
+
+## 343. The site's own address: ringsidedb.app, and ringsidedb.fly.dev redirects to it (2026-12-19)
+- The owner moved the site to **https://ringsidedb.app** (DNS on Cloudflare, records "DNS only"; Fly issued the certificates for the domain and www; `SITE_URL=https://ringsidedb.app`). Checked from outside: the canonical link, robots.txt and the sitemaps name ringsidedb.app, and `/api/health?strict=1` answers 200 there.
+- A page asked for at `ringsidedb.fly.dev` is now a 308 to the same path and query on ringsidedb.app (`lib/canonical-host.ts`, called first in `proxy.ts`). Only `*.fly.dev` hosts are redirected, and only once SITE_URL names another host; localhost (scripts, the nightly job, tests), the real address and any other host are untouched, and so is everything the proxy does not see (the API, Fly's health check at /api/health, sitemaps, robots.txt, files). Tests: `tests/canonical-host.test.ts` (the rule, the hosts that must not move, a bad SITE_URL, and the proxy end to end).

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/config";
 import { hasSearchQuery } from "@/lib/seo";
 import { HSTS, contentSecurityPolicy, isEmbedPath, isHttps, makeNonce } from "@/lib/security";
+import { canonicalRedirect } from "@/lib/canonical-host";
 
 /**
  * English at the bare path, every other language under its prefix.
@@ -14,6 +15,14 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const first = pathname.split("/")[1];
   const https = isHttps(process.env.SITE_URL, req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol.replace(":", ""));
+
+  // a page asked for at APP.fly.dev goes to the same page on the site's own address (lib/canonical-host.ts)
+  const canonical = canonicalRedirect(process.env.SITE_URL, req.headers.get("host"), pathname + req.nextUrl.search);
+  if (canonical) {
+    const redirect = NextResponse.redirect(canonical, 308);
+    if (https) redirect.headers.set("Strict-Transport-Security", HSTS);
+    return redirect;
+  }
 
   // a share image is fetched by link-preview robots at the address the page's own tags name, which for English is /en/.../opengraph-image: serve it there
   // rather than redirect (several scrapers do not follow a redirect for an image)
