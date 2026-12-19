@@ -2715,3 +2715,26 @@ The owner asked for all four open items at once.
    --check only without --update, by design and by test). It loaded 20 boxers, 3 cards and 10 fights from 13 December into ~/ringside-real/real.db
    (28 requests; backup ~/ringside-real/backups/2026-12-19T14-18-05Z). The owner chose to keep them. The vendor plan's date range now starts 13 December,
    so fights from 29 November to 12 December were not fetched. The 32 proposals waiting on live (/review/updates) are for the owner to review.
+
+## 341. Round 215: the purse reader, Fury's 2025 earnings split, careers held in part
+
+1. The purse reader keeps 4 claims from the 2,001 cached purse articles (1 before). Most dollar figures in them are not a boxer's purse:
+   pay-per-view prices, fines, gates, bids, offers and yearly rich lists. 948 of the articles name no two boxers who have a fight in the database near their
+   date. The ones held back by a hedge word mostly should be ("approximately $10 million", "reportedly paid $20 million", "could make").
+   - It now takes "pick up", "bank", "collecting", "paycheck" and "walk out with" as purse words ("Amir Khan is set to pick up $950,000 while his rival,
+     Devon Alexander, will bank $600,000"), matches names without accents (Álvarez = Alvarez), skips script data as the weigh-in reader does, and
+     reads "over" as a hedge only before an amount ("Over at the MGM Grand…" was dropping the Khan sentence).
+   - New: Kovalev $500,000 (vs Hopkins, 2014), Mayweather $41.5 million (vs Alvarez, 2013), Khan $950,000 and Alexander $600,000 (2014). All four
+     are on one source so far and stay held back.
+2. Tyson Fury's 2025 split ($146m: $140m ring, $6m off it) is confirmed again. Wikipedia's table now gives his country as "England Republic of Ireland",
+   so the stored quote was updated (figures unchanged). Two quotes stay unconfirmed because their pages changed: CNN's article now serves a stub, and
+   sportsbrief.com dropped the $42m/$8m line. His totals ($146m, $147m, $50m, $57m) were never in doubt: each is on two or more sites.
+3. Careers held in part, seen on the boxers the 13 December update added (Olexandr Streltsov, 4-0-0 by the supplier, no fight held; Elnur Samedov,
+   22-2-0, 3 held):
+   - The knockouts box said "0 · 0% of wins" when the supplier gives no knockouts and no win is held; it says "– · No wins held".
+   - The scouting report said "4-0-0 with 0 knockouts (0% of wins)"; when the career's knockouts are unknown it says the record alone.
+   - "Concern: most of his defeats came by stoppage" was counted from the fights held (Samedov: 1 of 1 held losses) while the profile said "Times stopped 0";
+     it now uses the career's losses and stoppages, and says nothing when the supplier does not give them.
+   - "No wins yet." for a 4-0 boxer is "None of his wins are held."; "Ringside holds 0 of those 4 fights, so … built from those 0 only" is "holds none of
+     those 4 fights yet, so there is no fight list, and the rating is the starting one". The printed sheet's record says "4 fights in all" as the page does.
+   - Arabic added for the 13 new strings (machine Arabic, as accepted).

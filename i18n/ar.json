@@ -3350,5 +3350,18 @@
  "Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.": "ملاكمون في قاعدة بيانات Ringside بلا بلد مسجّل: الأبطال الحاليون والنزالات القادمة. {n} ملاكمًا.",
  "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {place}, on {date}.": "مواجهة بين {red} ({rr}) و{blue} ({br}) في نزال من {rounds} جولة في {division} على حزام {belt}، في {place}، يوم {date}.",
  "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {place}, on {date}.": "مواجهة بين {red} ({rr}) و{blue} ({br}) في نزال من {rounds} جولة في {division}، في {place}، يوم {date}.",
- "Fight card for {event} on {date} at {place}. {red} vs {blue} headlines, with predictions and results for every bout.": "بطاقة نزالات {event} بتاريخ {date} في {place}. النزال الرئيسي بين {red} و{blue}، مع التوقعات والنتائج لكل نزال."
+ "Fight card for {event} on {date} at {place}. {red} vs {blue} headlines, with predictions and results for every bout.": "بطاقة نزالات {event} بتاريخ {date} في {place}. النزال الرئيسي بين {red} و{blue}، مع التوقعات والنتائج لكل نزال.",
+ "{name}{nick} is a {age}-year-old {division} from {country}, {record}.": "{name}{nick}: {division} من {country}، العمر {age} عامًا، والسجل {record}.",
+ "{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record}.": "{name}{nick}: {division} من {country}، العمر {age} عامًا، الوقفة {stance}، والسجل {record}.",
+ "{name}{nick} is a {division} from {country}, {record}.": "{name}{nick}: {division} من {country}، والسجل {record}.",
+ "{name}{nick} is a {stance} {division} from {country}, {record}.": "{name}{nick}: {division} من {country}، الوقفة {stance}، والسجل {record}.",
+ "{name}{nick} is a {age}-year-old {stance} {division}, {record}.": "{name}{nick}: {division}، العمر {age} عامًا، الوقفة {stance}، والسجل {record}.",
+ "{name}{nick} is a {age}-year-old {division}, {record}.": "{name}{nick}: {division}، العمر {age} عامًا، والسجل {record}.",
+ "{name}{nick} is a {stance} {division}, {record}.": "{name}{nick}: {division}، الوقفة {stance}، والسجل {record}.",
+ "{name}{nick} is a {division}, {record}.": "{name}{nick}: {division}، والسجل {record}.",
+ "No wins held": "لا انتصارات محفوظة",
+ "None of her wins are held.": "لا يحفظ رينغسايد أيًّا من انتصاراتها.",
+ "None of his wins are held.": "لا يحفظ رينغسايد أيًّا من انتصاراته.",
+ "The record and the knockouts are the career totals from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.": "السجل والضربات القاضية هما الإجمالي المهني من مزوّد البيانات. لا يحفظ رينغسايد أيًّا من هذه الـ{total} نزالًا بعد، لذا لا توجد قائمة نزالات، والتصنيف هو التصنيف الابتدائي.",
+ "The record is the career total from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.": "السجل هو إجمالي مسيرة الملاكم كما يذكره مزوّد البيانات. لا يحفظ رينغسايد أيًّا من هذه الـ{total} نزالًا بعد، لذا لا توجد قائمة نزالات، والتصنيف هو التصنيف الابتدائي."
 }

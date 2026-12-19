@@ -10,7 +10,7 @@ import { CareerMoneyCard } from "@/components/Money";
 import { TitlesCard, NextFightCard } from "@/components/TitlesCard";
 import { BoxerRecords } from "@/components/Awards";
 import { notFound, permanentRedirect } from "next/navigation";
-import { careerView, getWorld, koView, recordStr } from "@/lib/world";
+import { careerView, getWorld, knockouts, koView, recordStr } from "@/lib/world";
 import { countrySlug } from "@/lib/countries";
 import { getDb } from "@/lib/db";
 import { isKnown, orDash, wikipediaUrl } from "@/lib/facts";
@@ -82,6 +82,9 @@ export default async function BoxerPage({ params }: { params: Promise<{ slug: st
   if (b.slug !== slug) permanentRedirect(localePath(t.locale, `/boxers/${b.slug}`)); // a profile merged into this one (data/corrections/fighters.json)
   const career = careerView(b);
   const ko = koView(b);
+  // no knockout figure to show: the career is held in part, the supplier gives no knockouts, and none of the wins are held (0 of 0 is not "0% of wins")
+  const koUnknown = knockouts(b) === null && b.wins === 0;
+  const koStat = koUnknown ? { value: "–", sub: t("No wins held") } : { value: String(ko.kos), sub: t("{p} of wins", { p: pct(ko.rate) }) };
   const bouts = w.boutsByBoxer.get(b.id) ?? [];
   const done = bouts.filter((x) => !x.upcoming).slice().reverse(); // includes cancelled bouts, shown with a chip
   const completed = done.filter((x) => countsInRecord(x.method));
@@ -235,7 +238,7 @@ const HONOURS_SHOWN = 8;
             : <><Link href={`/countries/${countrySlug(b.country)}`} aria-label={countryName(b.country, t.locale)} title={countryName(b.country, t.locale)} className="hover:text-ink">{flag(b.country)}</Link>{headFacts.length ? ` ${headFacts.join(" · ")}` : ""}</>}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={t("Record")} value={recordStr(b)} sub={career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights")} />
-            <Stat label={t("Knockouts")} value={ko.kos} sub={t("{p} of wins", { p: pct(ko.rate) })} />
+            <Stat label={t("Knockouts")} value={koUnknown ? koStat.value : ko.kos} sub={koStat.sub} />
             <Stat label={t("Rating")} value={Math.round(b.rating)} sub={t("Elo-style")} countUp />
             <Stat label={t("Reach")} value={orDash(b.reachCm, (n) => t("{n}cm", { n }))} sub={isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: limitLabel(div, t) }) : limitLabel(div, t)} />
           </div>
@@ -250,7 +253,11 @@ const HONOURS_SHOWN = 8;
           )}
           {career.source === "supplier" && (
             <p className="mt-3 max-w-2xl text-xs leading-snug text-muted">
-              {ko.source === "supplier"
+              {career.held === 0
+                ? (ko.source === "supplier"
+                  ? t("The record and the knockouts are the career totals from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.", { total: career.total })
+                  : t("The record is the career total from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.", { total: career.total }))
+                : ko.source === "supplier"
                 ? t("The record and the knockouts are the career totals from the data supplier. Ringside holds {held} of those {total} fights, so the fight list, rating and rates on this page are built from those {held} only.", { held: career.held, total: career.total })
                 : t("The record is the career total from the data supplier. Ringside holds {held} of those {total} fights, so the fight list, knockouts, rating and rates on this page are built from those {held} only.", { held: career.held, total: career.total })}
             </p>
@@ -480,7 +487,7 @@ const HONOURS_SHOWN = 8;
         </div>
         <div className="card p-5">
           <div className="eyebrow mb-3">{b.sex === "female" ? t("How she wins") : t("How he wins")}</div>
-          {b.wins ? <Donut parts={[{ label: t("Knockouts"), value: methods.KO, color: "#e5322d" }, { label: t("Decisions"), value: methods.Decision, color: "#d9b25f" }, ...(methods.Other ? [{ label: t("Disqualification"), value: methods.Other, color: "#8d8d99" }] : [])]} center={{ big: String(b.wins), small: t("WINS") }} /> : <p className="text-sm text-muted">{t("No wins yet.")}</p>}
+          {b.wins ? <Donut parts={[{ label: t("Knockouts"), value: methods.KO, color: "#e5322d" }, { label: t("Decisions"), value: methods.Decision, color: "#d9b25f" }, ...(methods.Other ? [{ label: t("Disqualification"), value: methods.Other, color: "#8d8d99" }] : [])]} center={{ big: String(b.wins), small: t("WINS") }} /> : <p className="text-sm text-muted">{career.wins ? (b.sex === "female" ? t("None of her wins are held.") : t("None of his wins are held.")) : t("No wins yet.")}</p>}
         </div>
       </section>
 
@@ -530,8 +537,8 @@ const HONOURS_SHOWN = 8;
       rankLine={rank ? t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) }) : null} belts={printBelts}
       line={[hasCountry(b.country) ? countryName(b.country, t.locale) : null, ...headFacts].filter(Boolean).join(" · ")}
       stats={[
-        { label: t("Record"), value: recordStr(b), sub: t.n(b.bouts, "{n} fight", "{n} fights") },
-        { label: t("Knockouts"), value: String(ko.kos), sub: t("{p} of wins", { p: pct(ko.rate) }) },
+        { label: t("Record"), value: recordStr(b), sub: career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights") },
+        { label: t("Knockouts"), value: koStat.value, sub: koStat.sub },
         { label: t("Rating"), value: String(Math.round(b.rating)), sub: t("Elo-style") },
         { label: t("Reach"), value: orDash(b.reachCm, (n) => t("{n}cm", { n })), sub: isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: limitLabel(div, t) }) : limitLabel(div, t) },
       ]}

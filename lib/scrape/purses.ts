@@ -1,6 +1,6 @@
 import { nameKey } from "../research/check";
 import { numbersIn } from "../research/text";
-import { firstOnPage, otherFirstName, sentencesOf, surnameOf, type Candidate } from "./weighins-prose";
+import { firstOnPage, fold, otherFirstName, sentencesOf, surnameOf, type Candidate } from "./weighins-prose";
 
 /**
  * Purses as boxing news reports them around a fight: "Canelo will earn a guaranteed $50 million, while Scull is set to make $1.5 million",
@@ -15,8 +15,10 @@ import { firstOnPage, otherFirstName, sentencesOf, surnameOf, type Candidate } f
  */
 export interface PurseFound { bout: Candidate; fighter: string; key: "guaranteedUsd" | "totalUsd"; usd: number; quote: string }
 
-const MONEY_WORD = /\b(purse|purses|guarantee|guaranteed|earn|earns|earned|earning|paid|payday|make|makes|made|receive|receives|received|take home|takes home|pocket|pocketed|collect|collected)\b/i;
-const HEDGE = /\b(could|would|might|may|reportedly|rumou?red|rumou?rs?|estimated|estimate|projected|expected to|up to|potential|potentially|bid|bids|offers?|offered|if|career|in excess of|fees?|sanctioning|fights|bouts|last \d+|last (?:two|three|four|five)|combined|highest[\s-]paid|paid athletes?|in (?:19|20)\d\d|list|split|net worth|forbes|sportico|total earnings|per year|a year|annual|lifetime|more than|over|at least|upwards|nearly|almost|around|about|roughly|approximate|approximately|combined|purses)\b/i;
+const MONEY_WORD = /\b(purse|purses|guarantee|guaranteed|earn|earns|earned|earning|paid|payday|make|makes|made|receive|receives|received|take home|takes home|pocket|pocketed|collect|collected|collecting|collects|pick up|picks up|picking up|bank|banks|banked|banking|paycheck|pay check|walks? (?:out|away) with)\b/i;
+const HEDGE = /\b(could|would|might|may|reportedly|rumou?red|rumou?rs?|estimated|estimate|projected|expected to|up to|potential|potentially|bid|bids|offers?|offered|if|career|in excess of|fees?|sanctioning|fights|bouts|last \d+|last (?:two|three|four|five)|combined|highest[\s-]paid|paid athletes?|in (?:19|20)\d\d|list|split|net worth|forbes|sportico|total earnings|per year|a year|annual|lifetime|more than|over \$|at least|upwards|nearly|almost|around|about|roughly|approximate|approximately|combined|purses)\b/i;
+/** A page's script data, not its text (as in the weigh-in reader). */
+const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 const AMOUNT = /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(million|m|mn|billion|bn|k|thousand)?\b/gi;
 
 function amountsIn(clause: string): { usd: number; at: number }[] {
@@ -38,7 +40,7 @@ export function prosePurses(text: string, candidates: Candidate[]): PurseFound[]
     const have = who.get(k);
     who.set(k, have === undefined ? { bout: c, fighter: f } : have && have.fighter === f && have.bout === c ? have : null);
   }
-  const names = [...who.values()].filter((v): v is { bout: Candidate; fighter: string } => !!v && firstOnPage(v.fighter, text)).map((v) => ({ ...v, re: new RegExp(`(?<![\\p{L}])${surnameOf(v.fighter).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu") }));
+  const names = [...who.values()].filter((v): v is { bout: Candidate; fighter: string } => !!v && firstOnPage(v.fighter, text)).map((v) => ({ ...v, re: new RegExp(`(?<![\\p{L}])${fold(surnameOf(v.fighter)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu") }));
   const out = new Map<string, PurseFound | null>();
   const add = (n: (typeof names)[number], key: PurseFound["key"], usd: number, quote: string) => {
     const k = `${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}|${key}`;
@@ -46,8 +48,10 @@ export function prosePurses(text: string, candidates: Candidate[]): PurseFound[]
     if (have === undefined) out.set(k, { bout: n.bout, fighter: n.fighter, key, usd, quote });
     else if (have && have.usd !== usd) out.set(k, null); // two different figures on one page: neither
   };
-  for (const s of sentencesOf(text)) {
-    if (!MONEY_WORD.test(s) || HEDGE.test(s) || !s.includes("$")) continue;
+  for (const quote of sentencesOf(text)) {
+    // names are matched without accents ("Álvarez" = "Alvarez", round 215); the quote stays as written
+    const s = fold(quote);
+    if (!MONEY_WORD.test(s) || HEDGE.test(s) || !s.includes("$") || SCRIPT_DATA.test(s)) continue;
     for (const clause of s.split(/,\s*(?:while|whereas|and|but)\s+|;\s*|\s+(?:while|whereas)\s+/)) {
       if (!MONEY_WORD.test(clause)) continue;
       const amounts = amountsIn(clause);
@@ -56,8 +60,8 @@ export function prosePurses(text: string, candidates: Candidate[]): PurseFound[]
       const key = /guarantee|base purse/i.test(clause) ? "guaranteedUsd" : "totalUsd";
       // the number the checker will look for must be in the sentence as written
       if (!numbersIn(s).some((x) => Math.abs(x - amounts[0].usd) / amounts[0].usd < 0.006)) continue;
-      if (hits.length === 1) add(hits[0].n, key, amounts[0].usd, s);
-      else if (hits.length === 2 && /\bboth\b|\beach\b|\bapiece\b/i.test(clause) && hits[0].n.bout === hits[1].n.bout) { add(hits[0].n, key, amounts[0].usd, s); add(hits[1].n, key, amounts[0].usd, s); }
+      if (hits.length === 1) add(hits[0].n, key, amounts[0].usd, quote);
+      else if (hits.length === 2 && /\bboth\b|\beach\b|\bapiece\b/i.test(clause) && hits[0].n.bout === hits[1].n.bout) { add(hits[0].n, key, amounts[0].usd, quote); add(hits[1].n, key, amounts[0].usd, quote); }
     }
   }
   return [...out.values()].filter((x): x is PurseFound => !!x);

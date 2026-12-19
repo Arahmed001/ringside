@@ -59,3 +59,22 @@ test("the knockout figures printed in the scouting text, the preview, the upset 
   assert.ok(text.includes(`${koView(b!).kos}`) && text.includes(`${shown}%`), `the report says the career figures (${koView(b!).kos} KOs, ${shown}%): ${text}`);
   assert.ok(!text.includes(`${held}%`) || held === shown, "and not the rate of the fights held");
 });
+
+test("round 215: a career held in part says no knockout count or stoppage concern the data does not have", async () => {
+  const { getWorld } = await import("../lib/world");
+  const { rulesReport } = await import("../lib/ai");
+  const w = await getWorld();
+  const base = w.boxers.find((x) => x.sex !== "female" && x.wins > 0);
+  assert.ok(base, "the world from the test above is loaded");
+  // 4-0-0 by the supplier, which gives no knockouts, none of the fights held (Olexandr Streltsov after the December update)
+  const none = { ...base!, vendorRecord: { wins: 4, losses: 0, draws: 0 }, wins: 0, losses: 0, draws: 0, kos: 0, koRate: 0, koLosses: 0, recordDisputed: false };
+  const t1 = rulesReport(none, w);
+  assert.match(t1, /4-0-0\./, t1);
+  assert.doesNotMatch(t1, /knockouts/, "no knockout count counted from no fights");
+  // 22-2-0, never stopped by the supplier's count, one stoppage loss among the 3 fights held (Elnur Samedov)
+  const held = { ...base!, vendorRecord: { wins: 22, losses: 2, draws: 0, koWins: 11, stopped: 0 }, wins: 2, losses: 1, draws: 0, kos: 2, koRate: 1, koLosses: 1, recordDisputed: false };
+  assert.doesNotMatch(rulesReport(held, w), /Concern/, "the career's stoppages, not the fights held");
+  assert.match(rulesReport({ ...held, vendorRecord: { ...held.vendorRecord, stopped: 2 } }, w), /Concern: most of his defeats came by stoppage\./);
+  // and the supplier saying nothing of stoppages says nothing either
+  assert.doesNotMatch(rulesReport({ ...held, vendorRecord: { wins: 22, losses: 2, draws: 0 } }, w), /Concern|knockouts/);
+});

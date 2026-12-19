@@ -496,14 +496,25 @@ export function rulesReport(b: BoxerFull, w: World, t: T = tEn): string {
   const intro = { name: t.name(b.name), nick: b.nickname ? ` “${t.name(b.nickname)}”` : "", division, country: countryName(b.country, t.locale), record: recordStr(b), kos: koView(b).kos, pct: Math.round(koView(b).rate * 100) };
   // a fact the data does not have is left out of the sentence, not guessed
   // (so is the country: a fighter stored as "Unknown" is never "from Unknown")
-  parts.push(!hasCountry(b.country) ? (b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
-    : b.age !== null ? t("{name}{nick} is a {age}-year-old {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
-    : b.stance ? t("{name}{nick} is a {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
-    : t("{name}{nick} is a {division}, {record} with {kos} knockouts ({pct}% of wins).", intro))
-    : b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
-    : b.age !== null ? t("{name}{nick} is a {age}-year-old {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
-    : b.stance ? t("{name}{nick} is a {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
-    : t("{name}{nick} is a {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", intro));
+  // a career held only in part whose knockouts the supplier does not give: the sentence says the record and no knockout count (one counted from the fights held is not the career's)
+  if (knockouts(b) !== null)
+    parts.push(!hasCountry(b.country) ? (b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+      : b.age !== null ? t("{name}{nick} is a {age}-year-old {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
+      : b.stance ? t("{name}{nick} is a {stance} {division}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
+      : t("{name}{nick} is a {division}, {record} with {kos} knockouts ({pct}% of wins).", intro))
+      : b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+      : b.age !== null ? t("{name}{nick} is a {age}-year-old {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, age: b.age })
+      : b.stance ? t("{name}{nick} is a {stance} {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", { ...intro, stance: t(b.stance).toLowerCase() })
+      : t("{name}{nick} is a {division} from {country}, {record} with {kos} knockouts ({pct}% of wins).", intro));
+  else
+    parts.push(!hasCountry(b.country) ? (b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division}, {record}.", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+      : b.age !== null ? t("{name}{nick} is a {age}-year-old {division}, {record}.", { ...intro, age: b.age })
+      : b.stance ? t("{name}{nick} is a {stance} {division}, {record}.", { ...intro, stance: t(b.stance).toLowerCase() })
+      : t("{name}{nick} is a {division}, {record}.", intro))
+      : b.age !== null && b.stance ? t("{name}{nick} is a {age}-year-old {stance} {division} from {country}, {record}.", { ...intro, age: b.age, stance: t(b.stance).toLowerCase() })
+      : b.age !== null ? t("{name}{nick} is a {age}-year-old {division} from {country}, {record}.", { ...intro, age: b.age })
+      : b.stance ? t("{name}{nick} is a {stance} {division} from {country}, {record}.", { ...intro, stance: t(b.stance).toLowerCase() })
+      : t("{name}{nick} is a {division} from {country}, {record}.", intro));
   parts.push(t("Style: {style}. {description}", { style: t(a), description: t(STYLE_TEXT[a][f ? 1 : 0]) }));
   const streak = b.streak.type === "W" && b.streak.count >= 3
     ? " " + (f ? t("She arrives on a {n}-fight win streak.", { n: b.streak.count }) : t("He arrives on a {n}-fight win streak.", { n: b.streak.count }))
@@ -511,7 +522,9 @@ export function rulesReport(b: BoxerFull, w: World, t: T = tEn): string {
   parts.push(t("Rated {elo} Elo, currently #{rank} among all {division} fighters in the database.{streak}", { elo: Math.round(b.rating), rank, division, streak }));
   const rh = b.reachCm !== null && b.heightCm !== null ? b.reachCm - b.heightCm : null;
   if (rh !== null && rh >= 5) parts.push(f ? t("A {cm}cm reach-over-height advantage gives her a natural jab.", { cm: rh }) : t("A {cm}cm reach-over-height advantage gives him a natural jab.", { cm: rh }));
-  if (b.losses && b.koLosses / b.losses >= 0.6) parts.push(f ? t("Concern: most of her defeats came by stoppage.") : t("Concern: most of his defeats came by stoppage."));
+  // the career's losses and stoppages, as the page shows them; none when the supplier does not say how often a career held in part was stopped
+  const kv = knockouts(b), losses = careerView(b).losses;
+  if (kv && kv.stopped !== null && losses && kv.stopped / losses >= 0.6) parts.push(f ? t("Concern: most of her defeats came by stoppage.") : t("Concern: most of his defeats came by stoppage."));
   return parts.join(" ");
 }
 

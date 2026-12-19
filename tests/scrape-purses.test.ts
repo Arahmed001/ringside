@@ -28,3 +28,19 @@ test("purse addresses, not purse bids", () => {
   assert.ok(PURSE_URL.test("/canelo-crawford-purses-revealed/"));
   assert.ok(!PURSE_URL.test("/wbo-orders-purse-bid-for-stevenson-muratalla/"));
 });
+
+test("round 215: more ways of saying a purse, accents, and script data", () => {
+  const ka = { date: "2014-04-19", red: "Amir Khan", blue: "Devon Alexander" };
+  const k = (t: string) => prosePurses("Amir Khan meets Devon Alexander. " + t, [ka]).map((p) => [p.fighter, p.key, p.usd]);
+  assert.deepEqual(k("Over at the MGM Grand Garden Arena, Amir Khan is set to pick up $950,000 while his rival, Devon Alexander , will bank $600,000."), [["Amir Khan", "totalUsd", 950000], ["Devon Alexander", "totalUsd", 600000]]);
+  assert.deepEqual(k("Khan will walk out with a fairly low $500,000 paycheck."), [["Amir Khan", "totalUsd", 500000]]);
+  assert.deepEqual(k("Khan will be collecting $1.5 million in the fight, according to the promoter."), [["Amir Khan", "totalUsd", 1500000]]);
+  const accented = { date: "2025-09-13", red: "Canelo Álvarez", blue: "Terence Crawford" };
+  assert.deepEqual(prosePurses("Canelo Alvarez meets Terence Crawford. Alvarez will earn a guaranteed $100 million.", [accented]).map((p) => [p.fighter, p.usd]), [["Canelo Álvarez", 100000000]]);
+  assert.deepEqual(got(String.raw`Crawford will earn \",\"nodeType\":\"text\",\"value\":\"$50 million\"}`), []);
+  assert.deepEqual(got("Crawford can bank on a rematch clause worth $50 million if he wins."), [], "still hedged");
+});
+
+test("round 215: \"over\" hedges an amount, not a place", () => {
+  assert.deepEqual(got("Crawford will earn over $50 million."), []);
+});
