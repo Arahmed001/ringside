@@ -44,3 +44,16 @@ test("round 215: more ways of saying a purse, accents, and script data", () => {
 test("round 215: \"over\" hedges an amount, not a place", () => {
   assert.deepEqual(got("Crawford will earn over $50 million."), []);
 });
+
+test("round 220: another fight's purse, and \"under $1 million\", are not read (Bad Left Hook's purse posts)", () => {
+  const mc = { date: "2012-05-05", red: "Floyd Mayweather", blue: "Miguel Cotto" };
+  const am = { date: "2012-05-05", red: "Canelo Alvarez", blue: "Shane Mosley" };
+  const mo = { date: "2011-09-17", red: "Floyd Mayweather", blue: "Victor Ortiz" };
+  const read = (t: string, c: typeof mc) => prosePurses(`${c.red} meets ${c.blue}. ` + t, [c]).map((p) => [p.fighter, p.usd]);
+  assert.deepEqual(read("Cotto made a $4 million purse when he fought Pacquiao in November 2009, and had a 35% share of the PPV pot.", mc), []);
+  assert.deepEqual(read("In March, in a fight that wasn’t even on this level, let alone a Mayweather or Pacquiao fight, Cotto made a $1 million guarantee against Ricardo Mayorga.", mo), []);
+  assert.deepEqual(read("Mosley (46-7-1, 39 KO) is taking a pretty substantial cut in pay with this one, as he’ll be earning under $1 million for the first time in a long time.", am), []);
+  // this fight's purse still reads, "never" in it or not
+  assert.deepEqual(read("Floyd Mayweather and Miguel Cotto will both make $5,000,000, a matchup against a crafty old vet who's never been stopped.", mc), [["Floyd Mayweather", 5000000], ["Miguel Cotto", 5000000]]);
+  assert.deepEqual(read("Floyd Mayweather’s purse for tomorrow night’s fight will be $32 million.", mc), [["Floyd Mayweather", 32000000]]);
+});

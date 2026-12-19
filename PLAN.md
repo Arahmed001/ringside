@@ -2787,6 +2787,7 @@ The owner asked for all four open items at once.
 - The owner moved the site to **https://ringsidedb.app** (DNS on Cloudflare, records "DNS only"; Fly issued the certificates for the domain and www; `SITE_URL=https://ringsidedb.app`). Checked from outside: the canonical link, robots.txt and the sitemaps name ringsidedb.app, and `/api/health?strict=1` answers 200 there.
 - A page asked for at `ringsidedb.fly.dev` is now a 308 to the same path and query on ringsidedb.app (`lib/canonical-host.ts`, called first in `proxy.ts`). Only `*.fly.dev` hosts are redirected, and only once SITE_URL names another host; localhost (scripts, the nightly job, tests), the real address and any other host are untouched, and so is everything the proxy does not see (the API, Fly's health check at /api/health, sitemaps, robots.txt, files). Tests: `tests/canonical-host.test.ts` (the rule, the hosts that must not move, a bad SITE_URL, and the proxy end to end).
 ## 345. Round 218: a card's named fight, the reader's ", with" narrowed, fractions with a slash, the five sites re-read
+(Round 218's commit message, 1d86035, says "PLAN §344": this section was 344 until the merge with the ringsidedb.app redirect, which took 344 first.)
 
 1. The main event by the card's name (round 217) now also finds a surname of two words written as one ("Ahmed El Biali" on "Elbiali vs. Pascal") and a
    boxer named on the card by an alias or by his nickname's last word ("Fury vs Hammer": Christian Ciocan, "The Hammer"). "X vs. Y" cards headed by
@@ -2829,3 +2830,47 @@ The owner asked for all four open items at once.
    list the named fight on that date (Crawford vs Kavaliauskas 2019, Estrada vs Melindo 2013, Bazinyan vs Godoy 2024, …). So about 220 missing main
    events could come from Wikipedia. Nothing was added: a new fight is more than a result for one we hold, and is the owner's decision.
 4. Live's nightly status after the 20 December run (03:30 UTC) is still to be read; the round started at 15:50 UTC on 19 December.
+
+## 347. Round 220: Bad Left Hook's weigh-ins in, the reader's other-fight rules, a plan for the missing main events
+
+1. Bad Left Hook's weigh-ins (1,228 pages, scraped in round 217's worktree) re-read with this round's reader: 691 claims for 466 bouts. A random 30 were
+   read against their quotes: all right. Every claim that changed between readers was read too (all six sites).
+2. The reader:
+   - ", with" also splits before an age ("with the 26-year-old Paul at…", "with the 51-year-old Jones at 210") and before "a/the … limit" ("with a limit
+     of 149"): round 218's narrowing had lost six of Bad Left Hook's weights (Mayweather 155, Jones 210, Robinson 181, Stevenson 174.2, Ramirez 125¼, Bruce
+     148.4).
+   - "A weighed X … against B (record), who came in at Y" in one clause: each boxer named with his own verb and weight (Pacquiao 146 / Broner 146.5, Garcia /
+     Benavidez, Kovalev / Alvarez, Canelo / Golovkin III, Stevenson / Padley, Adames / Sheeraz, …).
+   - Another fight's weight: "when he weighed 217 against Owen Beck", "has been heavier… 260lbs… against Malcom Tann last August" are not read (they had
+     made three conflicts: Wilder 217, Whyte 260, and below). Tried and dropped: "lowest weight since 2017" and "last May" as other-fight signs: they are
+     notes on this fight's weight and cost ten right ones. Lost on purpose: Okolie 262.4 and Riakporhe 235 ("when he weighed…", read cautiously).
+   - "&ldquo;", "&rdquo;", "&lsquo;", "&rsquo;", "&hellip;", "&mdash;", "&ndash;" are decoded with the fractions, in page text and in cached text
+     (lib/research/text.ts). "on &ldquo;Dynamite's&rdquo; part" had its ";" split a sentence and gave Parker's 267 to Bakole; now given to neither.
+3. Research check: confirmed weigh-ins 332 → 391 (59 new, none lost), no conflict open, and 640 weigh-ins with a first source.
+4. Bad Left Hook's purse posts (838 pages, most with no purse sentence the reader takes): 34 claims for 24 bouts, all read against their quotes. Three were
+   wrong and are no longer read (lib/scrape/purses.ts): "Cotto made a $4 million purse when he fought Pacquiao in November 2009" (another fight), "In
+   March, … Cotto made a $1 million guarantee against Ricardo Mayorga" (another time; it had gone to Mayweather by his name in "a Mayweather or Pacquiao
+   fight"), and "earning under $1 million" (a hedge, like "over $"). The weigh-in reader's other-fight list is not used for purses: its "never" dropped
+   "a crafty old vet who's never been stopped". Research check: Canelo's $5 million guarantee against Mayweather (2013) is now confirmed (57 purses
+   confirmed, from 56); 32 purses have a first source.
+5. Round 218's commit names "PLAN §344" for what is §345 (noted there).
+6. Live's nightly after the 20 December run is still to be read (round started 16:30 UTC, 19 December).
+
+### Plan, not built: the main events the vendor does not have (for the owner's decisions)
+
+Round 219 counted 1,816 "X vs. Y" cards whose named fight the vendor lacks; about 220 could come from a named boxer's Wikipedia "Professional boxing
+record" table (lib/watch/results.ts already reads it, today only to propose results for fights Ringside holds). A proposal:
+
+- What a fight would carry: the card (the existing event), the two boxers (both must already be in the database, matched by the table row's opponent link
+  or name, never created), the result, method, round and scheduled rounds as the row gives them; no scores, no weight class unless the row has it.
+- How it gets in: as proposals in the existing approval queue (/review/updates), one per fight, with the table row as the quote and the article's
+  revision; nothing reaches a page until approved, as with Wikipedia results today. The other boxer's article, when there is one, must agree (same date,
+  same result from his side) for the proposal to be marked "two sources".
+- How it shows: the fight on the card with a "From Wikipedia" mark and a link to the article revision; the card's note ("not in Ringside's data") goes
+  away; the fight counts in both records like any other (career figures, streaks, ratings) only once approved.
+- What it would not do: no new boxers, no new cards, no fight whose date or opponent does not match a card already held.
+
+Decisions for the owner:
+  A. Allow fights (not just results) from Wikipedia, through the approval queue? (recommended: yes, with both-boxers-held as a hard rule)
+  B. Count approved Wikipedia fights in records and ratings, or show them on the card only? (recommended: count them; the record is wrong without them)
+  C. Single source allowed (one boxer's article), or only when both articles agree? (recommended: single allowed, marked as such, as with results)

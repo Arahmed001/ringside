@@ -16,8 +16,10 @@ export function htmlToText(html: string): string {
  * Fractions written as entities, decoded last so a page that escaped its ampersand too ("&amp;frac12;", which shows as "&frac12;") reads ½ as well:
  * Bad Left Hook writes its weights "153&frac12; pounds", read as 153 until round 217. Also applied to page text the cache kept from before.
  */
-const FRACTION_TEXT: Record<string, string> = { "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾" };
-const FRACTION_ENTITY = /&frac(?:12|14|34);/g;
+// round 220: curly quotes, dashes and an ellipsis too: "&ldquo;Dynamite's&rdquo;" was left as written, and its ";" split a sentence, so the reader gave
+// Parker's 267 to Bakole. A page's text and the checker's copy of it both come through here, so a quote still matches its page word for word.
+const FRACTION_TEXT: Record<string, string> = { "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾", "&ldquo;": "“", "&rdquo;": "”", "&lsquo;": "‘", "&rsquo;": "’", "&hellip;": "…", "&mdash;": "—", "&ndash;": "–" };
+const FRACTION_ENTITY = /&(?:frac(?:12|14|34)|[lr][ds]quo|hellip|[mn]dash);/g;
 export const decodeFractions = (text: string) => text.replace(FRACTION_ENTITY, (e) => FRACTION_TEXT[e]);
 
 /** For comparing a quote with a page: case, quote marks, dashes, thousands commas inside numbers and runs of space are all ignored. */

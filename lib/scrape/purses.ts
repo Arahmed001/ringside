@@ -16,7 +16,7 @@ import { firstOnPage, fold, otherFirstName, sentencesOf, surnameOf, type Candida
 export interface PurseFound { bout: Candidate; fighter: string; key: "guaranteedUsd" | "totalUsd"; usd: number; quote: string }
 
 const MONEY_WORD = /\b(purse|purses|guarantee|guaranteed|earn|earns|earned|earning|paid|payday|make|makes|made|receive|receives|received|take home|takes home|pocket|pocketed|collect|collected|collecting|collects|pick up|picks up|picking up|bank|banks|banked|banking|paycheck|pay check|walks? (?:out|away) with)\b/i;
-const HEDGE = /\b(could|would|might|may|reportedly|rumou?red|rumou?rs?|estimated|estimate|projected|expected to|up to|potential|potentially|bid|bids|offers?|offered|if|career|in excess of|fees?|sanctioning|fights|bouts|last \d+|last (?:two|three|four|five)|combined|highest[\s-]paid|paid athletes?|in (?:19|20)\d\d|list|split|net worth|forbes|sportico|total earnings|per year|a year|annual|lifetime|more than|over \$|at least|upwards|nearly|almost|around|about|roughly|approximate|approximately|combined|purses)\b/i;
+const HEDGE = /\b(could|would|might|may|reportedly|rumou?red|rumou?rs?|estimated|estimate|projected|expected to|up to|potential|potentially|bid|bids|offers?|offered|if|career|in excess of|fees?|sanctioning|fights|bouts|last \d+|last (?:two|three|four|five)|combined|highest[\s-]paid|paid athletes?|in (?:19|20)\d\d|list|split|net worth|forbes|sportico|total earnings|per year|a year|annual|lifetime|more than|over \$|under \$|less than|at least|upwards|nearly|almost|around|about|roughly|approximate|approximately|combined|purses)\b/i;
 /** A page's script data, not its text (as in the weigh-in reader). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 const AMOUNT = /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(million|m|mn|billion|bn|k|thousand)?\b/gi;
@@ -32,6 +32,11 @@ function amountsIn(clause: string): { usd: number; at: number }[] {
   }
   return out;
 }
+
+/** Another fight named as such (narrower than the weigh-in reader's list, whose "never" dropped "a crafty old vet who's never been stopped"). */
+const OTHER_FIGHT = /\bwhen (?:he|she|they) (?:fought|met|faced|beat|lost to|took on)\b/i;
+/** A sentence set at another time: "In March, …", "Back in 2009, …". */
+const OTHER_TIME = /^(?:back )?in (?:january|february|march|april|may|june|july|august|september|october|november|december|(?:19|20)\d\d)\b/i;
 
 export function prosePurses(text: string, candidates: Candidate[]): PurseFound[] {
   const who = new Map<string, { bout: Candidate; fighter: string } | null>();
@@ -52,6 +57,9 @@ export function prosePurses(text: string, candidates: Candidate[]): PurseFound[]
     // names are matched without accents ("Álvarez" = "Alvarez", round 215); the quote stays as written
     const s = fold(quote);
     if (!MONEY_WORD.test(s) || HEDGE.test(s) || !s.includes("$") || SCRIPT_DATA.test(s)) continue;
+    // round 220: another fight's purse ("Cotto made a $4 million purse when he fought Pacquiao in November 2009"; "In March, … Cotto made a $1 million
+    // guarantee against Ricardo Mayorga"), read from Bad Left Hook's purse posts
+    if (OTHER_FIGHT.test(s) || OTHER_TIME.test(s)) continue;
     for (const clause of s.split(/,\s*(?:while|whereas|and|but)\s+|;\s*|\s+(?:while|whereas)\s+/)) {
       if (!MONEY_WORD.test(clause)) continue;
       const amounts = amountsIn(clause);

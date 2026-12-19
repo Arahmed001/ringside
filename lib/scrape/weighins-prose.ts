@@ -40,7 +40,7 @@ const AT_THE_LIMIT = /\b(?:(?:right|just|exactly) )?(?:at|on|under|below|inside|
 /** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
-export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
+export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
 const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾]|\s+[13]\/[24](?=\s*(?:lbs?|pounds)))?\s*(?:lbs?\.?|pounds)(?:\s*(\d{1,2})\s*oz\b)?(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
@@ -153,8 +153,9 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
     }
     // round 217: also at ", with" ("Jack weighed in at 169½ pounds, with Sierra at 172½") and before "and <Name> at" ("with Lemieux at 160 and Rosado at 159.8");
     // round 218: at ", with" only when a name follows within three words ("with former IBF titleholder Smith"): "made weight easily, with him coming in at 156.4"
-    // and "Usyk, with the champion weighing…" are one clause, as before round 217
-    const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|,\s*with\s+(?=(?:(?:\p{Ll}[\p{L}-]*|\p{Lu}{2,})\s+){0,3}\p{Lu}\p{Ll}[\p{L}'’.-]*)|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
+    // and "Usyk, with the champion weighing…" are one clause, as before round 217; round 220: "with the 26-year-old Paul at 189½" and "with a limit of 149"
+    // split too (Bad Left Hook's way: six weights lost without it)
+    const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|,\s*with\s+(?=(?:(?:[\p{Ll}\d][\p{L}\d-]*|\p{Lu}{2,})\s+){0,3}\p{Lu}\p{Ll}[\p{L}'’.-]*|(?:a|an|the)\s+(?:[\p{L}\d-]+\s+)?limit\b)|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
     clauses.forEach((clause, i) => {
       if (A_RULE.test(clause.replace(AT_THE_LIMIT, " "))) return;
       const h = hits(clause);
@@ -182,6 +183,9 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
         if (other.at < rest.at && owner.at > rest.at && !/\bboth\b/i.test(clause)) { add(owner.n, bracketed[0].lb, quote); add(other.n, rest.lb, quote); }
         return;
       }
+      // round 220: "A weighed X …, where he'll defend … against B (33-3-1, 24 KO), who came in at Y": each boxer named, then his own verb and weight
+      if (w.length === 2 && h.length === 2 && h[0].n.bout === h[1].n.bout && h[0].at < w[0].at && w[0].at < h[1].at && h[1].at < w[1].at && !/\bboth\b/i.test(clause)
+        && VERB.test(clause.slice(h[0].at, w[0].at)) && VERB.test(clause.slice(h[1].at, w[1].at))) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[1].lb, quote); return; }
       if (w.length !== 1 || !h.length) return;
       // the second of two weights written as a pair ("Oubaali at 118 and 116.5 pounds for Warren"): whose is which is not said by the reader's count of one
       if (/\d{2,3}(?:\.\d+)?\s*(?:lbs?\.?|pounds)?\s*(?:and|&|\/)\s*$/i.test(clause.slice(0, w[0].at))) return;

@@ -140,3 +140,32 @@ test("round 219: a weight in brackets straight after a name is that boxer's", ()
   assert.deepEqual(got("David Lemieux came in at 160lbs against Glen Tapia, who was announced (at 159 1/2lbs).", [lt]), []);
   assert.deepEqual(got("David Lemieux (34-2, 32 KOs) came in at 160lbs for Glen Tapia.", [lt]), [["David Lemieux", 160]]);
 });
+
+test("round 220: \", with the 26-year-old Paul at 189½\" and \", with a limit of 149\" split", () => {
+  const mp: Candidate = { date: "2021-06-06", red: "Floyd Mayweather", blue: "Logan Paul" };
+  const tj: Candidate = { date: "2020-11-28", red: "Mike Tyson", blue: "Roy Jones Jr" };
+  const ab: Candidate = { date: "2014-12-13", red: "Ayi Bruce", blue: "John Smith" };
+  assert.deepEqual(got("Mayweather, 44, came in at 155 lbs even, with the 26-year-old Paul at a fairly predictable 189½, with his upper limit announced at 190.", [mp]), [["Floyd Mayweather", 155]], "Paul's \"at a fairly predictable 189½\" is not a bare weight after his name: not read");
+  assert.deepEqual(got("The 54-year-old Tyson weighed in at 220.4, with the 51-year-old Jones at 210 even.", [tj]), [["Mike Tyson", 220.4], ["Roy Jones Jr", 210]]);
+  assert.deepEqual(got("Ayi Bruce (23-11, 15 KO) weighed in at 148.4, with a limit of 149 for the bout.", [ab]), [["Ayi Bruce", 148.4]]);
+});
+
+test("round 220: weights from another fight, and a sentence split by an entity's semicolon", async () => {
+  const { htmlToText } = await import("../lib/research/text");
+  const ws: Candidate = { date: "2015-01-17", red: "Deontay Wilder", blue: "Bermane Stiverne" };
+  const wb: Candidate = { date: "2018-03-24", red: "Dillian Whyte", blue: "Lucas Browne" };
+  const pb: Candidate = { date: "2025-02-22", red: "Joseph Parker", blue: "Martin Bakole" };
+  assert.deepEqual(got("The weight is about average for Stiverne in recent fights, but is the lowest for Wilder since 2012, when he weighed 217 against Owen Beck.", [ws]), []);
+  assert.deepEqual(got("The only time Whyte, 22-1 (16), has been heavier, in fact, was when he hit the scales at a weight of 260lbs ahead of a routine tune-up against Malcom Tann in America last August.", [wb]), []);
+  const text = htmlToText("<p>Parker, who was originally slated to challenge Daniel Dubois before a last-minute illness on &amp;ldquo;Dynamite's&amp;rdquo; part led Martin Bakole to tag in, hit the scales at a career-high 267 pounds.</p>");
+  assert.match(text, /“Dynamite's”/);
+  // two boxers named before the weight: given to neither (it was given to Bakole)
+  assert.deepEqual(got(text, [pb]), []);
+});
+
+test("round 220: each boxer named with his own verb and weight in one clause; a weight's note about other fights does not drop it", () => {
+  const pb: Candidate = { date: "2019-01-19", red: "Manny Pacquiao", blue: "Adrien Broner" };
+  const zf: Candidate = { date: "2019-11-09", red: "Zhilei Zhang", blue: "Jerry Forrest" };
+  assert.deepEqual(got("Pacquiao (60-7-2, 39 KO) weighed in at 146 pounds for the welterweight main event, where he'll defend the WBA “world” title against Broner (33-3-1, 24 KO), who weighed in at 146.5.", [pb]), [["Manny Pacquiao", 146], ["Adrien Broner", 146.5]]);
+  assert.deepEqual(got("Zhang weighed in at 256.2, which is his lightest weight since 2017, and Forrest at 236, which is his heaviest weight since 2012.", [zf]), [["Zhilei Zhang", 256.2], ["Jerry Forrest", 236]]);
+});
