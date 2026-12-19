@@ -126,7 +126,9 @@ test("--background: the fetch runs detached with its output in a log beside the 
     fs.writeFileSync(pidFile, `${fake.pid}\n`);
     assert.equal(backgroundPid(pidFile), fake.pid);
     const stopped = await runFetch(["--stop", "--cache-dir", cache]); assert.equal(stopped.code, 0); assert.match(stopped.out, new RegExp(`Stopped the background fetch \\(process ${fake.pid}\\)`));
-    await new Promise((r) => setTimeout(r, 500)); assert.equal(backgroundPid(pidFile), undefined, "it is gone");
+    // the process takes a moment to end: look for up to 5 s rather than once after a fixed half second
+    for (const t0 = Date.now(); backgroundPid(pidFile) !== undefined && Date.now() - t0 < 5000; ) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(backgroundPid(pidFile), undefined, "it is gone");
   } finally { try { process.kill(fake.pid!, "SIGKILL"); } catch { /* already gone */ } }
   // the status shows the log's last line and points at --background
   const base = { cacheDir: cache, cache: { fighters: 5, listPages: 1, rankingPages: 0, staleTemp: 0, newest: new Date(), fightersLastHour: 0, fightersLast6Hours: 0 }, total: 100, running: [], key: { set: false, length: 0, placeholder: false }, keyFile: { exists: true, private: true, length: 50, placeholder: false }, storageConfirmed: undefined, databasePath: undefined } as unknown as Parameters<typeof describeStatus>[0];

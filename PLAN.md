@@ -2607,3 +2607,15 @@ leaves out a card with no country, which could otherwise read "Unknown" among th
 no country: like every country, only fighters who have fought are counted (13 of the 28 have not fought yet). Checks: the round 207
 scan (28 fighters' profiles and matchups, the countries, fighters, on-this-day, rankings and news pages, English and Arabic): 124 pages, none with
 "Unknown" as a country; the filter's "No country on record" still finds the 15.
+
+## 335. Round 209: the other timing-based tests
+After rounds 198 and 206, a look for any other test that leans on real time. CI since 1 November: the only runs that failed and passed on a
+rerun were those two tests (the photo test on 18 December 13:46, the cache-gap test at 17:37), both fixed. Thirteen test files that time
+something or sleep (capacity-share, capacity-textsearch, capacity-update, midnight-rebuild, fetcher-hardening, vendor-fetch, nightly,
+nightly-news, nightly-watch, ai-guard, update-failures, update-failures-wrapper, scale) ran 10 times each, all at once on the Mac: none failed.
+Four margins were thin all the same, and are widened without weakening what they prove: the share-image and text-search speed checks time the
+kept answer three times and take the fastest, so one pause of the machine cannot fail them (with the image cache turned off the share test still
+fails: kept 31.8 ms, drawn 36.4 ms); the robots test allows 1 s, not 200 ms, for a rule that as a regular expression runs for minutes; the
+background-fetch test looks for up to 5 s for the stopped process to be gone, not once after a fixed half second. Left as they are: the
+capacity-update and midnight-rebuild waits (400 ms settle against commits 80 ms apart, and "no call waited 400 ms behind a rebuild" is the point
+of the test), and the nightly time-outs (the child sleeps for a minute, so it always times out).

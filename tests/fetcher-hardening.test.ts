@@ -34,7 +34,8 @@ test("a robots rule built to make a regular expression run for minutes is answer
   const t0 = performance.now();
   assert.equal(robotsAllows(r, "/" + "a".repeat(300)), true, "no c on the path: allowed");
   assert.equal(robotsAllows(r, "/" + "a".repeat(300) + "c"), false, "a c at the end: disallowed");
-  assert.ok(performance.now() - t0 < 200, `took ${Math.round(performance.now() - t0)} ms`);
+  // the rule as a regular expression runs for minutes; a second is room for a busy machine and still proves it
+  assert.ok(performance.now() - t0 < 1000, `took ${Math.round(performance.now() - t0)} ms`);
 });
 
 test("only so much of a robots.txt is believed: 200 rules a group, 200 characters a rule, a Crawl-delay of at most 10 s", () => {
