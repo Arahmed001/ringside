@@ -3363,5 +3363,10 @@
  "None of her wins are held.": "لا يحفظ رينغسايد أيًّا من انتصاراتها.",
  "None of his wins are held.": "لا يحفظ رينغسايد أيًّا من انتصاراته.",
  "The record and the knockouts are the career totals from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.": "السجل والضربات القاضية هما الإجمالي المهني من مزوّد البيانات. لا يحفظ رينغسايد أيًّا من هذه الـ{total} نزالًا بعد، لذا لا توجد قائمة نزالات، والتصنيف هو التصنيف الابتدائي.",
- "The record is the career total from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.": "السجل هو إجمالي مسيرة الملاكم كما يذكره مزوّد البيانات. لا يحفظ رينغسايد أيًّا من هذه الـ{total} نزالًا بعد، لذا لا توجد قائمة نزالات، والتصنيف هو التصنيف الابتدائي."
+ "The record is the career total from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.": "السجل هو إجمالي مسيرة الملاكم كما يذكره مزوّد البيانات. لا يحفظ رينغسايد أيًّا من هذه الـ{total} نزالًا بعد، لذا لا توجد قائمة نزالات، والتصنيف هو التصنيف الابتدائي.",
+ "Unclassified": "غير مصنَّف",
+ "Too little of his career is held here to read a style from; the record above is the whole career.": "لا يحفظ رينغسايد من مسيرته ما يكفي لقراءة أسلوبه؛ السجل أعلاه هو مسيرته كاملة.",
+ "Too little of her career is held here to read a style from; the record above is the whole career.": "لا يحفظ رينغسايد من مسيرتها ما يكفي لقراءة أسلوبها؛ السجل أعلاه هو مسيرتها كاملة.",
+ "{name}: {division} boxer from {country}. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} ({country}) في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف.",
+ "{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف."
 }

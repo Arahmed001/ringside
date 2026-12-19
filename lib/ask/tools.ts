@@ -1,7 +1,7 @@
 import { orDash } from "../facts";
 import type { BoutRow, BoxerFull } from "../types";
 import { WEIGHT_CLASSES } from "../types";
-import { careerCounts, careerView, koView, recordStr } from "../world";
+import { careerCounts, careerView, knockouts, koView, recordStr } from "../world";
 import { applyFilters, matchupBlurb, sanitizeFilters, type Filters } from "../ai";
 import { searchFighters } from "../fighter-search";
 import { LISTS, listDef, recordList, rowText, type ListId, type Scope } from "../records";
@@ -82,7 +82,7 @@ const fighters: Tool = {
     return {
       tool: "fighters", args,
       summary: t.n(all.length, "{n} fighter matches. The first, by {sort}, is {name} ({record}).", "{n} fighters match. The first, by {sort}, is {name} ({record}).", { sort: t(SORT_NAME[sort]), name: t.name(lead.name), record: recordStr(lead) }),
-      lines: [`${all.length} fighters match; sorted by ${sort}.`, ...top.map((b, i) => `${i + 1}. ${t.name(b.name)}: ${recordStr(b)}, ${koView(b).kos} KOs, rating ${Math.round(b.rating)}, ${b.weightClass}, ${b.stance}, age ${b.age}`)],
+      lines: [`${all.length} fighters match; sorted by ${sort}.`, ...top.map((b, i) => `${i + 1}. ${t.name(b.name)}: ${recordStr(b)}, ${knockouts(b) ? `${koView(b).kos} KOs` : "knockouts not known"}, rating ${Math.round(b.rating)}, ${b.weightClass}, ${b.stance}, age ${b.age}`)],
       tables: [{ id: "fighters", title: t("Matching fighters"), columns: ["#", t("Fighter"), t("Record"), t("KOs"), t("Rating"), t("Division")],
         rows: top.map((b, i) => [String(i + 1), boxerCell(b, t), recordStr(b), String(koView(b).kos), String(Math.round(b.rating)), divisionLabel(b.weightClass, b.sex, t)]),
         note: all.length > top.length ? t("Showing {n} of {total}.", { n: top.length, total: all.length }) : undefined }],
@@ -221,7 +221,7 @@ const fighter: Tool = {
         return b.age !== null ? t("{name} is a {age}-year-old {division} from {country}: {record}, rated {elo}{rank}.", { ...v, age: b.age }) : t("{name} is a {division} from {country}: {record}, rated {elo}{rank}.", v); // an unknown age is left out, not guessed
       })(),
       lines: [
-        `${t.name(b.name)}: ${recordStr(b)}, ${koView(b).kos} KOs, rating ${Math.round(b.rating)}, ${b.weightClass}, ${b.stance ?? "stance unknown"}, age ${b.age ?? "unknown"}, ${b.country}, style ${archetype(b)}${rank ? `, rank ${rank} in division` : ""}.`,
+        `${t.name(b.name)}: ${recordStr(b)}, ${knockouts(b) ? `${koView(b).kos} KOs` : "knockouts not known"}, rating ${Math.round(b.rating)}, ${b.weightClass}, ${b.stance ?? "stance unknown"}, age ${b.age ?? "unknown"}, ${b.country}, style ${archetype(b)}${rank ? `, rank ${rank} in division` : ""}.`,
         `Streak: ${b.streak.type}${b.streak.count}. ${b.active ? "Active" : "Retired"}.`,
         held.length ? `Holds: ${held.map((h) => beltLabel(h.belt, t)).join("; ")}.` : "Holds no current belt.",
         trainer ? `Head trainer: ${t.name(trainer.name)}.` : "",

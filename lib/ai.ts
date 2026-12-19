@@ -485,6 +485,7 @@ const STYLE_TEXT: Record<string, [string, string]> = { // [male, female]; Arabic
   "Counter-Puncher": [msg("He lets opponents lead, punishing mistakes — outcomes hinge on who forces the pace."), msg("She lets opponents lead, punishing mistakes — outcomes hinge on who forces the pace.")],
   Journeyman: [msg("A durable professional who takes tough fights on short notice; he tests rising contenders more often than he beats them."), msg("A durable professional who takes tough fights on short notice; she tests rising contenders more often than she beats them.")],
   Prospect: [msg("Too few rounds on the record to pin down a style; every fight right now is a data point."), msg("Too few rounds on the record to pin down a style; every fight right now is a data point.")],
+  Unclassified: [msg("Too little of his career is held here to read a style from; the record above is the whole career."), msg("Too little of her career is held here to read a style from; the record above is the whole career.")],
 };
 
 export function rulesReport(b: BoxerFull, w: World, t: T = tEn): string {

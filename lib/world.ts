@@ -1,5 +1,6 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
+import { realText } from "./placeholder";
 import { collectGarbage } from "./gc";
 import { applyFittedWeights } from "./model-fit";
 import { snapshotUpcomingSafe } from "./ledger";
@@ -284,7 +285,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   const S = <T extends string | null | undefined>(v: T): T => { if (typeof v !== "string") return v; const have = pool.get(v); if (have !== undefined) return have as T; pool.set(v, v); return v; };
 
   const boxersBase: Boxer[] = await mapRows(db.prepare("SELECT * FROM boxers"), (r) => ({
-    id: r.id as number, slug: r.slug as string, name: r.name as string, nickname: (r.nickname as string) ?? null,
+    id: r.id as number, slug: r.slug as string, name: r.name as string, nickname: realText(r.nickname as string | null), // a placeholder stored before round 216 ("None", "N/A") is no nickname
     country: S(placeOr(r.country)), birthYear: known(r.birth_year), stance: S(r.stance as Boxer["stance"]) || null, sex: ((r.sex as string) === "female" ? "female" : "male"),
     heightCm: known(r.height_cm), reachCm: known(r.reach_cm), weightClass: S(r.weight_class as string),
     turnedPro: known(r.turned_pro), active: !!r.active, rating: r.rating as number,

@@ -1,7 +1,7 @@
 import { CountUp } from "@/components/CountUp";
 import Link from "@/components/L";
 import { notFound } from "next/navigation";
-import { getWorld, koView, recordStr } from "@/lib/world";
+import { getWorld, knockouts, koView, recordStr } from "@/lib/world";
 import { DIVISIONS_HEAVIEST_FIRST, divisionFromSlug, divisionLabel, limitLabel, slugifyDivision } from "@/lib/divisions";
 import { rankDivision, rankedBoxers, rankRow, rankingDepth } from "@/lib/rankings";
 import { pageRanked, ranked } from "@/lib/people-list";
@@ -100,7 +100,7 @@ export default async function DivisionRankings({ params, searchParams }: { param
           <div>
             <div className="eyebrow">{t("Top rated")}</div>
             <div className="font-display text-4xl font-extrabold uppercase leading-tight">{t.name(champ.boxer.name)}</div>
-            <div className="text-sm text-muted">{hasCountry(champ.boxer.country) && <>{flag(champ.boxer.country)} {countryName(champ.boxer.country, t.locale)} · </>}<bdi dir="ltr">{recordStr(champ.boxer)}</bdi> · {t("{n} KO", { n: champ.boxer.kos })}</div>
+            <div className="text-sm text-muted">{hasCountry(champ.boxer.country) && <>{flag(champ.boxer.country)} {countryName(champ.boxer.country, t.locale)} · </>}<bdi dir="ltr">{recordStr(champ.boxer)}</bdi>{knockouts(champ.boxer) && <> · {t("{n} KO", { n: koView(champ.boxer).kos })}</>}</div>
           </div>
           <div className="ms-auto text-end"><div className="font-display text-5xl font-bold text-gold tabular"><CountUp value={Math.round(champ.boxer.rating)} /></div><div className="text-xs text-muted">{t("Elo rating")}</div></div>
         </Link>

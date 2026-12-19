@@ -1,5 +1,6 @@
 import { chooseByMode, previewModes, previewSelection, rankByRecency, selectionSizes, type ModePreview, type SelectionMode, type SelectionPreview } from "../vendor-selection";
 import type { DataProvider, ProviderBoxer, ProviderBout, ProviderEvent, ProviderOfficialRanking, ProviderOrg, RankingBody } from "./index";
+import { realText } from "../placeholder";
 import { dropUnchanged } from "../vendor-unchanged";
 import fs from "node:fs";
 import path from "node:path";
@@ -395,7 +396,7 @@ export function mapFighter(f: ApiFighter, notes: Notes): ProviderBoxer | null {
   const heightCm = lengthCm(f.height_cm, f.height_in, f.height_ft ?? f.height, notes), reachCm = lengthCm(f.reach_cm, f.reach_in, f.reach, notes);
   if (heightCm === null || reachCm === null) notes.physicalsUnknown++;
   const div = typeof f.division?.name === "string" ? f.division.name : "";
-  const nick = cleanText(f.nickname, notes) ?? cleanText(f.alias, notes);
+  const nick = realText(cleanText(f.nickname, notes)) ?? realText(cleanText(f.alias, notes)); // "None" and "N/A" are no nickname
   return {
     externalId: fighterId(f.id), name, ...(nick ? { nickname: nick } : {}),
     country: nationOf(f.nationality, f.nationality_code, notes), birthYear, stance, sex: (typeof f.gender === "string" ? f.gender : "").toLowerCase().startsWith("f") ? "female" : "male",

@@ -2738,3 +2738,26 @@ The owner asked for all four open items at once.
    - "No wins yet." for a 4-0 boxer is "None of his wins are held."; "Ringside holds 0 of those 4 fights, so … built from those 0 only" is "holds none of
      those 4 fights yet, so there is no fight list, and the rating is the starting one". The printed sheet's record says "4 fights in all" as the page does.
    - Arabic added for the 13 new strings (machine Arabic, as accepted).
+
+## 342. Round 216: styles from the career, knockouts only where known, second sources for the new purses, "None" nicknames
+
+1. Style. A career held in part was given its style from the fights held, so 13,879 fighters with 8 or more career fights were "Prospect" (Elnur Samedov,
+   22-2 and a WBA champion, with 3 of 24 fights held). The style now reads the career the page shows (lib/style.ts): under 8 fights a prospect, a win rate
+   under 40% a journeyman, and the knockout styles from the supplier's career knockouts and stoppages (stoppages not given: never an iron chin; rounds
+   per fight only from 8 fights held). When the supplier gives no knockouts and fewer than 8 fights are held, the style is a new one, "Unclassified"
+   ("Too little of his career is held here to read a style from"), not a guess: 8,499 fighters. Samedov is an iron-chin brawler (11 knockouts in 22 wins,
+   never stopped). The style map takes only fighters whose style was read (5 with 8 held fights but a shorter career by the supplier's count were prospects on it).
+2. Knockouts beside a career record, when the career is held in part and the supplier gives no knockouts: the fighter cards (similar fighters, lists) and the
+   rankings champion line leave the count out, the compare table says "–", the page's search description says the record alone, and Ask's fact lines say
+   "knockouts not known". The rankings champion line counted the fights held even when the career's knockouts were known; it uses the career's now.
+3. Second sources for round 215's purses, fetched with the research fetcher and checked word for word (data/research/inbox/purses-second-sources.jsonl):
+   Khan $950,000 and Alexander $600,000 (Bad Left Hook, ESPN), Kovalev $500,000 (Wikipedia), Mayweather $41.5 million (ESPN as the purse; TheWrap and
+   Bad Left Hook as the guarantee). All four are now confirmed on two or more sites. Forbes and Yahoo refused the fetch and were left. The 1,278 weigh-ins on
+   one source are for another round: they need more sites read, not searches one by one.
+4. Nicknames: the vendor sent "N/A" (2,595 fighters) or "None" (1,572) as the nickname, shown as Masanori Rikiishi “None”, live too. A placeholder is now
+   no nickname where the vendor's data is read and where the site reads the database (lib/placeholder.ts), so the stored ones need no rewrite; the merge
+   check's own placeholder list uses the same rule.
+5. Vendor gap (the owner's): the plan's date range starts 13 December. Live holds the cards of 29 November to 12 December, but those of 29 November and 5-6
+   December show no result. A plan covering them, then on this Mac
+   `DATABASE_PATH=$HOME/ringside-real/real.db npm run vendor:fetch -- --update --since 2026-11-29 --cache-dir $HOME/ringside-real/vendor-cache`
+   (writes the database), and live's nightly update after it with `--since 2026-11-29` once.

@@ -6,7 +6,7 @@ import { CountUp } from "./CountUp";
 import { archetype, ARCH_COLOR } from "@/lib/style";
 import { countryName, flag, fmtDate, hasCountry, methodLabel, placeLine } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
-import { koView, recordStr } from "@/lib/world";
+import { knockouts, koView, recordStr } from "@/lib/world";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/t";
 
@@ -52,7 +52,7 @@ export async function BoxerCard({ b, rank, badge, featured }: { b: BoxerFull; ra
         <div className="text-xs text-muted">{hasCountry(b.country) && <>{flag(b.country)} {countryName(b.country, t.locale)} · </>}{divisionLabel(b.weightClass, b.sex, t)}</div>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="tabular text-sm font-semibold">{recordStr(b)}</span>
-          <span className="tabular text-xs text-muted">{t("{n} KO", { n: koView(b).kos })}</span>
+          {knockouts(b) && <span className="tabular text-xs text-muted">{t("{n} KO", { n: koView(b).kos })}</span>}{/* a career held in part whose knockouts the supplier does not give: no count beside its record */}
           <Streak b={b} />
           <span className="ms-auto tabular text-xs text-gold">{Math.round(b.rating)}</span>
         </div>

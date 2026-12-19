@@ -1,5 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { tempDb } from "./helpers";
 
 process.env.RINGSIDE_NO_SEED = "1";
@@ -77,4 +79,31 @@ test("round 215: a career held in part says no knockout count or stoppage concer
   assert.match(rulesReport({ ...held, vendorRecord: { ...held.vendorRecord, stopped: 2 } }, w), /Concern: most of his defeats came by stoppage\./);
   // and the supplier saying nothing of stoppages says nothing either
   assert.doesNotMatch(rulesReport({ ...held, vendorRecord: { wins: 22, losses: 2, draws: 0 } }, w), /Concern|knockouts/);
+});
+
+test("round 216: a style is read from the career the page shows, and not guessed when too little of it is held", async () => {
+  const { getWorld } = await import("../lib/world");
+  const { archetype } = await import("../lib/style");
+  const w = await getWorld();
+  const base = w.boxers.find((x) => x.sex !== "female" && x.wins > 0);
+  assert.ok(base);
+  const held3 = { ...base!, bouts: 3, wins: 2, losses: 1, draws: 0, kos: 2, koRate: 1, koLosses: 1, winRate: 2 / 3, avgRounds: 4, recordDisputed: false };
+  // 22-2-0 with 11 knockouts and never stopped, 3 fights held (Elnur Samedov): not a prospect; 50% knockouts and no stoppages is an iron-chin brawler
+  assert.equal(archetype({ ...held3, vendorRecord: { wins: 22, losses: 2, draws: 0, koWins: 11, stopped: 0 } }), "Iron-Chin Brawler");
+  // the supplier gives no knockouts: unclassified, not a prospect and not guessed
+  assert.equal(archetype({ ...held3, vendorRecord: { wins: 22, losses: 2, draws: 0 } }), "Unclassified");
+  // a losing career is a journeyman whatever is held
+  assert.equal(archetype({ ...held3, vendorRecord: { wins: 5, losses: 20, draws: 1 } }), "Journeyman");
+  // a short career is still a prospect
+  assert.equal(archetype({ ...held3, vendorRecord: { wins: 4, losses: 1, draws: 0 } }), "Prospect");
+  // stoppages not given: never an iron chin (the knockout rate alone says knockout artist at 55% and over)
+  assert.notEqual(archetype({ ...held3, vendorRecord: { wins: 20, losses: 2, draws: 0, koWins: 9 } }), "Iron-Chin Brawler");
+});
+
+test("round 216: no knockout count beside a career record whose knockouts are unknown, in the cards, rankings, compare table and page description", () => {
+  const read = (p: string) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+  assert.match(read("components/ui.tsx"), /\{knockouts\(b\) && <span[^>]*>\{t\("\{n\} KO"/);
+  assert.match(read("app/[locale]/rankings/[division]/page.tsx"), /\{knockouts\(champ\.boxer\) && <> · \{t\("\{n\} KO", \{ n: koView\(champ\.boxer\)\.kos \}\)\}/, "and the champion line counts the career's knockouts, not the fights held");
+  assert.match(read("app/[locale]/compare/page.tsx"), /knockouts\(A\) \? pct\(koView\(A\)\.rate\) : DASH/);
+  assert.match(read("app/[locale]/boxers/[slug]/page.tsx"), /!knockouts\(b\)[^\n]*\n[^\n]*\n\s*\? t\("\{name\}: \{division\} boxer from \{country\}\. Record \{record\} and a/);
 });

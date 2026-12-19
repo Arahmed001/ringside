@@ -1543,7 +1543,19 @@
   ]
  },
  {
+  "key": "{name}: {division} boxer from {country}. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "{name}: {division} boxer from {country}. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
   ]
@@ -15562,6 +15574,18 @@
   ]
  },
  {
+  "key": "Too little of her career is held here to read a style from; the record above is the whole career.",
+  "files": [
+   "lib/ai.ts"
+  ]
+ },
+ {
+  "key": "Too little of his career is held here to read a style from; the record above is the whole career.",
+  "files": [
+   "lib/ai.ts"
+  ]
+ },
+ {
   "key": "Too many tries. Wait a little and try again.",
   "files": [
    "components/PhotoSubmit.tsx"
@@ -15830,6 +15854,12 @@
   "key": "Unbeaten in last {n}",
   "files": [
    "lib/ai.ts"
+  ]
+ },
+ {
+  "key": "Unclassified",
+  "files": [
+   "lib/i18n/dynamic-keys.ts"
   ]
  },
  {

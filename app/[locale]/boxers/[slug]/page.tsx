@@ -65,7 +65,11 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
     if (!b) return { path: `/boxers/${slug}`, title: t("Fighter"), description: t("Fighter profile on Ringside: record, ratings, team and fight history.") };
     return {
       path: `/boxers/${b.slug}`, type: "profile" as const, title: t.name(b.name), noindex: !isListedBoxer(b), // a fighter with no fights on record is a name and nothing else
-      description: ((v) => hasCountry(b.country) // a fighter stored as "Unknown" is never "from Unknown"
+      description: ((v) => !knockouts(b) // a career held in part whose knockouts the supplier does not give: the record alone
+        ? (hasCountry(b.country)
+          ? t("{name}: {division} boxer from {country}. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v)
+          : t("{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v))
+        : hasCountry(b.country) // a fighter stored as "Unknown" is never "from Unknown"
         ? t("{name}: {division} boxer from {country}. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v)
         : t("{name}: {division} boxer. Record {record} with {kos} KOs and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v))({
         name: t.name(b.name), division: divisionLabel(b.weightClass, b.sex, t), country: countryName(b.country, t.locale), record: recordStr(b), kos: koView(b).kos, rating: Math.round(b.rating),

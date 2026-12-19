@@ -1,18 +1,37 @@
 import type { BoxerFull } from "./types";
 import type { World } from "./world";
 import { memo } from "./memo";
+import { careerView, knockouts } from "./career";
 
-export const ARCHETYPES = ["Knockout Artist", "Volume Boxer", "Technician", "Iron-Chin Brawler", "Counter-Puncher", "Journeyman", "Prospect"] as const;
+export const ARCHETYPES = ["Knockout Artist", "Volume Boxer", "Technician", "Iron-Chin Brawler", "Counter-Puncher", "Journeyman", "Prospect", "Unclassified"] as const;
 export type Archetype = (typeof ARCHETYPES)[number];
 
+/**
+ * A fighter's style from the career as the page shows it (round 216). A career held in full is read from its fights, as before. A career held only in part is read
+ * from the supplier's totals: under 8 fights is a prospect, a win rate under 40% a journeyman, and the knockout styles come from the supplier's career knockouts
+ * and stoppages. When the supplier gives no knockouts, the fights held decide if there are 8 or more of them; with fewer, the style is "Unclassified" rather than
+ * guessed (a 22-2 champion was a "Prospect" because 3 of his 24 fights were held). Rounds per fight are only known from the fights held, so "Volume Boxer" needs 8.
+ */
 export function archetype(b: BoxerFull): Archetype {
-  if (b.bouts < 8) return "Prospect";
-  if (b.winRate < 0.4) return "Journeyman";
-  const finishLoss = b.losses ? b.koLosses / b.losses : 0;
-  if (b.koRate >= 0.55) return "Knockout Artist";
-  if (b.koRate >= 0.4 && finishLoss <= 0.35) return "Iron-Chin Brawler";
-  if (b.koRate <= 0.3 && b.winRate >= 0.6) return "Technician";
-  if (b.avgRounds >= 7 && b.koRate < 0.4) return "Volume Boxer";
+  const c = careerView(b);
+  if (c.source === "loaded") return styleOf(b.bouts, b.winRate, b.koRate, b.losses ? b.koLosses / b.losses : 0, b.avgRounds);
+  if (c.total < 8) return "Prospect";
+  const winRate = c.wins / c.total;
+  if (winRate < 0.4) return "Journeyman";
+  const k = knockouts(b);
+  if (!k) return b.bouts >= 8 ? styleOf(b.bouts, winRate, b.koRate, b.losses ? b.koLosses / b.losses : 0, b.avgRounds) : "Unclassified";
+  // the stoppage share is the career's when the supplier gives it; otherwise unknown, which never makes an iron chin
+  const finishLoss = k.stopped === null ? 1 : c.losses ? k.stopped / c.losses : 0;
+  return styleOf(c.total, winRate, k.rate, finishLoss, b.bouts >= 8 ? b.avgRounds : 0);
+}
+
+function styleOf(bouts: number, winRate: number, koRate: number, finishLoss: number, avgRounds: number): Archetype {
+  if (bouts < 8) return "Prospect";
+  if (winRate < 0.4) return "Journeyman";
+  if (koRate >= 0.55) return "Knockout Artist";
+  if (koRate >= 0.4 && finishLoss <= 0.35) return "Iron-Chin Brawler";
+  if (koRate <= 0.3 && winRate >= 0.6) return "Technician";
+  if (avgRounds >= 7 && koRate < 0.4) return "Volume Boxer";
   return "Counter-Puncher";
 }
 
@@ -24,6 +43,7 @@ export const ARCH_COLOR: Record<Archetype, string> = {
   "Counter-Puncher": "#7ee0b4",
   Journeyman: "#8e9bb0", // 6:1 on the panels; it was #6b6b78 (3.3:1), unseen on the demo league, which has no journeyman chip on the first fighter page
   Prospect: "#9a9aa6",
+  Unclassified: "#a3a3ae", // 4.5:1 or more on every panel (#7d7d88 was 4.25:1)
 };
 
 export function vector(b: BoxerFull, w: World): number[] {
@@ -74,7 +94,8 @@ export function similarTo(b: BoxerFull, w: World, n = 5) {
 
 /** Projects all fighters to 2-D with PCA (power iteration) for the style map. */
 export function styleMap(w: World) {
-  const pool = w.boxers.filter((b) => b.bouts >= 8);
+  // eight fights held, and a style read (a career the supplier puts under eight fights is a prospect even with eight held: no-contests count as held)
+  const pool = w.boxers.filter((b) => b.bouts >= 8 && archetype(b) !== "Prospect");
   if (pool.length === 0) return []; // a new or tiny league: nobody has eight fights yet
   const X = pool.map((b) => vector(b, w));
   const d = X[0].length, n = X.length;

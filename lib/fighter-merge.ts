@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isPlaceholder } from "./placeholder";
 import type { DatabaseSync } from "node:sqlite";
 import { accountsDbIfAny } from "./accounts/store";
 import { normaliseName } from "./post-load";
@@ -378,7 +379,7 @@ export function borrowedNicknames(db: DatabaseSync): BorrowedNickname[] {
   const rows = db.prepare("SELECT external_id ext, name, nickname n, wikidata_id wd FROM boxers WHERE nickname IS NOT NULL AND trim(nickname) <> ''").all() as R[];
   const g = new Map<string, R[]>();
   for (const r of rows) {
-    if (/^(n\/?a|none|-|\?)$/i.test(r.n!.trim())) continue;
+    if (isPlaceholder(r.n)) continue;
     const k = `${normaliseName(r.name)}|${r.n!.trim().toLowerCase()}`;
     g.set(k, [...(g.get(k) ?? []), r]);
   }
