@@ -91,7 +91,7 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
         <td className="pe-3"><Link href={`/boxers/${opp.s}`} className="hover:text-gold">{t.name(opp.n)}</Link>{context && <div className="tabular text-xs text-muted">{context}</div>}</td>
         <td className="whitespace-nowrap pe-3 tabular text-muted">{methodLabel(bout.method, bout.endRound, t)}</td>
         <td className="hidden pe-3 text-muted sm:table-cell"><Link href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link></td>
-        <td className="hidden pe-3 text-end text-xs text-gold md:table-cell">{bout.title ? t.name(bout.title) : ""}</td>
+        <td className="hidden pe-3 text-end text-xs text-gold md:table-cell">{bout.title ? t.name(bout.title) : ""}{bout.fromWikipedia && <span className="ms-2 text-muted" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}</td>
       </>}
       details={
         <div className="rounded-lg bg-panel2/60 p-3">

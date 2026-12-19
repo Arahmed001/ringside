@@ -30,7 +30,9 @@ export function namedFight(w: World, e: EventRow, bouts = eventBouts(w, e.id)): 
   if (namedBouts(e.name, bouts, nameOf).length) return { named: "held" };
   let byDate = byDateCache.get(w);
   if (!byDate) { byDate = new Map(); for (const x of w.events) { const l = byDate.get(x.date); if (l) l.push(x); else byDate.set(x.date, [x]); } byDateCache.set(w, byDate); }
-  const other = (byDate.get(e.date) ?? []).find((x) => x.id !== e.id && namedBouts(e.name, eventBouts(w, x.id), nameOf).length === 1);
+  // the other listing can be dated a day off (Crawford vs Kavaliauskas: 14 December 2019 here, the fight on a listing of the 15th; round 221)
+  const near = [-1, 0, 1].flatMap((d) => byDate!.get(new Date(Date.parse(e.date + "T00:00:00Z") + d * 86400000).toISOString().slice(0, 10)) ?? []);
+  const other = near.find((x) => x.id !== e.id && namedBouts(e.name, eventBouts(w, x.id), nameOf).length === 1);
   return other ? { named: "elsewhere", namedOn: other } : { named: "missing" };
 }
 export type EventView = NonNullable<ReturnType<typeof eventWithMain>>;

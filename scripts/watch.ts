@@ -4,6 +4,7 @@
  *   npm run watch -- --source champions            read the Wikipedia lists (cached), compare with the reigns held, store the differences
  *   npm run watch -- --source champions --dry-run  show the differences and store nothing
  *   npm run watch -- --source results --limit 40  read the Wikipedia records of 40 fighters with past fights held without a result, propose the results found
+ *   npm run watch -- --source fights --limit 40   named main events the vendor lacks, from the named boxers' Wikipedia records (PLAN §347; proposals only)
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
  *   npm run watch -- --source news:team          trainer-change stories -> dated trainer stints
  *   npm run watch -- --replay                      put every approved result back after the database was loaded again (the approvals live in the accounts database)
@@ -20,6 +21,7 @@ import { SOURCES, runWatch } from "../lib/watch/run";
 import { listProposals } from "../lib/watch/proposals";
 import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
+import { replayFights } from "../lib/watch/fights";
 import { replayTeam } from "../lib/watch/team";
 import { replayDatedTeam } from "../lib/watch/news-team";
 import { recomputeRatings } from "../lib/ingest";
@@ -40,7 +42,9 @@ async function main() {
   if (flag("replay")) {
     const m = await getDb();
     const r = replayApproved(m, acc);
-    if (r.applied) recomputeRatings(m);
+    const fx = replayFights(m, acc);
+    if (r.applied || fx.applied) recomputeRatings(m);
+    console.log(`approved Wikipedia fights: ${fx.applied} put back, ${fx.alreadyThere} already in place, ${fx.skipped} left alone (the vendor has brought the fight, or a boxer or card is gone)`);
     const tm = replayTeam(m, acc);
     console.log(`approved corners: ${tm.applied} put back, ${tm.alreadyThere} already in place, ${tm.skipped} left alone`);
     const td = replayDatedTeam(m, acc);

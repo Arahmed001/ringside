@@ -16,6 +16,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
     if (kind === "result_set_alone") return t("News-site results with no vendor outcome to compare");
     if (kind === "result_set_conflict") return t("News-site results the vendor's outcome contradicts");
   }
+  if (kind === "fight_added") return t("Main events the vendor does not have, from Wikipedia records");
   if (kind === "result_change") return t("Results");
   if (kind === "result_set") return t("Wikipedia results the vendor's outcome agrees with");
   if (kind === "result_set_alone") return t("Wikipedia results with no vendor outcome to compare");

@@ -109,7 +109,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <div key={b.id} className={`card ${i === 0 ? "p-5 sm:p-6" : i === 1 ? "p-4" : "p-3"}`} style={i === 0 ? { backgroundImage: "linear-gradient(90deg, rgb(229 50 45 / .12), transparent 38%, transparent 62%, rgb(74 140 255 / .12))" } : undefined}>
                 <div className="mb-3 flex items-center justify-between text-xs text-muted">
                   <span className="uppercase tracking-widest">{notNamed ? t("On the card") : i === 0 ? t("Main event") : i === 1 ? t("Co-main") : t("Undercard")} · {divisionLabel(b.weightClass, r.sex, t)} · {t.n(b.rounds, "{n} rd", "{n} rds")}</span>
-                  {cancelled ? <span className="chip !border-red/40 !text-red-ink">{t("Cancelled")}</span> : b.title && <span className="chip !border-gold/40 !text-gold">{t.name(b.title)}</span>}
+                  <span className="flex flex-wrap items-center gap-2">
+                    {b.fromWikipedia && <span className="chip" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}
+                    {cancelled ? <span className="chip !border-red/40 !text-red-ink">{t("Cancelled")}</span> : b.title && <span className="chip !border-gold/40 !text-gold">{t.name(b.title)}</span>}
+                  </span>
                 </div>
                 <div className="ltr-fixed grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
                   {[r, u].map((f, k) => (

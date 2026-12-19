@@ -169,3 +169,9 @@ test("round 220: each boxer named with his own verb and weight in one clause; a 
   assert.deepEqual(got("Pacquiao (60-7-2, 39 KO) weighed in at 146 pounds for the welterweight main event, where he'll defend the WBA “world” title against Broner (33-3-1, 24 KO), who weighed in at 146.5.", [pb]), [["Manny Pacquiao", 146], ["Adrien Broner", 146.5]]);
   assert.deepEqual(got("Zhang weighed in at 256.2, which is his lightest weight since 2017, and Forrest at 236, which is his heaviest weight since 2012.", [zf]), [["Zhilei Zhang", 256.2], ["Jerry Forrest", 236]]);
 });
+
+test("round 221: \"who weighed in at the limit of 154 pounds\" is a weight, \"must come in at the limit of 154\" a rule", () => {
+  const lc: Candidate = { date: "2019-01-26", red: "Erislandy Lara", blue: "Brian Castaño" };
+  assert.deepEqual(got("Erislandy Lara (25-3-2, 14 KO) weighed in at 153½ pounds for his challenge against WBA “world” junior middleweight titleholder Brian Castano (15-0, 11 KO), who weighed in at the limit of 154 pounds.", [lc]), [["Erislandy Lara", 153.5], ["Brian Castaño", 154]]);
+  assert.deepEqual(got("Castano must come in at the limit of 154 pounds, and Lara weighed in at 153½ pounds.", [lc]), [["Erislandy Lara", 153.5]]);
+});

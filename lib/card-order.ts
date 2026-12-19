@@ -12,7 +12,7 @@ function surname(name: string): string {
   return fold(w[w.length - 1] ?? "");
 }
 /** Any of a boxer's names on the card: his name, an alias, or the last word of his nickname ("Fury vs Hammer": Christian Ciocan, "The Hammer"; round 218). */
-const anyInName = (words: Set<string>, eventName: string, names: string | string[] | undefined) =>
+export const anyInName = (words: Set<string>, eventName: string, names: string | string[] | undefined) =>
   (Array.isArray(names) ? names : [names ?? ""]).some((n) => n && inName(words, eventName, n));
 const inName = (words: Set<string>, eventName: string, boxer: string) => {
   const s = surname(boxer);

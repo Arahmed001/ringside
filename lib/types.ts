@@ -102,6 +102,8 @@ export interface BoutRow {
   status: Status;
   /** billed as an exhibition (lib/exhibitions.ts): no winner, in nobody's record */
   exhibition?: boolean;
+  /** a named main event the vendor does not have, added from a Wikipedia record table on the owner's approval (lib/watch/fights.ts, round 221) */
+  fromWikipedia?: boolean;
 }
 
 export interface EventRow {

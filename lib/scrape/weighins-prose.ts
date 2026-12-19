@@ -37,6 +37,8 @@ const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|t
 const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
 /** Where a weight sat against the limit, which is not a rule ("weighed in at 154 pounds, right at the division limit", "made the middleweight limit", round 217). */
 const AT_THE_LIMIT = /\b(?:(?:right|just|exactly) )?(?:at|on|under|below|inside|made) the (?:[a-z-]+ )?limit\b(?!\s+(?:of|is|was|for))/gi;
+/** Round 221: "who weighed in at the limit of 154 pounds" is where a weight sat, as "at the limit" is: a weigh-in verb straight before it. "must come in at the limit of 154" is still a rule. */
+const WEIGHED_AT_THE_LIMIT_OF = /\b(?:weighed(?: in)?|came in|tipped the scales?|stepped on the scales?) (?:right |just |exactly )?at the (?:[a-z-]+ )?limit of\b/gi;
 /** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
@@ -157,11 +159,11 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
     // split too (Bad Left Hook's way: six weights lost without it)
     const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|,\s*with\s+(?=(?:(?:[\p{Ll}\d][\p{L}\d-]*|\p{Lu}{2,})\s+){0,3}\p{Lu}\p{Ll}[\p{L}'’.-]*|(?:a|an|the)\s+(?:[\p{L}\d-]+\s+)?limit\b)|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
     clauses.forEach((clause, i) => {
-      if (A_RULE.test(clause.replace(AT_THE_LIMIT, " "))) return;
+      if (A_RULE.test(clause.replace(WEIGHED_AT_THE_LIMIT_OF, " ").replace(AT_THE_LIMIT, " "))) return;
       const h = hits(clause);
       // a clause with no verb of its own reads a bare "at 172½" too: the sentence's verb, borrowed below, says it is a weight
       // …unless an earlier clause is a rule ("Lara must weigh 154 pounds, with Smith at 153": the verb is the rule's)
-      const ruled = clauses.slice(0, i).some((c) => A_RULE.test(c.replace(AT_THE_LIMIT, " ")));
+      const ruled = clauses.slice(0, i).some((c) => A_RULE.test(c.replace(WEIGHED_AT_THE_LIMIT_OF, " ").replace(AT_THE_LIMIT, " ")));
       const w = !VERB.test(clause) && i > 0 && !ruled ? withBareAt(clause) : weightsIn(clause);
       // a clause with no verb of its own after one that has it: "…, while Mbilli, who defends his title, was 167.8 pounds"
       const borrowed = !VERB.test(clause) && i > 0 && !ruled && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);

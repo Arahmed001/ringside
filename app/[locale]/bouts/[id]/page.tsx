@@ -105,6 +105,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
           <Link href={`/rankings/${b.weightClass.toLowerCase().replace(/\s+/g, "-")}${red.sex === "female" ? "?sex=female" : ""}`} className="chip">{divisionLabel(b.weightClass, red.sex, t)}</Link>
           <span className="chip">{t.n(b.rounds, "{n} round", "{n} rounds")}</span>
           <BoutScore w={w} boutId={b.id} />
+          {b.fromWikipedia && <span className="chip" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}
           {b.contractLb && <span className="chip !border-gold/40 !text-gold">{t("Catchweight {n} lb", { n: b.contractLb })}</span>}
           {b.title && <span className="chip !border-gold/50 !text-gold">{body ? <Link href={`/orgs/${body.slug}`}>{body.name.match(/\(([^)]+)\)/)?.[1] ?? t.name(body.name)}</Link> : null} {b.titleVacant ? t("{title} (vacant)", { title: t.name(b.title) }) : t.name(b.title)}</span>}
           {ev.broadcaster && (ev.broadcasterOrgId && w.orgs.get(ev.broadcasterOrgId) ? <Link href={`/orgs/${w.orgs.get(ev.broadcasterOrgId)!.slug}`} className="chip hover:!text-gold">{t.name(ev.broadcaster)}</Link> : <span className="chip">{t.name(ev.broadcaster)}</span>)}

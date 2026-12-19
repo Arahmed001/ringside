@@ -1,6 +1,7 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
 import { headlineFirst, namesOf } from "./card-order";
+import { WIKI_BOUT_PREFIX } from "./wiki-bouts";
 import { realText } from "./placeholder";
 import { collectGarbage } from "./gc";
 import { applyFittedWeights } from "./model-fit";
@@ -330,8 +331,12 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         vendorScores: parseScores(b.vendor_scores), roundTime: S((b.round_time as string) ?? null), kdRed: (b.kd_red as number) ?? 0, kdBlue: (b.kd_blue as number) ?? 0,
         oddsRed: (b.odds_red as number) ?? null, oddsBlue: (b.odds_blue as number) ?? null, contractLb: (b.contract_lb as number) ?? null,
         titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant,
+        fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,
       };
     }))
+    // a fight added from Wikipedia that the vendor has since brought itself (the two meeting within three days on a vendor bout) is not counted twice
+    .filter((b, _i, all) => !b.fromWikipedia || !all.some((o) => !o.fromWikipedia && o.status !== "cancelled" && ((o.redId === b.redId && o.blueId === b.blueId) || (o.redId === b.blueId && o.blueId === b.redId))
+      && Math.abs(Date.parse(o.date) - Date.parse(b.date)) <= 3 * 86400000))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   await pause();
 

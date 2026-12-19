@@ -1,0 +1,224 @@
+import type { DatabaseSync } from "node:sqlite";
+import { fetchPage } from "../importers/wikipedia-champions";
+import { DIVISIONS } from "../divisions";
+import { anyInName, namedBouts, namesAFight, namesOf } from "../card-order";
+import { markExcess, parseRecordTable, type RecordRow } from "./results";
+import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
+import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
+
+/**
+ * Whole fights the vendor does not have, from a named boxer's "Professional boxing record" table on Wikipedia (round 221; the owner's decisions A-C,
+ * PLAN §347). Only for a card held, named "X vs. Y", that holds no fight between X and Y (nor does any other card that night), and only when both
+ * boxers are already held: no boxer or card is ever made. One article is enough (marked a single unofficial source); two that disagree propose nothing.
+ * Every fight is a pending proposal; an approved one is written as a bout whose external id starts "wikipedia:" and shows "From Wikipedia".
+ */
+export const FIGHTS_SOURCE_ID = "wikipedia:fights";
+export { WIKI_BOUT_PREFIX };
+
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const dayShift = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const yearsApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / (365.25 * 86400000);
+
+interface Boxer { id: number; ext: string; name: string; aliases: string[]; nickname: string | null; title: string | null }
+interface Card { id: number; ext: string; name: string; date: string }
+
+/** The two sides of a card's name ("Fists of the Fighting Irish: Franklin vs. Crespo" -> Franklin, Crespo; "Abraham vs. Smith II" -> Abraham, Smith). */
+export function sidesOf(eventName: string): [string, string] | null {
+  const part = eventName.split(":").find((x) => /\bvs?\b\.?/i.test(x));
+  const m = part?.match(/^\s*(.+?)\s+vs?\.?\s+(.+?)\s*$/i);
+  if (!m) return null;
+  const strip = (x: string) => x.replace(/\s+(?:II|III|IV|2|3|4)$/i, "").trim();
+  return [strip(m[1]), strip(m[2])];
+}
+
+/** The fight a record row tells, from the article holder's side, as the bout we would write. Null when the row cannot be written exactly. */
+export function fightOf(row: RecordRow, holder: Boxer, opponent: Boxer): { winner: Boxer | null; method: string; endRound: number | null; rounds: number } | null {
+  const decision = ["UD", "MD", "SD", "DRAW"].includes(row.method);
+  const rounds = row.scheduled ?? (decision ? null : row.round);
+  if (!rounds) return null;
+  const endRound = decision ? rounds : row.round;
+  if (!endRound || endRound > rounds) return null;
+  const winner = row.result === "win" ? holder : row.result === "loss" ? opponent : null;
+  return { winner, method: row.method, endRound, rounds };
+}
+
+export function readHeld(main: DatabaseSync) {
+  const boxers = (main.prepare("SELECT id, external_id ext, name, aliases, nickname, wikipedia_title title FROM boxers").all() as { id: number; ext: string; name: string; aliases: string | null; nickname: string | null; title: string | null }[])
+    .map((b): Boxer => ({ ...b, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [] }));
+  const byId = new Map(boxers.map((b) => [b.id, b]));
+  const bouts = main.prepare("SELECT b.id, b.event_id ev, b.red_id r, b.blue_id u, b.status, b.weight_class wc, e.date FROM bouts b JOIN events e ON e.id = b.event_id").all() as { id: number; ev: number; r: number; u: number; status: string | null; wc: string; date: string }[];
+  const byBoxer = new Map<number, typeof bouts>();
+  for (const b of bouts) for (const x of [b.r, b.u]) (byBoxer.get(x) ?? byBoxer.set(x, []).get(x)!).push(b);
+  const byEvent = new Map<number, typeof bouts>();
+  for (const b of bouts) (byEvent.get(b.ev) ?? byEvent.set(b.ev, []).get(b.ev)!).push(b);
+  // boxers by each word of their names, for finding a card side's boxer
+  const byWord = new Map<string, Boxer[]>();
+  for (const b of boxers) for (const n of namesOf(b)) for (const w of fold(n).split(" ").slice(-2)) if (w.length > 1) (byWord.get(w) ?? byWord.set(w, []).get(w)!).push(b);
+  return { boxers, byId, byBoxer, byEvent, byWord };
+}
+type Held = ReturnType<typeof readHeld>;
+
+/** Held boxers a card side names who fought within two years of the card. */
+function sideBoxers(h: Held, side: string, date: string): Boxer[] {
+  const words = new Set(fold(side).split(" "));
+  const seen = new Set<Boxer>();
+  for (const w of words) for (const b of h.byWord.get(w) ?? []) seen.add(b);
+  return [...seen].filter((b) => anyInName(new Set(fold(side).match(/\p{L}+/gu) ?? []), side, namesOf(b)) && (h.byBoxer.get(b.id) ?? []).some((x) => yearsApart(x.date, date) <= 2));
+}
+
+/** The division both boxers' nearest held fights (within two years) are in; null when they differ or either has none. */
+/** Round 221: the record row's own notes name the division when a title was at stake ("Won vacant WBC Continental Americas super middleweight title"): that beats the boxers' nearest fights (Vargas vs. Mayorga was at super middleweight, both men's fights around it at 154). "bridgerweight", a division we do not keep, is "none". */
+const TERMS = DIVISIONS.flatMap((d) => [d.name, ...d.aliases].filter((x) => /weight$/i.test(x)).map((x) => [x.toLowerCase(), d.name] as const)).sort((a, b) => b[0].length - a[0].length);
+const TITLE_DIVISION = new RegExp(`(?<![\\p{L}])(bridgerweight|${TERMS.map(([x]) => x.replace(/[()]/g, "\\$&")).join("|")})\\s+(?:title|championship|belt)s?\\b`, "iu");
+export function noteDivision(row: RecordRow): string | "none" | null {
+  const note = (row.quote.split(" | ").pop() ?? "").replace(/(\p{L})[-‐–](?=\p{L})/gu, "$1 "); // "super-middleweight"
+  const m = TITLE_DIVISION.exec(note);
+  if (!m) return null;
+  const w = m[1].toLowerCase();
+  return w === "bridgerweight" ? "none" : TERMS.find(([x]) => x === w)![1];
+}
+
+function divisionOf(h: Held, a: Boxer, b: Boxer, date: string): string | null {
+  const near = (x: Boxer) => [...(h.byBoxer.get(x.id) ?? [])].filter((q) => q.status !== "cancelled" && yearsApart(q.date, date) <= 2).sort((p, q) => yearsApart(p.date, date) - yearsApart(q.date, date))[0]?.wc ?? null;
+  const da = near(a), db = near(b);
+  return da && da === db ? da : null;
+}
+
+/** Why a fight between a and b on this card cannot be added: they already meet within three days, or either already fights that night. */
+function blocked(h: Held, a: Boxer, b: Boxer, date: string): string | null {
+  const around = (x: Boxer, days: number) => (h.byBoxer.get(x.id) ?? []).filter((q) => q.status !== "cancelled" && Math.abs(Date.parse(q.date) - Date.parse(date)) <= days * 86400000);
+  if (around(a, 3).some((q) => q.r === b.id || q.u === b.id)) return "the two already meet on a card held within three days";
+  if (around(a, 1).length || around(b, 1).length) return "one of them already has a fight held that night";
+  return null;
+}
+
+/** Past cards named "X vs. Y" with no fight between X and Y held (on them or on another card that night). */
+export function cardsToLook(main: DatabaseSync, h: Held, limit?: number): Card[] {
+  const events = main.prepare("SELECT id, external_id ext, name, date FROM events WHERE date < date('now') AND COALESCE(status, '') <> 'cancelled' ORDER BY date DESC").all() as unknown as Card[];
+  const nameOf = (id: number) => namesOf(h.byId.get(id));
+  const byDate = new Map<string, Card[]>();
+  for (const e of events) (byDate.get(e.date) ?? byDate.set(e.date, []).get(e.date)!).push(e);
+  const live = (id: number) => (h.byEvent.get(id) ?? []).map((b) => ({ status: b.status, redId: b.r, blueId: b.u }));
+  const out: Card[] = [];
+  for (const e of events) {
+    if (!namesAFight(e.name) || !live(e.id).length || namedBouts(e.name, live(e.id), nameOf).length) continue;
+    // the fight on another listing that night or a day either side (the vendor dates some listings a day off)
+    if ([-1, 0, 1].flatMap((d) => byDate.get(dayShift(e.date, d)) ?? []).some((x) => x.id !== e.id && namedBouts(e.name, live(x.id), nameOf).length)) continue;
+    out.push(e);
+    if (limit && out.length >= limit) break;
+  }
+  return out;
+}
+
+export interface Found { card: Card; holder: Boxer; opponent: Boxer; row: RecordRow; page: string; revision: string }
+
+/** The record rows of one article that tell this card's named fight: the date within a day, the opponent one held boxer on the other side of the name. */
+export function rowsForCard(h: Held, card: Card, holder: Boxer, otherSide: Boxer[], rows: RecordRow[]): { row: RecordRow; opponent: Boxer }[] {
+  const days = [dayShift(card.date, -1), card.date, dayShift(card.date, 1)];
+  const out: { row: RecordRow; opponent: Boxer }[] = [];
+  for (const row of rows.filter((r) => days.includes(r.date))) {
+    const opp = otherSide.filter((b) => b.id !== holder.id && [b.name, ...b.aliases].some((n) => fold(n) === fold(row.opponent)));
+    if (opp.length === 1) out.push({ row, opponent: opp[0] });
+  }
+  return out;
+}
+
+export function changeFor(h: Held, f: Found, agreeing: boolean): { change?: Change; refused?: string } {
+  const { card, holder, opponent, row } = f;
+  const why = blocked(h, holder, opponent, card.date);
+  if (why) return { refused: why };
+  const fight = fightOf(row, holder, opponent);
+  if (!fight) return { refused: "the article's row does not give the rounds exactly" };
+  const noted = noteDivision(row);
+  if (noted === "none") return { refused: "the article's title note names bridgerweight, a division we do not keep" };
+  const division = noted ?? divisionOf(h, holder, opponent, card.date);
+  if (!division) return { refused: "the two boxers' nearest held fights are in different divisions (or one has none): the division is not known" };
+  const [red, blue] = holder.ext < opponent.ext ? [holder, opponent] : [opponent, holder];
+  const outcome = fight.winner ? `${fight.winner.name} won` : row.result === "nc" ? "no contest" : "draw";
+  return {
+    change: {
+      kind: "fight_added",
+      targetKey: `fight|${card.ext}|${red.ext}|${blue.ext}`,
+      label: `${holder.name} v ${opponent.name}, ${card.date} (${card.name}): ${outcome} by ${row.method}, round ${fight.endRound} of ${fight.rounds} (${holder.name}'s Wikipedia record; not in the vendor's data)`,
+      old: null,
+      new: { method: fight.method, winner: fight.winner?.name ?? null, endRound: fight.endRound, rounds: fight.rounds, division },
+      evidence: {
+        page: f.page, revision: f.revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(f.page)}#Professional_boxing_record`, quote: row.quote,
+        corroboration: agreeing ? "both fighters' articles agree" : "single unofficial source",
+        divisionFrom: noted ? "title note" : "nearest fights",
+        division: "from both fighters' nearest held fights",
+        apply: { eventExternalId: card.ext, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: division },
+      },
+    },
+  };
+}
+
+export const fightsSource: WatchSource = {
+  id: FIGHTS_SOURCE_ID,
+  label: "Wikipedia boxing-record tables (named main events the vendor does not have)",
+  kind: "results",
+  terms: "Text CC BY-SA 4.0 (credit Wikipedia, link the article); read through the MediaWiki API with a contact header, cached, one request at a time. A single unofficial source unless both fighters' articles agree: shown to the approver as such.",
+  enabled: true,
+  async run(ctx: WatchContext): Promise<WatchResult> {
+    const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
+    const h = readHeld(ctx.main);
+    for (const card of cardsToLook(ctx.main, h, ctx.limit)) {
+      const sides = sidesOf(card.name);
+      if (!sides) continue;
+      const [x, y] = sides.map((s) => sideBoxers(h, s, card.date));
+      const found: Found[] = [];
+      for (const [mine, other] of [[x, y], [y, x]] as const) {
+        if (mine.length !== 1 || !mine[0].title) continue;
+        let page;
+        try { page = await fetchPage(mine[0].title, { ...ctx.fetch, log: ctx.log }); } catch (e) { res.refused.push({ scope: card.name, reason: `could not read ${mine[0].title}: ${(e as Error).message}` }); continue; }
+        const rows = parseRecordTable(page.wikitext);
+        res.compared += rows.length;
+        const hits = rowsForCard(h, card, mine[0], other, rows);
+        if (hits.length === 1) found.push({ card, holder: mine[0], opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision });
+      }
+      if (!found.length) continue;
+      res.scope.push(`fight|${card.ext}|`);
+      // two articles: the same fight told the same way from both sides, or nothing
+      const told = found.map((f) => { const g = fightOf(f.row, f.holder, f.opponent); return g && JSON.stringify([g.winner?.id ?? null, g.method, g.endRound, g.rounds, [f.holder.id, f.opponent.id].sort()]); });
+      if (found.length === 2 && told[0] !== told[1]) { res.refused.push({ scope: card.name, reason: "the two fighters' articles tell this fight differently; nothing proposed" }); continue; }
+      const r = changeFor(h, found[0], found.length === 2);
+      if (r.change) res.changes.push(r.change); else res.refused.push({ scope: card.name, reason: r.refused! });
+    }
+    return res;
+  },
+  apply: (main, p) => applyFight(main, p),
+};
+
+/** Writes one approved fight. Refuses (`stale`) when the two now meet on a card held within three days, or either already fights that night, so a fight the vendor has since brought is never doubled. */
+export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
+  const a = ((p.evidence ?? {}) as { apply?: { eventExternalId?: string; redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null; method?: string; endRound?: number; rounds?: number; weightClass?: string } }).apply;
+  if (p.kind !== "fight_added" || !a?.eventExternalId || !a.redExternalId || !a.blueExternalId || !a.method || !a.rounds || !a.weightClass) return { ok: false, error: "bad_proposal" };
+  const ext = `${WIKI_BOUT_PREFIX}${a.eventExternalId}:${a.redExternalId}:${a.blueExternalId}`;
+  if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) return { ok: true, changed: false };
+  const ev = main.prepare("SELECT id, date FROM events WHERE external_id = ?").get(a.eventExternalId) as { id: number; date: string } | undefined;
+  const id = (x: string) => (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id;
+  const red = id(a.redExternalId), blue = id(a.blueExternalId);
+  if (!ev || !red || !blue) return { ok: false, error: "gone" };
+  const winner = a.winnerExternalId ? id(a.winnerExternalId) : null;
+  if (a.winnerExternalId && winner !== red && winner !== blue) return { ok: false, error: "bad_proposal" };
+  const near = main.prepare(`SELECT b.red_id r, b.blue_id u FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id IN (?, ?) OR b.blue_id IN (?, ?)) AND COALESCE(b.status, '') <> 'cancelled'
+    AND ABS(julianday(e.date) - julianday(?)) <= ?`);
+  const meet = (near.all(red, blue, red, blue, ev.date, 3) as { r: number; u: number }[]).some((q) => (q.r === red && q.u === blue) || (q.r === blue && q.u === red));
+  if (meet || (near.all(red, blue, red, blue, ev.date, 1) as unknown[]).length) return { ok: false, error: "stale" };
+  const position = ((main.prepare("SELECT MAX(position) m FROM bouts WHERE event_id = ?").get(ev.id) as { m: number | null }).m ?? -1) + 1;
+  main.prepare("INSERT INTO bouts (external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, position) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .run(ext, ev.id, red, blue, a.weightClass, a.rounds, winner ?? null, a.method, a.endRound ?? null, position);
+  markExcess(main, [red, blue]);
+  return { ok: true, changed: true, ratings: true };
+}
+
+/** Puts every approved fight back after the database was loaded again. Safe to run twice; a fight the vendor has since brought is left as the vendor has it. */
+export function replayFights(main: DatabaseSync, acc: DatabaseSync): { applied: number; alreadyThere: number; skipped: number } {
+  const rows = acc.prepare("SELECT kind, target_key, old_json, new_json, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind = 'fight_added'").all(FIGHTS_SOURCE_ID) as { kind: string; target_key: string; old_json: string | null; new_json: string | null; evidence_json: string | null }[];
+  const out = { applied: 0, alreadyThere: 0, skipped: 0 };
+  for (const r of rows) {
+    const res = applyFight(main, { kind: r.kind, targetKey: r.target_key, old: null, new: JSON.parse(r.new_json ?? "null"), evidence: JSON.parse(r.evidence_json ?? "{}") });
+    if (res.ok && res.changed) out.applied++; else if (res.ok) out.alreadyThere++; else out.skipped++;
+  }
+  return out;
+}

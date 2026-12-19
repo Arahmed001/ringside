@@ -2874,3 +2874,22 @@ Decisions for the owner:
   A. Allow fights (not just results) from Wikipedia, through the approval queue? (recommended: yes, with both-boxers-held as a hard rule)
   B. Count approved Wikipedia fights in records and ratings, or show them on the card only? (recommended: count them; the record is wrong without them)
   C. Single source allowed (one boxer's article), or only when both articles agree? (recommended: single allowed, marked as such, as with results)
+
+## 348. Round 221: missing main events from Wikipedia record tables (§347 A-C), five purses confirmed, "weighed in at the limit of"
+
+**Wikipedia fights (the owner's decisions A-C).** A new watch source, `wikipedia:fights` (lib/watch/fights.ts), looks at every past card named "X vs. Y" that holds live bouts but not the named fight. It skips a card when the fight is held on another listing that night or a day either side, because the vendor dates some listings a day off. Crawford vs Kavaliauskas is held on the 15th, so lib/events.ts `namedFight` now looks a day either side too: 1,816 cards missing their fight became 1,767. For each side whose name fits exactly one held boxer with an article, the source reads that boxer's record table. A row counts when it is dated within a day of the card and its opponent is exactly one held boxer on the other side of the name.
+- The proposal (kind `fight_added`, approval queue only) carries the winner, method, end round, scheduled rounds and division, the row as the quote, and whether one article or both tell it. If two articles disagree, nothing is proposed.
+- The division comes from a title named in the row's notes ("Won vacant WBC Continental Americas super middleweight title"; hyphens read as spaces). Without such a note, it comes from both boxers' nearest held fights within two years, which must agree. Bridgerweight is refused.
+- Nothing is proposed when the two already meet within three days, when either already fights that night, or when the rounds are not exact.
+- Approved: a bout `wikipedia:<event>:<red>:<blue>` is added at the end of the card and counted in records and ratings (decision B). An apply after the vendor has brought the fight is stale, and a second apply changes nothing. `npm run watch -- --replay` writes approved fights again after a reload. The world drops a Wikipedia bout whenever a vendor bout of the same pair is within three days, so a fight is never counted twice.
+- Shown as "From Wikipedia" on the card page, the bout page and the fighter's fight record (single unofficial source, decision C).
+- Dry run against real.db: 7,954 rows read, **28 proposals** (4 told by both articles). Examples: Froch vs. Taylor 2009, Taylor vs. Hopkins II, Trinidad vs. Vargas, Montiel vs. Donaire, Martinez vs. Barker, Pavlik vs. Taylor II, Vargas vs. Mayorga. One was refused because a boxer already fights that night. Every division was checked against the row's note. Pavlik vs. Taylor II has no note and was a 166 lb catchweight; it is proposed as Middleweight from both men's fights, so the approver may want to refuse it.
+
+**Purses.** I searched the 6.3 GB page cache for the 79 single-source purse claims: the same boxer and the same figure on another site. Most matches were other fights ("previous high of $32 million… against Cotto"), other boxers, or hedged ("about $10 million"), and were left out. Five became confirmed, word for word, in inbox/purses-second-sources.jsonl:
+- Caleb Plant $10M guarantee (LVSportsBiz);
+- Tyson's $30M guarantee 1997 (Bad Left Hook);
+- Bradley $2M, Thurman $500,000 and Bundu $85,000 (ESPN).
+
+Purses verified: 57 → 62. Broner's $1.25M sentence is in a Wikipedia page cached under another fight's address, so it was left out.
+
+**Weigh-ins.** "who weighed in at the limit of 154 pounds" and "came in at the division limit of 140" now read as weights. "must come in at the limit of 154" stays a rule. Lara–Castaño was the case. Across the six re-read sites: 10 more verified (391 → 401), none lost, no conflicts.
