@@ -15,7 +15,7 @@ function Fighter({ boxer, x }: { boxer: BoxerFull; x: number }) {
 }
 
 /** Generated promo art for the main event. Replaced by `event.posterUrl` when a licensed feed supplies one. */
-export async function Poster({ event, main, red, blue, className = "", priority = false }: { event: EventRow; main: BoutRow; red: BoxerFull; blue: BoxerFull; className?: string; /** the poster the page is waiting to paint (the home page's next fight): fetched first; every other poster loads lazily */ priority?: boolean }) {
+export async function Poster({ event, main, red, blue, className = "", priority = false, notNamed = false }: { event: EventRow; main: BoutRow; red: BoxerFull; blue: BoxerFull; className?: string; /** the card's named fight is not held: the fight shown is not called its main event (round 218) */ notNamed?: boolean; /** the poster the page is waiting to paint (the home page's next fight): fetched first; every other poster loads lazily */ priority?: boolean }) {
   const t = await getT();
   if (event.posterUrl) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -56,7 +56,7 @@ export async function Poster({ event, main, red, blue, className = "", priority 
         {main.title ? up(t.name(main.title)) : info}
       </text>
       <text x="200" y="58" textAnchor="middle" fill="#fff" fillOpacity=".85" fontSize="11" letterSpacing="4" style={{ fontFamily: "var(--font-display)" }}>
-        {main.title ? info : up(t("Main event"))}
+        {main.title ? info : up(notNamed ? t("On the card") : t("Main event"))}
       </text>
       {/* names */}
       <text x="22" y="456" fill="#fff" fontSize={fs(rs)} fontWeight="800" style={{ fontFamily: "var(--font-display)" }}>{rs}</text>

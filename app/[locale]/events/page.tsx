@@ -41,7 +41,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
         <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
           {ups.map((e) => (
             <Link key={e.event.id} href={`/events/${e.event.id}`} className="card-hover block">
-              <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} />
+              <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} notNamed={e.named === "missing" || e.named === "elsewhere"} />
             </Link>
           ))}
         </div>
@@ -55,7 +55,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {recent.map((e) => (
             <Link key={e.event.id} href={`/events/${e.event.id}`} className="card-hover">
-              <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} />
+              <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} notNamed={e.named === "missing" || e.named === "elsewhere"} />
               <div className="mt-2 flex justify-between text-xs text-muted"><span>{fmtDate(e.event.date, undefined, t.locale)}</span><span>{methodLabel(e.main.method, e.main.endRound, t)}</span></div>
             </Link>
           ))}

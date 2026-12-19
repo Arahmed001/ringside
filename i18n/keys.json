@@ -10281,6 +10281,13 @@
   ]
  },
  {
+  "key": "On the card",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx",
+   "components/Poster.tsx"
+  ]
+ },
+ {
   "key": "On this day",
   "files": [
    "app/[locale]/on-this-day/page.tsx",
@@ -14215,6 +14222,12 @@
   ]
  },
  {
+  "key": "The data supplier lists this night twice: the fight this card is named after is on the other listing,",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "The data supplier's career total ({total} fights) and its own fight list disagree: the list holds {held} fights, with more wins, losses or draws than that total allows. The record shown is the supplier's total; the fight list, rating and rates on this page are built from the fights held.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -14314,6 +14327,12 @@
   "key": "The fight is declared void, for example after an accidental foul early on. Ringside’s win-loss-draw figure leaves it out.",
   "files": [
    "app/[locale]/learn/page.tsx"
+  ]
+ },
+ {
+  "key": "The fight this card is named after is not in Ringside's data: the data supplier lists only these fights from the night.",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx"
   ]
  },
  {

@@ -32,7 +32,7 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
 const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(fold(s))}(?![\\p{L}])`, "iu");
 
-const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|made (?:the )?(?:[\w-]+ )?limit|was announced as)\b/i;
+const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|tipping(?= (?:the scales? (?:at )?)?\d)|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|made (?:the )?(?:[\w-]+ )?limit|was announced as)\b/i;
 /** Clauses about a rule rather than the scale (tested per clause: "…was 145.5lbs, both men clearing the 147 limit" still gives the weight). */
 const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
 /** Where a weight sat against the limit, which is not a rule ("weighed in at 154 pounds, right at the division limit", "made the middleweight limit", round 217). */
@@ -43,13 +43,14 @@ const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
-const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾])?\s*(?:lbs?\.?|pounds)(?:\s*(\d{1,2})\s*oz\b)?(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
+const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾]|\s+[13]\/[24](?=\s*(?:lbs?|pounds)))?\s*(?:lbs?\.?|pounds)(?:\s*(\d{1,2})\s*oz\b)?(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
 /** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
 // the whole number or nothing: without (?!\.?\d) "weighed in at 106.4 kg" backed off to "106" (the next character a point, not "kg") and read 106 lb (round 212)
-const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*[¼½¾])?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
+const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*[¼½¾]|\s+[13]\/[24](?![\d\/]))?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
 
 /** "¼", "½", "¾" after a whole number ("236 ¼ pounds"): until round 213 only "½" was read, and "236 ¼" gave 236. */
-const FRACTION: Record<string, number> = { "": 0, "¼": 0.25, "½": 0.5, "¾": 0.75 };
+// round 218: also written with a slash ("255 1/4 lbs", "117 1/2lbs"), which gave 255 for Parker's 255¼
+const FRACTION: Record<string, number> = { "": 0, "¼": 0.25, "½": 0.5, "¾": 0.75, "1/4": 0.25, "1/2": 0.5, "3/4": 0.75 };
 
 function weightsIn(clause: string): { lb: number; at: number }[] {
   const out = new Map<number, { lb: number; at: number }>();
@@ -150,8 +151,10 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       if (!A_RULE.test(f) && h.length === 2 && w.length === 2 && h[1].at < w[0].at && h[0].n.bout === h[1].n.bout) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[1].lb, quote); }
       continue;
     }
-    // round 217: also at ", with" ("Jack weighed in at 169½ pounds, with Sierra at 172½") and before "and <Name> at" ("with Lemieux at 160 and Rosado at 159.8")
-    const clauses = f.split(/,\s*(?:while|whereas|and|but|as|with)\s+|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
+    // round 217: also at ", with" ("Jack weighed in at 169½ pounds, with Sierra at 172½") and before "and <Name> at" ("with Lemieux at 160 and Rosado at 159.8");
+    // round 218: at ", with" only when a name follows within three words ("with former IBF titleholder Smith"): "made weight easily, with him coming in at 156.4"
+    // and "Usyk, with the champion weighing…" are one clause, as before round 217
+    const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|,\s*with\s+(?=(?:(?:\p{Ll}[\p{L}-]*|\p{Lu}{2,})\s+){0,3}\p{Lu}\p{Ll}[\p{L}'’.-]*)|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
     clauses.forEach((clause, i) => {
       if (A_RULE.test(clause.replace(AT_THE_LIMIT, " "))) return;
       const h = hits(clause);

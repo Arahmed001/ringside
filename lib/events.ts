@@ -1,5 +1,6 @@
 import type { World } from "./world";
 import type { BoutRow, EventRow, BoxerFull } from "./types";
+import { namedBouts, namesAFight, namesOf } from "./card-order";
 
 /** Bouts on a card, main event first. Includes cancelled bouts; use `liveBouts` for what is actually happening. */
 export function eventBouts(w: World, eventId: number): BoutRow[] {
@@ -13,7 +14,24 @@ export function eventWithMain(w: World, e: EventRow) {
   const bouts = eventBouts(w, e.id);
   const main = bouts.find(isLive) ?? bouts[0];
   if (!main) return null;
-  return { event: e, bouts, main, red: w.byId.get(main.redId) as BoxerFull, blue: w.byId.get(main.blueId) as BoxerFull };
+  return { event: e, bouts, main, red: w.byId.get(main.redId) as BoxerFull, blue: w.byId.get(main.blueId) as BoxerFull, ...namedFight(w, e, bouts) };
+}
+
+const byDateCache = new WeakMap<World, Map<string, EventRow[]>>();
+/**
+ * Whether the fight a card is named after is held (round 218). Of the 6,278 cards named "X vs. Y" with fights held, 2,100 do not hold the named fight: 284 of
+ * them because the vendor lists the night twice ("Taylor vs. Pavlik" with the undercard, "Taylor vs Pavlik" with the main event), the rest because the
+ * vendor does not have it (it often lists a card's undercard and not its main event). The page says so, and does not call the first fight held the main event.
+ * `named`: "held", "elsewhere" (with `namedOn`, the other listing), "missing", or null when the card's name names no fight.
+ */
+export function namedFight(w: World, e: EventRow, bouts = eventBouts(w, e.id)): { named: "held" | "elsewhere" | "missing" | null; namedOn?: EventRow } {
+  if (!namesAFight(e.name)) return { named: null };
+  const nameOf = (id: number) => namesOf(w.byId.get(id));
+  if (namedBouts(e.name, bouts, nameOf).length) return { named: "held" };
+  let byDate = byDateCache.get(w);
+  if (!byDate) { byDate = new Map(); for (const x of w.events) { const l = byDate.get(x.date); if (l) l.push(x); else byDate.set(x.date, [x]); } byDateCache.set(w, byDate); }
+  const other = (byDate.get(e.date) ?? []).find((x) => x.id !== e.id && namedBouts(e.name, eventBouts(w, x.id), nameOf).length === 1);
+  return other ? { named: "elsewhere", namedOn: other } : { named: "missing" };
 }
 export type EventView = NonNullable<ReturnType<typeof eventWithMain>>;
 export const eventViews = (w: World, events: EventRow[]): EventView[] => events.map((e) => eventWithMain(w, e)).filter((x): x is EventView => x !== null);

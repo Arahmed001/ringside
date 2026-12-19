@@ -23,7 +23,7 @@ or, for corners and results, through the proposals queue the owner approves. Not
 ## Weigh-ins
 
 ```
-npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
+npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
 ```
 
 Walks each site's sitemaps for articles whose address is about a weigh-in (`make-weight`, `weigh-in`, `official-for`, `-weights`...; addresses about

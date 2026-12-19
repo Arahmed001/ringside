@@ -48,7 +48,9 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   if (!e) notFound();
   const view = eventWithMain(w, e);
   if (!view) notFound();
-  const { bouts, main, red, blue } = view;
+  const { bouts, main, red, blue, named, namedOn } = view;
+  // the fight the card is named after is not on this listing: the first fight held is not called its main event (round 218)
+  const notNamed = named === "missing" || named === "elsewhere";
   // a card with no result in for any of its fights, today or after its date (lib/card-results.ts): not "Final results"
   const awaiting = resultsToCome(e, bouts, w.today);
   const venue = w.venueOf(e);
@@ -69,9 +71,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         },
         competitor: [red, blue].map((f) => ({ "@type": "Person", name: t.name(f.name), url: abs(localePath(t.locale, `/boxers/${f.slug}`)) })),
       }} />
-      <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start"><Poster event={e} main={main} red={red} blue={blue} />{venue?.picture && <CreditedPicture picture={venue.picture} alt={t("Photo of {venue}", { venue: t.name(e.venue) })} imgClassName="max-h-52" />}</div>
+      <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start"><Poster event={e} main={main} red={red} blue={blue} notNamed={notNamed} />{venue?.picture && <CreditedPicture picture={venue.picture} alt={t("Photo of {venue}", { venue: t.name(e.venue) })} imgClassName="max-h-52" />}</div>
       <div className="min-w-0">
         <div className="eyebrow mb-2">{e.status === "cancelled" ? t("Cancelled") : e.status === "postponed" ? t.n(daysUntil(e.date), "Postponed · now {n} day away", "Postponed · now {n} days away") : e.upcoming ? t.n(daysUntil(e.date), "In {n} day", "In {n} days") : (awaiting ? (awaiting === "today" ? t("Fight night") : t("Results not in yet")) : t("Final results"))}</div>
+        {named === "elsewhere" && namedOn && <p className="mb-3 max-w-2xl text-xs leading-snug text-muted">{t("The data supplier lists this night twice: the fight this card is named after is on the other listing,")} <Link href={`/events/${namedOn.id}`} className="underline hover:text-ink">{t.name(namedOn.name)}</Link>.</p>}
+        {named === "missing" && <p className="mb-3 max-w-2xl text-xs leading-snug text-muted">{t("The fight this card is named after is not in Ringside's data: the data supplier lists only these fights from the night.")}</p>}
         {awaiting && <p className="mb-3 max-w-2xl text-xs leading-snug text-muted">{awaiting === "today"
           ? t("This card is on today. Its results come with the data supplier's next update.")
           : t("This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.")}</p>}
@@ -104,7 +108,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             return (
               <div key={b.id} className={`card ${i === 0 ? "p-5 sm:p-6" : i === 1 ? "p-4" : "p-3"}`} style={i === 0 ? { backgroundImage: "linear-gradient(90deg, rgb(229 50 45 / .12), transparent 38%, transparent 62%, rgb(74 140 255 / .12))" } : undefined}>
                 <div className="mb-3 flex items-center justify-between text-xs text-muted">
-                  <span className="uppercase tracking-widest">{i === 0 ? t("Main event") : i === 1 ? t("Co-main") : t("Undercard")} · {divisionLabel(b.weightClass, r.sex, t)} · {t.n(b.rounds, "{n} rd", "{n} rds")}</span>
+                  <span className="uppercase tracking-widest">{notNamed ? t("On the card") : i === 0 ? t("Main event") : i === 1 ? t("Co-main") : t("Undercard")} · {divisionLabel(b.weightClass, r.sex, t)} · {t.n(b.rounds, "{n} rd", "{n} rds")}</span>
                   {cancelled ? <span className="chip !border-red/40 !text-red-ink">{t("Cancelled")}</span> : b.title && <span className="chip !border-gold/40 !text-gold">{t.name(b.title)}</span>}
                 </div>
                 <div className="ltr-fixed grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">

@@ -1,6 +1,6 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
-import { headlineFirst } from "./card-order";
+import { headlineFirst, namesOf } from "./card-order";
 import { realText } from "./placeholder";
 import { collectGarbage } from "./gc";
 import { applyFittedWeights } from "./model-fit";
@@ -439,7 +439,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     for (const [id, list] of boutsByEvent) {
       list.sort((a, b) => b.position - a.position);
       const ev = evOf.get(id);
-      if (ev) { const ordered = headlineFirst(ev.name, list, (x) => nameOf.get(x)?.name); if (ordered !== list) boutsByEvent.set(id, ordered); }
+      if (ev) { const ordered = headlineFirst(ev.name, list, (x) => namesOf(nameOf.get(x))); if (ordered !== list) boutsByEvent.set(id, ordered); }
     }
   }
 

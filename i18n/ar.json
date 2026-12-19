@@ -3371,5 +3371,8 @@
  "{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف.",
  "Results not in yet": "النتائج لم تصل بعد",
  "This card is on today. Its results come with the data supplier's next update.": "تُقام هذه الأمسية اليوم. تصل نتائجها مع التحديث القادم من مزوّد البيانات.",
- "This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.": "مضى موعد هذه الأمسية، لكن لم تصل أي نتيجة لها إلى رينغسايد بعد. تصل النتائج مع التحديث القادم من مزوّد البيانات."
+ "This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.": "مضى موعد هذه الأمسية، لكن لم تصل أي نتيجة لها إلى رينغسايد بعد. تصل النتائج مع التحديث القادم من مزوّد البيانات.",
+ "On the card": "ضمن الأمسية",
+ "The data supplier lists this night twice: the fight this card is named after is on the other listing,": "يُدرج مزوّد البيانات هذه الأمسية مرتين: النزال الذي سُمّيت به هذه الأمسية موجود في الإدراج الآخر،",
+ "The fight this card is named after is not in Ringside's data: the data supplier lists only these fights from the night.": "النزال الذي سُمّيت به هذه الأمسية غير موجود في بيانات رينغسايد: لا يُدرج مزوّد البيانات من تلك الليلة إلا هذه النزالات."
 }

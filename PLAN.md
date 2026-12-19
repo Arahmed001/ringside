@@ -2782,3 +2782,29 @@ The owner asked for all four open items at once.
    fight (De La Hoya vs. Gonzalez by a Mayweather undercard bout; Cacace vs. Ball by Turner vs McKenna). When exactly one live fight on a card is between the
    two boxers the name gives, it goes first; 1 card is left as it was. The money pages, the sitemap, fight-night pages and cards all take the first fight.
 6. Next: the Bad Left Hook claims, a re-read of the other five sites from the cache with these rules, and the research check.
+
+## 344. Round 218: a card's named fight, the reader's ", with" narrowed, fractions with a slash, the five sites re-read
+
+1. The main event by the card's name (round 217) now also finds a surname of two words written as one ("Ahmed El Biali" on "Elbiali vs. Pascal") and a
+   boxer named on the card by an alias or by his nickname's last word ("Fury vs Hammer": Christian Ciocan, "The Hammer"). "X vs. Y" cards headed by
+   another fight: 1 → 0.
+2. A card whose named fight is not on it (lib/events.ts `namedFight`). Of the 6,278 "X vs. Y" cards with fights held, 2,100 do not hold the named fight:
+   - 284: the vendor lists the night twice ("Taylor vs. Pavlik" with the undercard, "Taylor vs Pavlik" with the main event; Wilder vs Stiverne filed under
+     a listing it calls "Cruz vs Ruiz"). The page links the other listing.
+   - the rest: the vendor does not have it (often it lists a card's undercard and not its main event). The page says the named fight is not in
+     Ringside's data and that the supplier lists only these fights from the night.
+   On both, the first fight held is labelled "On the card", not "Main event", on the event page and on its poster (home page and events list too).
+3. The prose weigh-in reader:
+   - ", with" splits a sentence only when a name follows within three words ("with former IBF titleholder Smith"). Round 217's wider split lost
+     "As for Benn, he made weight easily, with him coming in at 156.4 pounds" and both Usyk–Bellew weights; a re-read found them, and they are tests now.
+   - "tipping 198.4 pounds" / "tipping the scales at 121.7" is a weigh-in verb.
+   - "146 1/2 lbs", "125 1/4lbs", "167 3/4 pounds" are read as fractions; "255 1/4 lbs" had given Parker 255. "271 1.4 lbs" (a slip) is still not read.
+   - A wrong "212" for Fury ("Fury – who came in at 256 1/2lbs – laughed and shouted… “212 pounds?”") is gone: with 256½ now read, the clause holds two
+     weights and neither is taken. Fury's 256½ is not taken either.
+   - Lemieux's 160 ("…clash with Glen Tapia (159 1/2lbs)") is now left out: two weights in one clause. A cautious miss.
+4. The five sites' weigh-ins re-read from the cache (`--reread`): fightmag 1,125, thering 107, boxing247 277, boxingnews 220, wbc 96 claims (from 1,124,
+   103, 255, 202, 94). Every new claim was checked against its quote. Research check: confirmed weigh-ins 324 → 330, none lost, no new conflicts.
+5. Bad Left Hook is listed in docs/scraping.md and the scrape usage lines. Its full scrape (1,228 weigh-in pages, then purse posts; about 5 pages a minute)
+   was still running at commit, in the round 217 worktree with round 217's reader: its claims come in a later round, re-read with this one's.
+6. Live's nightly on 19 December (03:31 UTC) loaded with no error: the owner's later manual run met the used-up allowance. The health check's
+   "vendor-allowance" cause (round 217) shows only when a nightly run meets it.

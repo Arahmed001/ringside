@@ -79,7 +79,7 @@ export default async function Home() {
         <section className="rise grid items-end gap-10 md:grid-cols-[minmax(0,15rem)_1fr] lg:grid-cols-[minmax(0,27rem)_1fr]">
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
             <div className="absolute -inset-8 -z-10 rounded-[2rem] bg-red/25 blur-3xl live" />
-            <Link href={`/events/${next.event.id}`} className="block transition hover:scale-[1.015]"><Poster event={next.event} main={next.main} red={next.red} blue={next.blue} priority /></Link>
+            <Link href={`/events/${next.event.id}`} className="block transition hover:scale-[1.015]"><Poster event={next.event} main={next.main} notNamed={next.named === "missing" || next.named === "elsewhere"} red={next.red} blue={next.blue} priority /></Link>
           </div>
           <div>
             <div className="eyebrow mb-3">{t.n(daysUntil(next.event.date), "In {n} day", "In {n} days")} · {fmtDate(next.event.date, undefined, t.locale)}{hasPlace(next.event.venue) && <> · {t.name(next.event.venue)}</>}</div>
@@ -133,7 +133,7 @@ export default async function Home() {
           <div className="-mx-5 flex gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] md:overflow-visible md:px-0">
             {ups.slice(1).map((e) => (
               <Link key={e.event.id} href={`/events/${e.event.id}`} className="card-hover w-44 shrink-0 md:w-auto">
-                <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} />
+                <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} notNamed={e.named === "missing" || e.named === "elsewhere"} />
               </Link>
             ))}
           </div>

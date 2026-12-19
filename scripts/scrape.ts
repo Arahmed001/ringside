@@ -2,7 +2,7 @@
  * Scrapers that turn whole pages of boxing sites into research claims. They write claims only: nothing reaches the database until
  * `npm run research -- check` has confirmed every quote on the live page and a second site agrees (docs/research.md, docs/scraping.md).
  *
- *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
+ *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
  *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
  *   --reread   read every page again from the cache, however old (after a change to a reader); only pages never fetched are asked for
@@ -123,4 +123,4 @@ async function scrape(job: Job) {
 
 const job = JOBS[argv[0] ?? ""];
 if (job) scrape(job).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
-else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }
+else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }

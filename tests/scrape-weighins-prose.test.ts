@@ -118,3 +118,17 @@ test("round 217: fractions written as entities are read", async () => {
   assert.equal(htmlToText("<p>Smith at 153&frac12; pounds, Jones at 160&amp;frac14;, Brown at 147&frac34;.</p>"), "Smith at 153½ pounds, Jones at 160¼, Brown at 147¾.");
   assert.equal(decodeFractions("Jack weighed in at 169&frac12; pounds"), "Jack weighed in at 169½ pounds", "and in page text the cache kept from before");
 });
+
+test("round 218: \", with\" splits only before a name; fractions written with a slash", () => {
+  const eb: Candidate = { date: "2025-04-26", red: "Chris Eubank Jr.", blue: "Conor Benn" };
+  const ub: Candidate = { date: "2018-11-10", red: "Oleksandr Usyk", blue: "Tony Bellew" };
+  const jp: Candidate = { date: "2022-09-24", red: "Joe Joyce", blue: "Joseph Parker" };
+  const im: Candidate = { date: "2018-05-25", red: "Naoya Inoue", blue: "Jamie McDonnell" };
+  // lost in round 217's re-read: the clause after ", with" has no name of its own
+  assert.deepEqual(got("As for Benn, he made weight easily, with him coming in at 156.4 pounds.", [eb]), [["Conor Benn", 156.4]]);
+  assert.deepEqual(got("Next up was Usyk, with the champion weighing 14st 2lbs 4oz (198lbs 4oz).", [ub]), [["Oleksandr Usyk", 198.25]]);
+  assert.deepEqual(got("This Friday, the official weighing of this evening took place, with Usyk tipping 198.4 pounds, while Bellew weighed 199.5 pounds.", [ub]), [["Oleksandr Usyk", 198.4], ["Tony Bellew", 199.5]]);
+  // "255 1/4 lbs" is 255¼, not 255; "271 1.4 lbs" (a typing slip) is not read
+  assert.deepEqual(got("Joe Joyce came in at 271 1.4 lbs and Joseph Parker at 255 1/4 lbs at Friday’s weigh-in.", [jp]), [["Joseph Parker", 255.25]]);
+  assert.deepEqual(got("McDonnell, who will be defending his WBA secondary belt, weighed 117 1/2lbs, while Inoue came in bang on the divisional limit at 118lbs.", [im]), [["Jamie McDonnell", 117.5], ["Naoya Inoue", 118]]);
+});
