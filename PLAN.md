@@ -2648,3 +2648,18 @@ The owner asked for all four open items at once.
 - Fix: `npm run scrape -- weigh-ins|purses --since …` (or `--limit`) wrote only what that run found, erasing every claim from the pages it did not read
   (the run above left 2 of the 1,634 weigh-in claims; restored from git). A partial run now keeps the claims of pages it did not read and replaces
   those of the pages it read (lib/scrape/inbox.ts); a full run is unchanged. Rerun on Fight Mag: "2 claims … (1104 in the file with the 1102 kept)".
+
+## 338. Round 212: the WBC's weigh-ins after its sitemaps stopped
+
+- Why: the WBC's post sitemaps stopped changing in July 2026 (round 211), so no WBC weigh-in published since was read. Its news feed (/feed/) answers 403,
+  which is not worked around. The site's own WordPress list of posts is public: /wp-json/wp/v2/posts lists its Spanish posts, /en/wp-json/wp/v2/posts the
+  English ones (the weigh-in reader reads English).
+- `npm run scrape -- weigh-ins|purses` now also reads a site's list of posts (SITES[…].posts, set for the WBC only) from the newest date its article sitemaps
+  give (or --since, when later), 100 posts a page, newest first, at most 100 pages (lib/scrape/wp-posts.ts). The fetcher reads a JSON list raw, like a
+  sitemap, never as a page to quote, and a listing may ask for a fresher copy than the 14-day cache: the posts list is kept 6 hours (GetOptions.maxAgeMs).
+- Run: 912 English posts after 20 July; 31 weigh-in articles read; 21 claims for 11 bouts, none unmatched. After `research check`: 6 more claims confirmed by
+  two sites (Garcia vs Benn 12 September, Sandoval vs Mendoza 11 October, both WBC and Fight Mag), 11 new claims on one source (Dubois vs Moore, Mayer vs
+  Cameron, Whittaker vs Wallace, Smith vs Puello, Navarrete, Nicolson vs Yoshida).
+- Found on the way: "Agit Kabayel weighed in at 106.4 kg" was read as 106 lb. The prose reader's bare-weight pattern refused "kg" after the whole number but
+  backed off to "106" (followed by a point, not "kg"). It now takes the whole number or nothing; a bare weight ending a sentence ("249.3.") is still read.
+  No other claim in the inbox came from a kilogram figure (every other kg quote also gives pounds, and the pounds were read).

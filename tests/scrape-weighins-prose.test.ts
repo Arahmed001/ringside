@@ -36,3 +36,10 @@ test("sentences and surnames", () => {
   assert.equal(surnameOf("Raul Rosas Jr."), "Rosas");
   assert.equal(surnameOf("Jesse 'Bam' Rodriguez"), "Rodriguez");
 });
+
+test("a weight in kilograms is not read as pounds, decimals included (round 212: the WBC's \"106.4 kg\" was read as 106 lb)", () => {
+  const kh: Candidate = { date: "2026-11-28", red: "Agit Kabayel", blue: "Nelson Hysa" };
+  assert.deepEqual(got("Agit Kabayel weighed in at 106.4 kg. Nelson Hysa weighed in at 113.2 kg.", [kh]), []);
+  assert.deepEqual(got("Agit Kabayel weighed in at 106 kilos.", [kh]), []);
+  assert.deepEqual(got("Agit Kabayel weighed in at 235.7. Nelson Hysa weighed in at 249.3.", [kh]), [["Agit Kabayel", 235.7], ["Nelson Hysa", 249.3]], "a bare weight in pounds is still read whole");
+});

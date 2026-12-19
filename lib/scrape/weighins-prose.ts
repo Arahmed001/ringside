@@ -33,7 +33,8 @@ const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs"), not part of a hyphenated adjective, not a limit or a division. */
 const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*½)?\s*(?:lbs?\.?|pounds)(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
 /** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
-const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(\s*½)?(?!\s*(?:-|–|kg|st\b|\d|\/))/gi;
+// the whole number or nothing: without (?!\.?\d) "weighed in at 106.4 kg" backed off to "106" (the next character a point, not "kg") and read 106 lb (round 212)
+const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*½)?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
 
 function weightsIn(clause: string): { lb: number; at: number }[] {
   const out = new Map<number, { lb: number; at: number }>();

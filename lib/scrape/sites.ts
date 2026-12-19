@@ -1,10 +1,15 @@
 /** Where each site lists its articles, and which of its sitemaps hold articles. */
-export const SITES: Record<string, { name: string; index: string; child: RegExp }> = {
+/**
+ * `posts`: the site's WordPress list of posts (/wp-json/wp/v2/posts), read for what was published after its sitemaps stopped: the WBC's post sitemaps have
+ * not changed since July 2026 (round 211), while the site still publishes. Its news feed answers 403, which is not worked around; the posts list is public.
+ * The WBC's list at /wp-json/ holds its Spanish posts; the English ones, which the weigh-in reader reads, are listed under /en/wp-json/.
+ */
+export const SITES: Record<string, { name: string; index: string; child: RegExp; posts?: string }> = {
   fightmag: { name: "Fight Mag", index: "https://www.fightmag.com/sitemap_index.xml", child: /post-sitemap/ },
   thering: { name: "The Ring", index: "https://www.ringmagazine.com/sitemap.xml", child: /sitemap-articles/ },
   boxing247: { name: "Boxing247", index: "https://www.boxing247.com/wp-sitemap.xml", child: /posts-post/ },
   boxingnews: { name: "Boxing News", index: "https://boxingnewsonline.net/sitemap_index.xml", child: /post-sitemap/ },
-  wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/ },
+  wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 
 /** An article address that is about a weigh-in. */

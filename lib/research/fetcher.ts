@@ -41,7 +41,11 @@ export interface FetcherOptions {
 }
 
 /** Asking for the page itself as well as its text: XML is then accepted too (sitemaps). */
-export interface GetOptions { raw?: boolean }
+export interface GetOptions {
+  raw?: boolean;
+  /** How old a cached copy may be for this request (default: the fetcher's cacheTtlMs, 14 days). A listing of new posts asks for a few hours, so the next run sees what was published since. */
+  maxAgeMs?: number;
+}
 
 interface Robots { allow: string[]; disallow: string[]; crawlDelay?: number }
 /** How much of a robots.txt is believed: at most this many rules per group, none longer than this, and a Crawl-delay never longer than this many seconds (a request must not hang on a number someone typed). */
@@ -178,7 +182,7 @@ export class PoliteFetcher {
     const cached = rp ?? cp;
     if (cached && fs.existsSync(cached)) {
       const c = JSON.parse(fs.readFileSync(cached, "utf8")) as { at: number; status: number; text: string; raw?: string };
-      if (this.o.now() - c.at < this.o.cacheTtlMs) return { ok: true, url: rawUrl, text: c.text, fromCache: true, status: c.status, ...(gopts.raw ? { raw: c.raw ?? "" } : {}) };
+      if (this.o.now() - c.at < (gopts.maxAgeMs ?? this.o.cacheTtlMs)) return { ok: true, url: rawUrl, text: c.text, fromCache: true, status: c.status, ...(gopts.raw ? { raw: c.raw ?? "" } : {}) };
     }
     const no = this.refused.get(host);
     if (no) return { ok: false, url: rawUrl, reason: "blocked", detail: `${host} refused an earlier request this run (${no}); not asked again` };
@@ -239,13 +243,15 @@ export class PoliteFetcher {
     if (!res.ok) return { ok: false, url: rawUrl, reason: "http", detail: `HTTP ${res.status}` };
     const type = res.headers.get("content-type") ?? "";
     const xml = /(text|application)\/xml|\+xml/.test(type) && !/xhtml/.test(type);
-    if (!/text\/(html|plain)|application\/xhtml/.test(type) && !(gopts.raw && xml)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML and text only; download PDFs by hand)` };
+    // a site's own list of its posts (WordPress's /wp-json/wp/v2/posts) is JSON: read raw, like a sitemap, never as a page
+    const json = /application\/json/.test(type), listing = xml || json;
+    if (!/text\/(html|plain)|application\/xhtml/.test(type) && !(gopts.raw && listing)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML and text only; download PDFs by hand)` };
     const raw = await readCapped(res, this.o.maxBytes);
     if (/captcha|cf-chl|attention required|access denied|are you a robot/i.test(raw.slice(0, 4000)) && raw.length < 20000) { this.refused.set(host, "a bot challenge"); return { ok: false, url: rawUrl, reason: "blocked", detail: "the page is a bot challenge (not retried, not worked around)" }; }
     const text = /html/.test(type) ? htmlToText(raw) : raw;
     const save = (p: string, body: object) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify({ url: rawUrl, at: this.o.now(), status: res.status, text, ...body })); };
     // the text copy is what the checker reads later, so a scraper's visit fills it too and the page is not asked for twice
-    if (cp && !xml) save(cp, {});
+    if (cp && !listing) save(cp, {});
     if (rp) save(rp, { raw });
     return { ok: true, url: rawUrl, text, fromCache: false, status: res.status, ...(gopts.raw ? { raw } : {}), ...(robotsOverridden ? { robotsOverridden } : {}) };
   }

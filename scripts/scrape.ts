@@ -23,6 +23,7 @@ import { NOT_BOXING_URL, PURSE_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/si
 import { purseClaimsFromPage } from "../lib/scrape/purse-pages";
 import type { ResearchFact } from "../lib/research/types";
 import { inboxClaims, parseInbox } from "../lib/scrape/inbox";
+import { MAX_POST_PAGES, POSTS_PER_PAGE, parsePosts, postsFrom, postsPageUrl } from "../lib/scrape/wp-posts";
 
 const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "research");
 
@@ -60,13 +61,28 @@ async function scrape(job: Job) {
     console.log(`\n${site.name}: reading the sitemaps`);
     const idx = await f.get(site.index, { raw: true });
     if (!idx.ok) { console.log(`  stopped: ${idx.reason}: ${idx.detail}`); continue; }
-    const children = parseSitemap(idx.raw ?? "").entries.filter((e) => site.child.test(e.loc) && (!e.lastmod || e.lastmod.slice(0, 10) >= since));
+    const articleMaps = parseSitemap(idx.raw ?? "").entries.filter((e) => site.child.test(e.loc));
+    const children = articleMaps.filter((e) => !e.lastmod || e.lastmod.slice(0, 10) >= since);
     const pages: string[] = [];
     let refused = "";
     for (const c of children) {
       const sm = await f.get(c.loc, { raw: true });
       if (!sm.ok) { if (sm.reason === "blocked") { refused = sm.detail; break; } console.log(`  ${c.loc}: ${sm.reason}: ${sm.detail}`); continue; }
       for (const e of parseSitemap(sm.raw ?? "").entries) if (job.url.test(new URL(e.loc).pathname) && !NOT_BOXING_URL.test(new URL(e.loc).pathname) && (!e.lastmod || e.lastmod.slice(0, 10) >= since)) pages.push(e.loc);
+    }
+    // what the site published after its sitemaps were last updated, from its own list of posts (lib/scrape/wp-posts.ts)
+    let listed = 0;
+    if (site.posts && !refused) {
+      const from = postsFrom(since, articleMaps.map((e) => e.lastmod));
+      for (let n = 1; n <= MAX_POST_PAGES; n++) {
+        const pg = await f.get(postsPageUrl(site.posts, from, n), { raw: true, maxAgeMs: 6 * 3600_000 });
+        if (!pg.ok) { if (pg.reason === "blocked") refused = pg.detail; else if (n === 1) console.log(`  the list of posts: ${pg.reason}: ${pg.detail}`); break; }
+        const posts = parsePosts(pg.raw ?? "");
+        listed += posts.length;
+        for (const p of posts) if (job.url.test(new URL(p.link).pathname) && !NOT_BOXING_URL.test(new URL(p.link).pathname) && p.date.slice(0, 10) >= since) pages.push(p.link);
+        if (posts.length < POSTS_PER_PAGE) break;
+      }
+      console.log(`  the list of posts after ${from}: ${listed} posts`);
     }
     if (refused) { console.log(`  stopped: ${refused}`); continue; }
     const todo = [...new Set(pages)].slice(0, limit);
