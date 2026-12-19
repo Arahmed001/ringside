@@ -44,6 +44,8 @@ test("weigh-in lines: the list form, with or without kilograms, halves and a mis
   assert.deepEqual(ring.map((g) => [g.a.name, g.a.lb, g.b.name, g.b.lb]), [["Richardson Hitchins", 140, "Oscar Duarte", 140], ["Joshua Edwards", 236.5, "Brandon Colantonio", 236]], "one boxer a line, two lines a bout");
   assert.equal(ring[0].line, "Richardson Hitchins (20-0, 8 KOs), 140 pounds, Brooklyn, New York Oscar Duarte (30-2-1, 23 KOs), 140 pounds, Parral, Chihuahua, Mexico");
   assert.equal(readWeight("146 ½"), 146.5);
+  assert.equal(readWeight("121¾"), 121.75);
+  assert.equal(readWeight("236 ¼"), 236.25);
   assert.equal(cleanName("• Co-main: Jesse 'Bam' Rodriguez"), "Jesse 'Bam' Rodriguez");
   assert.equal(cleanName("the winner"), null);
 });

@@ -21,20 +21,30 @@ export function squash(s: string): string {
 
 const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mm: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9 };
 
-/** Every number a passage states, as a plain value: "$72.2 million" -> 72200000 (and 72.2), "16,219" -> 16219, "4.6M" -> 4600000. */
+const FRACTIONS: Record<string, number> = { "¼": 0.25, "½": 0.5, "¾": 0.75, "1/4": 0.25, "1/2": 0.5, "3/4": 0.75 };
+
+/**
+ * Every number a passage states, as a plain value: "$72.2 million" -> 72200000 (and 72.2), "16,219" -> 16219, "4.6M" -> 4600000; a weight written
+ * against its unit or with a fraction too: "146lbs" -> 146, "69.3kg" -> 69.3, "121½" -> 121.5 (and 121), "236 ¼" and "236 1/4" -> 236.25 (round 213: "146lbs" was not read).
+ */
 export function numbersIn(text: string): number[] {
   const out: number[] = [];
-  for (const m of text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(million|billion|thousand|mn|bn|mm|m|b|k)?\b/gi)) {
+  for (const m of text.matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s*([¼½¾])|\s+([13]\/4|1\/2)(?![\d/]))?\s*(million|billion|thousand|mn|bn|mm|m|b|k)?(?:\b|(?<=[¼½¾])|(?=lbs?\b|kgs?\b))/gi)) {
     const base = Number(m[1].replace(/,/g, ""));
     if (!Number.isFinite(base)) continue;
     out.push(base);
-    const unit = m[2]?.toLowerCase();
+    if (m[2] ?? m[3]) out.push(base + FRACTIONS[(m[2] ?? m[3])!]);
+    const unit = m[4]?.toLowerCase();
     if (unit && SCALE[unit]) out.push(base * SCALE[unit]);
   }
   return out;
 }
 
-/** True when `value` is one of the numbers in `text`, allowing for the rounding a headline does ("$72.2 million" for 72,198,500). */
+/**
+ * True when `value` is one of the numbers in `text`, allowing for the rounding a headline does ("$72.2 million" for 72,198,500). A weight is written as
+ * weighed, so the weigh-in check passes WEIGHT_TOLERANCE: with the default, "146" in "Benn came in at 146lbs while Garcia was 145.5lbs" stood for Garcia's 145.5.
+ */
+export const WEIGHT_TOLERANCE = 0.0005;
 export function numberStated(value: number, text: string, tolerance = 0.006): boolean {
   return numbersIn(text).some((n) => (value === 0 ? n === 0 : Math.abs(n - value) / Math.abs(value) <= tolerance));
 }

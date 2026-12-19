@@ -2663,3 +2663,26 @@ The owner asked for all four open items at once.
 - Found on the way: "Agit Kabayel weighed in at 106.4 kg" was read as 106 lb. The prose reader's bare-weight pattern refused "kg" after the whole number but
   backed off to "106" (followed by a point, not "kg"). It now takes the whole number or nothing; a bare weight ending a sentence ("249.3.") is still read.
   No other claim in the inbox came from a kilogram figure (every other kg quote also gives pounds, and the pounds were read).
+
+## 339. Round 213: second sources for the WBC's weigh-ins; the reader and the checker read more of what is written
+
+- Looked for: second sources for the 11 weigh-ins only the WBC gave in round 212 (Dubois vs Moore, Mayer vs Cameron, Whittaker vs Wallace, Smith vs Puello,
+  Navarrete, Nicolson vs Yoshida). None of Fight Mag, The Ring, Boxing247 or Boxing News published a weigh-in article for them; their previews and
+  live pages (fetched for Mayer vs Cameron and Whittaker vs Wallace) give no weights. These stay on one source. All four sites' sitemaps are current.
+- What the look found instead, reading those sites' weigh-in articles since August:
+  - The prose reader skipped a whole sentence for the word "limit" anywhere in it ("…was 145.5lbs , both men clearing the 147 limit"): rules
+    (limit, maximum, allowed, must, stay within) are now tested per clause, and ", both men…" ends a clause.
+  - A clause with no verb of its own ("…, while Mbilli , who defends his title in the main event, was 167.8 pounds") now borrows the sentence's,
+    only when it names one boxer and reads "was/at <weight>".
+  - Names were matched with their accents: "Canelo Álvarez" in the database never matched "Alvarez" on a page. Names are now folded, and sentences
+    split after accented letters ("…Filip Hrgović. Hrgovic came in…" was one sentence).
+  - "236 ¼ pounds" was read as 236: ¼ and ¾ are now read, like ½ (prose and line readers).
+  - The checker did not see "146" in "146lbs" (a number had to end at a word break), so 53 claims were "unconfirmed: the quote does not state
+    officialLb". Numbers against lbs/kg, and with ¼ ½ ¾ or 1/4 1/2 3/4, are now read (lib/research/text.ts).
+  - The checker allowed 0.6% between a claimed number and the quote, which is for rounded money: Garcia's 145.5 "held" on Benn's "146" in the same
+    sentence. Weigh-in numbers now must be the ones written (WEIGHT_TOLERANCE, 0.05%). Of 1,896 held weigh-in claims one fails it, rightly: Lomachenko
+    "came in at a ready 125.25-pounds" stored as 125 (an old read; the round 212 reader does not produce it).
+- Result after `research check`: 944 claims confirmed by two sites (was 901), 1,336 on one (1,322), 40 unconfirmed (92). New: Canelo 167.6 and Mbilli
+  167.8 (The Ring + Fight Mag), Garcia 145.5 and Benn 146 (Boxing News, with the WBC and Fight Mag), Hrgović 236¼. Older facts now confirmed include
+  Usyk vs Fury 2024, Usyk vs Bellew 2018, Wardley vs Huni 2025, Ajagba 2025, Cacace 2024.
+- Left: "Bellew scaled 210lbs 4oz" is stored as 210, not 210.25 (ounces are not read; within the half-percent the sites are compared by).

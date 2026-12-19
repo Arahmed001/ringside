@@ -9,7 +9,10 @@ import { nameKey } from "../research/check";
  * - a weight is credited only inside a clause that has a weigh-in verb and names exactly that boxer before the number (or both boxers and "both", or "respectively");
  * - the boxer's first name is on the page too, and the surname is not preceded by some other first name ("Brayan Leon" is not Juan Leon);
  * - a weight written as a limit or a division ("the 175lbs limit", "147-pound title"), and clauses about retries, fight night, rehydration or check weights, are skipped;
- * - so are sentences about another fight or a rule rather than the scale ("for their first fight", "when he met McBride", "in May", "must stay within 170 pounds", "the maximum he was allowed");
+ * - so are sentences about another fight ("for their first fight", "when he met McBride", "in May"), and clauses about a rule rather than the scale ("must stay within 170 pounds",
+ *   "the maximum he was allowed"; "…was 145.5lbs, both men clearing the 147 limit" is two clauses, and only the second is about the limit);
+ * - a clause with no verb of its own borrows the sentence's only when it reads "was/at <weight>" ("A stepped on the scale at 167.6 pounds, while B, who defends, was 167.8 pounds");
+ * - names are matched without accents ("Canelo Álvarez" in the database is "Alvarez" on the page);
  * - the quote is the whole sentence, which the checker must find word for word on the live page with the number in it.
  */
 
@@ -24,24 +27,31 @@ export function surnameOf(name: string): string {
   return w[w.length - 1] ?? "";
 }
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(s)}(?![\\p{L}])`, "iu");
+/** Accents removed, for matching names only ("Álvarez" = "Alvarez"); a precomposed letter stays one letter, so positions in a folded clause still compare. */
+export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(fold(s))}(?![\\p{L}])`, "iu");
 
 const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|was announced as)\b/i;
-/** Sentences about another fight, or about a rule rather than the scale. */
-export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|maximum|allowed|must|stay within|limit|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
+/** Clauses about a rule rather than the scale (tested per clause: "…was 145.5lbs, both men clearing the 147 limit" still gives the weight). */
+const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
+/** Sentences about another fight. */
+export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
-/** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs"), not part of a hyphenated adjective, not a limit or a division. */
-const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*½)?\s*(?:lbs?\.?|pounds)(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
+/** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds"), not part of a hyphenated adjective, not a limit or a division. */
+const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾])?\s*(?:lbs?\.?|pounds)(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
 /** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
 // the whole number or nothing: without (?!\.?\d) "weighed in at 106.4 kg" backed off to "106" (the next character a point, not "kg") and read 106 lb (round 212)
-const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*½)?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
+const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*[¼½¾])?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
+
+/** "¼", "½", "¾" after a whole number ("236 ¼ pounds"): until round 213 only "½" was read, and "236 ¼" gave 236. */
+const FRACTION: Record<string, number> = { "": 0, "¼": 0.25, "½": 0.5, "¾": 0.75 };
 
 function weightsIn(clause: string): { lb: number; at: number }[] {
   const out = new Map<number, { lb: number; at: number }>();
   for (const re of [UNITW, BARE]) {
     re.lastIndex = 0;
     for (const m of clause.matchAll(re)) {
-      const lb = Number(m[1]) + (m[2] ? 0.5 : 0);
+      const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()];
       if (lb < 95 || lb > 400) continue;
       const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
       if (!out.has(at)) out.set(at, { lb, at });
@@ -50,15 +60,16 @@ function weightsIn(clause: string): { lb: number; at: number }[] {
   return [...out.values()].sort((a, b) => a.at - b.at);
 }
 
-/** The sentences of a page's text: lines first, then full stops followed by a capital (abbreviations such as "Jr." stay inside). */
+/** The sentences of a page's text: lines first, then full stops followed by a capital (abbreviations such as "Jr." stay inside). Accented letters count
+ * as letters: until round 213 "…meets Filip Hrgović. Hrgovic came in at 236 ¼ pounds" was one sentence. */
 export function sentencesOf(text: string): string[] {
-  return text.split("\n").flatMap((l) => l.split(/(?<=[a-z0-9)”"'][.!?])\s+(?=[A-Z“"‘])/)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
+  return text.split("\n").flatMap((l) => l.split(/(?<=[\p{Ll}0-9)”"'][.!?])\s+(?=[\p{Lu}“"‘])/u)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
 }
 
 /** Bouts in the database from two days before the page to four days after it whose two boxers' surnames are both on the page. */
 /** The page's words, lower-cased, to test a surname against without a regex per boxer. */
-function wordsOf(text: string): Set<string> { return new Set(text.toLowerCase().match(/\p{L}+/gu) ?? []); }
-const onPage = (words: Set<string>, text: string, w: string) => (/^\p{L}+$/u.test(w) ? words.has(w.toLowerCase()) : word(w).test(text));
+function wordsOf(text: string): Set<string> { return new Set(fold(text).toLowerCase().match(/\p{L}+/gu) ?? []); }
+const onPage = (words: Set<string>, text: string, w: string) => (/^\p{L}+$/u.test(fold(w)) ? words.has(fold(w).toLowerCase()) : word(w).test(fold(text)));
 
 /** True when the boxer's first name is somewhere on the page (a one-word name passes). */
 export function firstOnPage(fighter: string, text: string, words = wordsOf(text)): boolean {
@@ -69,11 +80,11 @@ export function firstOnPage(fighter: string, text: string, words = wordsOf(text)
 const STARTERS = new Set(["the", "a", "an", "and", "but", "while", "when", "as", "then", "after", "before", "both", "meanwhile", "unbeaten", "undefeated", "champion", "challenger", "veteran", "former", "mr", "his", "her", "their", "jr", "sr"]);
 /** True when the surname at `at` in `clause` is preceded by a capitalised word that is not part of this boxer's name: another man of the same surname. */
 export function otherFirstName(clause: string, at: number, fighter: string): boolean {
-  const before = clause.slice(0, at).match(/(\p{Lu}[\p{L}'’.-]*)\s+$/u);
+  const before = fold(clause).slice(0, at).match(/(\p{Lu}[\p{L}'’.-]*)\s+$/u);
   if (!before) return false;
   const w = before[1].replace(/[.'’]+$/, "").toLowerCase();
   if (STARTERS.has(w) || w.length < 2) return false;
-  return !fighter.toLowerCase().split(/[\s-]+/).some((t) => t.replace(/[.'’]/g, "") === w.replace(/[.'’]/g, ""));
+  return !fold(fighter).toLowerCase().split(/[\s-]+/).some((t) => t.replace(/[.'’]/g, "") === w.replace(/[.'’]/g, ""));
 }
 
 export function candidatesOnPage(db: DatabaseSync, text: string, published: string, before = 2, after = 4): Candidate[] {
@@ -104,20 +115,26 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
   };
   for (const s of sentencesOf(text)) {
     if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s)) continue;
+    const quote = s;
+    const f = fold(s);
     const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter)).sort((a, b) => a.at - b.at);
     // "A and B tipped the scales at 231.5 lbs and 246 lbs, respectively"
-    if (/respectively/i.test(s)) {
-      const h = hits(s), w = weightsIn(s);
-      if (h.length === 2 && w.length === 2 && h[1].at < w[0].at && h[0].n.bout === h[1].n.bout) { add(h[0].n, w[0].lb, s); add(h[1].n, w[1].lb, s); }
+    if (/respectively/i.test(f)) {
+      const h = hits(f), w = weightsIn(f);
+      if (!A_RULE.test(f) && h.length === 2 && w.length === 2 && h[1].at < w[0].at && h[0].n.bout === h[1].n.bout) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[1].lb, quote); }
       continue;
     }
-    for (const clause of s.split(/,\s*(?:while|whereas|and|but|as)\s+|;\s*|\s+(?:while|whereas)\s+/)) {
-      if (!VERB.test(clause)) continue;
+    const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)/);
+    clauses.forEach((clause, i) => {
+      if (A_RULE.test(clause)) return;
       const h = hits(clause), w = weightsIn(clause);
-      if (w.length !== 1 || !h.length) continue;
-      if (h.length === 1 && h[0].at < w[0].at) add(h[0].n, w[0].lb, s);
-      else if (h.length === 2 && /\bboth\b/i.test(clause) && h[0].n.bout === h[1].n.bout && h[1].at < w[0].at) { add(h[0].n, w[0].lb, s); add(h[1].n, w[0].lb, s); }
-    }
+      // a clause with no verb of its own after one that has it: "…, while Mbilli, who defends his title, was 167.8 pounds"
+      const borrowed = !VERB.test(clause) && i > 0 && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);
+      if (!VERB.test(clause) && !borrowed) return;
+      if (w.length !== 1 || !h.length) return;
+      if (h.length === 1 && h[0].at < w[0].at) add(h[0].n, w[0].lb, quote);
+      else if (h.length === 2 && /\bboth\b/i.test(clause) && h[0].n.bout === h[1].n.bout && h[1].at < w[0].at) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[0].lb, quote); }
+    });
   }
   return out.filter((o) => Number.isFinite(o.lb));
 }

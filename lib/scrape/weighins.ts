@@ -18,14 +18,14 @@ export interface WeighLine { line: string; a: { name: string; lb: number }; b: {
 
 const UNIT = String.raw`(?:lbs?\.?|pounds|lb)?`;
 const KG = String.raw`(?:\s*[\/|,]\s*\d{2,3}(?:\.\d+)?\s*kgs?\.?)?`;
-const SIDE = (n: number) => String.raw`\(\s*(?<w${n}>\d{2,3}(?:\.\d+)?(?:\s*½)?)\s*${UNIT}${KG}\s*\)`;
+const SIDE = (n: number) => String.raw`\(\s*(?<w${n}>\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?)\s*${UNIT}${KG}\s*\)`;
 const LINE = new RegExp(String.raw`^(?<n1>[^()]{3,60}?)\s*${SIDE(1)}\s*(?:vs\.?|v\.?|versus|-|–)\s*(?<n2>[^()]{3,60}?)\s*(?:${SIDE(2)})?\s*$`, "i");
 
-/** A weight as written: "146.5", "146½", "146 ½". */
+/** A weight as written: "146.5", "146½", "146 ½", "121¾". */
 export function readWeight(s: string): number {
-  const half = /½/.test(s);
-  const n = Number(s.replace(/½/g, "").trim());
-  return half ? n + 0.5 : n;
+  const frac = s.match(/[¼½¾]/)?.[0];
+  const n = Number(s.replace(/[¼½¾]/g, "").trim());
+  return n + (frac === "¼" ? 0.25 : frac === "½" ? 0.5 : frac === "¾" ? 0.75 : 0);
 }
 
 /** Cleans what precedes a weight into a name: labels ("Main event:"), bullets, belts and records are removed; null when what is left does not look like a name. */
@@ -39,7 +39,7 @@ export function cleanName(raw: string): string | null {
 }
 
 /** One boxer per line, a bout per two lines (The Ring): "Richardson Hitchins (20-0, 8 KOs), 140 pounds, Brooklyn, New York". */
-const ONE = /^([^(),]{3,60}?)\s*\(\s*\d+-\d+[^)]*\)\s*,\s*(\d{2,3}(?:\.\d+)?(?:\s*½)?)\s*(?:pounds|lbs?\.?)(?:,|\s*$)/i;
+const ONE = /^([^(),]{3,60}?)\s*\(\s*\d+-\d+[^)]*\)\s*,\s*(\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?)\s*(?:pounds|lbs?\.?)(?:,|\s*$)/i;
 
 /** Every weigh-in line on a page. Weights outside 95-400 lb are not weights; a line whose second boxer has no weight (missed, or not yet weighed) gives only the first. */
 export function parseWeighLines(text: string): WeighLine[] {

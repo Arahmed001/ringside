@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { hostOf, numberStated, squash } from "./text";
+import { WEIGHT_TOLERANCE, hostOf, numberStated, squash } from "./text";
 import { VALUE_KEYS, type CheckedFact, type FactKind, type FieldStatus, type ResearchFact } from "./types";
 import type { FetchOutcome } from "./fetcher";
 import type { DocOutcome } from "./documents";
@@ -125,7 +125,7 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
       c.status = "unconfirmed"; c.reasons = [`could not read the ${noun}: ${res.reason}: ${res.detail}`]; out.push(c); continue;
     }
     if (!squash(res.text).includes(squash(f.quote))) { c.status = "unconfirmed"; c.reasons = [`the quote is not in the ${noun} (word for word)`]; out.push(c); continue; }
-    const missing = Object.entries(f.values).filter(([, v]) => typeof v === "number" && !numberStated(v, f.quote)).map(([k]) => k);
+    const missing = Object.entries(f.values).filter(([, v]) => typeof v === "number" && !numberStated(v, f.quote, f.kind === "weigh_in" ? WEIGHT_TOLERANCE : undefined)).map(([k]) => k);
     if (missing.length) { c.status = "unconfirmed"; c.reasons = [`the quote does not state: ${missing.join(", ")}`]; out.push(c); continue; }
     const textVals = Object.entries(f.values).filter(([k, v]) => typeof v === "string" && k === "broadcaster" && !squash(f.quote).includes(squash(String(v))));
     if (textVals.length) { c.status = "unconfirmed"; c.reasons = ["the broadcaster is not named in the quote"]; out.push(c); continue; }

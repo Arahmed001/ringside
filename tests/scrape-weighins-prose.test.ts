@@ -43,3 +43,21 @@ test("a weight in kilograms is not read as pounds, decimals included (round 212:
   assert.deepEqual(got("Agit Kabayel weighed in at 106 kilos.", [kh]), []);
   assert.deepEqual(got("Agit Kabayel weighed in at 235.7. Nelson Hysa weighed in at 249.3.", [kh]), [["Agit Kabayel", 235.7], ["Nelson Hysa", 249.3]], "a bare weight in pounds is still read whole");
 });
+
+test("round 213: a limit in another clause, a clause that borrows the verb, and names with accents", () => {
+  const gb: Candidate = { date: "2026-09-12", red: "Ryan Garcia", blue: "Conor Benn" };
+  assert.deepEqual(got("Despite the worries, Benn came in at 146lbs while Garcia – who took to the scales slightly later than his challenger – was 145.5lbs , both men clearing the 147 limit by a notable amount.", [gb]), [["Conor Benn", 146], ["Ryan Garcia", 145.5]]);
+  const cm: Candidate = { date: "2026-10-31", red: "Christian Mbilli", blue: "Canelo Álvarez" };
+  assert.deepEqual(got("Alvarez stepped on the scale at 167.6 pounds, while Mbilli , who defends his title in the main event, was 167.8 pounds.", [cm], "Christian Mbilli and Canelo Alvarez both made weight on Friday. "), [["Canelo Álvarez", 167.6], ["Christian Mbilli", 167.8]]);
+  // still refused: a rule in the weight's own clause, a verbless sentence, a verbless clause that does not say "was/at <weight>"
+  assert.deepEqual(got("Benn must stay within 150 pounds on the morning of the fight.", [gb]), []);
+  assert.deepEqual(got("Benn came in at 146lbs, under the 147 limit.", [gb]), [], "the limit is in the weight's own clause");
+  assert.deepEqual(got("Garcia was 145.5lbs in his last camp, and Benn is 146 now.", [gb]), []);
+  assert.deepEqual(got("Benn came in at 146lbs while Garcia, who has fought at 140 before, is a natural welterweight.", [gb]), [["Conor Benn", 146]]);
+});
+
+test("round 213: quarter pounds are read, not cut to the whole number", () => {
+  const hi: Candidate = { date: "2026-08-29", red: "Moses Itauma", blue: "Filip Hrgović" };
+  assert.deepEqual(got("Meanwhile, Hrgovic came in at just 236 ¼ pounds which was his lightest weight.", [hi]), [["Filip Hrgović", 236.25]]);
+  assert.deepEqual(got("Itauma weighed 242¾ lbs.", [hi]), [["Moses Itauma", 242.75]]);
+});
