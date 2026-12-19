@@ -2631,3 +2631,20 @@ country), the home page's next card, tonight, money, previews (chip, structured 
 (neither counts "Unknown" as a venue). Checks: both cards in English and Arabic read "· Ferrara" / "· Le Loroux-Bottereau", header, poster
 and description, with no "Unknown" on the card, its fights or its fighters' pages; a normal card still reads "Merkur Speil Arena, Dusseldorf"
 (Arabic "Merkur Speil Arena، Dusseldorf") and its poster "EBARA WAVE ARENA · OTAKU"; tests/unknown-venue.test.ts fails without the fix.
+
+## 337. Round 211: the open items checked; a partial scrape no longer erases claims
+The owner asked for all four open items at once.
+- Fighters with no country (28): no Wikipedia article for any (`countries:wikipedia`), and in the 5.5 GB of cached pages only one name appears (a Ring
+  Magazine report of a "Steven Shareef" losing in California, which names no country and is not among his two fights here, both in Tijuana). No country
+  is drafted: where someone fights is not where he is from.
+- Facts held back on one source: the research inbox has 2,408 claims, 975 confirmed by two sites, 1,328 on one, 96 unconfirmed. Weigh-in articles
+  published since 15 November on the five sites gave 2 claims, both already held (Kabayel vs Hysa), and 34 lines for fights the Mac copy does not have
+  (its vendor cache ends 3 December). The WBC's post sitemaps have not changed since July 2026, so a dated run finds none of its articles.
+- "Unknown" words: a sweep of 290 Arabic pages (every list page, 150 fighters, 60 cards, 60 fights) found no "Unknown", "TBA", "null" or "NaN". The two
+  meant uses read well in Arabic: "Age"/"Reach" "غير معروف: لا يُحتسب" on a matchup, and "Unknown" for a corner whose name is not known.
+- Vendor load: the dry run's check passes (exit 0), but the cache (35,181 fighters, fight list to 3 December) is what real.db was loaded from, so a load
+  now would bring nothing new; a fresh fetch would come first. The health page's "updatesWaiting 32" is not the vendor: it counts proposals in the
+  approval queue on live (/review/updates), for an administrator.
+- Fix: `npm run scrape -- weigh-ins|purses --since …` (or `--limit`) wrote only what that run found, erasing every claim from the pages it did not read
+  (the run above left 2 of the 1,634 weigh-in claims; restored from git). A partial run now keeps the claims of pages it did not read and replaces
+  those of the pages it read (lib/scrape/inbox.ts); a full run is unchanged. Rerun on Fight Mag: "2 claims … (1104 in the file with the 1102 kept)".

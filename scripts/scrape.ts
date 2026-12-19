@@ -22,6 +22,7 @@ import { claimsFromPage } from "../lib/scrape/weighins";
 import { NOT_BOXING_URL, PURSE_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
 import { purseClaimsFromPage } from "../lib/scrape/purse-pages";
 import type { ResearchFact } from "../lib/research/types";
+import { inboxClaims, parseInbox } from "../lib/scrape/inbox";
 
 const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "research");
 
@@ -43,6 +44,8 @@ async function scrape(job: Job) {
   const sites = (flag("site") ?? Object.keys(SITES).join(",")).split(",").map((s) => s.trim()).filter(Boolean);
   for (const s of sites) if (!SITES[s]) throw new Error(`unknown site ${s}: one of ${Object.keys(SITES).join(", ")}`);
   const since = flag("since") ?? "2000-01-01", limit = Number(flag("limit") ?? Infinity);
+  // a run that reads only some pages keeps the claims of the pages it did not read (lib/scrape/inbox.ts)
+  const partial = flag("since") !== undefined || flag("limit") !== undefined;
   const run = `scrape ${job.name} ${new Date().toISOString()}`;
   const f = new PoliteFetcher({
     contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000),
@@ -71,6 +74,7 @@ async function scrape(job: Job) {
 
     const claims: ResearchFact[] = [], unmatched: string[] = [], skipped: string[] = [];
     let read = 0, withLines = 0, failed = 0;
+    const readUrls = new Set<string>();
     for (const url of todo) {
       const r = await f.get(url, { raw: true });
       if (!r.ok) {
@@ -78,7 +82,7 @@ async function scrape(job: Job) {
         if (r.reason === "blocked") { console.log(`  stopped after ${read} pages: ${r.detail}`); break; }
         continue;
       }
-      read++;
+      read++; readUrls.add(url);
       const res = job.extract(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today });
       if (res.skipped) skipped.push(`${url}\t${res.skipped}`);
       if (res.lines) withLines++;
@@ -87,12 +91,14 @@ async function scrape(job: Job) {
       if (read % 50 === 0) console.log(`  ${read}/${todo.length} pages, ${claims.length} claims so far`);
     }
     const out = path.join(DIR, "inbox", `scraped-${job.name}-${key}.jsonl`);
-    fs.writeFileSync(out, claims.map((c) => JSON.stringify(c)).join("\n") + (claims.length ? "\n" : ""));
+    const earlier = partial && fs.existsSync(out) ? parseInbox(fs.readFileSync(out, "utf8")) : [];
+    const kept = inboxClaims(earlier, readUrls, claims, partial);
+    fs.writeFileSync(out, kept.map((c) => JSON.stringify(c)).join("\n") + (kept.length ? "\n" : ""));
     fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
     fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-skipped.tsv`), skipped.join("\n") + "\n");
     const bouts = new Set(claims.map((c) => `${c.event!.date}|${c.event!.fighters.join("+")}`)).size;
     console.log(`  ${read} pages read (${failed} not fetched), ${withLines} with lines read, ${skipped.length} skipped (${job.name === "weigh-ins" ? "not the official weigh-in, or undated" : "undated"})`);
-    console.log(`  ${claims.length} claims for ${bouts} bouts -> ${path.relative(process.cwd(), out)}; ${unmatched.length} lines with no matching bout in the database`);
+    console.log(`  ${claims.length} claims for ${bouts} bouts -> ${path.relative(process.cwd(), out)}${partial ? ` (${kept.length} in the file with the ${kept.length - claims.length} kept from pages not read this time)` : ""}; ${unmatched.length} lines with no matching bout in the database`);
   }
 }
 
