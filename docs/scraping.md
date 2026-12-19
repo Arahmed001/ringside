@@ -23,7 +23,7 @@ or, for corners and results, through the proposals queue the owner approves. Not
 ## Weigh-ins
 
 ```
-npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since 2015-01-01] [--limit 200] --database ~/ringside-real/real.db
+npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
 ```
 
 Walks each site's sitemaps for articles whose address is about a weigh-in (`make-weight`, `weigh-in`, `official-for`, `-weights`...; addresses about
@@ -37,6 +37,10 @@ Sunny Edwards (112lbs / 50.80kg) vs. Adrian Curiel (112lbs / 50.80kg)
 A line becomes two `weigh_in` claims (one per boxer, quote = the line) only when its two boxers meet in the database between two days before and four
 days after the page's publication date, and only once there. The claims carry the database's spelling and card date, so two sites' claims for one bout line
 up in the check. Pages titled as fight-night weights, second-day checks, ceremonial weigh-ins or rehydration are skipped, as are undated pages.
+
+`--reread` reads every page again from the cache, however old, and asks only for pages never fetched: use it after a change to a reader, and after a
+vendor load, so lines whose fight was not yet in the database (written to `data/research/scrape-reports/weigh-ins-<site>-unmatched.tsv`) are matched
+then, at no cost to the sites. Most unmatched lines are undercard fights the vendor does not list (2 of the Paul vs Perry card's bouts are in its data).
 
 Output: `data/research/inbox/scraped-weigh-ins-<site>.jsonl`. Lines with no matching bout (other sports, cards the database does not hold, or a
 spelling `sameBoxer` cannot match) are listed in `data/research/scrape-reports/` for a person to look at. Then:

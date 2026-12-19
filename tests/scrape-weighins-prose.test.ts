@@ -61,3 +61,33 @@ test("round 213: quarter pounds are read, not cut to the whole number", () => {
   assert.deepEqual(got("Meanwhile, Hrgovic came in at just 236 ¼ pounds which was his lightest weight.", [hi]), [["Filip Hrgović", 236.25]]);
   assert.deepEqual(got("Itauma weighed 242¾ lbs.", [hi]), [["Moses Itauma", 242.75]]);
 });
+
+test("round 214: pounds and ounces", () => {
+  const ce: Candidate = { date: "2025-02-01", red: "Andrew Cain", blue: "Charlie Edwards" };
+  assert.deepEqual(got("Andrew Cain and Charlie Edwards tipped the scales at 117lbs 8oz and 117lbs 9oz, respectively, for their matchup.", [ce]), [["Andrew Cain", 117.5], ["Charlie Edwards", 117.5625]]);
+  assert.deepEqual(got("At the weigh in today Cain scaled 210lbs 4oz.", [ce]), [["Andrew Cain", 210.25]]);
+});
+
+test("round 214: the opponent named after the weight, and a weight from other fights", () => {
+  const pr: Candidate = { date: "2025-06-01", red: "Armando Reséndiz", blue: "Caleb Plant" };
+  assert.deepEqual(got("WBA interim super middleweight champion Caleb Plant weighed in at 167.2 lbs at Friday’s weigh-in for his fight against Jose Armando Resendiz at the arena.", [pr]), [["Caleb Plant", 167.2]]);
+  const rg: Candidate = { date: "2025-05-02", red: "Rolando Romero", blue: "Ryan Garcia" };
+  assert.deepEqual(got("Romero, 29, hadn’t weighed in at more than 140¾ pounds for a professional bout before Thursday morning.", [rg]), []);
+  assert.deepEqual(got("Garcia has never weighed in at 146.8 pounds before.", [rg]), []);
+  assert.deepEqual(got("Garcia and Romero weighed 143 pounds.", [rg]), [], "two names before the weight and no \"both\": not guessed");
+});
+
+test("round 214: \"both\" elsewhere in the clause does not stop a weight given to one boxer", () => {
+  const dm: Candidate = { date: "2026-08-29", red: "Caroline Dubois", blue: "Amelia Moore" };
+  assert.deepEqual(got("At Friday’s official weigh-in, Dubois tipped the scales at 134.8 lbs, while Moore registered 134.4 lbs, confirming both are ready.", [dm]), [["Caroline Dubois", 134.8], ["Amelia Moore", 134.4]]);
+});
+
+test("round 214: the second of a pair of weights is not given to the one boxer the reader recognised", () => {
+  const ow: Candidate = { date: "2019-01-20", red: "Nordine Oubaali", blue: "Rau'shee Warren" };
+  assert.deepEqual(got("Both warriors were in excellent shape at the weighing with  Oubaali at 118 and 116.5 pounds for Warren.", [ow], "Nordine Oubaali meets Rau'shee Warren. "), []);
+});
+
+test("round 214: a page's script data is not a sentence", () => {
+  const nn: Candidate = { date: "2026-02-28", red: "Emanuel Navarrete", blue: "Eduardo Núñez" };
+  assert.deepEqual(got(String.raw`Fellow Mexican champion Nunez weighed \",\"nodeType\":\"text\"},{\"data\":{},\"value\":\"129.8 pounds\"}`, [nn]), []);
+});

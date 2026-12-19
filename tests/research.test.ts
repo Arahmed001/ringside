@@ -258,10 +258,10 @@ test("names: spellings of one boxer match, different boxers do not", () => {
 test("a bout is found when a first name is spelled one letter differently, but the corner is never guessed between near-namesakes", () => {
   const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT); CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT, date TEXT);
-    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INT, red_id INT, blue_id INT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INT, red_id INT, blue_id INT, status TEXT);
     INSERT INTO boxers VALUES (1,'b1','Canelo Álvarez'),(2,'b2','Gennadiy Golovkin'),(3,'b3','Jermall Charlo'),(4,'b4','Jermell Charlo');
     INSERT INTO events VALUES (1,'e1','2017-09-16'),(2,'e2','2020-01-01');
-    INSERT INTO bouts VALUES (1,'f1',1,1,2),(2,'f2',2,3,4);`);
+    INSERT INTO bouts VALUES (1,'f1',1,1,2,NULL),(2,'f2',2,3,4,NULL);`);
   const ev = { name: "Alvarez vs Golovkin", date: "2017-09-16", fighters: ["Canelo Alvarez", "Gennady Golovkin"] };
   const c = (over: Partial<ResearchFact>) => ({ ...fact({ event: ev, ...over }), id: "x", host: "espn.com", status: "verified" as const, reasons: [] });
   const m = matchFacts(db, [

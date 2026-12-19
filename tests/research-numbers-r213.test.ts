@@ -15,3 +15,9 @@ test("round 213: numbers written against lbs/kg or with a fraction are read, and
   assert.ok(!numberStated(145.5, "Benn came in at 146lbs.", WEIGHT_TOLERANCE), "Benn's 146 does not state Garcia's 145.5");
   assert.ok(numberStated(145.5, "Benn came in at 146lbs."), "the default (money) leeway is unchanged");
 });
+
+test("round 214: pounds and ounces are a number the quote states", () => {
+  assert.ok(numberStated(117.5, "tipped the scales at 117lbs 8oz and 117lbs 9oz", WEIGHT_TOLERANCE));
+  assert.ok(numberStated(199.3125, "coming in at 14st 3lbs 5oz (199lbs 5oz).", WEIGHT_TOLERANCE));
+  assert.ok(!numbersIn("weighed 210lbs 16oz").includes(211), "16oz is not a number of ounces");
+});

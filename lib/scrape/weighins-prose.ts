@@ -6,10 +6,10 @@ import { nameKey } from "../research/check";
  * "Vanhouter and Akpejiori tipped the scales at 231.5 lbs and 246 lbs, respectively". Prose is where a reader goes wrong, so this is strict:
  *
  * - only boxers of a bout in the database within days of the page, both of whose surnames are on the page, can be credited; a surname two of them share is not used;
- * - a weight is credited only inside a clause that has a weigh-in verb and names exactly that boxer before the number (or both boxers and "both", or "respectively");
+ * - a weight is credited only inside a clause that has a weigh-in verb and names exactly that boxer before the number (the opponent may be named after it), or both boxers and "both", or "respectively";
  * - the boxer's first name is on the page too, and the surname is not preceded by some other first name ("Brayan Leon" is not Juan Leon);
  * - a weight written as a limit or a division ("the 175lbs limit", "147-pound title"), and clauses about retries, fight night, rehydration or check weights, are skipped;
- * - so are sentences about another fight ("for their first fight", "when he met McBride", "in May"), and clauses about a rule rather than the scale ("must stay within 170 pounds",
+ * - so are sentences about another fight ("for their first fight", "when he met McBride", "in May", "hadn't weighed in at more than 140¾ pounds before"), and clauses about a rule rather than the scale ("must stay within 170 pounds",
  *   "the maximum he was allowed"; "…was 145.5lbs, both men clearing the 147 limit" is two clauses, and only the second is about the limit);
  * - a clause with no verb of its own borrows the sentence's only when it reads "was/at <weight>" ("A stepped on the scale at 167.6 pounds, while B, who defends, was 167.8 pounds");
  * - names are matched without accents ("Canelo Álvarez" in the database is "Alvarez" on the page);
@@ -34,11 +34,13 @@ const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(fold(s))}(?![\\p{L}])
 const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|was announced as)\b/i;
 /** Clauses about a rule rather than the scale (tested per clause: "…was 145.5lbs, both men clearing the 147 limit" still gives the weight). */
 const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
+/** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
+const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
-export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
+export const NOT_THIS_FIGHT = /\b(?:first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
-/** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds"), not part of a hyphenated adjective, not a limit or a division. */
-const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾])?\s*(?:lbs?\.?|pounds)(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
+/** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
+const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾])?\s*(?:lbs?\.?|pounds)(?:\s*(\d{1,2})\s*oz\b)?(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
 /** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
 // the whole number or nothing: without (?!\.?\d) "weighed in at 106.4 kg" backed off to "106" (the next character a point, not "kg") and read 106 lb (round 212)
 const BARE = /(?:weighed(?: in)?(?: at)?|came in at|comes in at|tipped the scales? at|scaled|registered|stepped on the scales? at|showed|was announced as)\s+(?:a\s+)?(?:\w+\s+)?(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*[¼½¾])?(?!\s*(?:-|–|kg|kilo|st\b|\d|\/))/gi;
@@ -51,7 +53,9 @@ function weightsIn(clause: string): { lb: number; at: number }[] {
   for (const re of [UNITW, BARE]) {
     re.lastIndex = 0;
     for (const m of clause.matchAll(re)) {
-      const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()];
+      const oz = m[3] ? Number(m[3]) : 0;
+      if (oz >= 16) continue;
+      const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()] + oz / 16;
       if (lb < 95 || lb > 400) continue;
       const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
       if (!out.has(at)) out.set(at, { lb, at });
@@ -115,6 +119,7 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
   };
   for (const s of sentencesOf(text)) {
     if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s)) continue;
+    if (SCRIPT_DATA.test(s)) continue;
     const quote = s;
     const f = fold(s);
     const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter)).sort((a, b) => a.at - b.at);
@@ -132,7 +137,11 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       const borrowed = !VERB.test(clause) && i > 0 && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);
       if (!VERB.test(clause) && !borrowed) return;
       if (w.length !== 1 || !h.length) return;
-      if (h.length === 1 && h[0].at < w[0].at) add(h[0].n, w[0].lb, quote);
+      // the second of two weights written as a pair ("Oubaali at 118 and 116.5 pounds for Warren"): whose is which is not said by the reader's count of one
+      if (/\d{2,3}(?:\.\d+)?\s*(?:lbs?\.?|pounds)?\s*(?:and|&|\/)\s*$/i.test(clause.slice(0, w[0].at))) return;
+      const before = h.filter((x) => x.at < w[0].at);
+      // one boxer named before the weight, the other after it ("Plant weighed in at 167.2 lbs … for his fight against Jose Armando Resendiz"): the weight is the first one's
+      if (before.length === 1 && (h.length === 1 || !/\bboth\b/i.test(clause))) add(before[0].n, w[0].lb, quote);
       else if (h.length === 2 && /\bboth\b/i.test(clause) && h[0].n.bout === h[1].n.bout && h[1].at < w[0].at) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[0].lb, quote); }
     });
   }

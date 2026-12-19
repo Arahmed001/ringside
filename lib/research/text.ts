@@ -25,7 +25,7 @@ const FRACTIONS: Record<string, number> = { "¼": 0.25, "½": 0.5, "¾": 0.75, "
 
 /**
  * Every number a passage states, as a plain value: "$72.2 million" -> 72200000 (and 72.2), "16,219" -> 16219, "4.6M" -> 4600000; a weight written
- * against its unit or with a fraction too: "146lbs" -> 146, "69.3kg" -> 69.3, "121½" -> 121.5 (and 121), "236 ¼" and "236 1/4" -> 236.25 (round 213: "146lbs" was not read).
+ * against its unit or with a fraction too: "146lbs" -> 146, "69.3kg" -> 69.3, "121½" -> 121.5 (and 121), "236 ¼" and "236 1/4" -> 236.25, "117lbs 8oz" -> 117.5 (round 213: "146lbs" was not read).
  */
 export function numbersIn(text: string): number[] {
   const out: number[] = [];
@@ -37,6 +37,8 @@ export function numbersIn(text: string): number[] {
     const unit = m[4]?.toLowerCase();
     if (unit && SCALE[unit]) out.push(base * SCALE[unit]);
   }
+  // pounds and ounces: "117lbs 8oz" -> 117.5 (round 214)
+  for (const m of text.matchAll(/(\d{2,3})\s*(?:lbs?\.?|pounds)\s*(\d{1,2})\s*oz\b/gi)) if (Number(m[2]) < 16) out.push(Number(m[1]) + Number(m[2]) / 16);
   return out;
 }
 

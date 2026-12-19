@@ -5,6 +5,7 @@
  *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,wbc] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
  *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
+ *   --reread   read every page again from the cache, however old (after a change to a reader); only pages never fetched are asked for
  *       (lines whose two boxers are not on a card in the database go to data/research/scrape-reports/, for a person to look at)
  *
  * The fetcher is the research fetcher: it says who it is (RESEARCH_CONTACT), waits between requests (RESEARCH_DELAY_MS, 3 s by default), obeys
@@ -50,6 +51,8 @@ async function scrape(job: Job) {
   const run = `scrape ${job.name} ${new Date().toISOString()}`;
   const f = new PoliteFetcher({
     contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000),
+    // --reread: pages already in the cache are read again whatever their age (after a change to a reader), and only pages never fetched are asked for
+    ...(argv.includes("--reread") ? { cacheTtlMs: Number.POSITIVE_INFINITY } : {}),
     extraBlocked: (process.env.RESEARCH_BLOCKLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     robotsOverride: loadOverrides(DIR).map((o) => o.host), onOverride: overrideLogger(DIR, run),
   });

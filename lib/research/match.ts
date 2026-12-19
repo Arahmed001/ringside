@@ -8,12 +8,29 @@ export interface Unmatched { fact: CheckedFact; reason: string }
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
 /** Same boxer under two spellings: identical once folded, or same surname and same first initial ("Floyd Mayweather Jr." / "F. Mayweather"). */
+/**
+ * Short forms of a first name that are the same person ("Dave Allen" in the database, "David Allen" on the page). Only the first name is folded, and a match
+ * still needs the same surname (and, wherever a bout is matched, the right opponent within days). Round 214.
+ */
+const SHORT: Record<string, string> = Object.fromEntries(([
+  ["david", "dave"], ["michael", "mike"], ["joseph", "joe"], ["alexander", "alex"], ["anthony", "tony"], ["christopher", "chris"], ["nicholas", "nick"],
+  ["matthew", "matt"], ["daniel", "danny", "dan"], ["james", "jim", "jimmy", "jamie"], ["robert", "rob", "robbie", "bob", "bobby"], ["samuel", "sam", "sammy"],
+  ["benjamin", "ben"], ["thomas", "tom", "tommy"], ["william", "will", "billy", "bill", "willy"], ["jacob", "jake"], ["joshua", "josh"], ["zachary", "zach", "zack"],
+  ["abraham", "abe"], ["edward", "eddie", "ed"], ["steven", "steve"], ["stephen", "steve"], ["andrew", "andy"], ["peter", "pete"], ["richard", "rick", "ricky", "rich"],
+  ["frederick", "fred", "freddie"], ["jonathan", "jon", "jonny"], ["kenneth", "ken", "kenny"], ["timothy", "tim"], ["patrick", "pat", "paddy"],
+  ["gregory", "greg"], ["jeffrey", "jeff"], ["lawrence", "larry"], ["leonard", "len", "lenny"], ["raymond", "ray"], ["ronald", "ron", "ronnie"], ["donald", "don", "donnie"],
+  ["gerald", "gerry", "jerry"], ["charles", "charlie", "chuck"],
+] as string[][]).flatMap(([full, ...shorts]) => shorts.map((sh) => [sh, full])));
+const firstOf = (w: string) => SHORT[w] ?? w;
+
 export function sameBoxer(a: string, b: string): boolean {
   const x = nameKey(a), y = nameKey(b);
   if (!x || !y) return false;
   if (x === y) return true;
   const xp = x.split(" "), yp = y.split(" ");
-  return xp[xp.length - 1] === yp[yp.length - 1] && xp[0][0] === yp[0][0] && (xp[0].length === 1 || yp[0].length === 1 || xp[0].startsWith(yp[0]) || yp[0].startsWith(xp[0]));
+  if (xp[xp.length - 1] !== yp[yp.length - 1]) return false;
+  if (xp.length === yp.length && firstOf(xp[0]) === firstOf(yp[0]) && xp.slice(1).join(" ") === yp.slice(1).join(" ")) return true;
+  return xp[0][0] === yp[0][0] && (xp[0].length === 1 || yp[0].length === 1 || xp[0].startsWith(yp[0]) || yp[0].startsWith(xp[0]));
 }
 
 /** One letter apart: a single letter added, dropped or changed. */
@@ -52,18 +69,23 @@ export function matchFacts(db: DatabaseSync, facts: CheckedFact[], opts: { allow
   const rows: MoneyRows & { weighIns: NonNullable<MoneyRows["weighIns"]> } = { financials: [], purses: [], broadcasts: [], earnings: [], weighIns: [] };
   const used: CheckedFact[] = [], unmatched: Unmatched[] = [], held: CheckedFact[] = [];
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
-  const boutsNear = db.prepare(`SELECT b.external_id bout, e.external_id event, e.date date, r.external_id re, r.name rn, u.external_id ue, u.name un
+  const boutsNear = db.prepare(`SELECT b.external_id bout, e.external_id event, e.date date, COALESCE(b.status, '') status, r.external_id re, r.name rn, u.external_id ue, u.name un
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE e.date BETWEEN ? AND ?`);
   const boxers = db.prepare("SELECT external_id ext, name FROM boxers");
   let allBoxers: { ext: string; name: string }[] | undefined;
 
   const findBout = (f: CheckedFact): BoutRef | string => {
     const ev = f.event!;
-    const near = boutsNear.all(addDays(ev.date, -1), addDays(ev.date, 1)) as { bout: string; event: string; date: string; re: string; rn: string; ue: string; un: string }[];
+    const near = boutsNear.all(addDays(ev.date, -1), addDays(ev.date, 1)) as { bout: string; event: string; date: string; status: string; re: string; rn: string; ue: string; un: string }[];
     const pair = (same: (a: string, b: string) => boolean) => near.filter((b) => (same(b.rn, ev.fighters[0]) && same(b.un, ev.fighters[1])) || (same(b.rn, ev.fighters[1]) && same(b.un, ev.fighters[0])));
     // the usual spelling rule first; the one-letter rule only when that finds nothing
     const strict = pair(sameBoxer);
-    const hits = (strict.length ? strict : pair(nearBoxer))
+    let found = strict.length ? strict : pair(nearBoxer);
+    // a fight rebooked a day apart (2025: Bakole vs Ajagba, cancelled on 2 May, fought on 3 May): the cancelled booking gives way to the real one,
+    // and of two real ones the one on the fact's own date is taken
+    if (found.length > 1 && found.some((b) => b.status !== "cancelled")) found = found.filter((b) => b.status !== "cancelled");
+    if (found.length > 1 && found.filter((b) => b.date === ev.date).length === 1) found = found.filter((b) => b.date === ev.date);
+    const hits = found
       .map((b): BoutRef => ({ bout: b.bout, event: b.event, date: b.date, red: { ext: b.re, name: b.rn }, blue: { ext: b.ue, name: b.un } }));
     return hits.length === 1 ? hits[0] : hits.length ? "more than one bout matches" : "no bout in the database between those fighters on that date";
   };

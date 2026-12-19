@@ -2686,3 +2686,32 @@ The owner asked for all four open items at once.
   167.8 (The Ring + Fight Mag), Garcia 145.5 and Benn 146 (Boxing News, with the WBC and Fight Mag), Hrgović 236¼. Older facts now confirmed include
   Usyk vs Fury 2024, Usyk vs Bellew 2018, Wardley vs Huni 2025, Ajagba 2025, Cacace 2024.
 - Left: "Bellew scaled 210lbs 4oz" is stored as 210, not 210.25 (ounces are not read; within the half-percent the sites are compared by).
+
+## 340. Round 214: promote checked locally, weights in ounces, short first names, `--reread`; a vendor update on the Mac copy
+
+1. Promote, run locally against a copy of the Mac database with round 213's facts: 1,032 matched (live, before round 213 deployed: 991). Two new misses,
+   "Martin Bakole vs Efe Ajagba: more than one bout matches": the database holds the fight on 3 May 2025 and the cancelled booking of 2 May, and the
+   matcher allows a day either side. A cancelled booking now gives way to a real bout, and of two real ones the one on the fact's date is taken; two real
+   bouts on one date are still not guessed (lib/research/match.ts). The only misses left are Tyson vs Holyfield II and Leonard vs Hagler (16 facts):
+   fights the vendor's data does not hold.
+2. The reader and the checker:
+   - Ounces: "117lbs 8oz" is 117.5 in the reader and the checker (8 weights corrected, e.g. Usyk 198 -> 198.25, Bellew 199 -> 199.3125).
+   - Sentences about other fights: "(more|less) than", "hadn't/had not/never" ("Romero hadn't weighed in at more than 140¾ pounds… before") are
+     skipped; "Back then, Ruiz hit the scales at 268lbs" (his first fight, credited to the rematch) is gone with it.
+   - One boxer named before the weight and the opponent after it ("Plant weighed in at 167.2 lbs … for his fight against Jose Armando Resendiz"):
+     the weight is the first one's. A weight that is the second of a pair ("Oubaali at 118 and 116.5 pounds for Warren") is not credited.
+   - Script data is not a sentence (The Ring's pages carry the article as JSON too: "Nunez weighed \",\"nodeType\"…").
+   - Short first names match their full forms in the research matcher (Dave/David, Mike/Michael, Joe/Joseph, Sammy/Samuel…), with the same surname only.
+   - `npm run scrape -- … --reread` reads every cached page again whatever its age, asking only for pages never fetched (docs/scraping.md).
+   - Re-read of all five sites' weigh-in pages: 1,654 -> 1,778 claims; 130 new, 6 gone. Gone: four wrong (Buatsi's 174 credited to Anthony Joshua,
+     Lomachenko 125.25 as 125, Ruiz's 268 from his first fight, Warren's 116.5 credited to Oubaali) and two respelt (Conceicao -> Conceição, same fight).
+     A random 24 of the new ones were read against their quotes; the one script-data quote found led to the rule above.
+   - Full `research check` after it: weigh-ins confirmed by two sites 681 -> 753, on one 1,222 -> 1,278, unconfirmed 9 -> 2 (Lomachenko's misread, and a
+     page whose quote has gone). All kinds: 978 -> 1,052 confirmed. Three Tyson Fury earnings figures dropped from confirmed because their pages changed.
+3. Unmatched weigh-in lines (436 over three sites): 314 name two boxers the database holds with no fight between them and 67 a boxer it does not hold,
+   mostly undercards the vendor does not list (2 of the Paul vs Perry card's bouts are in its data); the rest are mostly surname collisions, and the one
+   real miss found (Dave/David Allen) is fixed above. After a vendor load, `--reread` matches what the new data allows at no cost to the sites.
+4. Vendor: `npm run vendor:fetch -- --update` was run believing it a check; it is the documented nightly update and writes the database (fetchArgs adds
+   --check only without --update, by design and by test). It loaded 20 boxers, 3 cards and 10 fights from 13 December into ~/ringside-real/real.db
+   (28 requests; backup ~/ringside-real/backups/2026-12-19T14-18-05Z). The owner chose to keep them. The vendor plan's date range now starts 13 December,
+   so fights from 29 November to 12 December were not fetched. The 32 proposals waiting on live (/review/updates) are for the owner to review.
