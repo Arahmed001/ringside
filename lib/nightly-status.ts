@@ -92,14 +92,21 @@ export interface PublicNightly {
   /** each step's exit code (null: it did not run) */
   steps: Partial<Record<StepName, number | null>>;
   next: string | null;
+  /** why it failed, when that is a known thing the owner acts on (round 217): the vendor's request allowance is used up, so nothing was loaded and the site keeps
+   * its data until the allowance resets or the plan is upgraded. Absent otherwise. Says nothing secret: no message, no key. */
+  cause?: "vendor-allowance";
 }
+/** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
+const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota/i;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {
   if (!s) return null;
   const dead = s.result === "running" && nowMs - Date.parse(s.started) > RUNNING_STALE_HOURS * 3_600_000; // killed with its container, never finished
   const steps: PublicNightly["steps"] = {};
   for (const st of s.steps) if (["backup", "update", "watch", "offsite"].includes(st.name)) steps[st.name] = typeof st.exitCode === "number" ? st.exitCode : null;
   const text = (x: unknown) => (typeof x === "string" && Number.isFinite(Date.parse(x)) ? x : null);
-  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next: text(s.next) };
+  const upd = s.steps.find((st) => st.name === "update");
+  const cause = upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "") ? { cause: "vendor-allowance" as const } : {};
+  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next: text(s.next), ...cause };
 }
 
 /** The job's last result for the health route and the doctor: null when the job has never run (or is not used). */

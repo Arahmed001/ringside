@@ -2,26 +2,14 @@ import type { DatabaseSync } from "node:sqlite";
 import type { MoneyRows } from "../validate-money";
 import type { CheckedFact } from "./types";
 import { isOfficialHost, nameKey } from "./check";
+import { firstOf } from "./short-names";
 
 export interface Unmatched { fact: CheckedFact; reason: string }
 
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
 /** Same boxer under two spellings: identical once folded, or same surname and same first initial ("Floyd Mayweather Jr." / "F. Mayweather"). */
-/**
- * Short forms of a first name that are the same person ("Dave Allen" in the database, "David Allen" on the page). Only the first name is folded, and a match
- * still needs the same surname (and, wherever a bout is matched, the right opponent within days). Round 214.
- */
-const SHORT: Record<string, string> = Object.fromEntries(([
-  ["david", "dave"], ["michael", "mike"], ["joseph", "joe"], ["alexander", "alex"], ["anthony", "tony"], ["christopher", "chris"], ["nicholas", "nick"],
-  ["matthew", "matt"], ["daniel", "danny", "dan"], ["james", "jim", "jimmy", "jamie"], ["robert", "rob", "robbie", "bob", "bobby"], ["samuel", "sam", "sammy"],
-  ["benjamin", "ben"], ["thomas", "tom", "tommy"], ["william", "will", "billy", "bill", "willy"], ["jacob", "jake"], ["joshua", "josh"], ["zachary", "zach", "zack"],
-  ["abraham", "abe"], ["edward", "eddie", "ed"], ["steven", "steve"], ["stephen", "steve"], ["andrew", "andy"], ["peter", "pete"], ["richard", "rick", "ricky", "rich"],
-  ["frederick", "fred", "freddie"], ["jonathan", "jon", "jonny"], ["kenneth", "ken", "kenny"], ["timothy", "tim"], ["patrick", "pat", "paddy"],
-  ["gregory", "greg"], ["jeffrey", "jeff"], ["lawrence", "larry"], ["leonard", "len", "lenny"], ["raymond", "ray"], ["ronald", "ron", "ronnie"], ["donald", "don", "donnie"],
-  ["gerald", "gerry", "jerry"], ["charles", "charlie", "chuck"],
-] as string[][]).flatMap(([full, ...shorts]) => shorts.map((sh) => [sh, full])));
-const firstOf = (w: string) => SHORT[w] ?? w;
+
 
 export function sameBoxer(a: string, b: string): boolean {
   const x = nameKey(a), y = nameKey(b);

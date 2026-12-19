@@ -104,3 +104,19 @@ test("the doctor reads the last result: ok, a failure, a failed off-host copy, a
   assert.deepEqual(lv(run(null, { NIGHTLY_SCHEDULE: "3.30pm" }), "nightly-schedule"), ["warn"]);
   assert.deepEqual(lv(run(null, { NIGHTLY_SCHEDULE: "03:30", BOXING_PROVIDER: "demo" }), "nightly-schedule"), ["info"]);
 });
+
+test("round 217: a nightly job stopped by the vendor's used-up allowance says so, in the health answer and in the doctor's sentence", async () => {
+  const { describeNightly } = await import("../lib/nightly");
+  const said = "Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota for Requests on your current plan, BASIC. Waiting will not help: check the plan and the key's app in the RapidAPI dashboard.";
+  writeStatus(file, full({ result: "failed", exitCode: 1, steps: [{ name: "update", exitCode: 1, ok: false, message: said, meaning: "the vendor", seconds: 1 }] }));
+  const p = publicNightly(readStatus(file))!;
+  assert.equal(p.cause, "vendor-allowance");
+  assert.ok(!JSON.stringify(p).includes("BASIC") && !JSON.stringify(p).includes("RapidAPI"), "the cause, not the vendor's message");
+  assert.match(describeNightly(p)!, /loaded nothing: the vendor's request allowance is used up/);
+  const { text } = await get();
+  assert.equal(JSON.parse(text).data.nightly.cause, "vendor-allowance");
+  // any other failure has no cause
+  writeStatus(file, full({ result: "failed", exitCode: 1, steps: [{ name: "update", exitCode: 1, ok: false, message: "database is locked", meaning: "x", seconds: 1 }] }));
+  assert.equal(publicNightly(readStatus(file))!.cause, undefined);
+  fs.rmSync(file, { force: true });
+});

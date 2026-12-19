@@ -9,6 +9,8 @@ export const SITES: Record<string, { name: string; index: string; child: RegExp;
   thering: { name: "The Ring", index: "https://www.ringmagazine.com/sitemap.xml", child: /sitemap-articles/ },
   boxing247: { name: "Boxing247", index: "https://www.boxing247.com/wp-sitemap.xml", child: /posts-post/ },
   boxingnews: { name: "Boxing News", index: "https://boxingnewsonline.net/sitemap_index.xml", child: /post-sitemap/ },
+  // SB Nation's boxing site: weigh-in results and commission purses for most big cards since 2008 (round 217). Monthly sitemaps, no .xml ending.
+  badlefthook: { name: "Bad Left Hook", index: "https://www.badlefthook.com/sitemaps", child: /\/sitemaps\/entries\/\d{4}\/\d{1,2}$/ },
   wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 

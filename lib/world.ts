@@ -1,5 +1,6 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
+import { headlineFirst } from "./card-order";
 import { realText } from "./placeholder";
 import { collectGarbage } from "./gc";
 import { applyFittedWeights } from "./model-fit";
@@ -433,7 +434,14 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
 
   const boutsByEvent = new Map<number, BoutRow[]>();
   for (const b of bouts) push(boutsByEvent, b.eventId, b);
-  for (const list of boutsByEvent.values()) list.sort((a, b) => b.position - a.position);
+  {
+    // billing order, then the fight the card is named after first (the vendor gives no card order: lib/card-order.ts, round 217)
+    for (const [id, list] of boutsByEvent) {
+      list.sort((a, b) => b.position - a.position);
+      const ev = evOf.get(id);
+      if (ev) { const ordered = headlineFirst(ev.name, list, (x) => nameOf.get(x)?.name); if (ordered !== list) boutsByEvent.set(id, ordered); }
+    }
+  }
 
   const history = new Map<number, World["history"] extends Map<number, infer V> ? V : never>();
   const boutPre = new Map<number, { red: number; blue: number }>();

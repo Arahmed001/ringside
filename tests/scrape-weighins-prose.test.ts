@@ -91,3 +91,30 @@ test("round 214: a page's script data is not a sentence", () => {
   const nn: Candidate = { date: "2026-02-28", red: "Emanuel Navarrete", blue: "Eduardo Núñez" };
   assert.deepEqual(got(String.raw`Fellow Mexican champion Nunez weighed \",\"nodeType\":\"text\"},{\"data\":{},\"value\":\"129.8 pounds\"}`, [nn]), []);
 });
+
+test("round 217: Bad Left Hook's way of writing weights", () => {
+  const ls: Candidate = { date: "2014-12-12", red: "Erislandy Lara", blue: "Ishe Smith" };
+  const js: Candidate = { date: "2014-12-12", red: "Badou Jack", blue: "Francisco Sierra" };
+  const lr: Candidate = { date: "2014-12-06", red: "David Lemieux", blue: "Gabriel Rosado" };
+  const tb: Candidate = { date: "2014-12-13", red: "Keith Thurman", blue: "Leonard Bundu" };
+  const pm: Candidate = { date: "2014-12-12", red: "Christopher Pearson", blue: "Steven Martinez" };
+  // "at the division limit" is where his weight sat, not a rule; the second boxer after ", with"
+  assert.deepEqual(got("Lara (19-2-2, 12 KO) weighed in at 154 pounds, right at the division limit, with former IBF titleholder Smith (26-6, 12 KO) weighing in just under that, at 153½ pounds.", [ls]), [["Erislandy Lara", 154], ["Ishe Smith", 153.5]]);
+  // a bare "at 172½" in a clause that borrows the sentence's verb
+  assert.deepEqual(got("Jack weighed in at 169½ pounds, with Sierra at 172½.", [js]), [["Badou Jack", 169.5], ["Francisco Sierra", 172.5]]);
+  // "made the middleweight limit" is a weigh-in; "X at A and Y at B"
+  assert.deepEqual(got("Main event fighters David Lemieux and Gabriel Rosado both made the middleweight limit, with Lemieux at 160 and Rosado at 159.8.", [lr]), [["David Lemieux", 160], ["Gabriel Rosado", 159.8]]);
+  assert.deepEqual(got("Both were in good shape, with Thurman weighing in at 146 pounds, and Bundu at 146½.", [tb]), [["Keith Thurman", 146], ["Leonard Bundu", 146.5]]);
+  // a short first name on the page ("Chris Pearson") is the database's Christopher
+  assert.deepEqual(got("Pearson weighed in at 155.3 pounds.", [pm], "Chris Pearson (13-0, 10 KO) will face Steve Martinez (15-1, 12 KO). "), [["Christopher Pearson", 155.3], ]);
+  // still not read: a limit that is the rule, a bare "at" with no verb anywhere, and an "at" that is not a weight
+  assert.deepEqual(got("Lara must weigh 154 pounds, with Smith at 153.", [ls]), []);
+  assert.deepEqual(got("Lara is fighting at 154, with Smith at 153.", [ls]), []);
+  assert.deepEqual(got("Jack weighed in at 169½ pounds, with Sierra at 10 pm.", [js]), [["Badou Jack", 169.5]]);
+});
+
+test("round 217: fractions written as entities are read", async () => {
+  const { htmlToText, decodeFractions } = await import("../lib/research/text");
+  assert.equal(htmlToText("<p>Smith at 153&frac12; pounds, Jones at 160&amp;frac14;, Brown at 147&frac34;.</p>"), "Smith at 153½ pounds, Jones at 160¼, Brown at 147¾.");
+  assert.equal(decodeFractions("Jack weighed in at 169&frac12; pounds"), "Jack weighed in at 169½ pounds", "and in page text the cache kept from before");
+});

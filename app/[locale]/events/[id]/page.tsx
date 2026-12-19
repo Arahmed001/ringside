@@ -7,6 +7,7 @@ import { CreditedPicture } from "@/components/CreditedPicture";
 import { EventMoney } from "@/components/Money";
 import { notFound } from "next/navigation";
 import { getWorld, recordStr } from "@/lib/world";
+import { resultsToCome } from "@/lib/card-results";
 import { eventWithMain } from "@/lib/events";
 import { buildNight, nightLines } from "@/lib/night";
 import { predict } from "@/lib/predict";
@@ -48,6 +49,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const view = eventWithMain(w, e);
   if (!view) notFound();
   const { bouts, main, red, blue } = view;
+  // a card with no result in for any of its fights, today or after its date (lib/card-results.ts): not "Final results"
+  const awaiting = resultsToCome(e, bouts, w.today);
   const venue = w.venueOf(e);
   const night = buildNight(w, e.id);
   const nightText = night ? nightLines(night, w, t) : [];
@@ -68,7 +71,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       }} />
       <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start"><Poster event={e} main={main} red={red} blue={blue} />{venue?.picture && <CreditedPicture picture={venue.picture} alt={t("Photo of {venue}", { venue: t.name(e.venue) })} imgClassName="max-h-52" />}</div>
       <div className="min-w-0">
-        <div className="eyebrow mb-2">{e.status === "cancelled" ? t("Cancelled") : e.status === "postponed" ? t.n(daysUntil(e.date), "Postponed · now {n} day away", "Postponed · now {n} days away") : e.upcoming ? t.n(daysUntil(e.date), "In {n} day", "In {n} days") : t("Final results")}</div>
+        <div className="eyebrow mb-2">{e.status === "cancelled" ? t("Cancelled") : e.status === "postponed" ? t.n(daysUntil(e.date), "Postponed · now {n} day away", "Postponed · now {n} days away") : e.upcoming ? t.n(daysUntil(e.date), "In {n} day", "In {n} days") : (awaiting ? (awaiting === "today" ? t("Fight night") : t("Results not in yet")) : t("Final results"))}</div>
+        {awaiting && <p className="mb-3 max-w-2xl text-xs leading-snug text-muted">{awaiting === "today"
+          ? t("This card is on today. Its results come with the data supplier's next update.")
+          : t("This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.")}</p>}
         <h1 className="font-display text-5xl font-extrabold uppercase leading-none">{t.name(e.name)}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2"><ShareButton title={t.name(e.name)} />{e.upcoming && e.status !== "cancelled" && <AddToCalendar kind="event" id={e.id} />}</div>
         <div className="mt-2 text-muted">{fmtDate(e.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, t.locale)}{placeLine(t, [e.venue, e.city]) && <> · {placeLine(t, [e.venue, e.city])}</>} {flag(e.country)}</div>
