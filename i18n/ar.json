@@ -3368,5 +3368,8 @@
  "Too little of his career is held here to read a style from; the record above is the whole career.": "لا يحفظ رينغسايد من مسيرته ما يكفي لقراءة أسلوبه؛ السجل أعلاه هو مسيرته كاملة.",
  "Too little of her career is held here to read a style from; the record above is the whole career.": "لا يحفظ رينغسايد من مسيرتها ما يكفي لقراءة أسلوبها؛ السجل أعلاه هو مسيرتها كاملة.",
  "{name}: {division} boxer from {country}. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} ({country}) في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف.",
- "{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف."
+ "{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.": "{name} في فئة {division}. السجل {record} وتصنيف إيلو {rating}. تاريخ النزالات والفريق والوزن الرسمي وتقرير الاستكشاف.",
+ "Results not in yet": "النتائج لم تصل بعد",
+ "This card is on today. Its results come with the data supplier's next update.": "تُقام هذه الأمسية اليوم. تصل نتائجها مع التحديث القادم من مزوّد البيانات.",
+ "This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.": "مضى موعد هذه الأمسية، لكن لم تصل أي نتيجة لها إلى رينغسايد بعد. تصل النتائج مع التحديث القادم من مزوّد البيانات."
 }

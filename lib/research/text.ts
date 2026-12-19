@@ -8,8 +8,17 @@ export function htmlToText(html: string): string {
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'")
     .replace(/&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/[ \t\f\v]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+    .replace(/[ \t\f\v]+/g, " ").replace(/\s*\n\s*/g, "\n").trim()
+    .replace(FRACTION_ENTITY, (e) => FRACTION_TEXT[e]);
 }
+
+/**
+ * Fractions written as entities, decoded last so a page that escaped its ampersand too ("&amp;frac12;", which shows as "&frac12;") reads ½ as well:
+ * Bad Left Hook writes its weights "153&frac12; pounds", read as 153 until round 217. Also applied to page text the cache kept from before.
+ */
+const FRACTION_TEXT: Record<string, string> = { "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾" };
+const FRACTION_ENTITY = /&frac(?:12|14|34);/g;
+export const decodeFractions = (text: string) => text.replace(FRACTION_ENTITY, (e) => FRACTION_TEXT[e]);
 
 /** For comparing a quote with a page: case, quote marks, dashes, thousands commas inside numbers and runs of space are all ignored. */
 export function squash(s: string): string {

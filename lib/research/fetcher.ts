@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { htmlToText, hostOf } from "./text";
+import { decodeFractions, htmlToText, hostOf } from "./text";
 
 /** Sites we never fetch automatically: their terms forbid it. (BoxRec says so in its terms; its data is licensed to partners only.) */
 export const NEVER_FETCH = ["boxrec.com"];
@@ -182,7 +182,7 @@ export class PoliteFetcher {
     const cached = rp ?? cp;
     if (cached && fs.existsSync(cached)) {
       const c = JSON.parse(fs.readFileSync(cached, "utf8")) as { at: number; status: number; text: string; raw?: string };
-      if (this.o.now() - c.at < (gopts.maxAgeMs ?? this.o.cacheTtlMs)) return { ok: true, url: rawUrl, text: c.text, fromCache: true, status: c.status, ...(gopts.raw ? { raw: c.raw ?? "" } : {}) };
+      if (this.o.now() - c.at < (gopts.maxAgeMs ?? this.o.cacheTtlMs)) return { ok: true, url: rawUrl, text: decodeFractions(c.text), fromCache: true, status: c.status, ...(gopts.raw ? { raw: c.raw ?? "" } : {}) };
     }
     const no = this.refused.get(host);
     if (no) return { ok: false, url: rawUrl, reason: "blocked", detail: `${host} refused an earlier request this run (${no}); not asked again` };

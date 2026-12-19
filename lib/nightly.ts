@@ -379,5 +379,6 @@ export function describeNightly(s: ReturnType<typeof publicNightly>): string | n
   const when = s.finishedAt ?? s.startedAt;
   return s.result === "ok" ? `The last nightly job finished ${when.slice(0, 16).replace("T", " ")} UTC with everything done.`
     : s.result === "running" ? `A nightly job started ${when.slice(0, 16).replace("T", " ")} UTC and has not finished.`
+    : s.cause === "vendor-allowance" ? `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) loaded nothing: the vendor's request allowance is used up. The site keeps its data; the update works again once the allowance resets or the plan is upgraded (the RapidAPI dashboard shows which).`
     : `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) ended "${s.result}" with exit code ${s.exitCode ?? "?"} (${exitMeaning(s.exitCode)}).`;
 }

@@ -6200,6 +6200,7 @@
   "key": "Fight night",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx",
+   "app/[locale]/events/[id]/page.tsx",
    "app/[locale]/tonight/page.tsx"
   ]
  },
@@ -12073,6 +12074,12 @@
   ]
  },
  {
+  "key": "Results not in yet",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "Results only: ignore everything else",
   "files": [
    "components/MatchupLab.tsx"
@@ -15204,6 +15211,18 @@
   "key": "This account is linked to the fighter.",
   "files": [
    "components/PhotoQueue.tsx"
+  ]
+ },
+ {
+  "key": "This card is on today. Its results come with the data supplier's next update.",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "This card's date has passed, but no result for it has reached Ringside yet. Results come with the data supplier's next update.",
+  "files": [
+   "app/[locale]/events/[id]/page.tsx"
   ]
  },
  {

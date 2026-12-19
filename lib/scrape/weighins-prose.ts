@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { nameKey } from "../research/check";
+import { firstOf } from "../research/short-names";
 
 /**
  * Weigh-ins written as prose: "Barrios weighed 147 pounds, while Garcia stepped on the scale at 146.5", "Edwards and Curiel both weighed 112 lbs",
@@ -31,9 +32,11 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
 const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(fold(s))}(?![\\p{L}])`, "iu");
 
-const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|was announced as)\b/i;
+const VERB = /\b(weigh(?:ed|s|ing)?(?![-‑]ins?\b)|scaled?|tipped the scales?|came in|comes in|registered|stepped on the scales?|showed|hit the scales?|made weight|made (?:the )?(?:[\w-]+ )?limit|was announced as)\b/i;
 /** Clauses about a rule rather than the scale (tested per clause: "…was 145.5lbs, both men clearing the 147 limit" still gives the weight). */
 const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
+/** Where a weight sat against the limit, which is not a rule ("weighed in at 154 pounds, right at the division limit", "made the middleweight limit", round 217). */
+const AT_THE_LIMIT = /\b(?:(?:right|just|exactly) )?(?:at|on|under|below|inside|made) the (?:[a-z-]+ )?limit\b(?!\s+(?:of|is|was|for))/gi;
 /** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
@@ -64,6 +67,20 @@ function weightsIn(clause: string): { lb: number; at: number }[] {
   return [...out.values()].sort((a, b) => a.at - b.at);
 }
 
+/** The weights in a clause, and a bare "at <weight>" straight after a name or a record ("Sierra at 172½", "De La Rosa (23-2, 13 KO) at 159.8", not "who has
+ * fought at 140"): only for a clause that borrows the sentence's weigh-in verb. */
+const BARE_AT = /(?<=(?:\p{Lu}[\p{L}'’.-]*|\))\s+)at\s+(\d{2,3}(?:\.\d+)?)(?!\.?\d)(\s*[¼½¾])?(?![\d\p{L}]|\s*(?:-|–|kg|kilo|st\b|\/|percent|%))/gu; // no i flag: \p{Lu} must stay a capital
+function withBareAt(clause: string): { lb: number; at: number }[] {
+  const out = new Map(weightsIn(clause).map((x) => [x.at, x]));
+  BARE_AT.lastIndex = 0;
+  for (const m of clause.matchAll(BARE_AT)) {
+    const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()];
+    const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
+    if (lb >= 95 && lb <= 400 && !out.has(at)) out.set(at, { lb, at });
+  }
+  return [...out.values()].sort((a, b) => a.at - b.at);
+}
+
 /** The sentences of a page's text: lines first, then full stops followed by a capital (abbreviations such as "Jr." stay inside). Accented letters count
  * as letters: until round 213 "…meets Filip Hrgović. Hrgovic came in at 236 ¼ pounds" was one sentence. */
 export function sentencesOf(text: string): string[] {
@@ -78,7 +95,11 @@ const onPage = (words: Set<string>, text: string, w: string) => (/^\p{L}+$/u.tes
 /** True when the boxer's first name is somewhere on the page (a one-word name passes). */
 export function firstOnPage(fighter: string, text: string, words = wordsOf(text)): boolean {
   const w = fighter.trim().split(/\s+/);
-  return w.length < 2 || onPage(words, text, w[0]);
+  if (w.length < 2 || onPage(words, text, w[0])) return true;
+  // or a short form of it, either way round ("Chris Pearson" on the page, Christopher Pearson in the database; round 217)
+  const first = firstOf(fold(w[0]).toLowerCase());
+  for (const x of words) if (firstOf(x) === first) return true;
+  return false;
 }
 
 const STARTERS = new Set(["the", "a", "an", "and", "but", "while", "when", "as", "then", "after", "before", "both", "meanwhile", "unbeaten", "undefeated", "champion", "challenger", "veteran", "former", "mr", "his", "her", "their", "jr", "sr"]);
@@ -129,12 +150,17 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       if (!A_RULE.test(f) && h.length === 2 && w.length === 2 && h[1].at < w[0].at && h[0].n.bout === h[1].n.bout) { add(h[0].n, w[0].lb, quote); add(h[1].n, w[1].lb, quote); }
       continue;
     }
-    const clauses = f.split(/,\s*(?:while|whereas|and|but|as)\s+|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)/);
+    // round 217: also at ", with" ("Jack weighed in at 169½ pounds, with Sierra at 172½") and before "and <Name> at" ("with Lemieux at 160 and Rosado at 159.8")
+    const clauses = f.split(/,\s*(?:while|whereas|and|but|as|with)\s+|;\s*|\s+(?:while|whereas)\s+|\s*,\s*(?=both (?:men|women|fighters|boxers)\b)|\s+and\s+(?=\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+(?:at|was)\s+\d)/u);
     clauses.forEach((clause, i) => {
-      if (A_RULE.test(clause)) return;
-      const h = hits(clause), w = weightsIn(clause);
+      if (A_RULE.test(clause.replace(AT_THE_LIMIT, " "))) return;
+      const h = hits(clause);
+      // a clause with no verb of its own reads a bare "at 172½" too: the sentence's verb, borrowed below, says it is a weight
+      // …unless an earlier clause is a rule ("Lara must weigh 154 pounds, with Smith at 153": the verb is the rule's)
+      const ruled = clauses.slice(0, i).some((c) => A_RULE.test(c.replace(AT_THE_LIMIT, " ")));
+      const w = !VERB.test(clause) && i > 0 && !ruled ? withBareAt(clause) : weightsIn(clause);
       // a clause with no verb of its own after one that has it: "…, while Mbilli, who defends his title, was 167.8 pounds"
-      const borrowed = !VERB.test(clause) && i > 0 && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);
+      const borrowed = !VERB.test(clause) && i > 0 && !ruled && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);
       if (!VERB.test(clause) && !borrowed) return;
       if (w.length !== 1 || !h.length) return;
       // the second of two weights written as a pair ("Oubaali at 118 and 116.5 pounds for Warren"): whose is which is not said by the reader's count of one

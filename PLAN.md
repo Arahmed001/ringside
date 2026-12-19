@@ -2762,6 +2762,27 @@ The owner asked for all four open items at once.
    `DATABASE_PATH=$HOME/ringside-real/real.db npm run vendor:fetch -- --update --since 2026-11-29 --cache-dir $HOME/ringside-real/vendor-cache`
    (writes the database), and live's nightly update after it with `--since 2026-11-29` once.
 
-## 343. The site's own address: ringsidedb.app, and ringsidedb.fly.dev redirects to it (2026-12-19)
+## 343. Round 217: Bad Left Hook, the reader's new rules, a used-up vendor allowance, cards with no results, the main event by name
+
+1. Bad Left Hook (SB Nation's boxing site) is a scraper site (lib/scrape/sites.ts): monthly sitemaps under /sitemaps/entries/YYYY/M, its "Weights: …"
+   posts for most big cards since 2008 and its commission purse posts. robots.txt allows our User-Agent (it blocks a list of named AI bots, not ours).
+   The full scrape was still running at commit; its claims go in with the next round.
+2. The prose weigh-in reader, on Bad Left Hook's way of writing (three December 2014 pages: 6 weights read, one wrong, before; 16, all right, after):
+   - "&frac12;", "&frac14;", "&frac34;" are decoded, also when the page escaped its ampersand, and in page text the cache kept from before
+     (Badou Jack "169&frac12;" was read as 169).
+   - Clauses split at ", with" and before "and <Name> at <n>"; a clause with no verb of its own reads a bare "at 172½" straight after a name or a record,
+     and only when no earlier clause of the sentence is a rule ("Lara must weigh 154 pounds, with Smith at 153": nothing; "who has fought at 140": nothing).
+   - "right at the division limit", "made the middleweight limit" are where a weight sat, not a rule; "under the 147 limit" still is (round 213's test).
+   - A short first name on the page counts as the database's full one (Chris = Christopher), from the round 214 table, now lib/research/short-names.ts.
+3. A nightly job stopped by the vendor's used-up allowance: /api/health's nightly part has `cause: "vendor-allowance"`, `?strict=1` says "the last nightly
+   job loaded nothing: the vendor's request allowance is used up", and the doctor says so in words. No vendor message or key is shown.
+4. A card with no result in for any of its fights: "Results not in yet" ("This card's date has passed, but no result for it has reached Ringside yet") instead
+   of "Final results", and "Fight night" on its own day (lib/card-results.ts). Live showed "Final results" over Vazquez vs Pineiro (6 December) with none.
+5. The main event by the card's name (lib/card-order.ts): the vendor gives no card order, and 1,311 of the 3,916 cards named "X vs. Y" were headed by another
+   fight (De La Hoya vs. Gonzalez by a Mayweather undercard bout; Cacace vs. Ball by Turner vs McKenna). When exactly one live fight on a card is between the
+   two boxers the name gives, it goes first; 1 card is left as it was. The money pages, the sitemap, fight-night pages and cards all take the first fight.
+6. Next: the Bad Left Hook claims, a re-read of the other five sites from the cache with these rules, and the research check.
+
+## 344. The site's own address: ringsidedb.app, and ringsidedb.fly.dev redirects to it (2026-12-19)
 - The owner moved the site to **https://ringsidedb.app** (DNS on Cloudflare, records "DNS only"; Fly issued the certificates for the domain and www; `SITE_URL=https://ringsidedb.app`). Checked from outside: the canonical link, robots.txt and the sitemaps name ringsidedb.app, and `/api/health?strict=1` answers 200 there.
 - A page asked for at `ringsidedb.fly.dev` is now a 308 to the same path and query on ringsidedb.app (`lib/canonical-host.ts`, called first in `proxy.ts`). Only `*.fly.dev` hosts are redirected, and only once SITE_URL names another host; localhost (scripts, the nightly job, tests), the real address and any other host are untouched, and so is everything the proxy does not see (the API, Fly's health check at /api/health, sitemaps, robots.txt, files). Tests: `tests/canonical-host.test.ts` (the rule, the hosts that must not move, a bad SITE_URL, and the proxy end to end).
