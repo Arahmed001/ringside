@@ -2783,7 +2783,10 @@ The owner asked for all four open items at once.
    two boxers the name gives, it goes first; 1 card is left as it was. The money pages, the sitemap, fight-night pages and cards all take the first fight.
 6. Next: the Bad Left Hook claims, a re-read of the other five sites from the cache with these rules, and the research check.
 
-## 344. Round 218: a card's named fight, the reader's ", with" narrowed, fractions with a slash, the five sites re-read
+## 344. The site's own address: ringsidedb.app, and ringsidedb.fly.dev redirects to it (2026-12-19)
+- The owner moved the site to **https://ringsidedb.app** (DNS on Cloudflare, records "DNS only"; Fly issued the certificates for the domain and www; `SITE_URL=https://ringsidedb.app`). Checked from outside: the canonical link, robots.txt and the sitemaps name ringsidedb.app, and `/api/health?strict=1` answers 200 there.
+- A page asked for at `ringsidedb.fly.dev` is now a 308 to the same path and query on ringsidedb.app (`lib/canonical-host.ts`, called first in `proxy.ts`). Only `*.fly.dev` hosts are redirected, and only once SITE_URL names another host; localhost (scripts, the nightly job, tests), the real address and any other host are untouched, and so is everything the proxy does not see (the API, Fly's health check at /api/health, sitemaps, robots.txt, files). Tests: `tests/canonical-host.test.ts` (the rule, the hosts that must not move, a bad SITE_URL, and the proxy end to end).
+## 345. Round 218: a card's named fight, the reader's ", with" narrowed, fractions with a slash, the five sites re-read
 
 1. The main event by the card's name (round 217) now also finds a surname of two words written as one ("Ahmed El Biali" on "Elbiali vs. Pascal") and a
    boxer named on the card by an alias or by his nickname's last word ("Fury vs Hammer": Christian Ciocan, "The Hammer"). "X vs. Y" cards headed by
