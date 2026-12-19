@@ -132,3 +132,11 @@ test("round 218: \", with\" splits only before a name; fractions written with a 
   assert.deepEqual(got("Joe Joyce came in at 271 1.4 lbs and Joseph Parker at 255 1/4 lbs at Friday’s weigh-in.", [jp]), [["Joseph Parker", 255.25]]);
   assert.deepEqual(got("McDonnell, who will be defending his WBA secondary belt, weighed 117 1/2lbs, while Inoue came in bang on the divisional limit at 118lbs.", [im]), [["Jamie McDonnell", 117.5], ["Naoya Inoue", 118]]);
 });
+
+test("round 219: a weight in brackets straight after a name is that boxer's", () => {
+  const lt: Candidate = { date: "2015-03-07", red: "David Lemieux", blue: "Glen Tapia" };
+  assert.deepEqual(got("Elsewhere, David Lemieux came in at 160lbs for his chief-support clash with Glen Tapia (159 1/2lbs).", [lt]), [["Glen Tapia", 159.5], ["David Lemieux", 160]]);
+  // a bracket not straight after the name, or a record in the bracket: not read as his
+  assert.deepEqual(got("David Lemieux came in at 160lbs against Glen Tapia, who was announced (at 159 1/2lbs).", [lt]), []);
+  assert.deepEqual(got("David Lemieux (34-2, 32 KOs) came in at 160lbs for Glen Tapia.", [lt]), [["David Lemieux", 160]]);
+});

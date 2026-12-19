@@ -3,7 +3,7 @@
 `npm run check:links` follows the links of a running copy of the site and says which ones are wrong. It reads pages exactly as a visitor's browser would receive them (no script runs), so it answers: *does every link on the site lead to a real page, in the right language, and to the part of the page it names?*
 
 ```
-npm run check:links -- https://ringsidedb.fly.dev --external     the live site, politely
+npm run check:links -- https://ringsidedb.app --external     the live site, politely
 npm run check:links -- http://localhost:3000 --fast              your own copy, as fast as it goes
 ```
 

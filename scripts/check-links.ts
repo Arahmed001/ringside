@@ -1,7 +1,7 @@
 /**
  * Follows the links of a running copy of the site and says which ones are wrong. (docs/link-check.md)
  *
- *   npm run check:links -- https://ringsidedb.fly.dev          the live site, politely (2 at a time, a pause between requests)
+ *   npm run check:links -- https://ringsidedb.app          the live site, politely (2 at a time, a pause between requests)
  *   npm run check:links -- http://localhost:3000 --fast        your own copy, as fast as it will go
  *   Options: --per 6 (pages read of each kind), --languages en,ar, --delay 150 (ms), --concurrency 2, --external (also ask each outside address), --json report.json
  *
@@ -21,7 +21,7 @@ const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
 const opt = (name: string, d: string) => { const i = args.indexOf(`--${name}`); return i > -1 && args[i + 1] ? args[i + 1] : d; };
 const base = (args.find((a) => /^https?:\/\//.test(a)) ?? "").replace(/\/+$/, "");
-if (!base) { console.error("Say which site: npm run check:links -- https://ringsidedb.fly.dev   (see docs/link-check.md)"); process.exit(2); }
+if (!base) { console.error("Say which site: npm run check:links -- https://ringsidedb.app   (see docs/link-check.md)"); process.exit(2); }
 const fast = flag("fast"), per = Number(opt("per", "6")), concurrency = fast ? 8 : Number(opt("concurrency", "2")), delay = fast ? 0 : Number(opt("delay", "150"));
 const languages = opt("languages", "en,ar").split(",");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

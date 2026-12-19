@@ -165,6 +165,23 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       // a clause with no verb of its own after one that has it: "…, while Mbilli, who defends his title, was 167.8 pounds"
       const borrowed = !VERB.test(clause) && i > 0 && !ruled && h.length === 1 && w.length === 1 && new RegExp(`\\b(?:was|at)\\s+${esc(clause.slice(w[0].at).match(/^[\d.]+/)![0])}`).test(clause);
       if (!VERB.test(clause) && !borrowed) return;
+      // round 219: a weight in brackets straight after a name is that boxer's ("…came in at 160lbs for his clash with Glen Tapia (159 1/2lbs)"): it is
+      // given to the name, and the clause's other weight is read as if it stood alone
+      const bracketed = w.filter((x) => {
+        if (!/^[\d.]+(?:\s*[¼½¾]|\s+[13]\/[24])?\s*(?:lbs?\.?|pounds)?\s*\)/i.test(clause.slice(x.at))) return false;
+        const open = clause.slice(0, x.at).match(/\(\s*$/);
+        if (!open) return false;
+        const owner = h.filter((y) => y.at < x.at).pop();
+        // the name must end right before the bracket: nothing but the name's own words between them
+        return !!owner && /^[\p{L}'’.\s-]*$/u.test(clause.slice(owner.at, x.at - open[0].length)) && clause.slice(owner.at, x.at - open[0].length).split(/\s+/).length <= 4;
+      });
+      if (bracketed.length === 1 && w.length === 2 && h.length === 2 && h[0].n.bout === h[1].n.bout) {
+        const owner = h.filter((y) => y.at < bracketed[0].at).pop()!;
+        const rest = w.find((x) => x !== bracketed[0])!;
+        const other = h.find((y) => y !== owner)!;
+        if (other.at < rest.at && owner.at > rest.at && !/\bboth\b/i.test(clause)) { add(owner.n, bracketed[0].lb, quote); add(other.n, rest.lb, quote); }
+        return;
+      }
       if (w.length !== 1 || !h.length) return;
       // the second of two weights written as a pair ("Oubaali at 118 and 116.5 pounds for Warren"): whose is which is not said by the reader's count of one
       if (/\d{2,3}(?:\.\d+)?\s*(?:lbs?\.?|pounds)?\s*(?:and|&|\/)\s*$/i.test(clause.slice(0, w[0].at))) return;

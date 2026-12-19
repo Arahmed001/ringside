@@ -2811,3 +2811,21 @@ The owner asked for all four open items at once.
    was still running at commit, in the round 217 worktree with round 217's reader: its claims come in a later round, re-read with this one's.
 6. Live's nightly on 19 December (03:31 UTC) loaded with no error: the owner's later manual run met the used-up allowance. The health check's
    "vendor-allowance" cause (round 217) shows only when a nightly run meets it.
+
+## 346. Round 219: the contact address, bracketed weights, the missing main events counted
+
+1. The site moved to ringsidedb.app (§344), so the address scrapers and Wikimedia requests give as their contact is now https://ringsidedb.app in my
+   runs; the link checker's examples name it too (docs/link-check.md, scripts/check-links.ts). The contact is a setting, not code: the live server's own
+   RESEARCH_CONTACT / WIKIMEDIA_CONTACT are Fly secrets the owner sets. The deploy workflow's health check stays on APP.fly.dev/api/health, which the
+   redirect leaves alone.
+2. The prose weigh-in reader: a weight in brackets straight after a name, within four words of it, is that boxer's, and the clause's other weight goes
+   to the other boxer of the same bout ("David Lemieux came in at 160lbs for his chief-support clash with Glen Tapia (159 1/2lbs)": both read). A
+   bracket away from the name, or a record in the bracket, is not read so. The five sites' re-read: this form appears once (that sentence).
+3. The 1,816 "X vs. Y" cards whose named fight the vendor does not have (round 218), counted against what Ringside already reads:
+   - 258: neither named boxer is in the database within two years of the card;
+   - 596: a name fits more than one boxer of that time;
+   - 947: one named boxer is known for certain, 372 of them with a Wikipedia article.
+   A sample of 60 cards: 10 could be checked against the boxer's "Professional boxing record" table (lib/watch/results.ts `parseRecordTable`), and 6
+   list the named fight on that date (Crawford vs Kavaliauskas 2019, Estrada vs Melindo 2013, Bazinyan vs Godoy 2024, …). So about 220 missing main
+   events could come from Wikipedia. Nothing was added: a new fight is more than a result for one we hold, and is the owner's decision.
+4. Live's nightly status after the 20 December run (03:30 UTC) is still to be read; the round started at 15:50 UTC on 19 December.
