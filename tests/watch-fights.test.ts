@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { applyFight, cardsToLook, changeFor, fightOf, noteDivision, readHeld, rowsForCard, sidesOf } from "../lib/watch/fights";
+import { applyFight, cardsToLook, changeFor, fightOf, noteDivision, readHeld, rowsForCard, sameName, sidesOf, titlesFor } from "../lib/watch/fights";
 import type { RecordRow } from "../lib/watch/results";
 
 /** Named main events the vendor lacks, from Wikipedia record tables (round 221; the owner's decisions A-C, PLAN §347): proposed only, onto held cards between held boxers. */
@@ -78,4 +78,26 @@ test("a title in the row's notes names the division, over the boxers' nearest fi
   assert.equal((r.change?.new as { division: string }).division, "Super Welterweight");
   assert.equal((r.change?.evidence as { divisionFrom: string }).divisionFrom, "title note");
   assert.match(changeFor(h, { card, holder: h.byId.get(2)!, opponent: h.byId.get(1)!, row: { ...ROW, quote: ROW.quote + " | Won WBC bridgerweight title" }, page: "x", revision: "1" }, false).refused ?? "", /bridgerweight/);
+});
+
+test("round 222: one middle name more is the same boxer, another first name is not; titles tried for a boxer with none stored", () => {
+  assert.ok(sameName("Gabriel Valenzuela", "Gabriel Gollaz Valenzuela"));
+  assert.ok(sameName("Cesar Vaca Espinoza", "César Espinoza"));
+  assert.ok(!sameName("Angel Giron", "Rene Tellez Giron"));
+  assert.ok(!sameName("Valenzuela", "Gabriel Valenzuela"), "a single word is not a name");
+  assert.ok(!sameName("Gabriel Valenzuela", "Gabriel Gollaz Perez Valenzuela"), "two middle names more: not read");
+  assert.deepEqual(titlesFor({ id: 1, ext: "x", name: "Leon Bunn", aliases: [], nickname: null, title: null }), ["Leon_Bunn", "Leon_Bunn_(boxer)"]);
+  assert.deepEqual(titlesFor({ id: 1, ext: "x", name: "Leon Bunn", aliases: [], nickname: null, title: "Leon Bunn" }), ["Leon Bunn"]);
+});
+
+test("round 222: neighbouring divisions take the heavier, as the vendor's catchweights do; two apart is refused", () => {
+  const card = { id: 10, ext: "e10", name: "Crawford vs Kavaliauskas", date: "2019-12-14" };
+  const m = db(); m.exec("UPDATE bouts SET weight_class = 'Super Welterweight' WHERE id = 102");
+  const h = readHeld(m);
+  const r = changeFor(h, { card, holder: h.byId.get(2)!, opponent: h.byId.get(1)!, row: ROW, page: "x", revision: "1" }, false);
+  assert.equal((r.change?.new as { division: string }).division, "Super Welterweight");
+  assert.equal((r.change?.evidence as { divisionFrom: string }).divisionFrom, "heavier neighbour");
+  const m2 = db(); m2.exec("UPDATE bouts SET weight_class = 'Middleweight' WHERE id = 102");
+  const h2 = readHeld(m2);
+  assert.match(changeFor(h2, { card, holder: h2.byId.get(2)!, opponent: h2.byId.get(1)!, row: ROW, page: "x", revision: "1" }, false).refused ?? "", /more than one division apart/);
 });

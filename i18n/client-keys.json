@@ -1299,6 +1299,7 @@
  "The source is published by the owner of this fact.",
  "The source needs an https address: the page the picture came from.",
  "The trainer with the largest estimated effect is {name} ({effect} Elo, {verdict}); the ranges are wide, so treat this as a lean, not a ranking.",
+ "The two fighters' nearest held fights are in neighbouring divisions; the heavier is used, as for the vendor's catchweight fights.",
  "The two passwords are not the same.",
  "The upcoming fights of the fighters I follow on Ringside",
  "The vacant {belt} is on the line.",

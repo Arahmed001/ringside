@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fetchPage } from "../importers/wikipedia-champions";
 import { DIVISIONS } from "../divisions";
@@ -59,14 +61,16 @@ export function readHeld(main: DatabaseSync) {
 type Held = ReturnType<typeof readHeld>;
 
 /** Held boxers a card side names who fought within two years of the card. */
-function sideBoxers(h: Held, side: string, date: string): Boxer[] {
+/** The article titles to try for a boxer: the stored one, or the name and "Name (boxer)". */
+export const titlesFor = (b: Boxer) => (b.title ? [b.title] : [b.name, `${b.name} (boxer)`].map((t) => t.replace(/ /g, "_")));
+
+export function sideBoxers(h: Held, side: string, date: string): Boxer[] {
   const words = new Set(fold(side).split(" "));
   const seen = new Set<Boxer>();
   for (const w of words) for (const b of h.byWord.get(w) ?? []) seen.add(b);
   return [...seen].filter((b) => anyInName(new Set(fold(side).match(/\p{L}+/gu) ?? []), side, namesOf(b)) && (h.byBoxer.get(b.id) ?? []).some((x) => yearsApart(x.date, date) <= 2));
 }
 
-/** The division both boxers' nearest held fights (within two years) are in; null when they differ or either has none. */
 /** Round 221: the record row's own notes name the division when a title was at stake ("Won vacant WBC Continental Americas super middleweight title"): that beats the boxers' nearest fights (Vargas vs. Mayorga was at super middleweight, both men's fights around it at 154). "bridgerweight", a division we do not keep, is "none". */
 const TERMS = DIVISIONS.flatMap((d) => [d.name, ...d.aliases].filter((x) => /weight$/i.test(x)).map((x) => [x.toLowerCase(), d.name] as const)).sort((a, b) => b[0].length - a[0].length);
 const TITLE_DIVISION = new RegExp(`(?<![\\p{L}])(bridgerweight|${TERMS.map(([x]) => x.replace(/[()]/g, "\\$&")).join("|")})\\s+(?:title|championship|belt)s?\\b`, "iu");
@@ -78,10 +82,18 @@ export function noteDivision(row: RecordRow): string | "none" | null {
   return w === "bridgerweight" ? "none" : TERMS.find(([x]) => x === w)![1];
 }
 
+/** The division both boxers' nearest held fights (within two years) are in, or the heavier of two neighbouring ones; null when they are further apart or either has none. */
+/** Both boxers' nearest fights in the same division (not two neighbouring ones). */
+const near2 = (h: Held, a: Boxer, b: Boxer, date: string) => { const n = (x: Boxer) => [...(h.byBoxer.get(x.id) ?? [])].filter((q) => q.status !== "cancelled" && yearsApart(q.date, date) <= 2).sort((p, q) => yearsApart(p.date, date) - yearsApart(q.date, date))[0]?.wc ?? null; const x = n(a); return !!x && x === n(b); };
+
 function divisionOf(h: Held, a: Boxer, b: Boxer, date: string): string | null {
   const near = (x: Boxer) => [...(h.byBoxer.get(x.id) ?? [])].filter((q) => q.status !== "cancelled" && yearsApart(q.date, date) <= 2).sort((p, q) => yearsApart(p.date, date) - yearsApart(q.date, date))[0]?.wc ?? null;
   const da = near(a), db = near(b);
-  return da && da === db ? da : null;
+  if (!da || !db) return null;
+  if (da === db) return da;
+  // round 222: two neighbouring divisions, as a catchweight fight is usually made: the heavier, the vendor's own rule for its catchweights (placeBouts)
+  const i = DIVISIONS.findIndex((d) => d.name === da), j = DIVISIONS.findIndex((d) => d.name === db);
+  return i >= 0 && j >= 0 && Math.abs(i - j) === 1 ? DIVISIONS[Math.max(i, j)].name : null;
 }
 
 /** Why a fight between a and b on this card cannot be added: they already meet within three days, or either already fights that night. */
@@ -113,11 +125,19 @@ export function cardsToLook(main: DatabaseSync, h: Held, limit?: number): Card[]
 export interface Found { card: Card; holder: Boxer; opponent: Boxer; row: RecordRow; page: string; revision: string }
 
 /** The record rows of one article that tell this card's named fight: the date within a day, the opponent one held boxer on the other side of the name. */
+/** The same name, or (round 222) the same first and last word with one middle name more on either side: "Gabriel Gollaz Valenzuela" is our Gabriel Valenzuela, "Rene Tellez Giron" is not Angel Giron. */
+export function sameName(a: string, b: string): boolean {
+  const x = fold(a).split(" "), y = fold(b).split(" ");
+  if (x.join(" ") === y.join(" ")) return true;
+  const [short, long] = x.length < y.length ? [x, y] : [y, x];
+  return short.length >= 2 && long.length === short.length + 1 && short[0] === long[0] && short.at(-1) === long.at(-1) && short.slice(1, -1).every((w) => long.slice(1, -1).includes(w));
+}
+
 export function rowsForCard(h: Held, card: Card, holder: Boxer, otherSide: Boxer[], rows: RecordRow[]): { row: RecordRow; opponent: Boxer }[] {
   const days = [dayShift(card.date, -1), card.date, dayShift(card.date, 1)];
   const out: { row: RecordRow; opponent: Boxer }[] = [];
   for (const row of rows.filter((r) => days.includes(r.date))) {
-    const opp = otherSide.filter((b) => b.id !== holder.id && [b.name, ...b.aliases].some((n) => fold(n) === fold(row.opponent)));
+    const opp = otherSide.filter((b) => b.id !== holder.id && [b.name, ...b.aliases].some((n) => sameName(n, row.opponent)));
     if (opp.length === 1) out.push({ row, opponent: opp[0] });
   }
   return out;
@@ -132,7 +152,7 @@ export function changeFor(h: Held, f: Found, agreeing: boolean): { change?: Chan
   const noted = noteDivision(row);
   if (noted === "none") return { refused: "the article's title note names bridgerweight, a division we do not keep" };
   const division = noted ?? divisionOf(h, holder, opponent, card.date);
-  if (!division) return { refused: "the two boxers' nearest held fights are in different divisions (or one has none): the division is not known" };
+  if (!division) return { refused: "the two boxers' nearest held fights are more than one division apart (or one has none): the division is not known" };
   const [red, blue] = holder.ext < opponent.ext ? [holder, opponent] : [opponent, holder];
   const outcome = fight.winner ? `${fight.winner.name} won` : row.result === "nc" ? "no contest" : "draw";
   return {
@@ -145,7 +165,7 @@ export function changeFor(h: Held, f: Found, agreeing: boolean): { change?: Chan
       evidence: {
         page: f.page, revision: f.revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(f.page)}#Professional_boxing_record`, quote: row.quote,
         corroboration: agreeing ? "both fighters' articles agree" : "single unofficial source",
-        divisionFrom: noted ? "title note" : "nearest fights",
+        divisionFrom: noted ? "title note" : near2(h, holder, opponent, card.date) ? "nearest fights" : "heavier neighbour",
         division: "from both fighters' nearest held fights",
         apply: { eventExternalId: card.ext, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: division },
       },
@@ -162,20 +182,39 @@ export const fightsSource: WatchSource = {
   async run(ctx: WatchContext): Promise<WatchResult> {
     const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
     const h = readHeld(ctx.main);
+    // titles Wikipedia has no page for, kept beside the page cache so a second run does not ask again
+    const missingFile = ctx.fetch.cacheDir ? path.join(ctx.fetch.cacheDir, "_missing-titles.json") : null;
+    const missing = new Set<string>(missingFile && !ctx.fetch.refresh ? (() => { try { return JSON.parse(fs.readFileSync(missingFile, "utf8")) as string[]; } catch { return []; } })() : []);
+    try {
     for (const card of cardsToLook(ctx.main, h, ctx.limit)) {
       const sides = sidesOf(card.name);
       if (!sides) continue;
       const [x, y] = sides.map((s) => sideBoxers(h, s, card.date));
       const found: Found[] = [];
+      let ambiguous = false;
       for (const [mine, other] of [[x, y], [y, x]] as const) {
-        if (mine.length !== 1 || !mine[0].title) continue;
-        let page;
-        try { page = await fetchPage(mine[0].title, { ...ctx.fetch, log: ctx.log }); } catch (e) { res.refused.push({ scope: card.name, reason: `could not read ${mine[0].title}: ${(e as Error).message}` }); continue; }
-        const rows = parseRecordTable(page.wikitext);
-        res.compared += rows.length;
-        const hits = rowsForCard(h, card, mine[0], other, rows);
-        if (hits.length === 1) found.push({ card, holder: mine[0], opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision });
+        // round 222: up to four boxers fit the side's name; each one's article is read (by its stored title, or by "Name" and "Name (boxer)"), and a side counts only when exactly one of them has a row for this card
+        if (!mine.length || mine.length > 4) continue;
+        const side: Found[] = [];
+        for (const b of mine) {
+          for (const title of titlesFor(b)) {
+            if (missing.has(title)) continue;
+            let page;
+            try { page = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); } catch (e) {
+              if (/has no page/.test((e as Error).message)) { missing.add(title); continue; }
+              res.refused.push({ scope: card.name, reason: `could not read ${title}: ${(e as Error).message}` }); continue;
+            }
+            const rows = parseRecordTable(page.wikitext);
+            res.compared += rows.length;
+            const hits = rowsForCard(h, card, b, other, rows);
+            if (hits.length === 1) { side.push({ card, holder: b, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
+            if (rows.length) break; // a boxing article without the fight: no other title is tried
+          }
+        }
+        if (side.length === 1) found.push(side[0]); else if (side.length > 1) ambiguous = true;
       }
+      if (ambiguous) { res.refused.push({ scope: card.name, reason: "more than one boxer of that name has a record row for this card; nothing proposed" }); continue; }
+      if (found.length === 2 && [found[0].holder.id, found[0].opponent.id].sort().join() !== [found[1].opponent.id, found[1].holder.id].sort().join()) { res.refused.push({ scope: card.name, reason: "the two articles name different fights for this card; nothing proposed" }); continue; }
       if (!found.length) continue;
       res.scope.push(`fight|${card.ext}|`);
       // two articles: the same fight told the same way from both sides, or nothing
@@ -184,6 +223,7 @@ export const fightsSource: WatchSource = {
       const r = changeFor(h, found[0], found.length === 2);
       if (r.change) res.changes.push(r.change); else res.refused.push({ scope: card.name, reason: r.refused! });
     }
+    } finally { if (missingFile) { fs.mkdirSync(path.dirname(missingFile), { recursive: true }); fs.writeFileSync(missingFile, JSON.stringify([...missing].sort())); } }
     return res;
   },
   apply: (main, p) => applyFight(main, p),

@@ -15047,6 +15047,12 @@
   ]
  },
  {
+  "key": "The two fighters' nearest held fights are in neighbouring divisions; the heavier is used, as for the vendor's catchweight fights.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "The two passwords are not the same.",
   "files": [
    "components/AccountPanel.tsx"

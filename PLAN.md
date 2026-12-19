@@ -2893,3 +2893,21 @@ Decisions for the owner:
 Purses verified: 57 → 62. Broner's $1.25M sentence is in a Wikipedia page cached under another fight's address, so it was left out.
 
 **Weigh-ins.** "who weighed in at the limit of 154 pounds" and "came in at the division limit of 140" now read as weights. "must come in at the limit of 154" stays a rule. Lara–Castaño was the case. Across the six re-read sites: 10 more verified (391 → 401), none lost, no conflicts.
+
+## 349. Round 222: the Wikipedia fights source widened, catchweights as the vendor places them
+
+**Why cards fall out.** Of the 1,767 cards missing their named fight, 40 matched in round 221. Most of the rest have no side with exactly one held boxer whose article title we store:
+- 581 cards have one held boxer on a side but no stored title;
+- 833 have several or no held boxers on a side;
+- 63 have the article's row for that night, but the opponent's name differs from ours ("Gabriel Gollaz Valenzuela" against our Gabriel Valenzuela);
+- 96 have a row whose opponent is not held at all. These stay out (decision A: held boxers only).
+
+**Widened.**
+- A side whose name fits up to four held boxers is tried boxer by boxer: the stored title, or else "Name" and "Name (boxer)". A side counts only when exactly one of those articles has a record row for the card; if more than one does, nothing is proposed. A guessed title is safe because the row must also give this date and an opponent from the other side of the card's name.
+- Titles Wikipedia has no page for are remembered beside the page cache (_missing-titles.json), so a second run does not ask again.
+- If the two sides' articles name different fights, nothing is proposed.
+- An opponent with one more middle name is the same boxer when the first and last words agree; "Rene Tellez Giron" is still not Angel Giron.
+
+**Catchweights.** The vendor's own rule (placeBouts) gives a catchweight fight its fighters' division, the heavier when they differ. A Wikipedia fight with no title in its notes now does the same when the two boxers' nearest held fights are one division apart, and the reviewer is told so. Two or more divisions apart is still refused. Pavlik vs. Taylor II (166 lb, no title) stays Middleweight, as the vendor would place it.
+
+**Not finished in this round:** the dry run of the widened source against real.db was still reading new articles when the round was committed, The search of the page cache for second sources finished: 1,912 weigh-ins rest on one source, and 576 of them have a candidate sentence on another site naming the boxer and the same weight. None has been read or added yet. Both carry over to the next round.
