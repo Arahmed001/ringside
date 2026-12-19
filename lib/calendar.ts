@@ -5,6 +5,7 @@ import { divisionLabel } from "./divisions";
 import { eventBouts, isLive, upcomingEvents } from "./events";
 import { msg, type T } from "./i18n/t";
 import { MAX_WATCH } from "./watch";
+import { placeLine } from "./format";
 
 /**
  * What goes in a fight calendar (the file itself is built by `lib/ics.ts`). Three kinds, all of fights still to come:
@@ -24,7 +25,7 @@ export function buildCalendar(w: World, req: CalendarRequest, t: T, host: string
   const days = Math.min(MAX_CALENDAR_DAYS, Math.max(1, Math.floor(req.days ?? CALENDAR_DAYS)));
   const stamp = `${w.today}T00:00:00Z`;
   const fight = (b: BoutRow) => t("{red} vs {blue}", { red: t.name(b.redName), blue: t.name(b.blueName) });
-  const where = (e: EventRow | undefined) => [e?.venue, e?.city, e?.country].filter((x): x is string => !!x && x.trim() !== "").map((x) => t.name(x)).join(", ");
+  const where = (e: EventRow | undefined) => placeLine(t, [e?.venue, e?.city, e?.country], ", ");
   const sexOf = (b: BoutRow) => w.byId.get(b.redId)?.sex ?? "male";
 
   const boutEvent = (b: BoutRow): IcsEvent => {

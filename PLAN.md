@@ -2619,3 +2619,15 @@ fails: kept 31.8 ms, drawn 36.4 ms); the robots test allows 1 s, not 200 ms, for
 background-fetch test looks for up to 5 s for the stopped process to be gone, not once after a fixed half second. Left as they are: the
 capacity-update and midnight-rebuild waits (400 ms settle against commits 80 ms apart, and "no call waited 400 ms behind a rebuild" is the point
 of the test), and the nightly time-outs (the child sleeps for a minute, so it always times out).
+
+## 336. Round 210: a venue stored as "Unknown" is not printed
+Cards with no country: none are left on the Mac (round 196 placed the 39 there were) and the live events list shows no "Unknown". But the
+supplier stores a venue it did not know as "Unknown" (two cards: Ainaoui vs. Micard, Le Loroux-Bottereau, and Rossetti vs. Cristofori,
+Ferrara), and the pages printed "Unknown , Ferrara", in English on the Arabic pages too. lib/format.ts has `hasPlace` (like `hasCountry`) and
+`placeLine(t, parts, sep)`, the known parts of a place in the reader's language (Arabic comma in Arabic). Used by the card page (header,
+description, structured data), the poster footer, a fight's page, the fight details under a result (which also leave out a card with no
+country), the home page's next card, tonight, money, previews (chip, structured data and the written preview: "at {place}" replaces "at
+{venue}, {city}" in two sentences and the card description, with Arabic), the calendar, the busiest venues and a fighter's most-fought venue
+(neither counts "Unknown" as a venue). Checks: both cards in English and Arabic read "· Ferrara" / "· Le Loroux-Bottereau", header, poster
+and description, with no "Unknown" on the card, its fights or its fighters' pages; a normal card still reads "Merkur Speil Arena, Dusseldorf"
+(Arabic "Merkur Speil Arena، Dusseldorf") and its poster "EBARA WAVE ARENA · OTAKU"; tests/unknown-venue.test.ts fails without the fix.

@@ -22,7 +22,7 @@ import { ScoreBadge } from "@/components/Awards";
 import { WatchCard } from "@/components/WatchCard";
 import { upsetWatch } from "@/lib/upsets";
 import { featuredYear, topFightsOfYear, resultLine } from "@/lib/fight-score";
-import { daysUntil, fmtDate, methodLabel } from "@/lib/format";
+import { daysUntil, fmtDate, hasPlace, methodLabel } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { localePath } from "@/lib/i18n/config";
@@ -82,7 +82,7 @@ export default async function Home() {
             <Link href={`/events/${next.event.id}`} className="block transition hover:scale-[1.015]"><Poster event={next.event} main={next.main} red={next.red} blue={next.blue} priority /></Link>
           </div>
           <div>
-            <div className="eyebrow mb-3">{t.n(daysUntil(next.event.date), "In {n} day", "In {n} days")} · {fmtDate(next.event.date, undefined, t.locale)} · {t.name(next.event.venue)}</div>
+            <div className="eyebrow mb-3">{t.n(daysUntil(next.event.date), "In {n} day", "In {n} days")} · {fmtDate(next.event.date, undefined, t.locale)}{hasPlace(next.event.venue) && <> · {t.name(next.event.venue)}</>}</div>
             <h1 className={`font-display font-extrabold uppercase ${t.locale === "ar" ? "text-6xl leading-[1.25] sm:text-8xl md:text-5xl lg:text-8xl" : "text-7xl leading-[.9] sm:text-9xl md:text-6xl lg:text-9xl"}`}>
               <span className="block">{surname(next.red.name)}</span><span className="block py-1 text-2xl font-bold leading-none text-gold sm:py-2 sm:text-4xl">{t("VS")}</span><span className="block text-red-ink">{surname(next.blue.name)}</span>
             </h1>

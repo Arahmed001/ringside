@@ -4,7 +4,7 @@ import { hash, pickBy } from "@/lib/hash";
 import { HEADER_SCRIM, POSTER_HUES } from "@/lib/poster-colors";
 import { divisionLabel } from "@/lib/divisions";
 import { getT } from "@/lib/i18n/server";
-import { countryName, fmtDate, hasCountry } from "@/lib/format";
+import { countryName, fmtDate, hasCountry, placeLine } from "@/lib/format";
 import { recordStr } from "@/lib/career";
 
 /** A real (licensed) photo when we have one, otherwise the generated portrait. */
@@ -78,7 +78,7 @@ export async function Poster({ event, main, red, blue, className = "", priority 
       {/* footer */}
       <rect y="528" width="400" height="32" fill="#000" fillOpacity=".55" />
       <text x="22" y="548" fill="#fff" fontSize="12" letterSpacing="2" fontWeight="700" style={{ fontFamily: "var(--font-display)" }}>{up(fmtDate(event.date, undefined, t.locale))}</text>
-      <text x="378" y="548" textAnchor="end" fill="#fff" fillOpacity=".75" fontSize="11" letterSpacing="2" style={{ fontFamily: "var(--font-display)" }}>{up(t("{venue} · {city}", { venue: t.name(event.venue), city: t.name(event.city) }))}</text>
+      <text x="378" y="548" textAnchor="end" fill="#fff" fillOpacity=".75" fontSize="11" letterSpacing="2" style={{ fontFamily: "var(--font-display)" }}>{up(placeLine(t, [event.venue, event.city], " · "))}</text>
     </svg>
   );
 }

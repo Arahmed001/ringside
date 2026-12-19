@@ -26,7 +26,7 @@ export default async function Tonight() {
         {data.kind === "card" && (
           <p className="mt-2 max-w-2xl text-muted">
             <Link href={`/events/${data.event.id}`} className="inline-block py-1 text-ink underline decoration-dotted hover:text-gold">{data.event.name}</Link>
-            {" · "}{data.event.venue}, {data.event.city}
+            {data.event.place && <>{" · "}{data.event.place}</>}
           </p>
         )}
       </div>

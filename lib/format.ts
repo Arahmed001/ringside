@@ -78,6 +78,10 @@ export function canonicalCountry(c: string | null | undefined): string {
 const HOME_NATIONS_AR: Record<string, string> = { england: "إنجلترا", scotland: "اسكتلندا", wales: "ويلز", "northern ireland": "أيرلندا الشمالية", kurdistan: "كردستان" /* a region fighters list as their nation (found on the first real-sized league): no ISO code, so no Arabic name from the platform */ };
 /** Whether a fighter or card has a country the data knows: not blank and not the stored "Unknown". A sentence says "from …" only when it does. */
 export const hasCountry = (c: string | null | undefined): boolean => !!c?.trim() && norm(c) !== "unknown";
+/** Whether a card's venue or city is known: the supplier stores a venue it did not know as "Unknown" (two cards in December 2026), which is not a place to print. */
+export const hasPlace = (p: string | null | undefined): boolean => !!p?.trim() && norm(p) !== "unknown";
+/** The known parts of where a card is ("venue, city"), in the reader's language; "" when none is known. */
+export const placeLine = (t: T, parts: (string | null | undefined)[], sep = t.locale === "ar" ? "، " : ", "): string => parts.filter(hasPlace).map((p) => t.name(p!)).join(sep);
 export function countryName(c: string | null | undefined, locale: Locale = "en"): string {
   if (!c?.trim()) c = "Unknown"; // a blank country reads as "Unknown", never a crash
   // "Unknown" is how a fighter or card without a country is stored: in Arabic it reads "an unknown country", so it also sits in "from …" and "(…)"

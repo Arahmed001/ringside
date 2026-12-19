@@ -1755,13 +1755,13 @@
   ]
  },
  {
-  "key": "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {venue}, {city}, on {date}.",
+  "key": "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {place}, on {date}.",
   "files": [
    "lib/preview.ts"
   ]
  },
  {
-  "key": "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {venue}, {city}, on {date}.",
+  "key": "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {place}, on {date}.",
   "files": [
    "lib/preview.ts"
   ]
@@ -1858,12 +1858,6 @@
   "key": "{u} of {w} decision wins were unanimous",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
-  ]
- },
- {
-  "key": "{venue} · {city}",
-  "files": [
-   "components/Poster.tsx"
   ]
  },
  {
@@ -6118,7 +6112,7 @@
   ]
  },
  {
-  "key": "Fight card for {event} on {date} at {venue}, {city}. {red} vs {blue} headlines, with predictions and results for every bout.",
+  "key": "Fight card for {event} on {date} at {place}. {red} vs {blue} headlines, with predictions and results for every bout.",
   "files": [
    "app/[locale]/events/[id]/page.tsx"
   ]

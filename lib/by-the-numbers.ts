@@ -1,6 +1,6 @@
 import type { BoutRow, EventRow } from "./types";
 import { countsInRecord, endsEarly, isStoppage } from "./methods";
-import { hasCountry } from "./format";
+import { hasCountry, hasPlace } from "./format";
 
 /**
  * The counting facts a fan quotes about a fighter, worked out from the fights held: how many rounds he has boxed, how often he goes the distance, how
@@ -46,7 +46,7 @@ export function numbersOf(chronological: Row[], fighterId: number, eventOf: (id:
     const ev = eventOf(x.eventId);
     // a card with no country on record is not a country fought in
     if (ev?.country && hasCountry(ev.country)) countries.set(ev.country, (countries.get(ev.country) ?? 0) + 1);
-    if (ev?.venue) { const k = `${ev.venue}|${ev.city}`, v = venues.get(k) ?? { name: ev.venue, city: ev.city, n: 0 }; v.n++; venues.set(k, v); }
+    if (ev?.venue && hasPlace(ev.venue)) { const k = `${ev.venue}|${ev.city}`, v = venues.get(k) ?? { name: ev.venue, city: ev.city, n: 0 }; v.n++; venues.set(k, v); }
     const y = Number(x.date.slice(0, 4));
     if (Number.isFinite(y)) years.set(y, (years.get(y) ?? 0) + 1);
   }

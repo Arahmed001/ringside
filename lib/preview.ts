@@ -8,7 +8,7 @@ import { predict } from "./predict";
 import { pairing } from "./matchmaking";
 import { belts, beltLabel } from "./lineage";
 import { countsInRecord } from "./methods";
-import { countryName, fmtDate } from "./format";
+import { countryName, fmtDate, hasPlace, placeLine } from "./format";
 import { missCount } from "./weights";
 import { monthsWithCurrentTrainer } from "./team";
 import { notRemembered } from "./ai-guard";
@@ -176,11 +176,11 @@ export function buildPreview(w: World, bout: BoutRow, t: T = tEn): Preview {
   const where = eventMoney(w, event.id).broadcasts.map((b) => `${t.name(b.broadcaster)}${b.region ? ` · ${countryName(b.region, t.locale) !== b.region ? countryName(b.region, t.locale) : t.name(b.region)}` : ""}`);
 
   // ---- headline, standfirst, and the plain-prose version ----
-  const v = { red: name(red), rr: recordStr(red), blue: name(blue), br: recordStr(blue), rounds: bout.rounds, division, venue: t.name(event.venue), city: t.name(event.city), date: fmtDate(event.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, t.locale) };
+  const v = { red: name(red), rr: recordStr(red), blue: name(blue), br: recordStr(blue), rounds: bout.rounds, division, venue: hasPlace(event.venue) ? t.name(event.venue) : "", city: t.name(event.city), place: placeLine(t, [event.venue, event.city]), date: fmtDate(event.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, t.locale) };
   const headline = t("{red} vs {blue}: preview, prediction and what to watch", v);
   const standfirst = beltName
-    ? t("{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {venue}, {city}, on {date}.", { ...v, belt: beltName })
-    : t("{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {venue}, {city}, on {date}.", v);
+    ? t("{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {place}, on {date}.", { ...v, belt: beltName })
+    : t("{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {place}, on {date}.", v);
   const pickLine = t("The model favours {name} at {pct}% ({confidence}), with a {ko}% chance of a stoppage.", { name: name(favourite), pct, confidence: t(p.confidence).toLowerCase(), ko: Math.round(p.koProb * 100) });
   const prose = [
     [standfirst, ...stakes.slice(beltLineAddsNothing ? 1 : 0, beltLineAddsNothing ? 3 : 2)].join(" "),

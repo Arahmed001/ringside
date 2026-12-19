@@ -2,7 +2,7 @@ import type { World } from "./world";
 import { recordStr } from "./world";
 import { eventBouts, isLive, upcomingEvents, recentEvents } from "./events";
 import { predict } from "./predict";
-import { methodLabel, daysUntil } from "./format";
+import { methodLabel, daysUntil, placeLine } from "./format";
 import { divisionLabel } from "./divisions";
 import { buildNight, nightLines } from "./night";
 import { tEn, type T } from "./i18n/t";
@@ -14,12 +14,12 @@ export interface TonightBout {
   /** pending: not decided yet · decided: a result is in (a draw has no winner) · cancelled */
   status: "pending" | "decided" | "cancelled"; winnerId: number | null; how: string | null;
 }
-export interface TonightEvent { id: number; name: string; venue: string; city: string; date: string }
+export interface TonightEvent { id: number; name: string; venue: string; city: string; /** the known parts of venue and city, "" when neither is known */ place: string; date: string }
 export type Tonight =
   | { kind: "card"; event: TonightEvent; bouts: TonightBout[] }
   | { kind: "none"; next: { event: TonightEvent; days: number } | null; review: { event: TonightEvent; lines: string[] } | null };
 
-const evOf = (e: World["events"][number], t: T): TonightEvent => ({ id: e.id, name: t.name(e.name), venue: t.name(e.venue), city: t.name(e.city), date: e.date });
+const evOf = (e: World["events"][number], t: T): TonightEvent => ({ id: e.id, name: t.name(e.name), venue: t.name(e.venue), city: t.name(e.city), place: placeLine(t, [e.venue, e.city]), date: e.date });
 
 /** Today's card in fight order with win chances and results so far; with no card today, the next card and last night's review. */
 export function buildTonight(w: World, t: T = tEn): Tonight {

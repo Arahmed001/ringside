@@ -1,6 +1,6 @@
 import type { World } from "./world";
 import { memo } from "./memo";
-import { canonicalCountry } from "./format";
+import { canonicalCountry, hasPlace } from "./format";
 import { countrySlug, countrySlugsOf } from "./countries";
 
 /**
@@ -24,7 +24,7 @@ export const mapsUrl = (v: { name: string; city: string; country: string }): str
 const all = (w: World): Map<string, VenueRow> => memo(w, "venueRows", () => {
   const m = new Map<string, VenueRow>();
   for (const e of w.events) {
-    if (!e.venue || e.status === "cancelled") continue;
+    if (!hasPlace(e.venue) || e.status === "cancelled") continue; // a venue stored as "Unknown" is not a venue
     const key = `${e.venue}|${e.city ?? ""}`, known = w.venueOf({ venue: e.venue, city: e.city ?? "" }), place = w.placeOf({ venue: e.venue, city: e.city ?? "" });
     let r = m.get(key);
     if (!r) {

@@ -3347,5 +3347,8 @@
  "No country on record": "بلد غير مسجّل",
  "Boxers with no country on record": "ملاكمون بلا بلد مسجّل",
  "Belts held by a fighter with no country on record": "أحزمة بحوزة ملاكم بلا بلد مسجّل",
- "Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.": "ملاكمون في قاعدة بيانات Ringside بلا بلد مسجّل: الأبطال الحاليون والنزالات القادمة. {n} ملاكمًا."
+ "Boxers in the Ringside database with no country on record: current champions and coming fights. {n} fighters.": "ملاكمون في قاعدة بيانات Ringside بلا بلد مسجّل: الأبطال الحاليون والنزالات القادمة. {n} ملاكمًا.",
+ "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight for the {belt} at {place}, on {date}.": "مواجهة بين {red} ({rr}) و{blue} ({br}) في نزال من {rounds} جولة في {division} على حزام {belt}، في {place}، يوم {date}.",
+ "{red} ({rr}) faces {blue} ({br}) in a {rounds}-round {division} fight at {place}, on {date}.": "مواجهة بين {red} ({rr}) و{blue} ({br}) في نزال من {rounds} جولة في {division}، في {place}، يوم {date}.",
+ "Fight card for {event} on {date} at {place}. {red} vs {blue} headlines, with predictions and results for every bout.": "بطاقة نزالات {event} بتاريخ {date} في {place}. النزال الرئيسي بين {red} و{blue}، مع التوقعات والنتائج لكل نزال."
 }

@@ -13,7 +13,7 @@ import { predict } from "@/lib/predict";
 import { Poster } from "@/components/Poster";
 import { Headshot } from "@/components/Portrait";
 import { ProbBar } from "@/components/charts";
-import { fmtDate, flag, methodLabel, daysUntil } from "@/lib/format";
+import { fmtDate, flag, methodLabel, daysUntil, hasPlace, placeLine } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
 import { getT } from "@/lib/i18n/server";
 import { ShareButton } from "@/components/ShareButton";
@@ -33,8 +33,8 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
   if (!e || !view) notFound();
   return {
     path: `/events/${id}`, title: t.name(e.name), noindex: !isListedEvent(e),
-    description: t("Fight card for {event} on {date} at {venue}, {city}. {red} vs {blue} headlines, with predictions and results for every bout.", {
-      event: t.name(e.name), date: fmtDate(e.date, undefined, t.locale), venue: t.name(e.venue), city: t.name(e.city), red: t.name(view.red.name), blue: t.name(view.blue.name),
+    description: t("Fight card for {event} on {date} at {place}. {red} vs {blue} headlines, with predictions and results for every bout.", {
+      event: t.name(e.name), date: fmtDate(e.date, undefined, t.locale), place: placeLine(t, [e.venue, e.city]), red: t.name(view.red.name), blue: t.name(view.blue.name),
     }),
   };
 });
@@ -61,7 +61,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         "@type": "SportsEvent", name: t.name(e.name), sport: "Boxing", startDate: e.date, url: abs(localePath(t.locale, `/events/${e.id}`)), inLanguage: t.locale,
         eventStatus: e.status === "cancelled" ? "https://schema.org/EventCancelled" : e.status === "postponed" ? "https://schema.org/EventPostponed" : "https://schema.org/EventScheduled",
         location: {
-          "@type": "Place", name: t.name(e.venue), address: { "@type": "PostalAddress", addressLocality: t.name(e.city), addressCountry: e.country },
+          "@type": "Place", name: hasPlace(e.venue) ? t.name(e.venue) : undefined, address: { "@type": "PostalAddress", addressLocality: t.name(e.city), addressCountry: e.country },
           ...(venue ? { sameAs: [`https://www.wikidata.org/wiki/${venue.wikidataId}`], ...(venue.lat !== null && venue.lon !== null ? { geo: { "@type": "GeoCoordinates", latitude: venue.lat, longitude: venue.lon } } : {}), ...(venue.capacity ? { maximumAttendeeCapacity: venue.capacity } : {}) } : {}),
         },
         competitor: [red, blue].map((f) => ({ "@type": "Person", name: t.name(f.name), url: abs(localePath(t.locale, `/boxers/${f.slug}`)) })),
@@ -71,7 +71,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <div className="eyebrow mb-2">{e.status === "cancelled" ? t("Cancelled") : e.status === "postponed" ? t.n(daysUntil(e.date), "Postponed · now {n} day away", "Postponed · now {n} days away") : e.upcoming ? t.n(daysUntil(e.date), "In {n} day", "In {n} days") : t("Final results")}</div>
         <h1 className="font-display text-5xl font-extrabold uppercase leading-none">{t.name(e.name)}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2"><ShareButton title={t.name(e.name)} />{e.upcoming && e.status !== "cancelled" && <AddToCalendar kind="event" id={e.id} />}</div>
-        <div className="mt-2 text-muted">{fmtDate(e.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, t.locale)} · {t.name(e.venue)}, {t.name(e.city)} {flag(e.country)}</div>
+        <div className="mt-2 text-muted">{fmtDate(e.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, t.locale)}{placeLine(t, [e.venue, e.city]) && <> · {placeLine(t, [e.venue, e.city])}</>} {flag(e.country)}</div>
         {venue && (venue.capacity || venue.lat !== null) && (
           <div className="mt-1 text-xs text-muted">
             {venue.capacity ? t("Seats about {n} (general figure)", { n: venue.capacity.toLocaleString("en") }) : null}

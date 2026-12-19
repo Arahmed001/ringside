@@ -10,7 +10,7 @@ import { ScoreCards } from "@/components/ScoreCards";
 import { PunchStats } from "@/components/PunchStats";
 import { SectionTitle } from "@/components/ui";
 import { Discussion } from "@/components/Discussion";
-import { flag, fmtDate, methodLabel, pct } from "@/lib/format";
+import { flag, fmtDate, hasPlace, methodLabel, pct, placeLine } from "@/lib/format";
 import { callOf } from "@/lib/accountability";
 import { lockedFor } from "@/lib/ledger";
 import { buildRecap, recapLines } from "@/lib/recap";
@@ -92,14 +92,14 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
       <JsonLd data={{
         "@type": "SportsEvent", name: t("{a} vs {b}", { a: t.name(red.name), b: t.name(blue.name) }), sport: "Boxing", startDate: ev.date, url: abs(localePath(t.locale, `/bouts/${b.id}`)), inLanguage: t.locale,
         eventStatus: b.status === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
-        location: { "@type": "Place", name: t.name(ev.venue), address: { "@type": "PostalAddress", addressLocality: t.name(ev.city), addressCountry: ev.country } },
+        location: { "@type": "Place", name: hasPlace(ev.venue) ? t.name(ev.venue) : undefined, address: { "@type": "PostalAddress", addressLocality: t.name(ev.city), addressCountry: ev.country } },
         competitor: [red, blue].map((f) => ({ "@type": "Person", name: t.name(f.name), url: abs(localePath(t.locale, `/boxers/${f.slug}`)) })),
         superEvent: { "@type": "SportsEvent", name: t.name(ev.name), url: abs(localePath(t.locale, `/events/${ev.id}`)) },
       }} />
       <section className="rise">
         <h1 className="sr-only">{t("{a} vs {b}", { a: t.name(red.name), b: t.name(blue.name) })}</h1>
         <div className="eyebrow mb-2">
-          <Link href={`/events/${ev.id}`} className="-my-1.5 inline-block py-1.5 hover:text-ink">{t.name(ev.name)}</Link> · {fmtDate(ev.date, undefined, t.locale)} · {t.name(ev.venue)}, {t.name(ev.city)}
+          <Link href={`/events/${ev.id}`} className="-my-1.5 inline-block py-1.5 hover:text-ink">{t.name(ev.name)}</Link> · {fmtDate(ev.date, undefined, t.locale)}{placeLine(t, [ev.venue, ev.city]) && <> · {placeLine(t, [ev.venue, ev.city])}</>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/rankings/${b.weightClass.toLowerCase().replace(/\s+/g, "-")}${red.sex === "female" ? "?sex=female" : ""}`} className="chip">{divisionLabel(b.weightClass, red.sex, t)}</Link>

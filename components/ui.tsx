@@ -4,7 +4,7 @@ import { Headshot } from "./Portrait";
 import { FightRow } from "./FightRow";
 import { CountUp } from "./CountUp";
 import { archetype, ARCH_COLOR } from "@/lib/style";
-import { countryName, flag, fmtDate, hasCountry, methodLabel } from "@/lib/format";
+import { countryName, flag, fmtDate, hasCountry, methodLabel, placeLine } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
 import { koView, recordStr } from "@/lib/world";
 import { getT } from "@/lib/i18n/server";
@@ -74,7 +74,8 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
   const mine = focusId === bout.redId ? bout.kdRed : bout.kdBlue, theirs = focusId === bout.redId ? bout.kdBlue : bout.kdRed;
   const facts: [string, React.ReactNode][] = [
     [t("Event"), <Link key="e" href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link>],
-    ...(event?.venue ? [[t("Venue"), [t.name(event.venue), event.city ? t.name(event.city) : null, event.country ? countryName(event.country, t.locale) : null].filter(Boolean).join(t.locale === "ar" ? "، " : ", ")] as [string, React.ReactNode]] : []),
+    // only the known parts: a venue stored as "Unknown", or a card with no country, is left out
+    ...(event && placeLine(t, [event.venue]) ? [[t("Venue"), [placeLine(t, [event.venue, event.city]), hasCountry(event.country) ? countryName(event.country, t.locale) : ""].filter(Boolean).join(t.locale === "ar" ? "، " : ", ")] as [string, React.ReactNode]] : []),
     ...(bout.title ? [[t("Title"), t.name(bout.title)] as [string, React.ReactNode]] : []),
     ...(bout.rounds > 0 ? [[t("Scheduled distance"), t.n(bout.rounds, "{n} round", "{n} rounds")] as [string, React.ReactNode]] : []),
     ...(bout.method && bout.endRound ? [[t("Ended"), bout.roundTime ? t("Round {r}, {time}", { r: bout.endRound, time: bout.roundTime }) : t("Round {r}", { r: bout.endRound })] as [string, React.ReactNode]] : []),

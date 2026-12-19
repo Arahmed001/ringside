@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { localePath } from "@/lib/i18n/config";
 import { abs } from "@/lib/seo";
-import { daysUntil, fmtDate } from "@/lib/format";
+import { daysUntil, fmtDate, hasPlace, placeLine } from "@/lib/format";
 import { divisionLabel } from "@/lib/divisions";
 import { Headshot } from "@/components/Portrait";
 import { ProbBar } from "@/components/charts";
@@ -44,7 +44,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
       <BreadcrumbLd locale={t.locale} trail={[{ name: t("Fight previews"), path: "/previews" }, { name: matchup, path: `/previews/${bout.id}` }]} />
       <JsonLd data={{
         "@type": "SportsEvent", name: matchup, sport: "Boxing", startDate: event.date, url: abs(localePath(t.locale, `/previews/${bout.id}`)), inLanguage: t.locale,
-        location: { "@type": "Place", name: t.name(event.venue), address: { "@type": "PostalAddress", addressLocality: t.name(event.city), addressCountry: event.country } },
+        location: { "@type": "Place", name: hasPlace(event.venue) ? t.name(event.venue) : undefined, address: { "@type": "PostalAddress", addressLocality: t.name(event.city), addressCountry: event.country } },
         competitor: [red, blue].map((f) => ({ "@type": "Person", name: name(f), url: abs(localePath(t.locale, `/boxers/${f.slug}`)) })),
         eventStatus: bout.status === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
       }} />
@@ -55,7 +55,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           <span className="chip">{divisionLabel(bout.weightClass, red.sex, t)}</span>
           <span className="chip">{t.n(bout.rounds, "{n} round", "{n} rounds")}</span>
           <span className="chip">{fmtDate(event.date, { weekday: "short", month: "short", day: "numeric", year: "numeric" }, t.locale)}</span>
-          <span className="chip">{t.name(event.venue)}, {t.name(event.city)}</span>
+          {placeLine(t, [event.venue, event.city]) && <span className="chip">{placeLine(t, [event.venue, event.city])}</span>}
           <span className="chip !border-gold/40 !text-gold" title={t("Fight score out of 100: how close, relevant, entertaining, bookable, fresh and meaningful the fight is")}>{t("fight score")} {pv.score}</span>
         </div>
       </header>

@@ -6,7 +6,7 @@ import { BarList } from "@/components/charts";
 import { BasisChip } from "@/components/Money";
 import { Headshot } from "@/components/Portrait";
 import { SectionTitle, Stat } from "@/components/ui";
-import { fmtDate, pct } from "@/lib/format";
+import { fmtDate, hasPlace, pct } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/t";
 import { metaFor } from "@/lib/seo-server";
@@ -70,7 +70,7 @@ export default async function Money() {
               <li key={g.event.id} className="flex items-center gap-3 text-sm">
                 <span className="w-5 text-center font-display text-lg font-bold text-gold">{i + 1}</span>
                 <div className="min-w-0 flex-1"><Link href={`/events/${g.event.id}`} className="line-clamp-2 py-0.5 font-semibold hover:text-gold">{title(g.event.id, g.event.name)}</Link>
-                  <div className="text-xs text-muted">{fmtDate(g.event.date, { month: "short", year: "numeric" }, t.locale)} · {t.name(g.event.venue)}{g.money.ticketsSold ? ` · ${t("{n} tickets", { n: g.money.ticketsSold.value.toLocaleString("en-US") })}` : ""}</div></div>
+                  <div className="text-xs text-muted">{fmtDate(g.event.date, { month: "short", year: "numeric" }, t.locale)}{hasPlace(g.event.venue) ? ` · ${t.name(g.event.venue)}` : ""}{g.money.ticketsSold ? ` · ${t("{n} tickets", { n: g.money.ticketsSold.value.toLocaleString("en-US") })}` : ""}</div></div>
                 <b className="tabular">{usd(g.value)}</b><BasisChip p={g.prov} />
               </li>
             ))}
