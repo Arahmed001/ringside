@@ -191,6 +191,18 @@ export function replacementFor(h: Held, card: Card, holder: Boxer, named: Boxer[
   return { row, opponent: opp[0] };
 }
 
+/** Round 228: on a disambiguation page, the entries that are this boxer's name with a boxing sense ("Jorge Silva (Brazilian boxer)"), as article titles; at most three. */
+export function boxerSenses(wikitext: string, b: Boxer): string[] {
+  if (!/\{\{\s*(?:disambiguation|hndis|dab|disambig|human name disambiguation)\b/i.test(wikitext)) return [];
+  const out: string[] = [];
+  for (const m of wikitext.matchAll(/\[\[([^\]|#]+?)\s*\(([^)]*\bbox(?:er|ing)\b[^)]*)\)\s*(?:\|[^\]]*)?\]\]/gi)) {
+    if (![b.name, ...b.aliases].some((n) => sameName(n, m[1]))) continue;
+    const t = `${m[1].trim()} (${m[2].trim()})`.replace(/ /g, "_");
+    if (!out.includes(t)) out.push(t);
+  }
+  return out.slice(0, 3);
+}
+
 export function changeFor(h: Held, f: Found, agreeing: boolean): { change?: Change; refused?: string } {
   const { card, holder, opponent, row } = f;
   const why = blocked(h, holder, opponent, card.date);
@@ -250,7 +262,8 @@ export const fightsSource: WatchSource = {
         if (!tryable.length || tryable.length > 6) continue;
         const side: Found[] = [];
         for (const b of tryable) {
-          for (const title of titlesFor(b)) {
+          const titles = titlesFor(b);
+          for (const title of titles) {
             if (missing.has(title)) continue;
             let page;
             try { page = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); } catch (e) {
@@ -259,6 +272,8 @@ export const fightsSource: WatchSource = {
             }
             const rows = parseRecordTable(page.wikitext);
             res.compared += rows.length;
+            // round 228: a guessed title that is a disambiguation page leads on to its boxer entries ("Jorge Silva" -> "Jorge Silva (Brazilian boxer)")
+            if (!rows.length && !b.title) for (const t of boxerSenses(page.wikitext, b)) if (!titles.includes(t)) titles.push(t);
             const hits = rowsForCard(h, card, b, other, rows);
             if (hits.length === 1) { side.push({ card, holder: b, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
             // round 227: a side of one boxer whose only row that night names another held opponent (a replacement); kept aside, used only when nothing else is found

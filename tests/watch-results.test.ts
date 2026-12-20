@@ -240,3 +240,15 @@ test("round 227: a header straight after the table's opening, and cells written 
     ["win", "Tyi Edmonds", "TKO", 4, 8, "2023-12-08"],
   ], "a points decision (PTS) is not read: the database keeps no such method");
 });
+
+test("round 228: {{s-start}} tables with plain header cells, {{Boxing record start}}, and slash dates only when the table settles their order", () => {
+  const HEAD = ["Result", "Record", "Opponent", "Type", "Round", "Date", "Location", "Notes"].map((h) => `| align="center" style="background: #e3e3e3"|'''${h}'''`).join("\n");
+  const row = (res: string, opp: string, type: string, rd: string, date: string) => `|-align=center\n|{{${res === "Win" ? "yes2" : "no2"}}}${res}\n|1–0\n|align=left|{{flagicon|USA}} ${opp}\n|${type}\n|${rd}\n|${date}\n|Arena\n|`;
+  const sstart = (rows: string[]) => `==Professional boxing record (incomplete)==\n{{s-start}}\n|-\n|align="center" colspan=8|'''2 fights'''\n|-\n${HEAD}\n${rows.join("\n")}\n{{s-end}}\n`;
+  assert.deepEqual(parseRecordTable(sstart([row("Win", "Al Bo", "TKO", "5 {{small|(8)}}", "17/09/2016"), row("Loss", "Cy Do", "UD", "10", "05/03/2016")])).map((r) => [r.opponent, r.method, r.round, r.scheduled, r.date]),
+    [["Al Bo", "TKO", 5, 8, "2016-09-17"], ["Cy Do", "UD", 10, 10, "2016-03-05"]], "17/09 makes the table day-first");
+  assert.deepEqual(parseRecordTable(sstart([row("Win", "Al Bo", "TKO", "5 (8)", "17/09/2016"), row("Loss", "Cy Do", "UD", "10", "05/17/2014")])).length, 0, "a table with both orders leaves its slash dates unread");
+  assert.deepEqual(parseRecordTable(sstart([row("Win", "Al Bo", "TKO", "5 (8)", "05/03/2016")])).length, 0, "nothing settles 05/03: unread");
+  const tpl = `==Professional boxing record==\n{{Boxing record start|round-time-split=y}}\n|-\n|2\n|{{yes2}}Win\n|2–0\n|Ed Fox\n|KO\n|3 (6)\n|1:20\n|12 Jan 2019\n|Hall\n|\n|-\n|1\n|{{yes2}}Win\n|1–0\n|Gus Hay\n|PTS\n|4\n|1 Jan 2018\n|Hall\n|\n{{end}}\n`;
+  assert.deepEqual(parseRecordTable(tpl).map((r) => [r.opponent, r.method, r.round, r.scheduled, r.date]), [["Ed Fox", "KO", 3, 6, "2019-01-12"]], "the template's own columns (round and time split); PTS still unread");
+});

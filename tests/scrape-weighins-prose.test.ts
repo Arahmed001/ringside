@@ -236,3 +236,9 @@ test("round 227: a second boxer after a comma, possessives, more verbs, and resu
   assert.deepEqual(got("Canelo Alvarez 159 vs Daniel Jacobs 160 is how the odds read.", [{ date: "2019-05-04", red: "Canelo Alvarez", blue: "Daniel Jacobs" }]), [], "no weigh-in word on the page");
   assert.deepEqual(on("Paddy Donovan", "Lewis Crocker", "2025-07-19", "At the weigh-in Paddy Donovan came in almost a pound lighter than Crocker at 145.7lbs."), [], "two boxers before one weight");
 });
+
+test("round 228: a results pair with no separator between the two boxers", () => {
+  const pw: Candidate = { date: "2024-12-21", red: "Joseph Parker", blue: "Fabio Wardley" };
+  assert.deepEqual(got("Official Weights Joseph Parker – 262.4 Fabio Wardley – 242.7 Wardley weighed a quarter pound less than last time.", [pw]), [["Joseph Parker", 262.4], ["Fabio Wardley", 242.7]]);
+  assert.deepEqual(got("Official weights: Joseph Parker – 262.4 Tom Smith – 200 Fabio Wardley – 242.7", [pw]), [], "not side by side");
+});

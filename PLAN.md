@@ -3086,3 +3086,30 @@ The shared parser change also gives the results watch 2 more proposals (34 → 3
 - 4 replacement fights (option 1);
 - 8 from the parser fix, among them Frampton v Quigg (2016) and Castaño v Omotoso;
 - 2 earlier proposals that now have both articles agreeing (Froch v Johnson, Díaz v Katsidis).
+
+## 355. Round 228: older record tables, disambiguation pages, a wider second-source search, weigh-in pairs with no separator
+
+**Option 1: older record tables** (lib/watch/results.ts, `parseRecordTable`). Of the 42 held articles with a record heading but no table the parser could read:
+- Tables that open with `{{s-start}}` and close with `{{s-end}}` or `{{end}}` are read.
+- A header row of plain bold cells ("'''Result'''", "'''Opponent'''") counts as the header when three or more cells name a known column.
+- `{{Boxing record start}}` draws its own header, so the standard columns are used, with round and time split when `round-time-split=y`.
+- "Rd." counts as the round column.
+- A heading with a note ("Professional boxing record (incomplete)") is found too.
+- Slash dates ("17/09/2016") are read only when the table settles the order itself. If some first number is above 12, the table is day-first; if some second number is above 12, it is month-first. A table with both, or with neither, leaves its slash dates unread (Brian Minto's table has both, so it stays unread).
+- 22 of the 25 articles with an older table now give rows, most of them the whole record (Chas Symonds, John Hopoate and Fulgencio Zúñiga still give none).
+- PTS rows are still not read; that is the owner's open question.
+- Fights dry run: 86 → 89 proposals (Watson v O'Donnell, Nelson v Grajeda, Glazkov v Rossy). The results watch is unchanged at 36.
+
+**Option 2: cards whose articles were never found.** Redirects were already followed. Of the 298 cards with no article, only 12 boxers carry a Wikidata ID, so that route is small. A guessed title that turns out to be a disambiguation page now leads on to its entries with a boxing sense under the boxer's own name (at most three, e.g. "Jorge Silva" → "Jorge Silva (Brazilian boxer)"). This gave no new fight this round; it stays for new cards.
+
+**Option 3: a wider second-source search.** All 11,232 cached pages (not Wikipedia or BoxRec) were searched for the 2,546 weigh-ins with a single source. A page counted only if it was dated within three days of the fight, came from another site, and the reader gave the same weight for that boxer and bout. 23 matches gave 15 claims, from The Ring, Boxing247, BoxingNews.com, FightBook MMA, DAZN and Sports Illustrated. They are written to `weigh-ins-second-sources.jsonl` (agent "r228-wide-search"), each quoting its line word for word, and all 15 verify.
+
+**Option 4: reader misses** (lib/scrape/weighins-prose.ts).
+- A results pair with no separator between the two boxers ("Joseph Parker – 262.4 Fabio Wardley – 242.7") is read, still only when the two full names of one held bout sit side by side. This also reads Boxing News's capitalised lists ("KAHMEL MAKLED 174.6 DEVARIO HAUSER 175.8").
+- "Undefeated Dogboe … tilted the scales at 120.8" was already read; the round 227 harness lacked the page's context.
+- Still not read, on purpose: "a trim and fit 167 pounds"; "came in almost a pound lighter than Crocker at …"; kilograms alone.
+
+Re-read of the six sites and check:
+- verified 2,453 → 2,527;
+- 36 single-source claims now verified, 38 new verified claims, 22 new single-source;
+- no conflicts, no verified claim lost.

@@ -32,29 +32,47 @@ const cleanCell = (c: string) => plain(keepText(c).replace(/^[|!]/, "").replace(
 
 /** Rows of the professional record table. The columns are found from the header, so a table without the "No." or "Record" column still reads; a table that lacks the opponent, result, type, round or date column reads as nothing. */
 export function parseRecordTable(wikitext: string): RecordRow[] {
-  const h = wikitext.search(/==\s*Professional (?:boxing )?record\s*==/i);
+  const h = wikitext.search(/==\s*Professional (?:boxing )?record(?:\s*\([^)\n]*\))?\s*==/i); // round 228: "(incomplete)" too
   if (h < 0) return [];
-  const start = wikitext.indexOf("{|", h);
-  if (start < 0) return [];
-  const end = wikitext.indexOf("\n|}", start);
-  let table = wikitext.slice(start, end < 0 ? undefined : end);
+  // round 228: older tables open with {{s-start}} (and close with {{s-end}}), or with {{Boxing record start}}, which draws the standard header itself
+  const open = wikitext.slice(h).match(/\{\|[^\n]*|\{\{\s*s-start\s*\}\}|\{\{\s*boxing record start\s*(?:\|[^}]*)?\}\}/i);
+  if (!open || open.index === undefined) return [];
+  const start = h + open.index;
+  const close = wikitext.slice(start + open[0].length).search(/\n\|\}|\{\{\s*(?:s-end|end)\s*\}\}/i);
+  let table = wikitext.slice(start, close < 0 ? undefined : start + open[0].length + close);
   // round 227: a header written straight after "{|", with no "|-" before it, is a row too
   const firstHead = table.search(/\n!/), firstSep = table.search(/\n\|-/);
   if (firstHead > 0 && (firstSep < 0 || firstHead < firstSep)) table = table.slice(0, firstHead) + "\n|-" + table.slice(firstHead);
   const rows = splitRows(table);
-  const header = rows.find((r) => r[0]?.startsWith("!"));
+  const template = /boxing record start/i.test(open[0]);
+  const split = template && /round-time-split\s*=\s*y/i.test(open[0]);
+  const HEADS = /^(?:res|opponent|type|date)/;
+  // a header of "!" cells, or (round 228) a row of plain cells naming the columns (bold "Res.", "Opponent"), or the template's own
+  const header = template ? ["!No.", "!Result", "!Record", "!Opponent", "!Type", ...(split ? ["!Round", "!Time"] : ["!Round, time"]), "!Date", "!Location", "!Notes"]
+    : rows.find((r) => r[0]?.startsWith("!")) ?? rows.find((r) => r.filter((c) => HEADS.test(cleanCell(c).toLowerCase())).length >= 3);
   if (!header) return [];
   const names = header.map((c) => cleanCell(c).toLowerCase());
   const col = (re: RegExp) => names.findIndex((n) => re.test(n));
-  const ix = { result: col(/^res/), opponent: col(/^opponent/), type: col(/^type/), round: col(/^round/), date: col(/^date/) };
+  const ix = { result: col(/^res/), opponent: col(/^opponent/), type: col(/^type/), round: col(/^(?:round|rd)/), date: col(/^date/) };
   if (Object.values(ix).some((i) => i < 0)) return [];
+  // round 228: "17/09/2016" is read only when the table settles the order itself: a first number above 12 somewhere makes the whole table day-first
+  // (a second number above 12, month-first); a table with both, or with neither, leaves its slash dates unread
+  const SLASH = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/;
+  const slashes = rows.map((r) => plain(r[ix.date] ?? "").match(SLASH)).filter((m): m is RegExpMatchArray => !!m);
+  const dayFirst = slashes.some((m) => Number(m[1]) > 12), monthFirst = slashes.some((m) => Number(m[2]) > 12);
+  const slashDate = (raw: string) => {
+    const m = plain(raw).match(SLASH);
+    if (!m || dayFirst === monthFirst) return null;
+    const [d, mo] = dayFirst ? [m[1], m[2]] : [m[2], m[1]];
+    return Number(mo) >= 1 && Number(mo) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? `${m[3]}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}` : null;
+  };
   const out: RecordRow[] = [];
   for (const r of rows) {
-    if (r[0]?.startsWith("!") || r.length < names.length - 1) continue;
+    if (r[0]?.startsWith("!") || r === header || r.length < names.length - 1) continue;
     const cells = r.map(cleanCell);
     const res = (cells[ix.result] ?? "").toLowerCase();
     const result = /^win/.test(res) ? "win" : /^loss/.test(res) ? "loss" : /^draw/.test(res) ? "draw" : /^(nc|no contest)/.test(res) ? "nc" : null;
-    const date = isoDate(r[ix.date] ?? "");
+    const date = isoDate(r[ix.date] ?? "") ?? slashDate(r[ix.date] ?? "");
     const type = (cells[ix.type] ?? "").toUpperCase().replace(/[^A-Z]/g, "");
     // a draw or a no contest has no winner whatever the type column says ("SD" on a split draw): the method is the result
     const method = result === "draw" ? "DRAW" : result === "nc" ? "NC" : type.startsWith("TKO") ? "TKO" : (METHOD[type] ?? "");

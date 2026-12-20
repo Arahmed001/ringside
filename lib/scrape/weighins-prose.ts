@@ -246,6 +246,7 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       }
     }
   }
+  // round 228: the separator may be missing ("Joseph Parker – 262.4 Fabio Wardley – 242.7"): the two full names of one bout side by side are enough
   // round 227: a results pair with no unit, "Canelo Alvarez 159½ vs Daniel Jacobs 160", "Joseph Parker – 262.4 Fabio Wardley – 242.7",
   // "Srisaket Sor Rungvisai 114.2, Juan Francisco Estrada 114.6": only the two full names of one held bout, side by side, on a weigh-in page
   if (WEIGH_PAGE.test(text)) {
@@ -257,7 +258,7 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       for (const [a, b] of [[pair[0], pair[1]], [pair[1], pair[0]]]) {
         const full = (x: (typeof names)[number]) => esc(fold(x.fighter)).replace(/ /g, "\\s+");
         const W = `(?:\\s+[–-])?\\s+(${W_NUM})(?:\\s*(?:lbs?\\.?|pounds))?`;
-        const re = new RegExp(`(?<![\\p{L}])${full(a)}${W}\\s*(?:vs?\\.?|–|-|,)\\s+${full(b)}${W}(?!\\.?\\d|[\\p{L}-])`, "giu");
+        const re = new RegExp(`(?<![\\p{L}])${full(a)}${W}\\s*(?:vs?\\.?|–|-|,)?\\s+${full(b)}${W}(?!\\.?\\d|[\\p{L}-])`, "giu");
         for (const m of folded.matchAll(re)) {
           const x = listNumber(m[1]), y = listNumber(m[2]);
           if (x === null || y === null) continue;
