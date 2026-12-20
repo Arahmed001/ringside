@@ -39,8 +39,9 @@ test("sentences and surnames", () => {
 
 test("a weight in kilograms is not read as pounds, decimals included (round 212: the WBC's \"106.4 kg\" was read as 106 lb)", () => {
   const kh: Candidate = { date: "2026-11-28", red: "Agit Kabayel", blue: "Nelson Hysa" };
-  assert.deepEqual(got("Agit Kabayel weighed in at 106.4 kg. Nelson Hysa weighed in at 113.2 kg.", [kh]), []);
-  assert.deepEqual(got("Agit Kabayel weighed in at 106 kilos.", [kh]), []);
+  // round 229: kilograms are now converted (106.4 kg = 234.6 lb), never read as the pound figure 106
+  assert.deepEqual(got("Agit Kabayel weighed in at 106.4 kg. Nelson Hysa weighed in at 113.2 kg.", [kh]), [["Agit Kabayel", 234.6], ["Nelson Hysa", 249.6]]);
+  assert.deepEqual(got("Agit Kabayel weighed in at 106 kilos.", [kh]), [["Agit Kabayel", 233.7]]);
   assert.deepEqual(got("Agit Kabayel weighed in at 235.7. Nelson Hysa weighed in at 249.3.", [kh]), [["Agit Kabayel", 235.7], ["Nelson Hysa", 249.3]], "a bare weight in pounds is still read whole");
 });
 
@@ -241,4 +242,22 @@ test("round 228: a results pair with no separator between the two boxers", () =>
   const pw: Candidate = { date: "2024-12-21", red: "Joseph Parker", blue: "Fabio Wardley" };
   assert.deepEqual(got("Official Weights Joseph Parker – 262.4 Fabio Wardley – 242.7 Wardley weighed a quarter pound less than last time.", [pw]), [["Joseph Parker", 262.4], ["Fabio Wardley", 242.7]]);
   assert.deepEqual(got("Official weights: Joseph Parker – 262.4 Tom Smith – 200 Fabio Wardley – 242.7", [pw]), [], "not side by side");
+});
+
+test("round 229: weights given only in kilograms, converted to pounds; pounds win when the page gives both", () => {
+  const kh: Candidate = { date: "2026-03-28", red: "Agit Kabayel", blue: "Nelson Hysa" };
+  assert.deepEqual(got("Agit Kabayel and Nelson Hysa weigh-in. Agit Kabayel weighed in at 106.4 kg. Nelson Hysa weighed in at 113.2 kg.", [kh]), [["Agit Kabayel", 234.6], ["Nelson Hysa", 249.6]]);
+  const tj: Candidate = { date: "2025-11-01", red: "Keith Thurman", blue: "Brock Jarvis" };
+  assert.deepEqual(got("Fight Card Lineup (with Weights) Keith Thurman (69.76kg) vs. Brock Jarvis (69.74kg)", [tj]), [["Keith Thurman", 153.8], ["Brock Jarvis", 153.8]]);
+  assert.deepEqual(got("Agit Kabayel and Nelson Hysa weigh-in. Agit Kabayel weighed in at 234.5 lbs (106.4 kg).", [kh]), [["Agit Kabayel", 234.5]], "pounds first");
+  assert.deepEqual(got("Agit Kabayel and Nelson Hysa weigh-in. Agit Kabayel weighed in at 108 kg on fight night.", [kh]), [], "not the official weigh-in");
+  assert.deepEqual(got("Agit Kabayel and Nelson Hysa weights. Kabayel trained at 110 kg in camp.", [kh]), [], "no weigh-in verb");
+});
+
+test("round 229: an earlier fight named by its year, and a rough weight, are not the official weigh-in", () => {
+  const fp: Candidate = { date: "2018-08-18", red: "Tyson Fury", blue: "Francesco Pianeta" };
+  assert.deepEqual(got("Tyson Fury and Francesco Pianeta weigh-in. That was the heaviest weight of Fury's pro career, edging out his 2014 fight where he weighed 274 pounds.", [fp]), []);
+  const wo: Candidate = { date: "2019-11-23", red: "Deontay Wilder", blue: "Luis Ortiz" };
+  assert.deepEqual(got("Deontay Wilder and Luis Ortiz weigh-in. Current champ Wilder, weighing in at about 215 pounds, is committed.", [wo]), []);
+  assert.deepEqual(got("Deontay Wilder and Luis Ortiz weigh-in. Wilder weighed 219.5 pounds, while Ortiz was 236 pounds.", [wo]), [["Deontay Wilder", 219.5], ["Luis Ortiz", 236]]);
 });

@@ -3113,3 +3113,24 @@ Re-read of the six sites and check:
 - verified 2,453 → 2,527;
 - 36 single-source claims now verified, 38 new verified claims, 22 new single-source;
 - no conflicts, no verified claim lost.
+
+## 356. Round 229: card pages for second weigh-in sources, a Wikipedia name search, weights in kilograms
+
+**Option 1: card pages for a second source** (`npm run scrape -- weigh-ins --cards`, lib/scrape/card-pages.ts). The weigh-in scraper reads only pages whose address says "weigh-in". `--cards` instead reads the six sites' pages whose address names both boxers of a bout whose weights are not yet verified. Each page must be from a site that did not already give the weights, have a card-like address (results, live, preview, card, start time, weights, running order, picks), and be dated within three days of the fight (by the date in its address, else the sitemap's lastmod).
+- The same reader and checks decide what is a claim; the address only decides what is fetched.
+- Claims go to `scraped-weigh-ins-cards-<site>.jsonl`. The file keeps what earlier runs found, and every run reads its pages again, so a later reader fix reaches them too.
+- First run: 1,167 pages read (one could not be fetched; none refused), giving 136 claims from 38 pages.
+- Two decisions:
+  - Boxing247's swapped Fury/Pianeta pair (Pianeta 254½ per Bad Left Hook and Boxing News);
+  - the "135 lbs / 61.2 kg" limit line for Davis v Roach on a start-time page (the page's undercard weights stay).
+- Two misreads found here are fixed in the reader:
+  - an earlier fight named by its year ("edging out his 2014 fight where he weighed 274") is not this fight;
+  - a rough figure ("weighing in at about 215 pounds", "each weighed in around 138") is not a weight, though a conversion ("109.5 kg, which is approximately 241.83 lbs") still is. Because of this, Oscar Duarte's 138 goes back to a single source: Bad Left Hook only said "around 138".
+
+**Option 2: a Wikipedia name search** (`searchTitles`, `searchFits`). A boxer with no stored title whose guessed titles give no record is looked up with Wikipedia's own search (`"Name" boxer`, five results, cached in `data/wikipedia-cache/_search`). A result is read only if its title is the boxer's name or an alias, accents aside, with at most a note that says boxer. 1,221 names were searched. Two new articles were found: Santiago Domínguez (a new fight, Dominguez v Rosales) and Glazkov's (Glazkov v Rossy is now backed by both articles). Fights dry run: 89 → 90.
+
+**Option 3: weights in kilograms.** On a weigh-in page, a boxer with no pound figure can be read from kilograms ("Agit Kabayel weighed in at 106.4 kg", "Keith Thurman (69.76kg) vs. Brock Jarvis (69.74kg)"), converted to pounds to a tenth. The check reads "X kg" as stating its pounds. 22 kg claims came from the six sites.
+
+**Option 4: the 16 claims promote/apply can't match.** These are purses and buys for Tyson v Holyfield II and Leonard v Hagler. The database has no Tyson bouts from 1986–1998 and no Hagler or Leonard at all. The fights watch adds fights only to held cards, so nothing is wrong on our side and nothing was changed.
+
+Check: verified 2,527 → 2,672; 54 single-source claims now verified; no conflicts. The one verified claim lost is Duarte's (above).

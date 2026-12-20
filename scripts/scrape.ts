@@ -5,6 +5,8 @@
  *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
  *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
+ *   --cards    (weigh-ins) instead, pages that name both boxers of a bout whose weights are not yet verified, from another site, dated within three
+ *              days of it (lib/scrape/card-pages.ts); written to scraped-weigh-ins-cards-<site>.jsonl, keeping what earlier runs found
  *   --reread   read every page again from the cache, however old (after a change to a reader); only pages never fetched are asked for
  *       (lines whose two boxers are not on a card in the database go to data/research/scrape-reports/, for a person to look at)
  *
@@ -22,6 +24,7 @@ import { parseSitemap } from "../lib/scrape/sitemap";
 import { claimsFromPage } from "../lib/scrape/weighins";
 import { NOT_BOXING_URL, PURSE_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
 import { purseClaimsFromPage } from "../lib/scrape/purse-pages";
+import { boutsWanting, cardPageBout, indexBouts } from "../lib/scrape/card-pages";
 import type { ResearchFact } from "../lib/research/types";
 import { inboxClaims, parseInbox } from "../lib/scrape/inbox";
 import { MAX_POST_PAGES, POSTS_PER_PAGE, parsePosts, postsFrom, postsPageUrl } from "../lib/scrape/wp-posts";
@@ -47,7 +50,11 @@ async function scrape(job: Job) {
   for (const s of sites) if (!SITES[s]) throw new Error(`unknown site ${s}: one of ${Object.keys(SITES).join(", ")}`);
   const since = flag("since") ?? "2000-01-01", limit = Number(flag("limit") ?? Infinity);
   // a run that reads only some pages keeps the claims of the pages it did not read (lib/scrape/inbox.ts)
-  const partial = flag("since") !== undefined || flag("limit") !== undefined;
+  const cards = job.name === "weigh-ins" && argv.includes("--cards");
+  const partial = cards || flag("since") !== undefined || flag("limit") !== undefined;
+  const wanted = cards ? indexBouts(boutsWanting(fs.readFileSync(path.join(DIR, "checked.jsonl"), "utf8"))) : null;
+  const pick = (loc: string, lastmod: string | undefined) => wanted ? !NOT_BOXING_URL.test(new URL(loc).pathname) && !!cardPageBout(loc, lastmod, wanted)
+    : job.url.test(new URL(loc).pathname) && !NOT_BOXING_URL.test(new URL(loc).pathname) && (!lastmod || lastmod.slice(0, 10) >= since);
   const run = `scrape ${job.name} ${new Date().toISOString()}`;
   const f = new PoliteFetcher({
     contact: process.env.RESEARCH_CONTACT, cacheDir: path.join(DIR, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000),
@@ -71,7 +78,7 @@ async function scrape(job: Job) {
     for (const c of children) {
       const sm = await f.get(c.loc, { raw: true });
       if (!sm.ok) { if (sm.reason === "blocked") { refused = sm.detail; break; } console.log(`  ${c.loc}: ${sm.reason}: ${sm.detail}`); continue; }
-      for (const e of parseSitemap(sm.raw ?? "").entries) if (job.url.test(new URL(e.loc).pathname) && !NOT_BOXING_URL.test(new URL(e.loc).pathname) && (!e.lastmod || e.lastmod.slice(0, 10) >= since)) pages.push(e.loc);
+      for (const e of parseSitemap(sm.raw ?? "").entries) if (pick(e.loc, e.lastmod)) pages.push(e.loc);
     }
     // what the site published after its sitemaps were last updated, from its own list of posts (lib/scrape/wp-posts.ts)
     let listed = 0;
@@ -82,12 +89,15 @@ async function scrape(job: Job) {
         if (!pg.ok) { if (pg.reason === "blocked") refused = pg.detail; else if (n === 1) console.log(`  the list of posts: ${pg.reason}: ${pg.detail}`); break; }
         const posts = parsePosts(pg.raw ?? "");
         listed += posts.length;
-        for (const p of posts) if (job.url.test(new URL(p.link).pathname) && !NOT_BOXING_URL.test(new URL(p.link).pathname) && p.date.slice(0, 10) >= since) pages.push(p.link);
+        for (const p of posts) if (wanted ? pick(p.link, p.date) : job.url.test(new URL(p.link).pathname) && !NOT_BOXING_URL.test(new URL(p.link).pathname) && p.date.slice(0, 10) >= since) pages.push(p.link);
         if (posts.length < POSTS_PER_PAGE) break;
       }
       console.log(`  the list of posts after ${from}: ${listed} posts`);
     }
     if (refused) { console.log(`  stopped: ${refused}`); continue; }
+    // round 229: --cards picks pages by what is still unverified, which changes; the pages its file already holds are always read again, so a later reader
+    // fix reaches their claims too
+    if (cards) { const file = path.join(DIR, "inbox", `scraped-${job.name}-cards-${key}.jsonl`); if (fs.existsSync(file)) for (const c of parseInbox(fs.readFileSync(file, "utf8"))) if (c.sourceUrl) pages.push(c.sourceUrl); }
     const todo = [...new Set(pages)].slice(0, limit);
     console.log(`  ${children.length} sitemaps, ${todo.length} ${job.name} articles to read`);
 
@@ -109,12 +119,12 @@ async function scrape(job: Job) {
       unmatched.push(...res.unmatched.map((l) => `${url}\t${l}`));
       if (read % 50 === 0) console.log(`  ${read}/${todo.length} pages, ${claims.length} claims so far`);
     }
-    const out = path.join(DIR, "inbox", `scraped-${job.name}-${key}.jsonl`);
+    const out = path.join(DIR, "inbox", `scraped-${job.name}${cards ? "-cards" : ""}-${key}.jsonl`);
     const earlier = partial && fs.existsSync(out) ? parseInbox(fs.readFileSync(out, "utf8")) : [];
     const kept = inboxClaims(earlier, readUrls, claims, partial);
     fs.writeFileSync(out, kept.map((c) => JSON.stringify(c)).join("\n") + (kept.length ? "\n" : ""));
-    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
-    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}-${key}-skipped.tsv`), skipped.join("\n") + "\n");
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}${cards ? "-cards" : ""}-${key}-unmatched.tsv`), unmatched.join("\n") + "\n");
+    fs.writeFileSync(path.join(DIR, "scrape-reports", `${job.name}${cards ? "-cards" : ""}-${key}-skipped.tsv`), skipped.join("\n") + "\n");
     const bouts = new Set(claims.map((c) => `${c.event!.date}|${c.event!.fighters.join("+")}`)).size;
     console.log(`  ${read} pages read (${failed} not fetched), ${withLines} with lines read, ${skipped.length} skipped (${job.name === "weigh-ins" ? "not the official weigh-in, or undated" : "undated"})`);
     console.log(`  ${claims.length} claims for ${bouts} bouts -> ${path.relative(process.cwd(), out)}${partial ? ` (${kept.length} in the file with the ${kept.length - claims.length} kept from pages not read this time)` : ""}; ${unmatched.length} lines with no matching bout in the database`);

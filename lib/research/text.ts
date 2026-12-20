@@ -48,6 +48,8 @@ export function numbersIn(text: string): number[] {
     const unit = m[4]?.toLowerCase();
     if (unit && SCALE[unit]) out.push(base * SCALE[unit]);
   }
+  // round 229: kilograms also state their pounds ("106.4 kg" states 234.57 lb), for weights read from a kilogram-only page
+  for (const m of text.matchAll(/(\d{2,3}(?:[.,]\d{1,2})?)\s?(?:kg|kgs|kilos|kilograms)\b/gi)) out.push(Number(m[1].replace(",", ".")) * 2.20462262);
   // pounds and ounces: "117lbs 8oz" -> 117.5 (round 214)
   for (const m of text.matchAll(/(\d{2,3})\s*(?:lbs?\.?|pounds)\s*(\d{1,2})\s*oz\b/gi)) if (Number(m[2]) < 16) out.push(Number(m[1]) + Number(m[2]) / 16);
   return out;

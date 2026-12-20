@@ -43,7 +43,7 @@ const WEIGHED_AT_THE_LIMIT_OF = /\b(?:weighed(?: in)?|came in|tipped the scales?
 /** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
-export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
+export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|(?:his|her|their) (?:19|20)\d\d (?:fight|bout|win|loss|defen[cs]e)|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|fight[\s-]day|second time|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
 // round 224: two boxers' weights added together ("a COMBINED 244 pounds") is nobody's weight
@@ -63,6 +63,12 @@ const BARE = /(?:weighed(?:[ -‑]in)?(?: at)?|came in at|comes in at|coming in 
 // round 218: also written with a slash ("255 1/4 lbs", "117 1/2lbs"), which gave 255 for Parker's 255¼
 const FRACTION: Record<string, number> = { "": 0, "¼": 0.25, "½": 0.5, "¾": 0.75, "1/4": 0.25, "1/2": 0.5, "3/4": 0.75 };
 
+/** Round 229: a rough figure ("weighing in at about 215 pounds", "both came in around 142") is not a weight; a conversion ("109.5 kg, which is approximately 241.83 lbs") is. */
+function rough(clause: string, at: number): boolean {
+  const before = clause.slice(Math.max(0, at - 40), at);
+  return /\b(?:about|around|roughly|approximately|somewhere near)\s*$/i.test(before) && !/\b(?:which|that) is\s+(?:about|around|roughly|approximately)\s*$/i.test(before);
+}
+
 function weightsIn(clause: string): { lb: number; at: number }[] {
   const out = new Map<number, { lb: number; at: number }>();
   for (const re of [UNITW, BARE]) {
@@ -73,6 +79,7 @@ function weightsIn(clause: string): { lb: number; at: number }[] {
       const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()] + oz / 16;
       if (lb < 95 || lb > 400) continue;
       const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
+      if (rough(clause, at)) continue;
       if (!out.has(at)) out.set(at, { lb, at });
     }
   }
@@ -88,7 +95,7 @@ function withBareAt(clause: string): { lb: number; at: number }[] {
   for (const m of clause.matchAll(BARE_AT)) {
     const lb = Number(m[1]) + FRACTION[(m[2] ?? "").trim()];
     const at = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
-    if (lb >= 95 && lb <= 400 && !out.has(at)) out.set(at, { lb, at });
+    if (lb >= 95 && lb <= 400 && !out.has(at) && !rough(clause, at)) out.set(at, { lb, at });
   }
   return [...out.values()].sort((a, b) => a.at - b.at);
 }
@@ -265,6 +272,33 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
           const at = m.index ?? 0, q = text.slice(at, at + m[0].length).replace(/\s+/g, " ").trim();
           for (const [n, lb] of [[a, x], [b, y]] as const) if (!fromSentences.has(`${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}`)) add(n, lb, q);
         }
+      }
+    }
+  }
+  // round 229: weights given only in kilograms ("Agit Kabayel weighed in at 106.4 kg", "Keith Thurman (69.76kg) vs. Brock Jarvis (69.74kg)", "Tszyu weighed 71.19kg"),
+  // on a weigh-in page, for a boxer no pound figure above was read for; converted to pounds to a tenth (the check reads "X kg" as its pounds too)
+  if (WEIGH_PAGE.test(text)) {
+    const folded = fold(text);
+    const KG = "(\\d{2,3}(?:[.,]\\d{1,2})?)\\s?(?:kg|kgs|kilos|kilograms)\\b";
+    const VERBKG = "(?:weighed(?:[ -]in)?(?: at)?|came in at|tipped the scales? at|scaled|made|registered)";
+    const have = new Set(seen), sentences = sentencesOf(text);
+    for (const n of names) {
+      const key = `${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}`;
+      if (have.has(key)) continue;
+      const full = esc(fold(n.fighter)).replace(/ /g, "\\s+"), sur = esc(fold(surnameOf(n.fighter))).replace(/ /g, "\\s+");
+      const res = [
+        new RegExp(`(?<![\\p{L}-])(?:${full}|${sur})\\s+${VERBKG}\\s+${KG}`, "giu"),
+        new RegExp(`(?<![\\p{L}-])${full}\\s+(?:\\(${KG}\\)|[–-]\\s+${KG})`, "giu"),
+      ];
+      for (const re of res) for (const m of folded.matchAll(re)) {
+        const at = m.index ?? 0;
+        const hit = m[0].replace(/\s+/g, " ");
+        const sentence = sentences.find((x) => fold(x).replace(/\s+/g, " ").includes(hit)) ?? hit;
+        if (NOT_OFFICIAL.test(sentence) || NOT_THIS_FIGHT.test(sentence) || COMBINED.test(sentence)) continue;
+        const kg = Number((m[1] ?? m[2] ?? m[3]).replace(",", "."));
+        const lb = Math.round(kg * 2.20462262 * 10) / 10;
+        if (lb < 95 || lb > 400) continue;
+        add(n, lb, text.slice(at, at + m[0].length).replace(/\s+/g, " ").trim());
       }
     }
   }

@@ -234,6 +234,16 @@ export async function fetchPage(page: string, o: FetchOptions = {}): Promise<Pag
   return r;
 }
 
+/** Round 229: Wikipedia's own search for a boxer's name ("\"Name\" boxer"), up to five article titles, cached beside the pages; the search folds accents. */
+export async function searchTitles(name: string, o: FetchOptions = {}): Promise<string[]> {
+  const file = o.cacheDir ? path.join(o.cacheDir, "_search", `${name.replace(/[^A-Za-z0-9_-]/g, "_")}.json`) : undefined;
+  if (file && !o.refresh) { try { return JSON.parse(fs.readFileSync(file, "utf8")) as string[]; } catch { /* search */ } }
+  const j = await call<{ query?: { search?: { title: string }[] } }>({ action: "query", list: "search", srsearch: `"${name.replace(/"/g, "")}" boxer`, srnamespace: "0", srlimit: "5", srprop: "" }, o);
+  const r = (j.query?.search ?? []).map((x) => x.title.replace(/ /g, "_"));
+  if (file) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(r)); }
+  return r;
+}
+
 /** Article titles to Wikidata IDs, 50 per request (the article's own `wikibase_item`; redirects are followed). Titles with no item are absent. */
 export async function resolveQids(titles: string[], o: FetchOptions = {}): Promise<Map<string, string>> {
   const out = new Map<string, string>();

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { fetchPage } from "../importers/wikipedia-champions";
+import { fetchPage, searchTitles } from "../importers/wikipedia-champions";
 import { DIVISIONS } from "../divisions";
 import { anyInName, namedBouts, namesAFight, namesOf } from "../card-order";
 import { markExcess, parseRecordTable, type RecordRow } from "./results";
@@ -191,6 +191,15 @@ export function replacementFor(h: Held, card: Card, holder: Boxer, named: Boxer[
   return { row, opponent: opp[0] };
 }
 
+const SEARCH = "\u0000search";
+/** Round 229: a search result is this boxer's article only if its title is the boxer's name or an alias, with at most a note that says boxer ("José Pérez (boxer)",
+ * "Jose Perez (Mexican boxer)"); "José Pérez (footballer)" and "José Pérez Jr." are not. */
+export function searchFits(title: string, b: Boxer): boolean {
+  const m = title.replace(/_/g, " ").match(/^(.*?)(?:\s*\(([^)]*)\))?$/);
+  if (!m || (m[2] !== undefined && !/\bbox(?:er|ing)\b/i.test(m[2]))) return false;
+  return [b.name, ...b.aliases].some((n) => fold(n) === fold(m[1]));
+}
+
 /** Round 228: on a disambiguation page, the entries that are this boxer's name with a boxing sense ("Jorge Silva (Brazilian boxer)"), as article titles; at most three. */
 export function boxerSenses(wikitext: string, b: Boxer): string[] {
   if (!/\{\{\s*(?:disambiguation|hndis|dab|disambig|human name disambiguation)\b/i.test(wikitext)) return [];
@@ -262,8 +271,14 @@ export const fightsSource: WatchSource = {
         if (!tryable.length || tryable.length > 6) continue;
         const side: Found[] = [];
         for (const b of tryable) {
-          const titles = titlesFor(b);
+          // round 229: a boxer with no stored title, whose guessed titles give no record, is looked up with Wikipedia's search: an article whose title is
+          // the boxer's name (accents and a "(… boxer)" note aside) is read like a guessed one. SEARCH marks the place in the list.
+          const titles = b.title ? titlesFor(b) : [...titlesFor(b), SEARCH];
           for (const title of titles) {
+            if (title === SEARCH) {
+              for (const t of await searchTitles(b.name, { ...ctx.fetch, log: ctx.log }).catch(() => [] as string[])) if (!titles.includes(t) && searchFits(t, b)) titles.push(t);
+              continue;
+            }
             if (missing.has(title)) continue;
             let page;
             try { page = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); } catch (e) {
@@ -273,7 +288,7 @@ export const fightsSource: WatchSource = {
             const rows = parseRecordTable(page.wikitext);
             res.compared += rows.length;
             // round 228: a guessed title that is a disambiguation page leads on to its boxer entries ("Jorge Silva" -> "Jorge Silva (Brazilian boxer)")
-            if (!rows.length && !b.title) for (const t of boxerSenses(page.wikitext, b)) if (!titles.includes(t)) titles.push(t);
+            if (!rows.length && !b.title) for (const t of boxerSenses(page.wikitext, b)) if (!titles.includes(t)) titles.splice(titles.includes(SEARCH) ? titles.indexOf(SEARCH) : titles.length, 0, t);
             const hits = rowsForCard(h, card, b, other, rows);
             if (hits.length === 1) { side.push({ card, holder: b, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
             // round 227: a side of one boxer whose only row that night names another held opponent (a replacement); kept aside, used only when nothing else is found

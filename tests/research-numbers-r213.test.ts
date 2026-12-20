@@ -21,3 +21,9 @@ test("round 214: pounds and ounces are a number the quote states", () => {
   assert.ok(numberStated(199.3125, "coming in at 14st 3lbs 5oz (199lbs 5oz).", WEIGHT_TOLERANCE));
   assert.ok(!numbersIn("weighed 210lbs 16oz").includes(211), "16oz is not a number of ounces");
 });
+
+test("round 229: kilograms state their pounds, to the weight tolerance", () => {
+  assert.ok(numberStated(234.6, "Agit Kabayel weighed in at 106.4 kg.", WEIGHT_TOLERANCE));
+  assert.ok(numberStated(153.8, "Keith Thurman (69.76kg)", WEIGHT_TOLERANCE));
+  assert.ok(!numberStated(235.6, "Agit Kabayel weighed in at 106.4 kg.", WEIGHT_TOLERANCE));
+});

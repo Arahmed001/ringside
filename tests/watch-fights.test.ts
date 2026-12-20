@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { applyFight, boxerSenses, cardsToLook, changeFor, fightOf, fightsSource, noteDivision, readHeld, rowsForCard, sameName, sidesOf, spelledClose, titlesFor } from "../lib/watch/fights";
+import { applyFight, boxerSenses, cardsToLook, searchFits, changeFor, fightOf, fightsSource, noteDivision, readHeld, rowsForCard, sameName, sidesOf, spelledClose, titlesFor } from "../lib/watch/fights";
 import type { RecordRow } from "../lib/watch/results";
 
 /** Named main events the vendor lacks, from Wikipedia record tables (round 221; the owner's decisions A-C, PLAN §347): proposed only, onto held cards between held boxers. */
@@ -189,4 +189,14 @@ test("round 228: a disambiguation page leads on to the boxer's own entry, not an
   const dab = `'''Jorge Silva''' may refer to:\n* [[Jorge Silva (footballer)]]\n* [[Jorge Silva (Brazilian boxer)|Jorge Silva]] (born 1990)\n* [[Jorge Silva (Mexican boxer)]]\n* [[Jorge Luis Silva (boxer)]]\n* [[Mickey Walker (boxer)]]\n{{hndis|Silva, Jorge}}`;
   assert.deepEqual(boxerSenses(dab, b), ["Jorge_Silva_(Brazilian_boxer)", "Jorge_Silva_(Mexican_boxer)", "Jorge_Luis_Silva_(boxer)"], "one middle name more is the same name (round 222)");
   assert.deepEqual(boxerSenses("'''Jorge Silva''' is a boxer. [[Jorge Silva (Mexican boxer)]]", b), [], "only on a disambiguation page");
+});
+
+test("round 229: a search result is the boxer's article only by name, with at most a boxing note", () => {
+  const b = { id: 1, ext: "b1", name: "Jose Perez", aliases: ["Pepe Perez"], nickname: null, title: null };
+  assert.ok(searchFits("José_Pérez_(boxer)", b));
+  assert.ok(searchFits("Jose_Perez_(Mexican_boxer)", b));
+  assert.ok(searchFits("Pepe_Pérez", b), "an alias");
+  assert.ok(!searchFits("José_Pérez_(footballer)", b));
+  assert.ok(!searchFits("José_Pérez_Jr.", b));
+  assert.ok(!searchFits("José_Luis_Pérez", b));
 });
