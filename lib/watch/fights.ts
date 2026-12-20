@@ -18,6 +18,7 @@ export const FIGHTS_SOURCE_ID = "wikipedia:fights";
 export { WIKI_BOUT_PREFIX };
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
 const dayShift = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 const yearsApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / (365.25 * 86400000);
 
@@ -66,7 +67,8 @@ type Held = ReturnType<typeof readHeld>;
 export const titlesFor = (b: Boxer) => (b.title ? [b.title] : [b.name, `${b.name} (boxer)`].map((t) => t.replace(/ /g, "_")));
 
 export function sideBoxers(h: Held, side: string, date: string): Boxer[] {
-  const words = new Set(fold(side).split(" "));
+  // round 227: "Jr." alone does not find a boxer ("Jones Jr. vs. Tarver II" was trying Julio César Chávez Jr.'s article)
+  const words = new Set(fold(side).split(" ").filter((w) => !SUFFIXES.has(w)));
   const seen = new Set<Boxer>();
   for (const w of words) for (const b of h.byWord.get(w) ?? []) seen.add(b);
   return [...seen].filter((b) => anyInName(new Set(fold(side).match(/\p{L}+/gu) ?? []), side, namesOf(b)) && (h.byBoxer.get(b.id) ?? []).some((x) => yearsApart(x.date, date) <= 2));
@@ -141,7 +143,6 @@ function editDistance(a: string, b: string): number {
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
-const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
 /** A card side's spelling of a boxer's surname: the same letters without hyphens or spaces ("Billam Smith"), one part of a double-barrelled surname
  * ("Brown" for Ennis-Brown), or a word of five letters or more within two edits of the surname with the same first letter ("Derevyenchenko", "Riakphore"). */
 export function spelledClose(side: string, name: string): boolean {
@@ -174,6 +175,20 @@ export function rowsForCard(h: Held, card: Card, holder: Boxer, otherSide: Boxer
     if (opp.length === 1) out.push({ row, opponent: opp[0] });
   }
   return out;
+}
+
+/** Round 227: the one row an article has for this card when its opponent is not on the other side of the name: a held boxer who stepped in
+ * (Golovkin's row for "Golovkin vs. Szeremeta"-style cards whose named opponent withdrew). The row must be the article's only one within a day of the card,
+ * and its opponent exactly one held boxer of that name who fought within two years of it. Not the holder, and not anyone the card's name already fits. */
+export function replacementFor(h: Held, card: Card, holder: Boxer, named: Boxer[], rows: RecordRow[]): { row: RecordRow; opponent: Boxer } | null {
+  const days = [dayShift(card.date, -1), card.date, dayShift(card.date, 1)];
+  const dated = rows.filter((r) => days.includes(r.date));
+  if (dated.length !== 1) return null;
+  const row = dated[0];
+  const opp = [...new Set(fold(row.opponent).split(" ").flatMap((w) => h.byWord.get(w) ?? []))]
+    .filter((q) => q.id !== holder.id && [q.name, ...q.aliases].some((n) => sameName(n, row.opponent)) && (h.byBoxer.get(q.id) ?? []).some((z) => yearsApart(z.date, card.date) <= 2));
+  if (opp.length !== 1 || named.some((b) => b.id === opp[0].id)) return null;
+  return { row, opponent: opp[0] };
 }
 
 export function changeFor(h: Held, f: Found, agreeing: boolean): { change?: Change; refused?: string } {
@@ -225,6 +240,7 @@ export const fightsSource: WatchSource = {
       if (!sides) continue;
       const [x, y] = sides.map((s) => sideBoxers(h, s, card.date));
       const found: Found[] = [];
+      const stepIns: (Found & { named: string })[] = [];
       let ambiguous = false;
       for (const [mine, other] of [[x, y], [y, x]] as const) {
         // round 222: up to four boxers fit the side's name; each one's article is read (by its stored title, or by "Name" and "Name (boxer)"), and a side counts only when exactly one of them has a row for this card
@@ -245,6 +261,10 @@ export const fightsSource: WatchSource = {
             res.compared += rows.length;
             const hits = rowsForCard(h, card, b, other, rows);
             if (hits.length === 1) { side.push({ card, holder: b, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
+            // round 227: a side of one boxer whose only row that night names another held opponent (a replacement); kept aside, used only when nothing else is found
+            const step = mine.length === 1 && !hits.length ? replacementFor(h, card, b, [...x, ...y], rows) : null;
+            // a row whose fight we already hold that night (the named opponent's own fight with someone else) is not a replacement for this card
+            if (step && !blocked(h, b, step.opponent, card.date)) stepIns.push({ card, holder: b, opponent: step.opponent, row: step.row, page: page.page, revision: page.revision, named: sides[mine === x ? 1 : 0] });
             if (rows.length) break; // a boxing article without the fight: no other title is tried
           }
         }
@@ -252,6 +272,22 @@ export const fightsSource: WatchSource = {
       }
       if (ambiguous) { res.refused.push({ scope: card.name, reason: "more than one boxer of that name has a record row for this card; nothing proposed" }); continue; }
       if (found.length === 2 && [found[0].holder.id, found[0].opponent.id].sort().join() !== [found[1].opponent.id, found[1].holder.id].sort().join()) { res.refused.push({ scope: card.name, reason: "the two articles name different fights for this card; nothing proposed" }); continue; }
+      // round 227: no article has the named fight, and exactly one names a replacement: that fight is proposed on the card, the reviewer told whom the card
+      // was named for. The replacement's own article is read too; if it has a row for the card against the holder, both articles must tell it the same way.
+      let stepIn: (Found & { named: string }) | null = null;
+      if (!found.length && stepIns.length === 1) {
+        stepIn = stepIns[0];
+        found.push(stepIn);
+        for (const title of titlesFor(stepIn.opponent)) {
+          if (missing.has(title)) continue;
+          let page;
+          try { page = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); } catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); continue; }
+          const rows = parseRecordTable(page.wikitext);
+          const hits = rowsForCard(h, card, stepIn.opponent, [stepIn.holder], rows);
+          if (hits.length === 1) { found.push({ card, holder: stepIn.opponent, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
+          if (rows.length) break;
+        }
+      } else if (!found.length && stepIns.length > 1) { res.refused.push({ scope: card.name, reason: "both named boxers' articles give an opponent the card does not name that night; nothing proposed" }); continue; }
       if (!found.length) continue;
       res.scope.push(`fight|${card.ext}|`);
       // two articles: the same fight told the same way from both sides, or nothing
@@ -261,6 +297,10 @@ export const fightsSource: WatchSource = {
       // round 223: an article found by a guessed title is stored on the boxer once the fight is approved (the reviewer is told)
       const titles = found.filter((f) => !f.holder.title).map((f) => ({ ext: f.holder.ext, name: f.holder.name, title: f.page }));
       if (r.change && titles.length) (r.change.evidence as { apply: { titles?: unknown } }).apply.titles = titles;
+      if (r.change && stepIn) {
+        r.change.label += ` [the card's name gives "${stepIn.named}"; ${found.length === 2 ? "both fighters' articles give" : `${stepIn.holder.name}'s article gives`} ${stepIn.opponent.name}: a replacement or another spelling]`;
+        (r.change.evidence as { replacement?: unknown }).replacement = { cardNames: stepIn.named, articleGives: stepIn.opponent.name };
+      }
       // round 223: the vendor sometimes lists one night as two cards; the fight is proposed once, on the first listing
       const pair = [found[0].holder.id, found[0].opponent.id].sort().join();
       const twin = proposedPairs.find((q) => q.pair === pair && Math.abs(Date.parse(q.date) - Date.parse(card.date)) <= 86400000);

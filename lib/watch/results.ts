@@ -26,7 +26,9 @@ export function isoDate(raw: string): string | null {
 }
 
 const METHOD: Record<string, string> = { KO: "KO", TKO: "TKO", UD: "UD", MD: "MD", SD: "SD", DQ: "DQ", RTD: "RTD", TD: "TD", NC: "NC", DRAW: "DRAW", D: "DRAW" };
-const cleanCell = (c: string) => plain(c.replace(/^[|!]/, "").replace(/\{\{\s*(?:yes2|no2|draw2|partial2|maybe2|nc2)\s*\|([^{}|]*)\}\}/gi, "$1").replace(/^\s*(?:[a-z-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)+\|(?!\|)/i, ""));
+// round 227: templates that carry the cell's text ("{{abbr|TKO|Technical knockout}}", "{{nowrap|25–4–1}}", "{{sortname|Johan|Gonzalez}}") keep it; plain() drops other templates whole
+const keepText = (c: string) => c.replace(/\{\{\s*abbr\s*\|([^{}|]*)\|[^{}]*\}\}/gi, "$1").replace(/\{\{\s*nowrap\s*\|([^{}]*)\}\}/gi, "$1").replace(/\{\{\s*sortname\s*\|([^{}|]*)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi, "$1 $2");
+const cleanCell = (c: string) => plain(keepText(c).replace(/^[|!]/, "").replace(/\{\{\s*(?:yes2|no2|draw2|partial2|maybe2|nc2)\s*\|([^{}|]*)\}\}/gi, "$1").replace(/^\s*(?:[a-z-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)+\|(?!\|)/i, ""));
 
 /** Rows of the professional record table. The columns are found from the header, so a table without the "No." or "Record" column still reads; a table that lacks the opponent, result, type, round or date column reads as nothing. */
 export function parseRecordTable(wikitext: string): RecordRow[] {
@@ -35,7 +37,11 @@ export function parseRecordTable(wikitext: string): RecordRow[] {
   const start = wikitext.indexOf("{|", h);
   if (start < 0) return [];
   const end = wikitext.indexOf("\n|}", start);
-  const rows = splitRows(wikitext.slice(start, end < 0 ? undefined : end));
+  let table = wikitext.slice(start, end < 0 ? undefined : end);
+  // round 227: a header written straight after "{|", with no "|-" before it, is a row too
+  const firstHead = table.search(/\n!/), firstSep = table.search(/\n\|-/);
+  if (firstHead > 0 && (firstSep < 0 || firstHead < firstSep)) table = table.slice(0, firstHead) + "\n|-" + table.slice(firstHead);
+  const rows = splitRows(table);
   const header = rows.find((r) => r[0]?.startsWith("!"));
   if (!header) return [];
   const names = header.map((c) => cleanCell(c).toLowerCase());

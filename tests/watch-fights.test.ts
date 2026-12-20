@@ -152,3 +152,34 @@ test("round 226: a side that fits five or more held boxers is tried through the 
   assert.equal(mine.length, 1, "the one Munoz with an article that has the row");
   assert.equal((mine[0].new as { winner: string }).winner, "Terence Crawford");
 });
+
+test("round 227: a card whose named opponent did not fight, when the article's only row that night names another held boxer", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const m = db();
+  // "Crawford vs. Porter": Porter fought Lopez on the card instead (held); Crawford's article has Khan that night (a held boxer, the replacement)
+  m.exec(`INSERT INTO boxers VALUES (16,'b16','Shawn Porter',NULL,NULL,'Shawn Porter',31,3,1,0);
+    INSERT INTO events VALUES (22,'e22','Crawford vs. Porter','2020-11-20',NULL);
+    INSERT INTO bouts VALUES (114,'v114',22,16,3,'Welterweight',10,16,'UD',10,0,NULL),(115,'v115',22,1,16,'Welterweight',12,NULL,NULL,NULL,1,'cancelled');`);
+  const dir = fs.mkdtempSync(`${os.tmpdir()}/wf-`);
+  const TABLE = (rows: string) => `==Professional boxing record==\n{|class="wikitable"\n|-\n!No.\n!Result\n!Record\n!Opponent\n!Type\n!Round, time\n!Date\n!Location\n!Notes\n${rows}\n|}\n`;
+  const ROW = (res: string, opp: string, type: string, round: string, date: string) => `|-\n|1\n|${res}\n|1–0\n|${opp}\n|${type}\n|${round}\n|${date}\n|Arena\n|`;
+  const page = (title: string, rows: string) => fs.writeFileSync(`${dir}/${title.replace(/[^A-Za-z0-9_-]/g, "_")}.json`, JSON.stringify({ page: title.replace(/ /g, "_"), revision: "1", wikitext: TABLE(rows) }));
+  page("Terence Crawford", ROW("Win", "Amir Khan", "TKO", "6 (12)", "20 Nov 2020"));
+  page("Shawn Porter", ROW("Win", "Teofimo Lopez", "UD", "10", "20 Nov 2020"));
+  page("Amir Khan", ROW("Loss", "Terence Crawford", "TKO", "6 (12)", "20 Nov 2020"));
+  let r = await fightsSource.run!({ main: m, fetch: { cacheDir: dir }, log: () => {} } as never);
+  const mine = r.changes.filter((c) => c.targetKey.includes("|e22|"));
+  assert.equal(mine.length, 1, "Porter's own fight that night is held, so only Crawford's row is a replacement");
+  assert.match(mine[0].label, /card's name gives "Porter"; both fighters' articles give Amir Khan/);
+  assert.equal((mine[0].evidence as { corroboration: string }).corroboration, "both fighters' articles agree");
+  // Khan's article tells it differently: nothing
+  page("Amir Khan", ROW("Loss", "Terence Crawford", "UD", "12", "20 Nov 2020"));
+  r = await fightsSource.run!({ main: m, fetch: { cacheDir: dir }, log: () => {} } as never);
+  assert.equal(r.changes.filter((c) => c.targetKey.includes("|e22|")).length, 0, "two articles that disagree propose nothing");
+  // two rows that night in Crawford's article: nothing
+  page("Amir Khan", "");
+  page("Terence Crawford", ROW("Win", "Amir Khan", "TKO", "6 (12)", "20 Nov 2020") + "\n" + ROW("Win", "Ray Robinson", "KO", "1 (4)", "21 Nov 2020"));
+  r = await fightsSource.run!({ main: m, fetch: { cacheDir: dir }, log: () => {} } as never);
+  assert.equal(r.changes.filter((c) => c.targetKey.includes("|e22|")).length, 0, "the article's only row within a day, or nothing");
+});

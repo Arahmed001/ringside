@@ -3029,3 +3029,60 @@ Of the 113, only 4 are replacement opponents we hold (Golovkin v Ishida, Charr v
 For the 185, a crowded side is now tried through its boxers with a stored article title, up to six, and no title is guessed there. The rule that exactly one article has a row for the card still holds. The dry run gives 74 proposals, up from 60:
 - 14 new fights, among them Froch v Glen Johnson (2011), Díaz v Katsidis (2008), Santa Cruz v Kiko Martínez (2016) and Ramón Álvarez v Paz;
 - 7 earlier proposals now have both boxers' articles agreeing.
+
+## 354. Round 227: replacement opponents, more weigh-in forms, record tables the parser missed
+
+**Option 1: a card whose named opponent did not fight** (lib/watch/fights.ts, `replacementFor`). When no article has the named fight, one boxer's article may still have exactly one row within a day of the card, against another held boxer. That boxer must be the only held boxer of that name, must have fought within two years, and must not be someone the card's name already fits. If exactly one such row is found, the fight is proposed on the card.
+- The replacement's own article is read too. If it has the row, both articles must tell the fight the same way.
+- A row whose fight we already hold that night doesn't count. This is the named opponent's own fight with someone else, as on Charr vs. Wallisch, where Wallisch fought Toni Thes.
+- The reviewer is shown the name the card gives and the opponent the article gives: "a replacement or another spelling".
+
+Four fights come from this:
+- Golovkin v Ishida (the card spells him "Nishida");
+- Cañizales v Ivan Garcia Balderas ("Garcia");
+- Biyarslanov v Kiliti (Villasana was named);
+- Charr v Milačić (Wallisch was named).
+
+**Option 2: weigh-in pages where nothing was read.** The 948 candidate pages from round 226 were read again with the current reader.
+- 32 claims now match a weigh-in results list on a page from another site (DAZN, Boxing Social, Sports Illustrated, The Ring, BoxingNews.com), dated within three days of the fight. 31 of them are written to `weigh-ins-second-sources.jsonl`, each quoting its bout's "A (w) vs. B (w)" pair; for Lucero, the page's pair didn't hold his weight, so it was left out. All 31 verify.
+- The 155 pages still unread were sampled for the forms the reader missed:
+  - a second boxer after a comma with "was", "at" or nothing ("Kovalev scaled 174.6lbs, Chilemba was 174.8lbs"; "Wilder weighed 224 pounds, Gavern 247 pounds");
+  - a possessive before the surname, which is not a first name ("Argentina's Lemos");
+  - more verbs: "made 121.9 lbs", "stopped the scale at", "tilted the scales at", "checked in at";
+  - "whilst" now splits clauses;
+  - results pairs with no unit, read only when the two full names of one held bout sit side by side on a weigh-in page ("Canelo Alvarez 159½ vs Daniel Jacobs 160"; "Srisaket Sor Rungvisai 114.2, Juan Francisco Estrada 114.6").
+- Still not read, on purpose:
+  - "was a trim and fit 167 pounds";
+  - "came in a pound lighter than Crocker at 145.7" (two boxers before one weight);
+  - "Joseph Parker – 262.4 Fabio Wardley – 242.7" (no separator between the two boxers).
+
+Re-read of the six sites:
+- 717 new weigh-in claims, 238 of them verified;
+- 143 single-source claims now verified;
+- no verified claim lost.
+
+8 conflicts were settled by 3 decisions (2026-12-20):
+- Boxing247 swapped Lara's and Zerafa's weights. The Ring's official list, added as a second source, agrees with Fight Mag.
+- Sanmartin's 122.4 against 121½: neither is published.
+- Frank Martin's 139.4 against 136.4: neither is published.
+
+Claims verified: 2,002 → 2,453, of which weigh-ins are 2,125. A random 25 of the new verified claims were each read against their quote.
+
+**Option 3: cards whose article has no row that night.** I checked whether the date was a day or two off. No card has its named opponent in a row within six days. Only one card ("Williams Jr. vs. Cuello") has the opponent seven days off, and that was a different card. The rest are a side's name fitting the wrong boxer. Accepting a wider date window would add nothing safe, so the window stays at one day. One small fix: "Jr." alone no longer finds a boxer. "Jones Jr. vs. Tarver II" had been reading Julio César Chávez Jr.'s article.
+
+**Option 4: articles with no record table** (lib/watch/results.ts, `parseRecordTable`). 95 articles have a record heading:
+- **24 have a table the parser didn't read:**
+  - a header written straight after `{|` with no `|-`;
+  - Type cells written `{{abbr|TKO|…}}`, dropped whole by `plain()`;
+  - Record and opponent cells written `{{nowrap|…}}` or `{{sortname|First|Last}}`.
+
+  All are now read.
+- **71 have the heading but no table:** the record is on another page or not yet written. These are not read.
+- **PTS** (a referee's points decision) is still not read, because the database keeps no such method: the vendor's PTS is stored as UD. Whether a PTS row should become UD is the owner's call.
+
+The shared parser change also gives the results watch 2 more proposals (34 → 36): Dalton Smith v Puello and Ramla Ali v Kreps, both split decisions.
+
+**Proposals in the fights dry run:** 86, up from 74:
+- 4 replacement fights (option 1);
+- 8 from the parser fix, among them Frampton v Quigg (2016) and Castaño v Omotoso;
+- 2 earlier proposals that now have both articles agreeing (Froch v Johnson, Díaz v Katsidis).

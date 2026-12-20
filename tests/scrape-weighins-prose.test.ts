@@ -219,3 +219,20 @@ test("round 226: hyphenated and other verb forms, and weigh-in result lists with
   const q = proseWeights("Weigh-in results: Robson Conceição (129½) vs Clay Burns (129)", [rc]).map((p) => p.quote);
   assert.ok(q.every((x) => x.includes("Conceição")), "the quote keeps the page's own letters");
 });
+
+test("round 227: a second boxer after a comma, possessives, more verbs, and results pairs with no unit", () => {
+  const on = (red: string, blue: string, date: string, s: string) => got(`${red} meets ${blue}. ${s}`, [{ date, red, blue }]);
+  assert.deepEqual(on("Sergey Kovalev", "Isaac Chilemba", "2016-07-11", "Kovalev scaled 174.6lbs, Chilemba was 174.8lbs."), [["Sergey Kovalev", 174.6], ["Isaac Chilemba", 174.8]]);
+  assert.deepEqual(on("Deontay Wilder", "Jason Gavern", "2014-12-15", "At the weigh-in Wilder weighed 224 pounds, Gavern 247 pounds; Linares weighed 137 pounds."), [["Deontay Wilder", 224], ["Jason Gavern", 247]]);
+  assert.deepEqual(on("Gervonta Davis", "Gustavo Daniel Lemos", "2018-12-08", "Argentina’s Lemos officially weighed 141.4 pounds Thursday for his fight versus Davis."), [["Gustavo Daniel Lemos", 141.4]]);
+  assert.deepEqual(on("Stephen Fulton", "Naoya Inoue", "2023-06-25", "Both fighters passed the official weigh-in. Fulton made 121.9 lbs., while Inoue stopped the scale at 121.7 lbs."), [["Stephen Fulton", 121.9], ["Naoya Inoue", 121.7]]);
+  assert.deepEqual(on("Terence Crawford", "Viktor Postol", "2016-07-23", "Crawford weighed in at the limit of 140 pounds, while Postol (28-0, 12 KO) checked in at 139½."), [["Terence Crawford", 140], ["Viktor Postol", 139.5]]);
+  assert.deepEqual(on("Canelo Alvarez", "Daniel Jacobs", "2019-05-04", "WEIGH-IN RESULTS Canelo Alvarez 159½ vs Daniel Jacobs 160 Vergil Ortiz Jr 147 vs Mauricio Herrera 146½"), [["Canelo Alvarez", 159.5], ["Daniel Jacobs", 160]]);
+  assert.deepEqual(on("Srisaket Sor Rungvisai", "Juan Francisco Estrada", "2019-04-26", "Weigh-in results: Srisaket Sor Rungvisai 114.2, Juan Francisco Estrada 114.6 Friday night’s card is set."), [["Srisaket Sor Rungvisai", 114.2], ["Juan Francisco Estrada", 114.6]]);
+  assert.deepEqual(on("Bakhram Murtazaliev", "Tim Tszyu", "2024-10-19", "Weights: Bakhram Murtazaliev 152.8 pounds, Tim Tszyu 153.4. Tszyu is facing a test."), [["Bakhram Murtazaliev", 152.8], ["Tim Tszyu", 153.4]]);
+  // not read: the pair is not one bout's two boxers side by side; a weight with no verb and nothing else; a page not about a weigh-in
+  assert.deepEqual(on("Canelo Alvarez", "Daniel Jacobs", "2019-05-04", "Weights: Canelo Alvarez 159½ vs Vergil Ortiz Jr 147, Daniel Jacobs 160 vs Mauricio Herrera 146½"), []);
+  assert.deepEqual(on("Callum Simpson", "Steed Woodall", "2025-03-01", "At the weigh-in Simpson was a trim and fit 167 pounds."), []);
+  assert.deepEqual(got("Canelo Alvarez 159 vs Daniel Jacobs 160 is how the odds read.", [{ date: "2019-05-04", red: "Canelo Alvarez", blue: "Daniel Jacobs" }]), [], "no weigh-in word on the page");
+  assert.deepEqual(on("Paddy Donovan", "Lewis Crocker", "2025-07-19", "At the weigh-in Paddy Donovan came in almost a pound lighter than Crocker at 145.7lbs."), [], "two boxers before one weight");
+});

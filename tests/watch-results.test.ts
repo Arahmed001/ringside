@@ -187,3 +187,56 @@ test("approved results are put back after the database is loaded again", () => {
   assert.deepEqual({ ...fresh.prepare("SELECT method, winner_id FROM bouts WHERE external_id = 'b2'").get() }, { method: "KO", winner_id: 3 }, "the vendor's result is not overwritten");
   assert.deepEqual(replayApproved(fresh, acc).applied, 0, "running it again changes nothing");
 });
+
+test("round 227: a header straight after the table's opening, and cells written as {{abbr}}, {{nowrap}} and {{sortname}}", () => {
+  const wikitext = `==Professional boxing record==
+{{BoxingRecordSummary
+|draws=1
+}}
+{|class="wikitable" style="text-align:center"
+!{{abbr|No.|Number}}
+!Result
+!Record
+!Opponent
+!Type
+!Round, time
+!Date
+!Location
+!Notes
+|-
+|3
+|{{no2}}Loss
+|{{nowrap|2–1}}
+|style="text-align:left;"|{{sortname|Johan|Gonzalez}}
+|{{abbr|SD|Split decision}}
+|10
+|Mar 1, 2025
+|Arena
+|
+|-
+|2
+|{{yes2}}Win
+|2–0
+|align=left|[[Tyi Edmonds]]
+|{{abbr|TKO|Technical knockout}}
+|4 (8), {{small|3:00}}
+|Dec 8, 2023
+|Arena
+|
+|-
+|1
+|{{yes2}}Win
+|1–0
+|align=left|Ryan Kelly
+|PTS
+|10
+|13 May 2017
+|Arena
+|
+|}`;
+  const rows = parseRecordTable(wikitext);
+  assert.deepEqual(rows.map((r) => [r.result, r.opponent, r.method, r.round, r.scheduled, r.date]), [
+    ["loss", "Johan Gonzalez", "SD", 10, 10, "2025-03-01"],
+    ["win", "Tyi Edmonds", "TKO", 4, 8, "2023-12-08"],
+  ], "a points decision (PTS) is not read: the database keeps no such method");
+});
