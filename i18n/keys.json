@@ -3269,6 +3269,12 @@
   ]
  },
  {
+  "key": "Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Arabic review",
   "files": [
    "app/[locale]/data/page.tsx"

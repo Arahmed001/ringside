@@ -36,7 +36,8 @@ export function sidesOf(eventName: string): [string, string] | null {
 /** The fight a record row tells, from the article holder's side, as the bout we would write. Null when the row cannot be written exactly. */
 export function fightOf(row: RecordRow, holder: Boxer, opponent: Boxer): { winner: Boxer | null; method: string; endRound: number | null; rounds: number } | null {
   const decision = ["UD", "MD", "SD", "DRAW"].includes(row.method);
-  const rounds = row.scheduled ?? (decision ? null : row.round);
+  // round 223: a stoppage whose scheduled distance the row does not give is refused, not read as "ended in the last round"
+  const rounds = !decision && row.scheduledShown === false ? null : row.scheduled ?? (decision ? null : row.round);
   if (!rounds) return null;
   const endRound = decision ? rounds : row.round;
   if (!endRound || endRound > rounds) return null;
@@ -186,6 +187,7 @@ export const fightsSource: WatchSource = {
     const missingFile = ctx.fetch.cacheDir ? path.join(ctx.fetch.cacheDir, "_missing-titles.json") : null;
     const missing = new Set<string>(missingFile && !ctx.fetch.refresh ? (() => { try { return JSON.parse(fs.readFileSync(missingFile, "utf8")) as string[]; } catch { return []; } })() : []);
     try {
+    const proposedPairs: { pair: string; date: string; card: string }[] = [];
     for (const card of cardsToLook(ctx.main, h, ctx.limit)) {
       const sides = sidesOf(card.name);
       if (!sides) continue;
@@ -221,6 +223,14 @@ export const fightsSource: WatchSource = {
       const told = found.map((f) => { const g = fightOf(f.row, f.holder, f.opponent); return g && JSON.stringify([g.winner?.id ?? null, g.method, g.endRound, g.rounds, [f.holder.id, f.opponent.id].sort()]); });
       if (found.length === 2 && told[0] !== told[1]) { res.refused.push({ scope: card.name, reason: "the two fighters' articles tell this fight differently; nothing proposed" }); continue; }
       const r = changeFor(h, found[0], found.length === 2);
+      // round 223: an article found by a guessed title is stored on the boxer once the fight is approved (the reviewer is told)
+      const titles = found.filter((f) => !f.holder.title).map((f) => ({ ext: f.holder.ext, name: f.holder.name, title: f.page }));
+      if (r.change && titles.length) (r.change.evidence as { apply: { titles?: unknown } }).apply.titles = titles;
+      // round 223: the vendor sometimes lists one night as two cards; the fight is proposed once, on the first listing
+      const pair = [found[0].holder.id, found[0].opponent.id].sort().join();
+      const twin = proposedPairs.find((q) => q.pair === pair && Math.abs(Date.parse(q.date) - Date.parse(card.date)) <= 86400000);
+      if (r.change && twin) { res.refused.push({ scope: card.name, reason: `the same fight is already proposed on another listing of that night (${twin.card}); proposed once` }); continue; }
+      if (r.change) proposedPairs.push({ pair, date: card.date, card: card.name });
       if (r.change) res.changes.push(r.change); else res.refused.push({ scope: card.name, reason: r.refused! });
     }
     } finally { if (missingFile) { fs.mkdirSync(path.dirname(missingFile), { recursive: true }); fs.writeFileSync(missingFile, JSON.stringify([...missing].sort())); } }
@@ -231,10 +241,12 @@ export const fightsSource: WatchSource = {
 
 /** Writes one approved fight. Refuses (`stale`) when the two now meet on a card held within three days, or either already fights that night, so a fight the vendor has since brought is never doubled. */
 export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
-  const a = ((p.evidence ?? {}) as { apply?: { eventExternalId?: string; redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null; method?: string; endRound?: number; rounds?: number; weightClass?: string } }).apply;
+  const a = ((p.evidence ?? {}) as { apply?: { eventExternalId?: string; redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null; method?: string; endRound?: number; rounds?: number; weightClass?: string; titles?: { ext: string; title: string }[] } }).apply;
   if (p.kind !== "fight_added" || !a?.eventExternalId || !a.redExternalId || !a.blueExternalId || !a.method || !a.rounds || !a.weightClass) return { ok: false, error: "bad_proposal" };
   const ext = `${WIKI_BOUT_PREFIX}${a.eventExternalId}:${a.redExternalId}:${a.blueExternalId}`;
-  if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) return { ok: true, changed: false };
+  // an article title found for a boxer with none: stored unless the boxer has one by now or another boxer holds it
+  const storeTitles = () => { for (const t of a.titles ?? []) if (t.ext && t.title && (t.ext === a.redExternalId || t.ext === a.blueExternalId) && !main.prepare("SELECT 1 x FROM boxers WHERE REPLACE(wikipedia_title, ' ', '_') = REPLACE(?, ' ', '_')").get(t.title)) main.prepare("UPDATE boxers SET wikipedia_title = ? WHERE external_id = ? AND (wikipedia_title IS NULL OR wikipedia_title = '')").run(t.title, t.ext); };
+  if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) { storeTitles(); return { ok: true, changed: false }; }
   const ev = main.prepare("SELECT id, date FROM events WHERE external_id = ?").get(a.eventExternalId) as { id: number; date: string } | undefined;
   const id = (x: string) => (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id;
   const red = id(a.redExternalId), blue = id(a.blueExternalId);
@@ -249,6 +261,7 @@ export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: str
   main.prepare("INSERT INTO bouts (external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, position) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(ext, ev.id, red, blue, a.weightClass, a.rounds, winner ?? null, a.method, a.endRound ?? null, position);
   markExcess(main, [red, blue]);
+  storeTitles();
   return { ok: true, changed: true, ratings: true };
 }
 

@@ -2911,3 +2911,18 @@ Purses verified: 57 → 62. Broner's $1.25M sentence is in a Wikipedia page cach
 **Catchweights.** The vendor's own rule (placeBouts) gives a catchweight fight its fighters' division, the heavier when they differ. A Wikipedia fight with no title in its notes now does the same when the two boxers' nearest held fights are one division apart, and the reviewer is told so. Two or more divisions apart is still refused. Pavlik vs. Taylor II (166 lb, no title) stays Middleweight, as the vendor would place it.
 
 **Not finished in this round:** the dry run of the widened source against real.db was still reading new articles when the round was committed, The search of the page cache for second sources finished: 1,912 weigh-ins rest on one source, and 576 of them have a candidate sentence on another site naming the boxer and the same weight. None has been read or added yet. Both carry over to the next round.
+
+## 350. Round 223: the widened dry run read, found titles stored on approval, one weigh-in second source
+
+**The widened dry run** (round 222's source, read against real.db with every article now cached) gives 60 proposals, up from 28. Each was compared with the article row it quotes. Two flaws were found and fixed:
+- **One night listed twice.** The vendor lists 30 Jul 2022 as two cards ("North East Takeover: Kelly vs. Bastida" and "Kelly vs Bastida"), so the fight was proposed twice. Approving the second would already have been refused (the pair meets within three days). The run now proposes a fight once and refuses the twin listing, naming the first.
+- **Rounds guessed from a stoppage.** A row giving "TKO | 3" with no "(N)" was read as a three-round fight (Isufi vs. Misic). The record reader now notes whether the scheduled distance was shown (`scheduledShown`). A stoppage without it is refused, while a decision's round cell is still its distance.
+
+**Titles found by name.** A fight found through a guessed article title ("Name" or "Name (boxer)") now carries that title, and approving the fight stores it on the boxer. This happens only when the boxer has no title yet and no other boxer holds that one, and the reviewer is told before approving. In the dry run, 9 proposals carry 10 titles; Quaise Khademi's resolves through a redirect to Kaisy_Khademi. Replaying an approved fight stores its title too.
+
+**Weigh-in second sources.** Of the 576 single-source weigh-ins with a candidate sentence elsewhere, the reader matched 96, but most of those pages carry no date. Read against undated pages, the same sentence landed on two different fights (Bivol, Cotto, Barrett, Fulghum, Inoue's "third appearance of 2025"). Only pages whose address dates them to the fight were kept, which leaves one: Abner Mares 126.5 lb, 13 Jul 2014 (Bad Left Hook), in `inbox/weigh-ins-second-sources.jsonl`, verified. The 2,082 single-source claims were rechecked and stand, each from its own dated page.
+
+**Reader flaws seen, not fixed:**
+- "Smith" is matched inside "Billam-Smith";
+- "COMBINED … 244 pounds" is read as one boxer's weight;
+- a headline like "Andre Ward Weighs 199" is taken as a weigh-in sentence.

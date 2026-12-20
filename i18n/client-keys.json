@@ -298,6 +298,7 @@
  "Approved and recorded.",
  "Approved, and shown on the fighter's page.",
  "Approved.",
+ "Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.",
  "As expected: the model had {name} at {p}.",
  "Ask for a review",
  "Ask the data",

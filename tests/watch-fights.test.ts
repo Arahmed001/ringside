@@ -27,6 +27,8 @@ test("a card's two sides, and a record row as the fight we would write", () => {
   assert.deepEqual(fightOf(ROW, h, o), { winner: o, method: "TKO", endRound: 9, rounds: 12 });
   assert.deepEqual(fightOf({ ...ROW, result: "win", method: "UD", round: 10, scheduled: 10 }, h, o)?.endRound, 10, "a decision ends at the distance");
   assert.equal(fightOf({ ...ROW, method: "UD", round: 10, scheduled: null }, h, o), null, "a decision with no scheduled distance is not written");
+  assert.equal(fightOf({ ...ROW, round: 3, scheduled: 3, scheduledShown: false }, h, o), null, "round 223: a stoppage in round 3 with no (N) is not read as a 3-round fight");
+  assert.equal(fightOf({ ...ROW, method: "UD", round: 10, scheduled: 10, scheduledShown: false }, h, o)?.rounds, 10, "a decision's round cell is its distance");
 });
 
 test("a held card that lacks its named fight gets one proposal, with the division both boxers' nearest fights agree on", () => {
@@ -100,4 +102,16 @@ test("round 222: neighbouring divisions take the heavier, as the vendor's catchw
   const m2 = db(); m2.exec("UPDATE bouts SET weight_class = 'Middleweight' WHERE id = 102");
   const h2 = readHeld(m2);
   assert.match(changeFor(h2, { card, holder: h2.byId.get(2)!, opponent: h2.byId.get(1)!, row: ROW, page: "x", revision: "1" }, false).refused ?? "", /more than one division apart/);
+});
+
+test("round 223: an article found by name is stored on the boxer when the fight is approved, never over a title already held", () => {
+  const m = db(); m.exec("UPDATE boxers SET wikipedia_title = NULL WHERE id = 2");
+  const ap = { kind: "fight_added", targetKey: "fight|e10|b1|b2", old: null, new: null, evidence: { apply: { eventExternalId: "e10", redExternalId: "b1", blueExternalId: "b2", winnerExternalId: "b1", method: "TKO", endRound: 9, rounds: 12, weightClass: "Welterweight", titles: [{ ext: "b2", title: "Egidijus_Kavaliauskas" }, { ext: "b3", title: "Teofimo_Lopez" }] } } };
+  assert.deepEqual(applyFight(m, ap), { ok: true, changed: true, ratings: true });
+  const title = (id: number) => (m.prepare("SELECT wikipedia_title t FROM boxers WHERE id = ?").get(id) as { t: string | null }).t;
+  assert.equal(title(2), "Egidijus_Kavaliauskas");
+  assert.equal(title(3), null, "a boxer not in this fight is never touched");
+  const m2 = db(); m2.exec("UPDATE boxers SET wikipedia_title = NULL WHERE id = 2; UPDATE boxers SET wikipedia_title = 'Egidijus Kavaliauskas' WHERE id = 4");
+  applyFight(m2, ap);
+  assert.equal((m2.prepare("SELECT wikipedia_title t FROM boxers WHERE id = 2").get() as { t: string | null }).t, null, "another boxer already holds that article");
 });

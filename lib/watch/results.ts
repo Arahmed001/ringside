@@ -9,7 +9,7 @@ import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } fro
  */
 export const RESULTS_SOURCE_ID = "wikipedia:results";
 
-export interface RecordRow { result: "win" | "loss" | "draw" | "nc"; opponent: string; method: string; round: number | null; scheduled: number | null; date: string; quote: string }
+export interface RecordRow { result: "win" | "loss" | "draw" | "nc"; opponent: string; method: string; round: number | null; scheduled: number | null; /** false when the round cell gave no "(N)": a stoppage's scheduled distance is then unknown */ scheduledShown?: boolean; date: string; quote: string }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const monthIndex = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase());
@@ -55,7 +55,7 @@ export function parseRecordTable(wikitext: string): RecordRow[] {
     if (!result || !date || !method || !cells[ix.opponent]) continue;
     const rm = (cells[ix.round] ?? "").match(/^(\d+)(?::\d+)?\s*(?:\((\d+)\))?/);
     const round = rm ? Number(rm[1]) : null, scheduled = rm?.[2] ? Number(rm[2]) : rm ? Number(rm[1]) : null;
-    out.push({ result, opponent: cells[ix.opponent], method, round, scheduled, date, quote: cells.join(" | ") });
+    out.push({ result, opponent: cells[ix.opponent], method, round, scheduled, scheduledShown: !!rm?.[2], date, quote: cells.join(" | ") });
   }
   return out;
 }
