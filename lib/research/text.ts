@@ -18,8 +18,8 @@ export function htmlToText(html: string): string {
  */
 // round 220: curly quotes, dashes and an ellipsis too: "&ldquo;Dynamite's&rdquo;" was left as written, and its ";" split a sentence, so the reader gave
 // Parker's 267 to Bakole. A page's text and the checker's copy of it both come through here, so a quote still matches its page word for word.
-const FRACTION_TEXT: Record<string, string> = { "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾", "&ldquo;": "“", "&rdquo;": "”", "&lsquo;": "‘", "&rsquo;": "’", "&hellip;": "…", "&mdash;": "—", "&ndash;": "–" };
-const FRACTION_ENTITY = /&(?:frac(?:12|14|34)|[lr][ds]quo|hellip|[mn]dash);/g;
+const FRACTION_TEXT: Record<string, string> = { "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾", "&ldquo;": "“", "&rdquo;": "”", "&lsquo;": "‘", "&rsquo;": "’", "&hellip;": "…", "&mdash;": "—", "&ndash;": "–", "&pound;": "£", "&euro;": "€" };
+const FRACTION_ENTITY = /&(?:frac(?:12|14|34)|[lr][ds]quo|hellip|[mn]dash|pound|euro);/g; // round 230: "&pound;" too (GiveMeSport's figures in pounds)
 export const decodeFractions = (text: string) => text.replace(FRACTION_ENTITY, (e) => FRACTION_TEXT[e]);
 
 /** For comparing a quote with a page: case, quote marks, dashes, thousands commas inside numbers and runs of space are all ignored. */
@@ -52,6 +52,11 @@ export function numbersIn(text: string): number[] {
   for (const m of text.matchAll(/(\d{2,3}(?:[.,]\d{1,2})?)\s?(?:kg|kgs|kilos|kilograms)\b/gi)) out.push(Number(m[1].replace(",", ".")) * 2.20462262);
   // pounds and ounces: "117lbs 8oz" -> 117.5 (round 214)
   for (const m of text.matchAll(/(\d{2,3})\s*(?:lbs?\.?|pounds)\s*(\d{1,2})\s*oz\b/gi)) if (Number(m[2]) < 16) out.push(Number(m[1]) + Number(m[2]) / 16);
+  // stones, pounds and ounces: "11st 12lbs 4oz" -> 166.25, "9st 14oz" -> 126.875 (round 230, the British promoters' weigh-in lists)
+  for (const m of text.matchAll(/\b(\d{1,2})\s?st(?:\s+(\d{1,2}(?:\.\d+)?)\s?lbs?)?(?:\s+(\d{1,2})\s?oz)?\b/gi)) {
+    const lb = Number(m[2] ?? 0), oz = Number(m[3] ?? 0);
+    if (lb < 14 && oz < 16) out.push(Number(m[1]) * 14 + lb + oz / 16);
+  }
   return out;
 }
 

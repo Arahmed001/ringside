@@ -23,7 +23,7 @@ or, for corners and results, through the proposals queue the owner approves. Not
 ## Weigh-ins
 
 ```
-npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
+npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
 ```
 
 Walks each site's sitemaps for articles whose address is about a weigh-in (`make-weight`, `weigh-in`, `official-for`, `-weights`...; addresses about
@@ -37,6 +37,14 @@ Sunny Edwards (112lbs / 50.80kg) vs. Adrian Curiel (112lbs / 50.80kg)
 A line becomes two `weigh_in` claims (one per boxer, quote = the line) only when its two boxers meet in the database between two days before and four
 days after the page's publication date, and only once there. The claims carry the database's spelling and card date, so two sites' claims for one bout line
 up in the check. Pages titled as fight-night weights, second-day checks, ceremonial weigh-ins or rehydration are skipped, as are undated pages.
+
+**The promoters' own pages** (round 230): Matchroom, Queensberry and Top Rank publish their cards' official weights. Their lines need no brackets
+(`Artur Beterbiev 175 lbs. vs. Dmitry Bivol 174.1 lbs`), may be in stones (`MARK HEFFRON 11st 12lbs 4oz V LEWIS TAYLOR 11st`, read as 166.25 and 154 lb,
+and the check reads stones as their pounds), or one boxer to a line with `V` on the line between. Two of them have no usable date:
+- Top Rank prints only a weekday and day ("Friday, February 21"): the page is tried on each year that day fell on that weekday.
+- Queensberry's posts all carry the date its blog moved (22 October 2024): the date is ignored (`undated` in lib/scrape/sites.ts).
+Such a page is dated by its bouts: the date most of its lines' bouts share (a tie, or one match among three or more lines, dates nothing). A prose
+report with no lines is dated by the one bout between two boxers named in its title. Golden Boy is not read: its weights are in pictures and a PDF.
 
 `--reread` reads every page again from the cache, however old, and asks only for pages never fetched: use it after a change to a reader, and after a
 vendor load, so lines whose fight was not yet in the database (written to `data/research/scrape-reports/weigh-ins-<site>-unmatched.tsv`) are matched

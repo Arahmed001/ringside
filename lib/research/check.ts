@@ -139,13 +139,20 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
   for (const d of opts.decisions ?? []) for (const id of d.claims) {
     const c = live.find((x) => x.id === id);
     if (!c) continue;
-    for (const k of d.fields ?? Object.keys(c.values)) if (typeof c.values[k] === "number") (excluded.get(id) ?? excluded.set(id, new Map()).get(id)!).set(k, d);
+    for (const k of d.fields ?? Object.keys(c.values)) if (typeof c.values[k] === "number" || (c.kind === "broadcast" && k === "broadcaster")) (excluded.get(id) ?? excluded.set(id, new Map()).get(id)!).set(k, d);
   }
   const groups = new Map<string, CheckedFact[]>();
   for (const c of live) {
     for (const [k, v] of Object.entries(c.values)) {
       if (typeof v !== "number" || excluded.get(c.id)?.has(k)) continue;
       const key = `${c.kind}|${subjectKey(c)}|${k}`;
+      (groups.get(key) ?? groups.set(key, []).get(key)!).push(c);
+    }
+    // round 230: a broadcast's own fact is who showed it. Its subject is the fight, the broadcaster and the region, so two sites in one group name the same
+    // broadcaster there; on the same platform (a pay-per-view and a later subscription replay are two facts) that is agreement. Its value is not a number:
+    // it counts as 1, so the claims of a group always agree.
+    if (c.kind === "broadcast" && !excluded.get(c.id)?.has("broadcaster")) {
+      const key = `${c.kind}|${subjectKey(c)}|${nameKey(String(c.values.platform ?? ""))}|broadcaster`;
       (groups.get(key) ?? groups.set(key, []).get(key)!).push(c);
     }
   }
@@ -157,7 +164,7 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
     const within = withinKind(members[0].kind);
     const byHost = new Map<string, CheckedFact[]>();
     for (const m of members) (byHost.get(m.host) ?? byHost.set(m.host, []).get(m.host)!).push(m);
-    const val = (m: CheckedFact) => m.values[field] as number;
+    const val = (m: CheckedFact) => (typeof m.values[field] === "number" ? (m.values[field] as number) : 1); // a broadcaster: see above
     const reps = [...byHost.values()].map((l) => l[0]);
     const official = (m: CheckedFact) => m.basis === "disclosed" && (m.doc ? m.doc.official : isOfficialHost(m.host, opts.officialHosts));
     // the biggest set of hosts that agree with one another

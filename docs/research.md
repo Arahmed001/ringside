@@ -43,6 +43,8 @@ When a claim should still not count, record it in `data/research/decisions.jsonl
 ```
 `why` is `outlier`, `floor`, `preliminary`, `derived`, `hearsay` or `different-list`. A decision can only **take a figure out of the comparison**, never put one in: what is left is judged as usual, so it still needs two independent sources to be verified, and an excluded claim is never published (status `excluded`, with the reason shown in `docs/research-results.md`). Claims are named by id, which hashes their values; if a claim is edited the decision no longer matches, `check` prints `STALE decision`, and a test fails until someone looks. A test also fails while any `conflict` is left open in `checked.jsonl`. `npm run research -- lint` checks the decisions file offline.
 
+`npm run research:try -- FILE.jsonl` (round 230) checks one file's quotes the way `check` does (the page fetched again, the quote on it word for word, every number in the quote, the broadcaster named) without writing `checked.jsonl`, so someone still writing a file, or several agents writing several, can test as they go. A broadcast's broadcaster is itself compared: two independent sites naming the same broadcaster for one fight, region and platform verify it, as two agreeing figures do.
+
 ## Evidence that is a file, not a page
 
 Some of the best sources are not on the web: a commission's purse report that arrives as a PDF after a public-records request, a response letter. The checker confirms a web claim by fetching the page again; a file has no page, so the proof is different, and stated plainly.

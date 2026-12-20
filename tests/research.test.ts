@@ -429,3 +429,24 @@ test("claims not read again keep their own last reading, even when a page gives 
   assert.deepEqual(edited.map((c) => c.status), ["single_source", "unconfirmed"]);
   assert.match(edited[1].reasons[0], /edited since the last check/);
 });
+
+test("round 230: two independent sites naming the same broadcaster for a fight and region, on the same platform, verify it", async () => {
+  const cast = (host: string, platform: string, extra: Record<string, number> = {}): ResearchFact => ({ kind: "broadcast", event: MM, values: { broadcaster: "Showtime", platform, region: "United States", ...extra }, basis: "reported", source: host, sourceUrl: `https://${host}/x`, quote: "It aired on Showtime pay-per-view to 4.6 million buyers." });
+  const getPage = pages({ "https://a.com/x": "It aired on Showtime pay-per-view to 4.6 million buyers.", "https://b.com/x": "It aired on Showtime pay-per-view to 4.6 million buyers.", "https://en.wikipedia.org/x": "It aired on Showtime pay-per-view to 4.6 million buyers." });
+  const two = await checkFacts([cast("a.com", "ppv"), cast("b.com", "ppv")], { getPage });
+  assert.deepEqual(two.map((c) => [c.status, c.fields]), [["verified", { broadcaster: "verified" }], ["verified", { broadcaster: "verified" }]]);
+  const platforms = await checkFacts([cast("a.com", "ppv"), cast("b.com", "subscription")], { getPage });
+  assert.deepEqual(platforms.map((c) => c.status), ["single_source", "single_source"], "a pay-per-view and a replay are two facts");
+  const wiki = await checkFacts([cast("a.com", "ppv"), cast("en.wikipedia.org", "ppv")], { getPage });
+  assert.deepEqual(wiki.map((c) => c.status), ["verified", "verified"], "one of the two is not Wikipedia");
+  const wikiOnly = await checkFacts([cast("en.wikipedia.org", "ppv")], { getPage });
+  assert.equal(wikiOnly[0].status, "single_source");
+  // viewers stated by one site only: the broadcaster is verified, the figure is not, so the claim stays single-source (match.ts publishes the broadcaster alone)
+  const viewers = await checkFacts([cast("a.com", "ppv", { viewersAvg: 4_600_000 }), cast("b.com", "ppv")], { getPage });
+  assert.deepEqual(viewers[0].fields, { viewersAvg: "single_source", broadcaster: "verified" });
+  assert.equal(viewers[0].status, "single_source");
+  // a decision that excludes a whole claim takes its broadcaster out too
+  const ids = two.map((c) => c.id);
+  const decided = await checkFacts([cast("a.com", "ppv"), cast("b.com", "ppv")], { getPage, decisions: [{ action: "exclude", claims: [ids[0]], why: "outlier", reason: "test", evidence: ["https://a.com/x"], decidedBy: "test", date: "2026-12-21" }] });
+  assert.deepEqual(decided.map((c) => c.status), ["excluded", "single_source"]);
+});

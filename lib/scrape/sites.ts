@@ -4,13 +4,23 @@
  * not changed since July 2026 (round 211), while the site still publishes. Its news feed answers 403, which is not worked around; the posts list is public.
  * The WBC's list at /wp-json/ holds its Spanish posts; the English ones, which the weigh-in reader reads, are listed under /en/wp-json/.
  */
-export const SITES: Record<string, { name: string; index: string; child: RegExp; posts?: string }> = {
+/**
+ * Round 230: four promoters' own sites, for their official weigh-in results.
+ * - `flat`: the index is itself the list of articles (Top Rank has one sitemap).
+ * - `undated`: the page's publication date is not the article's (Queensberry's posts all carry 22 October 2024, when its blog moved to a new shop);
+ *   such a page's card is dated by its bouts instead (lib/scrape/weighins.ts).
+ * Golden Boy is not read: its weigh-in posts put the weights in pictures and a PDF bout sheet, with no weights in the text.
+ */
+export const SITES: Record<string, { name: string; index: string; child: RegExp; posts?: string; flat?: boolean; undated?: boolean }> = {
   fightmag: { name: "Fight Mag", index: "https://www.fightmag.com/sitemap_index.xml", child: /post-sitemap/ },
   thering: { name: "The Ring", index: "https://www.ringmagazine.com/sitemap.xml", child: /sitemap-articles/ },
   boxing247: { name: "Boxing247", index: "https://www.boxing247.com/wp-sitemap.xml", child: /posts-post/ },
   boxingnews: { name: "Boxing News", index: "https://boxingnewsonline.net/sitemap_index.xml", child: /post-sitemap/ },
   // SB Nation's boxing site: weigh-in results and commission purses for most big cards since 2008 (round 217). Monthly sitemaps, no .xml ending.
   badlefthook: { name: "Bad Left Hook", index: "https://www.badlefthook.com/sitemaps", child: /\/sitemaps\/entries\/\d{4}\/\d{1,2}$/ },
+  matchroom: { name: "Matchroom Boxing", index: "https://www.matchroomboxing.com/sitemap_index.xml", child: /news-sitemap/ },
+  queensberry: { name: "Queensberry", index: "https://queensberry.co.uk/sitemap.xml", child: /sitemap_articles_/, undated: true },
+  toprank: { name: "Top Rank", index: "https://toprank.com/sitemap.xml", child: /$^/, flat: true },
   wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 

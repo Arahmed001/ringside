@@ -2,7 +2,7 @@
  * Scrapers that turn whole pages of boxing sites into research claims. They write claims only: nothing reaches the database until
  * `npm run research -- check` has confirmed every quote on the live page and a second site agrees (docs/research.md, docs/scraping.md).
  *
- *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
+ *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
  *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
  *   --cards    (weigh-ins) instead, pages that name both boxers of a bout whose weights are not yet verified, from another site, dated within three
@@ -34,7 +34,7 @@ const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "resear
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
 
-interface Job { name: string; url: RegExp; extract: (db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string }) => { claims: ResearchFact[]; lines: number; unmatched: string[]; skipped?: string } }
+interface Job { name: string; url: RegExp; extract: (db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean }) => { claims: ResearchFact[]; lines: number; unmatched: string[]; skipped?: string } }
 const JOBS: Record<string, Job> = {
   "weigh-ins": { name: "weigh-ins", url: WEIGH_IN_URL, extract: claimsFromPage },
   purses: { name: "purses", url: PURSE_URL, extract: purseClaimsFromPage },
@@ -71,7 +71,7 @@ async function scrape(job: Job) {
     console.log(`\n${site.name}: reading the sitemaps`);
     const idx = await f.get(site.index, { raw: true });
     if (!idx.ok) { console.log(`  stopped: ${idx.reason}: ${idx.detail}`); continue; }
-    const articleMaps = parseSitemap(idx.raw ?? "").entries.filter((e) => site.child.test(e.loc));
+    const articleMaps = site.flat ? [{ loc: site.index, lastmod: undefined as string | undefined }] : parseSitemap(idx.raw ?? "").entries.filter((e) => site.child.test(e.loc));
     const children = articleMaps.filter((e) => !e.lastmod || e.lastmod.slice(0, 10) >= since);
     const pages: string[] = [];
     let refused = "";
@@ -112,7 +112,7 @@ async function scrape(job: Job) {
         continue;
       }
       read++; readUrls.add(url);
-      const res = job.extract(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today });
+      const res = job.extract(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today, undated: site.undated });
       if (res.skipped) skipped.push(`${url}\t${res.skipped}`);
       if (res.lines) withLines++;
       claims.push(...res.claims);
@@ -133,4 +133,4 @@ async function scrape(job: Job) {
 
 const job = JOBS[argv[0] ?? ""];
 if (job) scrape(job).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
-else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }
+else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }

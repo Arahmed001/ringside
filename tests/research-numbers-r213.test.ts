@@ -27,3 +27,9 @@ test("round 229: kilograms state their pounds, to the weight tolerance", () => {
   assert.ok(numberStated(153.8, "Keith Thurman (69.76kg)", WEIGHT_TOLERANCE));
   assert.ok(!numberStated(235.6, "Agit Kabayel weighed in at 106.4 kg.", WEIGHT_TOLERANCE));
 });
+
+test("round 230: a pound sign written as an entity is read as one, so a quote in pounds sterling matches its page", async () => {
+  const { decodeFractions } = await import("../lib/research/text");
+  assert.equal(decodeFractions("Fury earned &pound;52 million and &euro;3m"), "Fury earned £52 million and €3m");
+  assert.equal(decodeFractions("&amp;pound;"), "&amp;pound;", "only the entity itself");
+});

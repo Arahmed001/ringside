@@ -24,6 +24,8 @@ import { waitingSummary } from "@/lib/watch/waiting";
  * `data.nightly` appears only when the optional in-container nightly job (docs/nightly.md) has run on this volume: its result, the times, each step's exit code and the
  * next scheduled start. No message, no path, no setting: those stay in the status file and the container log. It does not touch `stale`: that still comes from the
  * database alone, so a job that reports "ok" cannot hide old data, and a failed job only adds a reason.
+ * `data.nightly.missed` (round 230) appears when the start that was due is more than an hour past with no new run on record, so a job that never started is
+ * not shown as yesterday's result alone; with `?strict=1` it is a reason too.
  */
 export async function GET(req?: Request) {
   const strict = req ? new URL(req.url).searchParams.get("strict") === "1" : false;
@@ -38,7 +40,7 @@ export async function GET(req?: Request) {
     const data = { updatedAt: last?.at ?? null, ageHours: age?.ageHours ?? null, stale: daily ? (age ? age.stale : true) : null, ...(nightly ? { nightly } : {}), ...(waiting.waiting ? { updatesWaiting: waiting.waiting } : {}), ...(waiting.overdue ? { updatesOverdueDays: waiting.ageDays } : {}) };
     // `?strict=1` is for an uptime monitor that only reads the status code: 503 when a licensed feed is stale or the last nightly job failed. The default answer is unchanged (a stale feed is
     // a reason to look at the cron, not to restart the container, so a load balancer must not use this form).
-    const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? "the last nightly job loaded nothing: the vendor's request allowance is used up" : "the last nightly job failed"] : [])] : [];
+    const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? "the last nightly job loaded nothing: the vendor's request allowance is used up" : "the last nightly job failed"] : []), ...(nightly?.missed ? [`the nightly job due ${nightly.missed.due} has not started`] : [])] : [];
     if (reasons.length) return NextResponse.json({ status: "degraded", reasons, fighters: w.boxers.length, bouts: w.bouts.length, data }, { status: 503, headers });
     return NextResponse.json({ status: "ok", fighters: w.boxers.length, bouts: w.bouts.length, data }, { headers });
   } catch (e) {

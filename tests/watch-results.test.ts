@@ -26,8 +26,8 @@ test("the record table is read by its header: results, methods, rounds and three
     ROW(0, "{{yes2}}Win", "Dee Ray", "PTS", "4", "2026-01-01"),
   ].join("\n")));
   assert.deepEqual(rows.map((r) => [r.result, r.opponent, r.method, r.round, r.scheduled, r.date]), [
-    ["win", "José Núñez", "TKO", 2, 10, "2026-04-29"], ["loss", "Bo Lee", "UD", 8, 8, "2026-05-10"], ["draw", "Cy Day", "DRAW", 6, 6, "2026-01-02"],
-  ], "a points type we do not use (PTS) is left out rather than guessed");
+    ["win", "José Núñez", "TKO", 2, 10, "2026-04-29"], ["loss", "Bo Lee", "UD", 8, 8, "2026-05-10"], ["draw", "Cy Day", "DRAW", 6, 6, "2026-01-02"], ["win", "Dee Ray", "UD", 4, 4, "2026-01-01"],
+  ], "round 230: a referee's points decision (PTS) is stored as UD, as the vendor's is (the owner's decision)");
   assert.equal(isoDate("1 January 2026"), "2026-01-01");
   assert.deepEqual(parseRecordTable("==Professional boxing record==\nNo table here."), []);
   assert.deepEqual(parseRecordTable(TABLE("|-\n|1\n|Win").replace("!Opponent\n", "")), [], "a table without an opponent column reads as nothing");
@@ -238,7 +238,8 @@ test("round 227: a header straight after the table's opening, and cells written 
   assert.deepEqual(rows.map((r) => [r.result, r.opponent, r.method, r.round, r.scheduled, r.date]), [
     ["loss", "Johan Gonzalez", "SD", 10, 10, "2025-03-01"],
     ["win", "Tyi Edmonds", "TKO", 4, 8, "2023-12-08"],
-  ], "a points decision (PTS) is not read: the database keeps no such method");
+    ["win", "Ryan Kelly", "UD", 10, 10, "2017-05-13"],
+  ], "round 230: a points decision (PTS) is read as UD");
 });
 
 test("round 228: {{s-start}} tables with plain header cells, {{Boxing record start}}, and slash dates only when the table settles their order", () => {
@@ -249,6 +250,6 @@ test("round 228: {{s-start}} tables with plain header cells, {{Boxing record sta
     [["Al Bo", "TKO", 5, 8, "2016-09-17"], ["Cy Do", "UD", 10, 10, "2016-03-05"]], "17/09 makes the table day-first");
   assert.deepEqual(parseRecordTable(sstart([row("Win", "Al Bo", "TKO", "5 (8)", "17/09/2016"), row("Loss", "Cy Do", "UD", "10", "05/17/2014")])).length, 0, "a table with both orders leaves its slash dates unread");
   assert.deepEqual(parseRecordTable(sstart([row("Win", "Al Bo", "TKO", "5 (8)", "05/03/2016")])).length, 0, "nothing settles 05/03: unread");
-  const tpl = `==Professional boxing record==\n{{Boxing record start|round-time-split=y}}\n|-\n|2\n|{{yes2}}Win\n|2–0\n|Ed Fox\n|KO\n|3 (6)\n|1:20\n|12 Jan 2019\n|Hall\n|\n|-\n|1\n|{{yes2}}Win\n|1–0\n|Gus Hay\n|PTS\n|4\n|1 Jan 2018\n|Hall\n|\n{{end}}\n`;
-  assert.deepEqual(parseRecordTable(tpl).map((r) => [r.opponent, r.method, r.round, r.scheduled, r.date]), [["Ed Fox", "KO", 3, 6, "2019-01-12"]], "the template's own columns (round and time split); PTS still unread");
+  const tpl = `==Professional boxing record==\n{{Boxing record start|round-time-split=y}}\n|-\n|2\n|{{yes2}}Win\n|2–0\n|Ed Fox\n|KO\n|3 (6)\n|1:20\n|12 Jan 2019\n|Hall\n|\n|-\n|1\n|{{yes2}}Win\n|1–0\n|Gus Hay\n|PTS\n|4\n|\n|1 Jan 2018\n|Hall\n|\n{{end}}\n`;
+  assert.deepEqual(parseRecordTable(tpl).map((r) => [r.opponent, r.method, r.round, r.scheduled, r.date]), [["Ed Fox", "KO", 3, 6, "2019-01-12"], ["Gus Hay", "UD", 4, 4, "2018-01-01"]], "the template's own columns (round and time split); PTS as UD (round 230)");
 });

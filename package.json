@@ -68,7 +68,8 @@
     "ask:battery": "tsx scripts/ask-battery.ts",
     "ask:names": "tsx scripts/ask-names-battery.ts",
     "search:nl": "tsx scripts/search-nl.ts",
-    "search:battery": "tsx scripts/search-battery.ts"
+    "search:battery": "tsx scripts/search-battery.ts",
+    "research:try": "tsx scripts/research-try.ts"
   },
   "dependencies": {
     "next": "^16.4.6",

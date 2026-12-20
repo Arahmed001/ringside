@@ -25,7 +25,8 @@ export function isoDate(raw: string): string | null {
   return null;
 }
 
-const METHOD: Record<string, string> = { KO: "KO", TKO: "TKO", UD: "UD", MD: "MD", SD: "SD", DQ: "DQ", RTD: "RTD", TD: "TD", NC: "NC", DRAW: "DRAW", D: "DRAW" };
+// round 230: a referee's points decision (PTS) is stored as UD, as the vendor's PTS already is (the owner's decision, 2026-12-21)
+const METHOD: Record<string, string> = { KO: "KO", TKO: "TKO", UD: "UD", PTS: "UD", MD: "MD", SD: "SD", DQ: "DQ", RTD: "RTD", TD: "TD", NC: "NC", DRAW: "DRAW", D: "DRAW" };
 // round 227: templates that carry the cell's text ("{{abbr|TKO|Technical knockout}}", "{{nowrap|25–4–1}}", "{{sortname|Johan|Gonzalez}}") keep it; plain() drops other templates whole
 const keepText = (c: string) => c.replace(/\{\{\s*abbr\s*\|([^{}|]*)\|[^{}]*\}\}/gi, "$1").replace(/\{\{\s*nowrap\s*\|([^{}]*)\}\}/gi, "$1").replace(/\{\{\s*sortname\s*\|([^{}|]*)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi, "$1 $2");
 const cleanCell = (c: string) => plain(keepText(c).replace(/^[|!]/, "").replace(/\{\{\s*(?:yes2|no2|draw2|partial2|maybe2|nc2)\s*\|([^{}|]*)\}\}/gi, "$1").replace(/^\s*(?:[a-z-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)+\|(?!\|)/i, ""));

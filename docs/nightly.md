@@ -119,7 +119,8 @@ A backup on the disk that dies is not one. Set `NIGHTLY_OFFSITE_CMD` to a comman
   The vendor key is cut out of every line before it is printed. The scheduler's own lines start `[nightly-scheduler]`.
 - **`/data/nightly-status.json`**: `started`, `finished`, `result` (`ok`, `warning`, `failed`, `interrupted`, or `running`), `exitCode` and its meaning, every step's exit code, one-line message and seconds (the update's peak memory too), and `next`. It holds no key and no environment.
 - **`/api/health`** gains `data.nightly` once the job has run: `{ result, startedAt, finishedAt, exitCode, steps: { backup, update, offsite }, next }`. No message, no path, no setting (a test checks the whole answer for secrets and paths). **`stale` is unchanged**: it still comes only from the database, so a job that says "ok" cannot hide old data. Point the monitor at `"stale":true` as before; `data.nightly.result` is the reason to look.
-- **`npm run doctor -- --production`**: warns when the last night failed or its off-host copy failed.
+- **A start that never came** (round 230): when `next` is more than an hour past and no new run is on record (the machine was stopped or restarted then, or the scheduler is not running), `data.nightly.missed` is `{ due, hoursLate }`, `?strict=1` answers 503 with the reason, and the doctor warns (`nightly-missed`). It clears itself once a run starts, since a run writes its status at once.
+- **`npm run doctor -- --production`**: warns when the last night failed, its off-host copy failed, or the next start was missed.
 
 **The first night, by hand.** In the host's shell, with the real environment: `npm run nightly`. Watch the lines above, then `GET /api/health`, then `npm run backup -- verify /data/backups/<newest>`. Do this before relying on the schedule.
 

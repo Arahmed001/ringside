@@ -226,6 +226,8 @@ export function fileFindings(env: Env, probe: Probe, o: { cwd?: string; now?: Da
     else if (night.result === "warning") out.push(f("warn", "nightly", `The last nightly job (${when} UTC) updated and backed up, but the copy off the host failed.`, "Check NIGHTLY_OFFSITE_CMD (docs/nightly.md)."));
     else if (night.result === "running") out.push(f("info", "nightly", `A nightly job started ${when} UTC and has not finished.`));
     else out.push(f("ok", "nightly", `The last nightly job finished ${when} UTC with everything done.`));
+    // round 230: the next start was due and nothing ran
+    if (night.missed) out.push(f("warn", "nightly-missed", `The nightly job due ${night.missed.due.slice(0, 16).replace("T", " ")} UTC has not started (${night.missed.hoursLate} hours late): the last result above is older than it looks.`, "Check that the machine was running then and read the container log lines that start with [nightly-scheduler] (docs/nightly.md)."));
   } else if (parseSchedule(env.NIGHTLY_SCHEDULE) && probe.nightly) out.push(f("info", "nightly", "The nightly job is scheduled but has not run yet on this volume."));
 
   const waiting = probe.updates?.(p.accounts) ?? null;

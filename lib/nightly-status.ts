@@ -95,7 +95,12 @@ export interface PublicNightly {
   /** why it failed, when that is a known thing the owner acts on (round 217): the vendor's request allowance is used up, so nothing was loaded and the site keeps
    * its data until the allowance resets or the plan is upgraded. Absent otherwise. Says nothing secret: no message, no key. */
   cause?: "vendor-allowance";
+  /** round 230: the start that was due (`next`) more than MISSED_GRACE_HOURS ago with no new run on record: the scheduler did not start it (a stopped or
+   * restarted machine, or the scheduler itself). Absent otherwise. A run that starts writes its own status at once, so this clears itself. */
+  missed?: { due: string; hoursLate: number };
 }
+/** How long after its due time a start may take before it counts as missed: a start writes its status at once, so an hour is generous. */
+export const MISSED_GRACE_HOURS = 1;
 /** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
 const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota/i;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {
@@ -106,7 +111,10 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   const text = (x: unknown) => (typeof x === "string" && Number.isFinite(Date.parse(x)) ? x : null);
   const upd = s.steps.find((st) => st.name === "update");
   const cause = upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "") ? { cause: "vendor-allowance" as const } : {};
-  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next: text(s.next), ...cause };
+  const next = text(s.next);
+  const late = next && s.result !== "running" ? (nowMs - Date.parse(next)) / 3_600_000 : 0;
+  const missed = late > MISSED_GRACE_HOURS ? { missed: { due: next!, hoursLate: Math.round(late * 10) / 10 } } : {};
+  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next, ...cause, ...missed };
 }
 
 /** The job's last result for the health route and the doctor: null when the job has never run (or is not used). */

@@ -3134,3 +3134,70 @@ Re-read of the six sites and check:
 **Option 4: the 16 claims promote/apply can't match.** These are purses and buys for Tyson v Holyfield II and Leonard v Hagler. The database has no Tyson bouts from 1986–1998 and no Hagler or Leonard at all. The fights watch adds fights only to held cards, so nothing is wrong on our side and nothing was changed.
 
 Check: verified 2,527 → 2,672; 54 single-source claims now verified; no conflicts. The one verified claim lost is Duarte's (above).
+
+## 357. Round 230: the promoters' own weigh-ins, second sources for money and broadcasts, a nightly start that never came
+
+**Option 1: the promoters' weigh-in pages** (`--site matchroom,queensberry,toprank`, lib/scrape/sites.ts, lib/scrape/weighins.ts). Matchroom, Queensberry and Top Rank publish their cards' official weights. The reader now also takes:
+- lines with no brackets: "Artur Beterbiev 175 lbs. vs. Dmitry Bivol 174.1 lbs" (Top Rank) and "SOULEYMANE CISSOKHO 156.8 lbs v WLADIMIR HERNANDEZ 162 lbs" (Matchroom);
+- stones: "MARK HEFFRON 11st 12lbs 4oz V LEWIS TAYLOR 11st" is 166.25 and 154 lb, and the check reads stones as their pounds;
+- one boxer to a line, with "V" on the line between them, and "12st (168lb)" with the pounds again in brackets (Queensberry).
+
+Two of the sites carry no usable date:
+- Top Rank prints only "Friday, February 21", so the page is tried on each year that day was a Friday.
+- Queensberry's posts all carry 22 October 2024, when its blog moved, so that date is ignored.
+
+Such a page is dated by its bouts: the date most of its lines' bouts share. A tie, or one match among three or more lines, dates nothing. A prose report with no lines is dated by the one bout between two boxers named in its title. Matchroom's "official weigh-in results and fight night running order" titles are no longer skipped as fight-night weights. Golden Boy is not read: its weights are in pictures and a PDF bout sheet.
+
+Results:
+- Claims: Top Rank 200, Queensberry 163, Matchroom 26.
+- Card mode (`--cards`) found nothing on these sites: their addresses carry no dates.
+- Two weigh-in decisions, with no third source to break either tie:
+  - Nick Ball v Lowe: Bad Left Hook says 125½, Queensberry 124 lb 8 oz.
+  - Munguia v Surace: The Ring says 167.7, Top Rank 169.1, over the limit.
+- The no-bracket form also reads some lines on the older sites that only the prose reader read before, with cleaner quotes, so every site was read again.
+
+**Options 2 and 3: second sources for money and broadcasts.** Three research agents searched for the 150 money claims and 33 broadcast claims that had one source or none that held. Their claims are in `purses-`, `money-` and `broadcasts-second-sources-r230.jsonl`. The new `npm run research:try -- FILE` checks a file's quotes as the check does, without writing `checked.jsonl`.
+- Purses: 70 of 83 backed. Four claims were dropped by hand:
+  - Yahoo's $6M/$4M for Fury v Wilder III, a 60/40 projection;
+  - two Celebrity Net Worth figures, from an aggregator.
+- Event money and earnings: about 38 of 49 event claims and 13 of 18 earnings backed.
+- Broadcasts: 30 of 33 backed.
+- **The check now verifies a broadcaster.** Two independent sites naming the same broadcaster for one fight, region and platform agree (lib/research/check.ts). Until now only viewer figures were compared, so a claim with no numbers could never be verified. A pay-per-view and a later subscription replay are two facts. A decision that excludes a whole claim takes its broadcaster out too.
+- `&pound;` and `&euro;` in a page's text now read as £ and €. GiveMeSport's quotes in pounds failed on this.
+- Two more decisions:
+  - Bleacher Report's and OutKick's 650,000 for Crawford v Spence are Dan Rafael's "at least" floor again (as decision 3), so they are excluded as a floor.
+  - Wikipedia's "up to 700,000" for Canelo v Charlo is Rafael's upper bound, against 650,000 from Boxing News 24 and Boxing Social, so it is excluded as an outlier.
+- Differing figures the agents found and did not write:
+  - Joshua v Klitschko's Showtime peak: 763,000 per Awful Announcing, against Wikipedia's 687,000.
+  - Holyfield's $35M for Tyson II.
+  - Fury's "$100M minimum" for Usyk I.
+  - Mayweather $45M for Cotto (Wikipedia).
+  - De La Hoya's $23.3M guarantee.
+  - Pacquiao's $20M guarantee for Bradley III.
+
+**Option 4: a nightly start that never came** (lib/nightly-status.ts, /api/health, the doctor, docs/nightly.md). On 21 December the health answer still showed the 20 December run, though the next start (03:30) had passed. When `next` is more than an hour past with no new run on record:
+- `data.nightly.missed` is `{ due, hoursLate }`;
+- `?strict=1` answers 503 with that reason;
+- the doctor warns (`nightly-missed`);
+- the job's description starts with it.
+
+It clears itself, since a run writes its status as soon as it starts.
+
+Check, against round 229:
+
+| Kind | Verified before | Verified now |
+|---|---|---|
+| Weigh-ins | 2,344 | 2,632 |
+| Purses | 144 | 271 |
+| Event money | 128 | 198 |
+| Earnings | 52 | 77 |
+| Broadcasts | 4 | 58 |
+| **All** | **2,672** | **3,236** |
+
+No conflicts; 6 decisions in all (22 on file).
+
+**The owner's answer on PTS (2026-12-21): stored.** A Wikipedia record row whose type is PTS (a referee's points decision) is now read as UD, as the vendor's PTS already is (lib/watch/results.ts `METHOD`). Dry runs on the real database:
+- results watch: 5 more proposals from PTS wins (Lewis Richardson twice, Charlie Senior, Sam Hickey, Rhys Edwards); the two PTS draws were already read as draws;
+- fights watch: 90 → 93 (Burton v Sniedze, Conlan v Dos Santos, Kelly v McCauley).
+
+A round 228 test's PTS row lacked its time cell, which went unnoticed while PTS rows were dropped; it is fixed.

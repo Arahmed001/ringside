@@ -120,3 +120,36 @@ test("round 217: a nightly job stopped by the vendor's used-up allowance says so
   assert.equal(publicNightly(readStatus(file))!.cause, undefined);
   fs.rmSync(file, { force: true });
 });
+
+test("round 230: a start that was due more than an hour ago with no new run on record is shown as missed, in health, strict health and the doctor", async () => {
+  const { describeNightly } = await import("../lib/nightly");
+  // the live case of 2026-12-21: the 20 December run failed on the allowance, the 21 December start never came
+  const s = full({ started: "2026-12-20T03:30:58.755Z", finished: "2026-12-20T05:28:03.157Z", result: "failed", exitCode: 2, next: "2026-12-21T03:30:00.000Z" });
+  assert.equal(publicNightly(s, Date.parse("2026-12-21T04:00:00Z"))!.missed, undefined, "half an hour late: not yet");
+  assert.deepEqual(publicNightly(s, Date.parse("2026-12-21T21:00:00Z"))!.missed, { due: "2026-12-21T03:30:00.000Z", hoursLate: 17.5 });
+  assert.equal(publicNightly({ ...s, result: "running", finished: null, next: null }, Date.parse("2026-12-21T04:00:00Z"))!.missed, undefined, "a run under way has no next");
+  assert.equal(publicNightly({ ...s, next: null }, Date.parse("2026-12-22T00:00:00Z"))!.missed, undefined, "a job run only by hand has no due start");
+  assert.match(describeNightly(publicNightly(s, Date.parse("2026-12-21T21:00:00Z")))!, /^The nightly job due 2026-12-21 03:30 UTC has not started \(17.5 hours late\)\. Before that: The last nightly job/);
+  // the doctor
+  const probe: Probe = {
+    dir: () => ({ exists: true, writable: true }),
+    db: () => ({ exists: true, quickCheck: "ok", lastUpdate: { at: "2026-12-19T03:33:00.000Z", provider: "boxing-data-api" }, tables: ["boxers", "events", "bouts", "users", "sessions", "picks"], rows: { boxers: 9, events: 9, bouts: 9, users: 1 }, mode: 0o600 }),
+    file: () => true, newestBackup: () => new Date("2026-12-20T03:31:00Z"), freeBytes: () => 50 * 1024 ** 3,
+    nightly: () => publicNightly(s, Date.parse("2026-12-21T21:00:00Z")),
+  };
+  const found = diagnose({ DATABASE_PATH: "/data/ringside.db", BOXING_PROVIDER: "licensed", BOXING_API_KEY: "k".repeat(50) }, probe, { cwd: "/srv", now: new Date("2026-12-21T21:00:00Z"), production: true });
+  assert.deepEqual(found.filter((x) => x.id === "nightly-missed").map((x) => x.level), ["warn"]);
+  // health, with the clock pinned past the due start
+  const saved = process.env.RINGSIDE_NOW;
+  process.env.RINGSIDE_NOW = "2026-12-21T21:00:00Z";
+  try {
+    writeStatus(file, s);
+    const { text } = await get();
+    assert.deepEqual(JSON.parse(text).data.nightly.missed, { due: "2026-12-21T03:30:00.000Z", hoursLate: 17.5 });
+    const { GET } = await import("../app/api/health/route");
+    const strict = await GET(new Request("http://x/api/health?strict=1"));
+    const body = JSON.parse(await strict.text());
+    assert.equal(strict.status, 503);
+    assert.ok(body.reasons.includes("the nightly job due 2026-12-21T03:30:00.000Z has not started"), JSON.stringify(body.reasons));
+  } finally { if (saved === undefined) delete process.env.RINGSIDE_NOW; else process.env.RINGSIDE_NOW = saved; fs.rmSync(file, { force: true }); }
+});

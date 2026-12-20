@@ -41,6 +41,27 @@ export function cleanName(raw: string): string | null {
 /** One boxer per line, a bout per two lines (The Ring): "Richardson Hitchins (20-0, 8 KOs), 140 pounds, Brooklyn, New York". */
 const ONE = /^([^(),]{3,60}?)\s*\(\s*\d+-\d+[^)]*\)\s*,\s*(\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?)\s*(?:pounds|lbs?\.?)(?:,|\s*$)/i;
 
+/** Round 230: a weight in stones, as British promoters write it: "11st 12lbs 4oz", "9st 14oz", "11st", "10st 13.5lbs". */
+const STONE = String.raw`\d{1,2}\s?st(?:\s+\d{1,2}(?:\.\d+)?\s?lbs?)?(?:\s+\d{1,2}\s?oz)?`;
+export function readStone(s: string): number | null {
+  const m = s.trim().match(/^(\d{1,2})\s?st(?:\s+(\d{1,2}(?:\.\d+)?)\s?lbs?)?(?:\s+(\d{1,2})\s?oz)?$/i);
+  if (!m) return null;
+  const lb = Number(m[2] ?? 0), oz = Number(m[3] ?? 0);
+  return lb < 14 && oz < 16 ? Number(m[1]) * 14 + lb + oz / 16 : null;
+}
+/** A weight with its unit and no brackets: "175 lbs.", "146½ lbs", or stones. */
+const BARE_W = String.raw`(?:${STONE}|\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?\s*(?:lbs?\.?|pounds))`;
+/**
+ * Round 230: a line with the weights written after the names and no brackets, as the promoters' own pages have them:
+ *   "Artur Beterbiev 175 lbs. vs. Dmitry Bivol 174.1 lbs" (Top Rank), "SOULEYMANE CISSOKHO 156.8 lbs v WLADIMIR HERNANDEZ 162 lbs" (Matchroom),
+ *   "LIAM SMITH 11st V LIAM WILLIAMS 10st 13.5lbs" (Queensberry). A unit is required on each weight.
+ */
+const AS_LB = String.raw`(?:\s*\(\d{2,3}(?:\.\d+)?\s*lbs?\.?\))?`; // "12st (168lb)": the pounds again, in brackets
+const BARE = new RegExp(String.raw`^(?<n1>[^()]{3,60}?)\s+(?<w1>${BARE_W})${AS_LB}\s*(?:vs\.?|v\.?|versus)\s+(?<n2>[^()]{3,60}?)(?:\s+(?<w2>${BARE_W})${AS_LB})?\s*(?:\([^)]*\))?\s*$`, "i");
+/** Round 230: one boxer to a line with "V" on the line between them (Queensberry): "JAKE PETTITT - 9st 9oz" / "V" / "ELVIS GUILLEN". */
+const SOLO = new RegExp(String.raw`^(?<n>[^()]{3,60}?)(?:\s*[-–]\s*(?<w>${BARE_W}))?\s*$`, "i");
+const bareWeight = (s: string) => readStone(s) ?? readWeight(s.replace(/\s*(?:lbs?\.?|pounds)\s*$/i, ""));
+
 /** Every weigh-in line on a page. Weights outside 95-400 lb are not weights; a line whose second boxer has no weight (missed, or not yet weighed) gives only the first. */
 export function parseWeighLines(text: string): WeighLine[] {
   const out: WeighLine[] = [];
@@ -52,14 +73,26 @@ export function parseWeighLines(text: string): WeighLine[] {
     const a = cleanName(m1[1]), b = cleanName(m2[1]), wa = readWeight(m1[2]), wb = readWeight(m2[2]);
     if (a && b && ok(wa) && ok(wb)) { out.push({ line: `${all[i]} ${all[i + 1]}`, a: { name: a, lb: wa }, b: { name: b, lb: wb } }); i++; }
   }
+  for (let i = 0; i + 2 < all.length; i++) {
+    if (!/^(?:v|vs\.?|versus)$/i.test(all[i + 1])) continue;
+    const m1 = all[i].match(SOLO), m2 = all[i + 2].match(SOLO);
+    if (!m1?.groups?.w || !m2?.groups) continue;
+    const a = cleanName(m1.groups.n), b = cleanName(m2.groups.n);
+    const wa = bareWeight(m1.groups.w), wb = m2.groups.w ? bareWeight(m2.groups.w) : null;
+    if (a && b && ok(wa) && (wb === null || ok(wb))) { out.push({ line: `${all[i]} ${all[i + 1]} ${all[i + 2]}`, a: { name: a, lb: wa }, b: { name: b, lb: wb } }); i += 2; }
+  }
   for (const raw of all) {
     const line = raw.trim();
     if (line.length > 200) continue;
-    const m = line.match(LINE);
-    if (!m?.groups) continue;
-    const a = cleanName(m.groups.n1), b = cleanName(m.groups.n2);
+    // the bracketed form first; when its names are not names ("FRANK BUGLIONI 12st (168lb) vs. ..."), the bare form
+    const m0 = line.match(LINE);
+    const m = m0?.groups && cleanName(m0.groups.n1) && cleanName(m0.groups.n2) ? m0 : null;
+    const g = m?.groups ?? line.match(BARE)?.groups;
+    if (!g) continue;
+    const a = cleanName(g.n1), b = cleanName(g.n2);
     if (!a || !b) continue;
-    const wa = readWeight(m.groups.w1), wb = m.groups.w2 ? readWeight(m.groups.w2) : null;
+    const read = m ? readWeight : bareWeight;
+    const wa = read(g.w1), wb = g.w2 ? read(g.w2) : null;
     if (!ok(wa) || (wb !== null && !ok(wb))) continue;
     out.push({ line, a: { name: a, lb: wa }, b: { name: b, lb: wb } });
   }
@@ -67,6 +100,9 @@ export function parseWeighLines(text: string): WeighLine[] {
 }
 
 /** Titles that mean the numbers are not the official weigh-in: fight-night or second-day checks, the WBC's 30- and 7-day check weights, ceremonial weigh-ins, rehydration. */
+/** A promoter's title for the official results that also mentions the fight night's running order (Matchroom): "Official weigh-in results and fight night running order". */
+const OFFICIAL_WITH_RUNNING_ORDER = /official[\s-]weigh-?in[\s-]results/i;
+export const notOfficial = (title: string) => NOT_OFFICIAL.test(OFFICIAL_WITH_RUNNING_ORDER.test(title) ? title.replace(/fight[\s-]night(?=[\s-]+running[\s-]order)|\bmanchester[\s-]fight[\s-]night\b|fight night:/gi, "") : title);
 export const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of[\s-]|second[\s-]day|ceremonial|re-?weigh|hydration|pre-?weigh|\b\d+-day|(seven|fourteen|thirty)[\s-]day|check[\s-]weight/i;
 
 /** The publication date of an article page: the article:published_time meta, else the JSON-LD datePublished. UTC date, or null. */
@@ -107,15 +143,85 @@ export function cornerOf(bout: BoutHit, name: string): string | null {
   return r !== u ? (r ? bout.red : bout.blue) : null;
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+/**
+ * Round 230: the dates a page dated only "Friday, February 21" (no year: Top Rank) could be: every year from 2008 to today in which that day was that weekday.
+ * Which one it is, the page's bouts decide (pageDate).
+ */
+export function weekdayDates(text: string, today: string): string[] {
+  const m = text.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday),?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})\b(?!(?:st|nd|rd|th)?,?\s*\d{4})/i);
+  if (!m) return [];
+  const wd = WEEKDAYS.indexOf(m[1].toLowerCase()), mon = MONTHS.indexOf(m[2].toLowerCase()), day = Number(m[3]);
+  const out: string[] = [];
+  for (let y = 2008; y <= Number(today.slice(0, 4)); y++) {
+    const d = new Date(Date.UTC(y, mon, day));
+    if (d.getUTCMonth() !== mon || d.getUTCDay() !== wd) continue;
+    const iso = d.toISOString().slice(0, 10);
+    if (iso <= today) out.push(iso);
+  }
+  return out;
+}
+
+const surnameKey = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? "";
+
+/** Round 230: the dates of every bout in the database between these two boxers, whenever it was. */
+export function pairDates(db: DatabaseSync, a: string, b: string): string[] {
+  const sa = surnameKey(a), sb = surnameKey(b);
+  if (sa.length < 3 || sb.length < 3) return [];
+  const rows = db.prepare(`SELECT e.date date, r.name red, u.name blue FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
+    WHERE (r.name LIKE ? AND u.name LIKE ?) OR (r.name LIKE ? AND u.name LIKE ?)`).all(`%${sa}%`, `%${sb}%`, `%${sb}%`, `%${sa}%`) as unknown as BoutHit[];
+  return [...new Set(rows.filter((r) => (sameBoxer(r.red, a) && sameBoxer(r.blue, b)) || (sameBoxer(r.red, b) && sameBoxer(r.blue, a))).map((r) => r.date))];
+}
+
+/**
+ * Round 230: the date of a page whose own date is missing or not the article's, decided by its lines' bouts. `tries` are the dates it could be (from
+ * weekdayDates); with none, any date a line's two boxers met. The date that most lines' bouts fall on (within the usual window) wins; a tie, or a lone
+ * match on a page of three or more lines, dates nothing.
+ */
+export function pageDate(db: DatabaseSync, lines: WeighLine[], tries: string[] | null): string | null {
+  const pairs = lines.map((l) => [l.a.name, l.b.name] as const);
+  const options = tries ?? [...new Set(pairs.flatMap(([a, b]) => pairDates(db, a, b)))];
+  const score = options.map((d) => ({ d, n: new Set(pairs.map(([a, b]) => findBout(db, a, b, d)).filter(Boolean).map((h) => `${h!.date}|${h!.red}|${h!.blue}`)).size }))
+    .sort((x, y) => y.n - x.n);
+  if (!score.length || score[0].n < (pairs.length >= 3 ? 2 : 1)) return null;
+  // two dates that reach the same bouts (a fight's date and the day before it) are one answer: the earlier
+  const best = score.filter((x) => x.n === score[0].n);
+  const sets = new Set(best.map((x) => pairs.map(([a, b]) => { const h = findBout(db, a, b, x.d); return h ? `${h.date}|${h.red}|${h.blue}` : ""; }).join(";")));
+  return sets.size === 1 ? best.map((x) => x.d).sort()[0] : null;
+}
+
+/**
+ * Round 230: the date of an undated page with no lines (a prose weigh-in report), from its title: the one bout in the database between two boxers whose
+ * surnames are both words of the title ("Gary Corcoran Vs. Danny Butler Weigh-In", "Fury-Whyte: It's On!"). Two such bouts (a rematch) date nothing.
+ */
+export function titleDate(db: DatabaseSync, title: string): string | null {
+  const words = [...new Set((title.match(/\p{Lu}[\p{L}'’]+/gu) ?? []).map((w) => w.toLowerCase()))].filter((w) => w.length > 2);
+  if (words.length < 2) return null;
+  const like = words.map(() => "name LIKE ?").join(" OR ");
+  const people = (db.prepare(`SELECT id, name FROM boxers WHERE ${like}`).all(...words.map((w) => `%${w}%`)) as { id: number; name: string }[])
+    .filter((p) => words.includes(surnameKey(p.name).toLowerCase()));
+  if (people.length < 2) return null;
+  const ids = people.map((p) => p.id), q = ids.map(() => "?").join(",");
+  const rows = db.prepare(`SELECT e.date date, b.red_id r, b.blue_id u FROM bouts b JOIN events e ON e.id = b.event_id WHERE b.red_id IN (${q}) AND b.blue_id IN (${q}) AND COALESCE(b.status, '') <> 'cancelled'`).all(...ids, ...ids) as { date: string; r: number; u: number }[];
+  const sur = new Map(people.map((p) => [p.id, surnameKey(p.name).toLowerCase()]));
+  const hits = rows.filter((x) => sur.get(x.r) !== sur.get(x.u));
+  return hits.length === 1 ? hits[0].date : null;
+}
+
 export interface PageResult { claims: ResearchFact[]; lines: number; unmatched: string[] }
 
 /** The claims one weigh-in page gives: two per line whose bout is in the database, one where only one boxer's weight is listed. */
-export function claimsFromPage(db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string }): PageResult & { skipped?: string } {
+export function claimsFromPage(db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean }): PageResult & { skipped?: string } {
   const title = pageTitle(page.html);
-  if (NOT_OFFICIAL.test(title) || NOT_OFFICIAL.test(page.url)) return { claims: [], lines: 0, unmatched: [], skipped: `not the official weigh-in: ${title || page.url}` };
-  const published = publishedDate(page.html);
-  if (!published) return { claims: [], lines: 0, unmatched: [], skipped: "no publication date on the page" };
+  if (notOfficial(title) || notOfficial(page.url)) return { claims: [], lines: 0, unmatched: [], skipped: `not the official weigh-in: ${title || page.url}` };
   const lines = parseWeighLines(page.text);
+  // round 230: a page with no date of its own, or whose date is not the article's (`undated`), is dated by its bouts
+  const own = page.undated ? null : publishedDate(page.html);
+  const tries = own ? null : page.undated ? null : weekdayDates(page.text, page.accessedAt);
+  const published = own ?? (page.undated || tries?.length ? pageDate(db, lines, tries) ?? (page.undated && !lines.length ? titleDate(db, title) : null) : null);
+  if (!published) return { claims: [], lines: 0, unmatched: [], skipped: own === null && (page.undated || tries?.length) ? "no single card date from the page's bouts" : "no publication date on the page" };
+  const dated = own ? `published ${published}` : page.undated ? `card dated ${published} by its bouts: the page's own date is not the article's` : `dated ${published} by its bouts and the page's weekday date`;
   const claims: ResearchFact[] = [], unmatched: string[] = [], seen = new Set<string>();
   for (const l of lines) {
     const bout = findBout(db, l.a.name, l.b.name, published);
@@ -132,7 +238,7 @@ export function claimsFromPage(db: DatabaseSync, page: { url: string; html: stri
         kind: "weigh_in",
         event: { name: `${bout.red} vs ${bout.blue}`, date: bout.date, fighters: [bout.red, bout.blue] },
         fighter, values: { officialLb: s.lb }, basis: "reported", source: page.site, sourceUrl: page.url, quote: l.line, accessedAt: page.accessedAt,
-        note: `official weigh-in as listed on the page (published ${published})${s.onPage !== fighter ? `; the page spells the name "${s.onPage}"` : ""}`,
+        note: `official weigh-in as listed on the page (${dated})${s.onPage !== fighter ? `; the page spells the name "${s.onPage}"` : ""}`,
         agent: "scraper:weigh-ins",
       });
     }
@@ -145,7 +251,7 @@ export function claimsFromPage(db: DatabaseSync, page: { url: string; html: stri
     claims.push({
       kind: "weigh_in", event: { name: `${p.bout.red} vs ${p.bout.blue}`, date: p.bout.date, fighters: [p.bout.red, p.bout.blue] },
       fighter: p.fighter, values: { officialLb: p.lb }, basis: "reported", source: page.site, sourceUrl: page.url, quote: p.quote, accessedAt: page.accessedAt,
-      note: `official weigh-in, read from the article's prose (published ${published})`, agent: "scraper:weigh-ins-prose",
+      note: `official weigh-in, read from the article's prose (${dated})`, agent: "scraper:weigh-ins-prose",
     });
   }
   return { claims, lines: lines.length, unmatched };
