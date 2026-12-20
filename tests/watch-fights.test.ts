@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { applyFight, cardsToLook, changeFor, fightOf, noteDivision, readHeld, rowsForCard, sameName, sidesOf, spelledClose, titlesFor } from "../lib/watch/fights";
+import { applyFight, cardsToLook, changeFor, fightOf, fightsSource, noteDivision, readHeld, rowsForCard, sameName, sidesOf, spelledClose, titlesFor } from "../lib/watch/fights";
 import type { RecordRow } from "../lib/watch/results";
 
 /** Named main events the vendor lacks, from Wikipedia record tables (round 221; the owner's decisions A-C, PLAN §347): proposed only, onto held cards between held boxers. */
@@ -131,4 +131,24 @@ test("round 225: a card whose name misspells a boxer it holds is not missing its
   assert.deepEqual(cardsToLook(m, readHeld(m)).map((c) => c.name), ["Crawford vs Kavaliauskas"], "Crawfurd vs. Khan holds Crawford v Khan");
   m.exec("UPDATE events SET name = 'Crawfurd vs. Brook' WHERE id = 11");
   assert.deepEqual(cardsToLook(m, readHeld(m)).map((c) => c.name).sort(), ["Crawford vs Kavaliauskas", "Crawfurd vs. Brook"], "a close spelling on one side is not enough when the other side does not fit");
+});
+
+test("round 226: a side that fits five or more held boxers is tried through the ones with a stored article title", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const m = db();
+  m.exec(`INSERT INTO boxers VALUES (10,'b10','Abner Munoz',NULL,NULL,'Abner Munoz',10,0,0,0),(11,'b11','Bo Munoz',NULL,NULL,NULL,1,0,0,0),(12,'b12','Cy Munoz',NULL,NULL,NULL,1,0,0,0),
+      (13,'b13','Di Munoz',NULL,NULL,NULL,1,0,0,0),(14,'b14','Ed Munoz',NULL,NULL,NULL,1,0,0,0),(15,'b15','Flo Munoz',NULL,NULL,NULL,1,0,0,0);
+    INSERT INTO events VALUES (20,'e20','Crawford vs. Munoz','2020-06-01',NULL),(21,'e21','Munoz Night','2020-01-01',NULL);
+    INSERT INTO bouts VALUES (110,'v110',20,3,4,'Welterweight',10,3,'UD',10,0,NULL),(111,'v111',21,10,11,'Welterweight',8,10,'UD',8,0,NULL),(112,'v112',21,12,13,'Welterweight',8,12,'UD',8,1,NULL),(113,'v113',21,14,15,'Welterweight',8,14,'UD',8,2,NULL);`);
+  const dir = fs.mkdtempSync(`${os.tmpdir()}/wf-`);
+  const TABLE = (rows: string) => `==Professional boxing record==\n{|class="wikitable"\n|-\n!No.\n!Result\n!Record\n!Opponent\n!Type\n!Round, time\n!Date\n!Location\n!Notes\n${rows}\n|}\n`;
+  const ROW = (res: string, opp: string, type: string, round: string, date: string) => `|-\n|1\n|${res}\n|1–0\n|${opp}\n|${type}\n|${round}\n|${date}\n|Arena\n|`;
+  const page = (title: string, rows: string) => fs.writeFileSync(`${dir}/${title.replace(/[^A-Za-z0-9_-]/g, "_")}.json`, JSON.stringify({ page: title.replace(/ /g, "_"), revision: "1", wikitext: TABLE(rows) }));
+  page("Abner Munoz", ROW("Loss", "Terence Crawford", "TKO", "5 (12)", "1 Jun 2020"));
+  page("Terence Crawford", ROW("Win", "Somebody Else", "UD", "12", "1 Jan 2019"));
+  const r = await fightsSource.run!({ main: m, fetch: { cacheDir: dir }, log: () => {} } as never);
+  const mine = r.changes.filter((c) => c.targetKey.includes("|e20|"));
+  assert.equal(mine.length, 1, "the one Munoz with an article that has the row");
+  assert.equal((mine[0].new as { winner: string }).winner, "Terence Crawford");
 });

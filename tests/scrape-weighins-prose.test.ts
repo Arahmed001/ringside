@@ -189,3 +189,33 @@ test("round 224: a double-barrelled name, a combined weight and a headline are n
   assert.deepEqual(got("Andre Ward Weighs 199 Pounds Ahead Of Cruiserweight Talk", [wk]), []);
   assert.deepEqual(got("Ward weighed 174.5 pounds and Kovalev came in at 175.", [wk]), [["Andre Ward", 174.5], ["Sergey Kovalev", 175]], "an ordinary sentence still reads");
 });
+
+test("round 226: hyphenated and other verb forms, and weigh-in result lists without a verb", () => {
+  const rp: Candidate = { date: "2020-08-30", red: "Jose Ramirez", blue: "Viktor Postol" };
+  assert.deepEqual(got("Viktor Postol was up first and officially weighed-in at 139.7lbs and Jose Ramirez would follow.", [rp]), [["Viktor Postol", 139.7]]);
+  const sb: Candidate = { date: "2017-05-27", red: "Errol Spence Jr.", blue: "Kell Brook" };
+  assert.deepEqual(got("Brook stepped onto the scales and tipped them at 146.7, inside the welterweight limit.", [sb]), [["Kell Brook", 146.7]]);
+  const fj: Candidate = { date: "2018-08-18", red: "Carl Frampton", blue: "Luke Jackson" };
+  assert.deepEqual(got("Luke Jackson, coming in at 124 3/4lbs, looked ready.", [fj]), [["Luke Jackson", 124.75]]);
+  const cf: Candidate = { date: "2025-02-01", red: "Isaac Cruz", blue: "Angel Fierro" };
+  assert.deepEqual(got("Official weigh-in results: Isaac Cruz (27-2-1, 18 KOs), Mexico City, 139.6 pounds vs. Angel Fierro (23-2-2, 18 KOs), Tijuana, 139 pounds, 10 rounds, junior welterweights.", [cf]), [["Isaac Cruz", 139.6], ["Angel Fierro", 139]]);
+  const km: Candidate = { date: "2018-09-08", red: "Adam Kownacki", blue: "Charles Martin" };
+  assert.deepEqual(got("Weights from the weigh-in: Adam Kownacki – 263 ¼ pounds Charles Martin – 246 pounds", [km]), [["Adam Kownacki", 263.25], ["Charles Martin", 246]]);
+  const lg: Candidate = { date: "2026-04-10", red: "Alexandre Gaumont", blue: "Luka Lozo" };
+  assert.deepEqual(got("Weigh-in results: Alexandre Gaumont (159.7 lbs) vs. Luka Lozo (159.2)", [lg]), [["Alexandre Gaumont", 159.7], ["Luka Lozo", 159.2]]);
+  const mi: Candidate = { date: "2026-01-31", red: "Jarrell Miller", blue: "Kingsley Ibeh" };
+  assert.deepEqual(got("Weigh-in: Jarrell Miller 317.6 lbs (144.1 kg) vs. Kingsley Ibeh 250.2 lbs", [mi]), [["Jarrell Miller", 317.6], ["Kingsley Ibeh", 250.2]]);
+  // not read: no weigh-in on the page, a record in brackets, a surname alone, a weight before the name
+  assert.deepEqual(got("Preview: Jarrell Miller 317.6 lbs is a big man.", [mi]), [], "a page with no weigh-in");
+  assert.deepEqual(got("Weigh-in on Friday. Angel Fierro (23-2-2, 18 KOs) faces Isaac Cruz.", [cf]), [], "a record is not a weight");
+  assert.deepEqual(got("Weigh-in on Friday; the 310-lb Charles Martin and Kownacki (250) meet.", [km]), [], "a weight before the name, and a surname alone");
+  const gc: Candidate = { date: "2022-05-21", red: "Yoelvis Gomez", blue: "Jorge Cota" };
+  assert.deepEqual(got("Yoelvis Gomez (5-0, 5 KO) and Jorge Cota (30-5, 27 KO) both weighed in at 156½ for their 157 lb contract weight bout, set for 10 rounds, and the 10-round featherweight opener between Luis Nunez (16-0, 12 KO) and Jonathan Fierro (13-0, 12 KO) is also good to go, with the fighters coming in at 126 and 125½, respectively.", [gc]), [], "\"respectively\" pairs two weights side by side, not one from each half");
+  const jh: Candidate = { date: "2025-04-05", red: "Joe Joyce", blue: "Filip Hrgovic" };
+  assert.deepEqual(got("Weigh-in Details Joe Joyce vs. Filip Hrgovic – 275lbs (124.74kg) vs. 250lbs (113.40kg)", [jh]), [], "a name after \"vs.\" does not own the weight that follows");
+  const cw: Candidate = { date: "2025-05-10", red: "Anthony Cacace", blue: "Leigh Wood" };
+  assert.deepEqual(got("All Weights: Anthony Cacace 129 lbs 8 oz / 58.8 kg vs. Leigh Wood 129 lbs 8 oz / 58.8 kg", [cw]), [["Anthony Cacace", 129.5], ["Leigh Wood", 129.5]]);
+  const rc: Candidate = { date: "2016-11-05", red: "Robson Conceição", blue: "Clay Burns" };
+  const q = proseWeights("Weigh-in results: Robson Conceição (129½) vs Clay Burns (129)", [rc]).map((p) => p.quote);
+  assert.ok(q.every((x) => x.includes("Conceição")), "the quote keeps the page's own letters");
+});

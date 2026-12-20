@@ -2974,3 +2974,58 @@ A claim confirms another only under the same heading, so those were left. One wa
 **Cards that were never missing their fight.** The Wikipedia fights source looked at every past card whose held fights did not include the one in its name. namedBouts misses first names ("Teofimo vs. Shakur"), accents, a surname in the middle of a name (Fernando Vargas Parra), nicknames ("The Beast vs The Mountain") and misspellings ("Derevyenchenko", "Riakphore", "Billam Smith").
 
 A held fight whose two boxers each fit one side, by any word of their names or a close spelling of the surname, now counts as the named fight. Cards looked at: 1,767 → 1,567. The dry run's 60 proposals are unchanged.
+
+## 353. Round 226: boxers who met more than once, weigh-in result lists, crowded card sides
+
+**Weigh-ins where the pair met more than once.** In round 223, 576 single-source weigh-ins had a candidate sentence on another site. Each of those 948 pages has now been dated by its own publication date, and the reader run over the whole page as of that date. Of the 559 claims not yet verified:
+- 263 have every candidate page dated away from the fight. That is where the boxers-who-met-twice sentences went: they come from previews or reports of another meeting, so none can count.
+- 291 are on pages dated to the fight where the reader found nothing (the sample for the reader fixes below).
+- 5 have no dated page.
+
+Nothing new was added from this pass.
+
+**Reader** (lib/scrape/weighins-prose.ts):
+- **Verb forms:** "officially weighed-in at 139.7lbs", "coming in at", "stepped onto the scales", "tipped them at".
+- **Weigh-in result lists, which have no verb.** These are read only on a page about a weigh-in, and only right after a candidate's full name as we hold it:
+  - "Name (record), Town, 139 pounds";
+  - "Name – 246 pounds";
+  - "Name (159.2 lbs)" or "Name (159.2)";
+  - "Name 317.6 lbs";
+  - ounces are read ("129 lbs 8 oz").
+- **List safeguards:**
+  - A name straight after "vs." does not own the weight that follows it ("Joe Joyce vs. Filip Hrgovic – 275lbs vs. 250lbs" gave Hrgovic Joyce's weight).
+  - A boxer whose weight the sentences already gave keeps it: "a fraction above 277" is not undone by a list's 277.7, which had unverified Fury, Ngannou and Chisora.
+  - The quote is cut from the page as written, with its accents.
+- **"Respectively"** pairs two weights only when they sit side by side. "…weighed in at 156½ …, with the fighters coming in at 126 and 125½, respectively" had given Jorge Cota 126.
+- **Not the official weigh-in:** "fight day" and "second time" (Benn's 165 on fight morning).
+
+Re-read of the six sites:
+- 1,096 new weigh-in claims, 426 of them verified;
+- 230 single-source claims are now verified;
+- 8 conflicts, each settled by a recorded decision (data/research/decisions.jsonl, 2026-12-20):
+  - Itauma's 245.5 against 235.5 is the split the 2026-12-15 decision already left unpublished;
+  - Pat Brown's 204.8 against 197.6 (Boxing News gives Nnamdi the same 197.6): neither published;
+  - Fight Mag's 159.6 for Austin Williams was for the cancelled Adames fight;
+  - the WBC's 145 for Tiara Brown cannot be a featherweight title weight;
+- no verified claim was lost; two single-source claims left (Muratalla's "135 lbs showdown" was the limit, and Cotto's sentence mentions Trout weighing in a second time).
+
+Claims verified: 1,338 → 2,002, of which weigh-ins are 1,674. A random 25 of the new verified claims were each read against their quote.
+
+**Missing main events.** A breakdown of the 1,567 cards still looked at:
+
+| Cards | Why the card yields nothing |
+|---|---|
+| 248 | No held boxer on either side |
+| 410 | No article for any boxer who fits |
+| 185 | A side fits five or more held boxers |
+| 220 | The article has no row that night |
+| 187 | The article has no record table |
+| 113 | The row names a different held opponent |
+| 116 | The opponent isn't held (decision A) |
+| 72 | Already matched |
+
+Of the 113, only 4 are replacement opponents we hold (Golovkin v Ishida, Charr v Milačić, Biyarslanov v Kiliti, Cañizales v Garcia Balderas); in the rest the opponent is not held. These 4 are not proposed yet.
+
+For the 185, a crowded side is now tried through its boxers with a stored article title, up to six, and no title is guessed there. The rule that exactly one article has a row for the card still holds. The dry run gives 74 proposals, up from 60:
+- 14 new fights, among them Froch v Glen Johnson (2011), Díaz v Katsidis (2008), Santa Cruz v Kiko Martínez (2016) and Ramón Álvarez v Paz;
+- 7 earlier proposals now have both boxers' articles agreeing.

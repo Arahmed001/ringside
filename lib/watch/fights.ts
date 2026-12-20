@@ -228,9 +228,12 @@ export const fightsSource: WatchSource = {
       let ambiguous = false;
       for (const [mine, other] of [[x, y], [y, x]] as const) {
         // round 222: up to four boxers fit the side's name; each one's article is read (by its stored title, or by "Name" and "Name (boxer)"), and a side counts only when exactly one of them has a row for this card
-        if (!mine.length || mine.length > 4) continue;
+        // round 226: a side whose name fits five or more held boxers ("Munoz") is tried through those with a stored article title only, up to six; no
+        // title is guessed there. The rule below (exactly one article has a row for this card) is the same.
+        const tryable = mine.length <= 4 ? mine : mine.filter((b) => b.title);
+        if (!tryable.length || tryable.length > 6) continue;
         const side: Found[] = [];
-        for (const b of mine) {
+        for (const b of tryable) {
           for (const title of titlesFor(b)) {
             if (missing.has(title)) continue;
             let page;
