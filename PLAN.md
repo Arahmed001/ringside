@@ -2926,3 +2926,28 @@ Purses verified: 57 → 62. Broner's $1.25M sentence is in a Wikipedia page cach
 - "Smith" is matched inside "Billam-Smith";
 - "COMBINED … 244 pounds" is read as one boxer's weight;
 - a headline like "Andre Ward Weighs 199" is taken as a weigh-in sentence.
+
+## 351. Round 224: the two Carlos Molinas checked, three weigh-in reader fixes, the misspelt main events explained
+
+**The two Carlos Molinas.** We hold them as two boxers:
+- Carlos Amado Molina, the Mexican boxer born 1983, title "Carlos Molina (Mexican boxer)";
+- Carlos Molina, the American boxer born 1985, title "Carlos Molina (American boxer)".
+
+All three Wikipedia fight proposals that name "Molina" (Eggington, Cissokho, El Mousaoui) go to the Mexican one, and his article has all three rows. The American's article has all three of his held fights (Tapia 2010, Khan, Broner). Nothing is merged and nothing needs changing.
+
+**Weigh-in reader** (lib/scrape/weighins-prose.ts):
+- **Double-barrelled names.** A surname that is one end of a hyphenated name is not that boxer: "Smith" in "Billam-Smith" is not Liam Smith. The hyphen is allowed when the joined word is the boxer's own, so "Barney-Smith" still reads for Royston Barney Smith.
+- **Combined weights.** A sentence giving a combined weight ("combined", "between them") is nobody's weight.
+- **Headlines.** A headline, where every word of three letters or more is capitalised ("Derek Chisora Weighs 266.7lbs, Holds 40lb Edge…"), is not read as the weigh-in.
+
+Re-reading the six sites from the cache changed four claims:
+- Boxing247: the two headline weights are gone, Chisora 266.7 and Okolie 260, both single-source;
+- Boxing News: one added, Chris Billam-Smith 199 on 26 Apr 2025. It agrees with Fight Mag, so both are now verified.
+
+Weigh-ins verified: 978 → 980. Claims verified overall: 1,304 → 1,306.
+
+**Misspelt main events.** I looked again at the cards where the article's opponent differs from the card's name. Most fall into two groups:
+- **The opponent is not held at all** (Rico Verhoeven, Jake Paul, several women's opponents). These stay out under decision A.
+- **The card's name misspells a held boxer** ("Derevyenchenko", "Riakphore", "Guasha", "Mikhailovic", "Manzilla", "Billam Smith", "Brown" for Ennis-Brown).
+
+A dry run that matched close spellings found the vendor already holds every one of those fights (12 cards): those cards were never missing their main event, only spelling it. That code was not kept, because it adds nothing. The "missing main event" count overstates by those cards.

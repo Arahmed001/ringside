@@ -175,3 +175,17 @@ test("round 221: \"who weighed in at the limit of 154 pounds\" is a weight, \"mu
   assert.deepEqual(got("Erislandy Lara (25-3-2, 14 KO) weighed in at 153½ pounds for his challenge against WBA “world” junior middleweight titleholder Brian Castano (15-0, 11 KO), who weighed in at the limit of 154 pounds.", [lc]), [["Erislandy Lara", 153.5], ["Brian Castaño", 154]]);
   assert.deepEqual(got("Castano must come in at the limit of 154 pounds, and Lara weighed in at 153½ pounds.", [lc]), [["Erislandy Lara", 153.5]]);
 });
+
+test("round 224: a double-barrelled name, a combined weight and a headline are not weigh-ins", () => {
+  const ls: Candidate = { date: "2024-04-20", red: "Liam Smith", blue: "Josh Kelly" };
+  const bs: Candidate = { date: "2024-04-20", red: "Chris Billam-Smith", blue: "Mateusz Masternak" };
+  assert.deepEqual(got("Chris Billam-Smith weighed in at 199.4 pounds for his defence.", [ls, bs]).filter(([f]) => f === "Liam Smith"), [], "Smith in Billam-Smith is not Liam Smith");
+  assert.deepEqual(got("Billam-Smith weighed in at 199.4 pounds for his defence.", [bs]), [["Chris Billam-Smith", 199.4]], "his own double-barrelled name still reads");
+  const rq: Candidate = { date: "2025-10-25", red: "Royston Barney Smith", blue: "Danny Quartermaine" };
+  assert.deepEqual(got("Royston Barney-Smith came in at 129.9 pounds for his bout.", [rq]), [["Royston Barney Smith", 129.9]], "a hyphen joining his own names still reads");
+  const ib: Candidate = { date: "2025-09-14", red: "Naoya Inoue", blue: "Murodjon Akhmadaliev" };
+  assert.deepEqual(got("Inoue and Akhmadaliev weighed in at a COMBINED 244 pounds on Saturday.", [ib]), []);
+  const wk: Candidate = { date: "2016-11-19", red: "Andre Ward", blue: "Sergey Kovalev" };
+  assert.deepEqual(got("Andre Ward Weighs 199 Pounds Ahead Of Cruiserweight Talk", [wk]), []);
+  assert.deepEqual(got("Ward weighed 174.5 pounds and Kovalev came in at 175.", [wk]), [["Andre Ward", 174.5], ["Sergey Kovalev", 175]], "an ordinary sentence still reads");
+});

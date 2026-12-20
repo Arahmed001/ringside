@@ -45,6 +45,14 @@ const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
 const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
+// round 224: two boxers' weights added together ("a COMBINED 244 pounds") is nobody's weight
+const COMBINED = /\b(?:combined|between them)\b/i;
+const SMALL = new Set(["a", "an", "the", "and", "or", "of", "in", "at", "on", "for", "to", "vs", "v", "with", "as", "by", "lbs", "lb", "pounds"]);
+/** round 224: a headline ("Andre Ward Weighs 199 For Cruiserweight Talk") is not a report of the weigh-in: every word of three or more letters is capitalised */
+export function headline(s: string): boolean {
+  const w = s.replace(/[“”"'‘’:!?.,()]/g, " ").split(/\s+/).filter((x) => /^\p{L}{3,}/u.test(x) && !SMALL.has(x.toLowerCase()));
+  return w.length >= 4 && w.every((x) => /^\p{Lu}/u.test(x));
+}
 const UNITW = /(?<![\d.-])(\d{2,3}(?:\.\d+)?)(\s*[¼½¾]|\s+[13]\/[24](?=\s*(?:lbs?|pounds)))?\s*(?:lbs?\.?|pounds)(?:\s*(\d{1,2})\s*oz\b)?(?![\p{L}-])(?!\s*(?:-|–)?\s*(?:limit|title|division|class|championship|belt|weight class|catchweight|contract))/giu;
 /** A bare number right after a weigh-in verb ("stepped on the scale at 146.5"). */
 // the whole number or nothing: without (?!\.?\d) "weighed in at 106.4 kg" backed off to "106" (the next character a point, not "kg") and read 106 lb (round 212)
@@ -142,11 +150,18 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
     out.push({ bout: n.bout, fighter: n.fighter, lb, quote });
   };
   for (const s of sentencesOf(text)) {
-    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s)) continue;
+    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s) || COMBINED.test(s) || headline(s)) continue;
     if (SCRIPT_DATA.test(s)) continue;
     const quote = s;
     const f = fold(s);
-    const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter)).sort((a, b) => a.at - b.at);
+    // round 224: a surname that is the end or start of a double-barrelled name is not that boxer ("Smith" in "Billam-Smith")
+    // …unless the joined word is the boxer's own ("Barney-Smith" for Royston Barney Smith)
+    const own = (fighter: string, w: string | undefined) => !!w && fold(fighter).toLowerCase().split(/[\s-]+/).includes(fold(w).toLowerCase());
+    const barrelled = (c: string, h: { n: (typeof names)[number]; at: number }) => {
+      const pre = c.slice(0, h.at).match(/(\p{L}+)[-‑]$/u), post = c.slice(h.at + (c.slice(h.at).match(h.n.re)?.[0].length ?? 0)).match(/^[-‑](\p{L}+)/u);
+      return (!!pre && !own(h.n.fighter, pre[1])) || (!!post && !own(h.n.fighter, post[1]));
+    };
+    const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter) && !barrelled(c, h)).sort((a, b) => a.at - b.at);
     // "A and B tipped the scales at 231.5 lbs and 246 lbs, respectively"
     if (/respectively/i.test(f)) {
       const h = hits(f), w = weightsIn(f);
