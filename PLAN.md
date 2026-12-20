@@ -2951,3 +2951,26 @@ Weigh-ins verified: 978 → 980. Claims verified overall: 1,304 → 1,306.
 - **The card's name misspells a held boxer** ("Derevyenchenko", "Riakphore", "Guasha", "Mikhailovic", "Manzilla", "Billam Smith", "Brown" for Ennis-Brown).
 
 A dry run that matched close spellings found the vendor already holds every one of those fights (12 cards): those cards were never missing their main event, only spelling it. That code was not kept, because it adds nothing. The "missing main event" count overstates by those cards.
+
+## 352. Round 225: weigh-in and purse second sources dated, cards that were never missing their fight
+
+**Weigh-in second sources.** In round 223 the reader matched 96 single-source weigh-ins on other sites, but only one page could be dated from its address. Each page has now been fetched again (honest User-Agent, one request at a time) and its publication date read: article:published_time, or JSON-LD datePublished. All 70 news pages carried one; the three Wikipedia articles carry no date for one fight and are left out.
+
+A claim is kept only when its page is dated within three days of the fight, which leaves 17. Mares and Billam-Smith were already in, so 15 are new in `inbox/weigh-ins-second-sources.jsonl`:
+- Fury 267.9 and Makhmudov 264.9;
+- Paul 216.6 and Joshua 243.4;
+- Munguia, Lemieux and Fuentes;
+- Vargas, Mills, Whittaker, Rivera and Tucker;
+- Magsayo, Panin and Sean Garcia.
+
+All 15 verified, and so did the 15 single-source claims they confirm. Claims verified: 1,306 → 1,336.
+
+**Purse second sources.** Of the purse hits from round 221, 15 named both boxers and a payment. Most were about a different fight (Bivol–Beterbiev's first fight, Fury–Usyk's rematch, Tyson–Williams) or gave a different figure (Holyfield, Marquez). Some gave the right figure but under another heading than the claim:
+- Joshua $75M and Mayweather $32M are held as guarantees, but Boxing247 gives only the pay;
+- Canelo $5M and Golovkin $4M are held by Wikipedia as guarantees, but LVSportsBiz gives the commission totals.
+
+A claim confirms another only under the same heading, so those were left. One was added: Jake Paul's $40M total for Tyson (The Ring), which now verifies with Wikipedia. Claims verified: 1,336 → 1,338.
+
+**Cards that were never missing their fight.** The Wikipedia fights source looked at every past card whose held fights did not include the one in its name. namedBouts misses first names ("Teofimo vs. Shakur"), accents, a surname in the middle of a name (Fernando Vargas Parra), nicknames ("The Beast vs The Mountain") and misspellings ("Derevyenchenko", "Riakphore", "Billam Smith").
+
+A held fight whose two boxers each fit one side, by any word of their names or a close spelling of the surname, now counts as the named fight. Cards looked at: 1,767 → 1,567. The dry run's 60 proposals are unchanged.

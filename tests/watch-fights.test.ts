@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { applyFight, cardsToLook, changeFor, fightOf, noteDivision, readHeld, rowsForCard, sameName, sidesOf, titlesFor } from "../lib/watch/fights";
+import { applyFight, cardsToLook, changeFor, fightOf, noteDivision, readHeld, rowsForCard, sameName, sidesOf, spelledClose, titlesFor } from "../lib/watch/fights";
 import type { RecordRow } from "../lib/watch/results";
 
 /** Named main events the vendor lacks, from Wikipedia record tables (round 221; the owner's decisions A-C, PLAN §347): proposed only, onto held cards between held boxers. */
@@ -114,4 +114,21 @@ test("round 223: an article found by name is stored on the boxer when the fight 
   const m2 = db(); m2.exec("UPDATE boxers SET wikipedia_title = NULL WHERE id = 2; UPDATE boxers SET wikipedia_title = 'Egidijus Kavaliauskas' WHERE id = 4");
   applyFight(m2, ap);
   assert.equal((m2.prepare("SELECT wikipedia_title t FROM boxers WHERE id = 2").get() as { t: string | null }).t, null, "another boxer already holds that article");
+});
+
+test("round 225: a card whose name misspells a boxer it holds is not missing its named fight", () => {
+  assert.ok(spelledClose("Derevyenchenko", "Sergiy Derevyanchenko"));
+  assert.ok(spelledClose("Riakphore", "Richard Riakporhe"));
+  assert.ok(spelledClose("Billam Smith", "Chris Billam-Smith"));
+  assert.ok(spelledClose("Brown", "Akeem Ennis-Brown"));
+  assert.ok(spelledClose("Auimatagi Jr.", "Mose Auimatagi Jr."));
+  assert.ok(!spelledClose("Morales", "Alejandro Ortiz"));
+  assert.ok(!spelledClose("Rosa", "Andrew Moloney"));
+  assert.ok(!spelledClose("Rico", "Rico Verhoeven"), "a first name is not the surname");
+  assert.ok(!spelledClose("Cruz", "Luis Cruces"), "short words need the exact name");
+  const m = db();
+  m.exec("UPDATE events SET name = 'Crawfurd vs. Khan' WHERE id = 11");
+  assert.deepEqual(cardsToLook(m, readHeld(m)).map((c) => c.name), ["Crawford vs Kavaliauskas"], "Crawfurd vs. Khan holds Crawford v Khan");
+  m.exec("UPDATE events SET name = 'Crawfurd vs. Brook' WHERE id = 11");
+  assert.deepEqual(cardsToLook(m, readHeld(m)).map((c) => c.name).sort(), ["Crawford vs Kavaliauskas", "Crawfurd vs. Brook"], "a close spelling on one side is not enough when the other side does not fit");
 });

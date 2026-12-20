@@ -114,13 +114,45 @@ export function cardsToLook(main: DatabaseSync, h: Held, limit?: number): Card[]
   const live = (id: number) => (h.byEvent.get(id) ?? []).map((b) => ({ status: b.status, redId: b.r, blueId: b.u }));
   const out: Card[] = [];
   for (const e of events) {
-    if (!namesAFight(e.name) || !live(e.id).length || namedBouts(e.name, live(e.id), nameOf).length) continue;
+    const holds = (id: number) => namedBouts(e.name, live(id), nameOf).length > 0 || spelledFight(h, e.name, live(id));
+    if (!namesAFight(e.name) || !live(e.id).length || holds(e.id)) continue;
     // the fight on another listing that night or a day either side (the vendor dates some listings a day off)
-    if ([-1, 0, 1].flatMap((d) => byDate.get(dayShift(e.date, d)) ?? []).some((x) => x.id !== e.id && namedBouts(e.name, live(x.id), nameOf).length)) continue;
+    if ([-1, 0, 1].flatMap((d) => byDate.get(dayShift(e.date, d)) ?? []).some((x) => x.id !== e.id && holds(x.id))) continue;
     out.push(e);
     if (limit && out.length >= limit) break;
   }
   return out;
+}
+
+/** Round 225: a held fight on the card whose two boxers each fit one side of its name is the named fight, so the card is not missing it. A side fits by any
+ * word of the boxer's names, folded (first names "Teofimo vs. Shakur", accents, a middle surname "Vargas" in Fernando Vargas Parra, a nickname), or by a close
+ * spelling of the surname ("Mbilli vs. Derevyenchenko", "Billam Smith vs. Riakporhe"). namedBouts misses these; 200 of 1,767 cards were never missing a fight. */
+function spelledFight(h: Held, name: string, live: { status: string | null; redId: number; blueId: number }[]): boolean {
+  const s = sidesOf(name);
+  if (!s) return false;
+  const fits = (side: string, id: number) => { const b = h.byId.get(id); const last = fold(side).split(" ").at(-1) ?? ""; return !!b && namesOf(b).some((n) => fold(n).split(" ").includes(last) || spelledClose(side, n)); };
+  return live.some((b) => b.status !== "cancelled" && ((fits(s[0], b.redId) && fits(s[1], b.blueId)) || (fits(s[0], b.blueId) && fits(s[1], b.redId))));
+}
+
+/** Levenshtein distance, for short words. */
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)] as number[]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
+/** A card side's spelling of a boxer's surname: the same letters without hyphens or spaces ("Billam Smith"), one part of a double-barrelled surname
+ * ("Brown" for Ennis-Brown), or a word of five letters or more within two edits of the surname with the same first letter ("Derevyenchenko", "Riakphore"). */
+export function spelledClose(side: string, name: string): boolean {
+  // the file's fold turns hyphens into spaces; here they are kept, to tell "Billam-Smith" from "Smith"
+  const words = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[‐‑–]/g, "-").replace(/[^a-z0-9\s-]/g, "").split(/\s+/).filter((w) => w && !SUFFIXES.has(w));
+  const s = words(side), n = words(name);
+  const surname = n.at(-1) ?? "", got = s.at(-1) ?? "";
+  if (!surname || !got) return false;
+  if (s.join("").replace(/-/g, "") === surname.replace(/-/g, "")) return true;
+  if (s.length === 1 && surname.includes("-") && surname.split("-").includes(got)) return true;
+  return got.length >= 5 && surname.length >= 5 && got[0] === surname[0] && editDistance(got, surname) <= 2;
 }
 
 export interface Found { card: Card; holder: Boxer; opponent: Boxer; row: RecordRow; page: string; revision: string }
