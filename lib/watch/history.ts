@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fetchPage } from "../importers/wikipedia-champions";
-import { applyFight, fightOf, noteDivision, readHeld, sameName } from "./fights";
+import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName } from "./fights";
 import { parseRecordTable, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -54,13 +54,18 @@ function busy(h: Held, a: Boxer, b: Boxer, date: string): string | null {
   return null;
 }
 
-/** The division: the title note's, or both boxers' stored division when it is the same. */
-function divisionFor(row: RecordRow, a: { wc: string | null }, b: { wc: string | null }): { division: string; from: string } | { refused: string } {
+/**
+ * The division: the title note's; else (round 235) the one both boxers' nearest held fights within two years are in, or the heavier of two neighbouring
+ * ones, the rule wikipedia:fights uses; else both boxers' stored division when it is the same.
+ */
+export function divisionFor(row: RecordRow, a: { wc: string | null }, b: { wc: string | null }, near?: () => string | null): { division: string; from: string } | { refused: string } {
   const noted = noteDivision(row);
   if (noted === "none") return { refused: "the title note names bridgerweight, a division we do not keep" };
   if (noted) return { division: noted, from: "title note" };
+  const n = near?.();
+  if (n) return { division: n, from: "both fighters' nearest held fights (within two years)" };
   if (a.wc && a.wc === b.wc) return { division: a.wc, from: "both fighters' divisions (as we hold them now)" };
-  return { refused: "no title note names the division, and the two boxers' divisions differ: the division is not known" };
+  return { refused: "no title note names the division, the two boxers' nearest held fights do not settle it, and their divisions differ: the division is not known" };
 }
 
 interface Told { holder: Boxer; opponent: Boxer; row: RecordRow; page: string; revision: string }
@@ -125,7 +130,7 @@ export const historySource: WatchSource = {
           const sig = fights.map((f) => JSON.stringify([f!.winner?.id ?? null, f!.method, f!.endRound, f!.rounds]));
           if (sig.length === 2 && sig[0] !== sig[1]) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: "the two fighters' articles tell this fight differently; nothing proposed" }); continue; }
           const fight = fights[0]!;
-          const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null }, { wc: meta.get(opponent.id)?.wc ?? null });
+          const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null }, { wc: meta.get(opponent.id)?.wc ?? null }, () => divisionOf(h, holder, opponent, row.date));
           const noted = told.map((t) => noteDivision(t.row)).find((x) => x && x !== "none");
           const d = "refused" in div && noted ? { division: noted, from: "title note" } : div;
           if ("refused" in d) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: d.refused }); continue; }

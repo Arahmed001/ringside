@@ -215,6 +215,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { for (const f of countriesFromWikidata(db)) console.log(`[fighter-places] ${f.name}: ${f.country} (Wikidata ${f.qid})`); } catch (e) { console.error("fighter countries not filled:", (e as Error).message); }
   // round 234: a fight added from Wikipedia that the vendor has now brought itself is taken away, so it is not shown twice
   try { const { dropWikiDuplicates } = await import("./watch/history"); const n = dropWikiDuplicates(db); if (n) console.log(`[wikipedia] ${n} fight(s) added from Wikipedia are now in the vendor's data: removed`); } catch (e) { console.error("Wikipedia duplicates not checked:", (e as Error).message); }
+  // round 235: a fighter added from Wikidata whom the vendor now seems to hold too is reported for a merge decision (never merged here)
+  try { const { wikidataTwins } = await import("./watch/new-boxers"); for (const t of wikidataTwins(db)) console.warn(`[wikidata] ${t.added} may be the vendor's ${t.vendor}: decide a merge in the fighter corrections`); } catch (e) { console.error("Wikidata fighters not compared:", (e as Error).message); }
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----

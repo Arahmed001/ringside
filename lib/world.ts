@@ -124,8 +124,12 @@ const settleMs = () => {
   const n = raw === undefined || raw === "" ? NaN : Number(raw);
   return Number.isFinite(n) && n >= 0 ? n : 5000;
 };
-/** A writer that never goes quiet must not keep the site on an old world for ever: rebuild after this long whatever happens. */
-const MAX_WAIT_MS = 60_000;
+/**
+ * A writer that never goes quiet must not keep the site on an old world for ever: rebuild after this long whatever happens. Round 235: ten minutes, not one.
+ * The 40-minute photo lookup of 21 December wrote a row every second or two, so the site rebuilt its world every minute, each a full copy beside the old
+ * one on a 2 GB machine already running the job, and stopped answering for some ten minutes. Ten minutes of slightly old data is the smaller harm.
+ */
+export const MAX_WAIT_MS = 10 * 60_000;
 const RETRY_AFTER_FAIL_MS = 60_000;
 
 /**

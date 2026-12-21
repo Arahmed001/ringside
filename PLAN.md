@@ -3367,3 +3367,41 @@ run with `--limit 300` (about 590 fights, the best-rated boxers) is the suggeste
 Tests: tests/social-r234.test.ts (handles, the import and its 30 days, embeds, the photo order and the 1,000 a run, technical decisions) and
 tests/watch-history-r234.test.ts (location, Tyson v Holyfield II proposed and written with its card, the refusals, a refused fight taking its card away, the two-year
 rule and the duplicate removal).
+
+## 362. Round 235: photos refused on review, gentler long jobs, more historic fights, the queue split by backing, new fighters from Wikidata
+
+The owner chose options 1-5 and 6 after (2026-12-22).
+
+**Option 1: photo clean-up.** The 73 doubtful photos of round 234's lookup were looked at one by one: **20 refused** (group pictures, posters, stamps, faces too
+small to know, and one that is someone else: Hughie Fury on Fred Kassi's item), 53 kept. The list is `data/media/refused-photos.json` (file, item, fighter, why).
+Every `media:resolve` run (so the weekly enrichment too) first takes refused files off any fighter, and a new match on one is stored as "no match" with the
+reason. A refused fighter has no photo: Wikidata gives one image per person and no other is tried. Locally: 20 taken away, 549 matched. Live drops them at its
+next `media:resolve` or Sunday enrichment (the file ships in the image).
+
+**Option 2: gentler long jobs.** The live site stopped answering for about ten minutes on 21 December (22:00-22:09 UTC) while the photo and social jobs ran on
+the machine. Cause: a write by another process makes the site rebuild its in-memory world after 5 s of quiet, or after 60 s if the writes never stop; the photo
+lookup committed every second or two for 40 minutes, so the site rebuilt every minute, each build a second copy of the data, on a 2 GB machine already running
+the job. Now: the forced rebuild waits 10 minutes (`MAX_WAIT_MS`, lib/world.ts), `media:resolve` writes in transactions of 250 fighters, and `social:import`
+writes once at the end. A run is a handful of rebuilds. docs/capacity.md updated.
+
+**Option 3: more historic fights.** With no title note, `wikipedia:history` now takes the division both boxers' nearest held fights within two years are in (the
+rule `wikipedia:fights` already used, `divisionOf` now exported), before the stored-division fallback. Dry run over the cached articles: **6,105 proposable**
+(was 5,225): 2,820 by title note, **1,653 by the nearest held fights**, 1,632 by both stored divisions; "division not known" 5,188 → 4,308. Samples checked
+(Haney v Sempewo super lightweight, Chisora v Swaby heavyweight, Duran v Truax super middleweight).
+
+**Option 4: the queue split by backing.** Added fights now form two groups on `/review/updates`: those both fighters' articles tell the same way, and those from
+one article (`groupOf` reads the evidence; the page's focus filter and group decisions use the same rule). Local queue: 149 and 444 of the 593 waiting.
+
+**Option 5: new fighters from Wikidata.** The owner chose to let a source make fighters. `npm run watch -- --source boxers` proposes boxers in the Wikidata staging
+table we do not hold who are an International Boxing Hall of Fame inductee or a world champion on the four bodies' Wikipedia lists. An approved one is written
+with no fights (external id `wikidata:Q…`, linked to Wikidata, its English article, its Hall of Fame id, Wikidata's English aliases); its title reigns point to it.
+Country: Wikidata's country for sport or the one citizenship, blank when they disagree (Durán: "United States" v "Argentina"); never the birthplace. Refused:
+anyone we seem to hold already (same name, born within a year), items with no English name or about a career, no sex on Wikidata. `watch --replay` puts approved
+fighters back before the fights; every ingest prints a `[wikidata]` line for an added fighter the vendor now seems to hold too, for a merge decision.
+Dry run: 1,215 candidates, **1,171 proposable** (520 with aliases), 34 held under another spelling, 10 not a name. On a copy of the database, approving Leonard,
+Hagler, Hearns and Durán and running `history` proposed 10 of their fights with each other and with held boxers: Leonard v Hagler, Hagler v Hearns, Leonard v
+Hearns I and II, Durán v Leonard I-III, Durán v Hagler, plus Camacho's and Dan Ward's; Durán v Hearns stays out (the articles differ).
+
+**Option 6** (read-only `/api/health` check of `allowanceResetsAt` after 03:30 UTC on 22 December): see the round's report.
+
+Tests: tests/r235.test.ts (6).

@@ -3808,7 +3808,8 @@
  {
   "key": "Born",
   "files": [
-   "app/[locale]/boxers/[slug]/page.tsx"
+   "app/[locale]/boxers/[slug]/page.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -4886,6 +4887,7 @@
   "key": "Country",
   "files": [
    "app/[locale]/boxers/page.tsx",
+   "components/UpdateQueue.tsx",
    "lib/correction-text.ts"
   ]
  },
@@ -6156,6 +6158,12 @@
   ]
  },
  {
+  "key": "Female",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "few commissions record these",
   "files": [
    "lib/coverage.ts"
@@ -6645,10 +6653,21 @@
   ]
  },
  {
+  "key": "Fights on nights we hold no card for, from one fighter's Wikipedia article (a new card is written)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Fights on nights we hold no card for, from Wikipedia records (a new card is written)",
   "files": [
-   "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Fights on nights we hold no card for, told the same way by both fighters' Wikipedia articles (a new card is written)",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -7186,6 +7205,13 @@
   "key": "Hall of Fame page",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -8743,6 +8769,12 @@
   ]
  },
  {
+  "key": "Main events the vendor does not have, told the same way by both fighters' Wikipedia articles",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Majority",
   "files": [
    "app/[locale]/analytics/page.tsx"
@@ -8764,6 +8796,12 @@
   "key": "Make the fight",
   "files": [
    "app/[locale]/matchmaking/page.tsx"
+  ]
+ },
+ {
+  "key": "Male",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -12777,6 +12815,12 @@
   "key": "Several pictures of this fighter are already waiting for an editor.",
   "files": [
    "components/PhotoSubmit.tsx"
+  ]
+ },
+ {
+  "key": "Sex",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -16995,6 +17039,7 @@
  {
   "key": "Why",
   "files": [
+   "components/UpdateQueue.tsx",
    "lib/ask/tools.ts"
   ]
  },

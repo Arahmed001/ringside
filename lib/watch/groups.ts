@@ -30,10 +30,10 @@ function pair(kind: string, old: unknown, now: unknown): { old: unknown; new: un
 }
 
 export function proposalGroups(acc: DatabaseSync, status = "pending"): GroupView[] {
-  const rows = acc.prepare("SELECT id, source, kind, target_key, label, old_json, new_json, first_seen FROM proposals WHERE status = ? ORDER BY source, kind, target_key").all(status) as { id: number; source: string; kind: string; target_key: string; label: string; old_json: string | null; new_json: string | null; first_seen: string }[];
+  const rows = acc.prepare("SELECT id, source, kind, target_key, label, old_json, new_json, evidence_json, first_seen FROM proposals WHERE status = ? ORDER BY source, kind, target_key").all(status) as { id: number; source: string; kind: string; target_key: string; label: string; old_json: string | null; new_json: string | null; first_seen: string }[];
   const groups = new Map<string, GroupView & { deltas: number[] }>();
   for (const r of rows) {
-    const field = groupOf(r.kind, r.target_key), key = `${r.source}|${r.kind}|${field}`;
+    const field = groupOf(r.kind, r.target_key, (r as { evidence_json?: string | null }).evidence_json), key = `${r.source}|${r.kind}|${field}`;
     const g = groups.get(key) ?? (() => { const x: GroupView & { deltas: number[] } = { key, source: r.source, kind: r.kind, field, count: 0, fills: 0, replaces: 0, clears: 0, numeric: false, samples: [], oldestSeen: r.first_seen, deltas: [] }; groups.set(key, x); return x; })();
     g.count++;
     if (r.first_seen < g.oldestSeen) g.oldestSeen = r.first_seen;
@@ -53,8 +53,8 @@ export interface GroupResult { report: DecideReport; failed: Record<string, numb
 const BIG = 100000;
 
 function idsOf(acc: DatabaseSync, source: string, kind: string | null, field: string | null): number[] {
-  const rows = acc.prepare("SELECT id, kind, target_key FROM proposals WHERE status = 'pending' AND source = ? ORDER BY id").all(source) as { id: number; kind: string; target_key: string }[];
-  return rows.filter((r) => (kind === null || r.kind === kind) && (field === null || groupOf(r.kind, r.target_key) === field)).map((r) => r.id);
+  const rows = acc.prepare("SELECT id, kind, target_key, evidence_json FROM proposals WHERE status = 'pending' AND source = ? ORDER BY id").all(source) as { id: number; kind: string; target_key: string; evidence_json: string | null }[];
+  return rows.filter((r) => (kind === null || r.kind === kind) && (field === null || groupOf(r.kind, r.target_key, r.evidence_json) === field)).map((r) => r.id);
 }
 
 /** Decides on every waiting proposal of one group. `expectCount` is how many the administrator was shown: any other number is refused (`group_changed`). */

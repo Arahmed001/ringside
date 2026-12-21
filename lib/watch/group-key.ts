@@ -1,7 +1,12 @@
 import { TABLE_OF } from "./vendor-policy";
 
 /** The group a proposal belongs to on the approval page: `boxers.height_cm` for a field, `result` for a fight's result, `lists` for ranking lists, else its own kind. Safe for the browser. */
-export function groupOf(kind: string, targetKey: string): string {
+export function groupOf(kind: string, targetKey: string, evidence?: unknown): string {
+  // round 235: fights from Wikipedia split by how they are backed, so the ones both fighters' articles tell the same way can be checked and approved together
+  if (kind === "fight_added") {
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string } | null | undefined;
+    return e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : "fight.one_article";
+  }
   if (kind === "field_change") { const [type, , column] = targetKey.split("|"); return `${TABLE_OF[type] ?? type}.${column}`; }
   if (kind === "result_change") return "result";
   if (kind === "list_change") return "lists";

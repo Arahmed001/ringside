@@ -70,24 +70,27 @@ export async function importSocial(db: DatabaseSync, opts: { limit?: number; now
   const add = db.prepare("INSERT OR REPLACE INTO boxer_social (boxer_id, network, handle, wikidata_id) VALUES (?,?,?,?)");
   const mark = db.prepare("INSERT OR REPLACE INTO social_checks (boxer_id, wikidata_id, checked_at) VALUES (?,?,?)");
   const s: SocialSummary = { checked: 0, withLinks: 0, links: 0 };
+  const answers: { r: { id: number; q: string }; m: Map<Network, string> | undefined }[] = [];
   for (let i = 0; i < todo.length; i += BATCH) {
     const part = todo.slice(i, i + BATCH).filter((r) => /^Q\d+$/.test(r.q));
     if (!part.length) continue;
-    const found = handlesFromRows(await fetchRows(query(part.map((r) => r.q))));
-    const at = now.toISOString();
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      for (const r of part) {
-        clear.run(r.id);
-        const m = found.get(r.q);
-        if (m?.size) { s.withLinks++; for (const [net, h] of m) { add.run(r.id, net, h, r.q); s.links++; } }
-        mark.run(r.id, r.q, at);
-        s.checked++;
-      }
-      db.exec("COMMIT");
-    } catch (e) { db.exec("ROLLBACK"); throw e; }
-    log(`${s.checked}/${todo.length} checked, ${s.withLinks} with accounts (${s.links} links)`);
+    const got = handlesFromRows(await fetchRows(query(part.map((r) => r.q))));
+    for (const r of part) answers.push({ r, m: got.get(r.q) });
+    log(`${answers.length}/${todo.length} asked`);
   }
+  // round 235: written in one transaction at the end, not one per query: every commit makes the running site rebuild its world (lib/world.ts MAX_WAIT_MS)
+  const at = now.toISOString();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const { r, m } of answers) {
+      clear.run(r.id);
+      if (m?.size) { s.withLinks++; for (const [net, h] of m) { add.run(r.id, net, h, r.q); s.links++; } }
+      mark.run(r.id, r.q, at);
+      s.checked++;
+    }
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+  log(`${s.checked}/${todo.length} checked, ${s.withLinks} with accounts (${s.links} links)`);
   return s;
 }
 

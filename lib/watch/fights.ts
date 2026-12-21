@@ -89,7 +89,7 @@ export function noteDivision(row: RecordRow): string | "none" | null {
 /** Both boxers' nearest fights in the same division (not two neighbouring ones). */
 const near2 = (h: Held, a: Boxer, b: Boxer, date: string) => { const n = (x: Boxer) => [...(h.byBoxer.get(x.id) ?? [])].filter((q) => q.status !== "cancelled" && yearsApart(q.date, date) <= 2).sort((p, q) => yearsApart(p.date, date) - yearsApart(q.date, date))[0]?.wc ?? null; const x = n(a); return !!x && x === n(b); };
 
-function divisionOf(h: Held, a: Boxer, b: Boxer, date: string): string | null {
+export function divisionOf(h: Held, a: Boxer, b: Boxer, date: string): string | null {
   const near = (x: Boxer) => [...(h.byBoxer.get(x.id) ?? [])].filter((q) => q.status !== "cancelled" && yearsApart(q.date, date) <= 2).sort((p, q) => yearsApart(p.date, date) - yearsApart(q.date, date))[0]?.wc ?? null;
   const da = near(a), db = near(b);
   if (!da || !db) return null;

@@ -4,6 +4,7 @@
  *   npm run watch -- --source champions            read the Wikipedia lists (cached), compare with the reigns held, store the differences
  *   npm run watch -- --source champions --dry-run  show the differences and store nothing
  *   npm run watch -- --source results --limit 40  read the Wikipedia records of 40 fighters with past fights held without a result, propose the results found
+ *   npm run watch -- --source boxers --limit 100   Hall of Famers and world champions we do not hold, from the Wikidata staging table (round 235; a new fighter is written on approval)
  *   npm run watch -- --source history --limit 200 fights between held boxers on nights no card is held for them, from the 200 best-rated boxers' Wikipedia records (round 234; a new card is written on approval)
  *   npm run watch -- --source fights --limit 40   named main events the vendor lacks, from the named boxers' Wikipedia records (PLAN §347; proposals only)
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
@@ -24,6 +25,7 @@ import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
 import { replayHistory } from "../lib/watch/history";
+import { replayNewBoxers } from "../lib/watch/new-boxers";
 import { replayTeam } from "../lib/watch/team";
 import { replayDatedTeam } from "../lib/watch/news-team";
 import { recomputeRatings } from "../lib/ingest";
@@ -45,6 +47,8 @@ async function main() {
     const m = await getDb();
     const r = replayApproved(m, acc);
     const fx = replayFights(m, acc);
+    const nb = replayNewBoxers(m, acc); // round 235: fighters added from Wikidata first: the fights below may need them
+    console.log(`approved new fighters (Wikidata): ${nb.applied} put back, ${nb.alreadyThere} already in place, ${nb.skipped} left alone (a fighter of ours now carries the Wikidata item)`);
     const hx = replayHistory(m, acc); // round 234: fights on cards the vendor does not have, with their cards
     if (r.applied || fx.applied || hx.applied) recomputeRatings(m);
     console.log(`approved fights on new cards (Wikipedia): ${hx.applied} put back, ${hx.alreadyThere} already in place, ${hx.skipped} left alone (the vendor has brought the fight, or a boxer is gone)`);

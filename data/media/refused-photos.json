@@ -1,0 +1,125 @@
+{
+ "about": "Commons files a person looked at and refused as a fighter's headshot (round 235). The photo lookup (lib/media/resolve.ts) never uses a file listed here, and takes away a listed file already shown. Reviewed 2026-12-21 from the 73 matched files whose names suggested something other than a headshot (a fight, a ceremony, a belt, a stamp); 53 were kept.",
+ "refused": [
+  {
+   "file": "2018-10-17 Boxing heavyweight Boys' –91 kg at 2018 Summer Youth Olympics – Gold Medal Bout – KAZ-ALG (Martin Rulsch) 46.jpg",
+   "wikidata": "Q108103278",
+   "fighter": "Aybek Oralbay",
+   "why": "two people in shot; not a headshot"
+  },
+  {
+   "file": "Beibut Shumenov vs. Gabriel Campillo (1).jpg",
+   "wikidata": "Q814637",
+   "fighter": "Beibut Shumenov",
+   "why": "two fighters exchanging punches; which one is meant is not clear"
+  },
+  {
+   "file": "Daniyar Yeleussinov 2016 stamp of Kazakhstan.jpg",
+   "wikidata": "Q1074511",
+   "fighter": "Daniyar Yeleussinov",
+   "why": "a postage stamp, not a photograph of the fighter"
+  },
+  {
+   "file": "Dejan Zlatičanin 2016 stamp of Montenegro.jpg",
+   "wikidata": "Q9203360",
+   "fighter": "Dejan Zlatičanin",
+   "why": "a postage stamp, not a photograph of the fighter"
+  },
+  {
+   "file": "Soltan Migitinov vs. Esquiva Falcão Florentino.jpg",
+   "wikidata": "Q920085",
+   "fighter": "Esquiva Falcão Florentino",
+   "why": "the whole arena; the fighter cannot be made out"
+  },
+  {
+   "file": "Hughie Fury - 2016-04-30.jpg",
+   "wikidata": "Q47454023",
+   "fighter": "Fred Kassi",
+   "why": "the file is a photograph of Hughie Fury, not this fighter"
+  },
+  {
+   "file": "Russell vs Masuk Rio2016.jpg",
+   "wikidata": "Q26260350",
+   "fighter": "Gary Antuanne Russell",
+   "why": "fight action; two small figures"
+  },
+  {
+   "file": "Jameel McCline vs. Samuel Peter.jpg",
+   "wikidata": "Q327421",
+   "fighter": "Jameel McCline",
+   "why": "fight action from across the ring; two small figures"
+  },
+  {
+   "file": "Jessica Triebeľová a jej trénera Petr Triebel, Anton Čeredničenko na olympijských hrách v Paríži 2024.jpg",
+   "wikidata": "Q126811437",
+   "fighter": "Jessica Triebeľová",
+   "why": "a group of three; not a headshot"
+  },
+  {
+   "file": "Mike Jones vs. Sebastian Andres Lujan 2.jpg",
+   "wikidata": "Q6847421",
+   "fighter": "Mike Jones",
+   "why": "fight action; small figures"
+  },
+  {
+   "file": "Match YANG Wenlu x Natalia SHADRINA - Boxe féminine 60 kg quart de finale - Jeux Olympiques 2024 - Villepinte - 2024-07-31 - 05.jpg",
+   "wikidata": "Q97271069",
+   "fighter": "Natalia Shadrina",
+   "why": "fight action from across the hall; the fighter is too small to tell"
+  },
+  {
+   "file": "Nobuhiro Ishida vs. Rigoberto Álvarez 1.jpg",
+   "wikidata": "Q390894",
+   "fighter": "Nobuhiro Ishida",
+   "why": "two fighters exchanging punches; which one is meant is not clear"
+  },
+  {
+   "file": "Oleksandr Khyzhniak (UKR) vs Nurbek Oralbay (KAZ) at Paris 2024.png",
+   "wikidata": "Q108104657",
+   "fighter": "Nurbek Oralbay",
+   "why": "fight action from across the hall; the fighter is too small to tell"
+  },
+  {
+   "file": "Phil Lo Greco vs. Daniel Sostre.jpg",
+   "wikidata": "Q7182125",
+   "fighter": "Phil Lo Greco",
+   "why": "fight action; two small figures"
+  },
+  {
+   "file": "Défense ceinture mobdiale 2021.jpg",
+   "wikidata": "Q111211170",
+   "fighter": "Prisca Vicot",
+   "why": "two people in shot; not a headshot"
+  },
+  {
+   "file": "Guillermo Rigondeaux vs. Rico Ramos - 20JAN2012 Las Vegas - Palms Casino.jpg",
+   "wikidata": "Q3067287",
+   "fighter": "Rico Ramos",
+   "why": "fight action from ringside distance; the fighter is too small to tell"
+  },
+  {
+   "file": "Nobuhiro Ishida vs. Rigoberto Álvarez 2.jpg",
+   "wikidata": "Q7333854",
+   "fighter": "Rigoberto Álvarez",
+   "why": "two fighters exchanging punches; which one is meant is not clear"
+  },
+  {
+   "file": "2014 Asian Games opening ceremony 20.jpg",
+   "wikidata": "Q553985",
+   "fighter": "Serdar Hudayberdiyev",
+   "why": "a group at an opening ceremony; the fighter cannot be made out"
+  },
+  {
+   "file": "Sharif Bogere - Golden Boy Ring.jpg",
+   "wikidata": "Q7489660",
+   "fighter": "Sharif Bogere",
+   "why": "several people in the ring; not a headshot"
+  },
+  {
+   "file": "Wayne Braithwaite vs. Yoan Pablo Hernández 2.JPG",
+   "wikidata": "Q1383132",
+   "fighter": "Wayne Braithwaite",
+   "why": "blurred fight action"
+  }
+ ]
+}

@@ -24,6 +24,10 @@ A Commons file is accepted only if its licence is free (CC0, CC BY, CC BY-SA, pu
 - "Top Rank" alone is also a British record label, a Finnish band and a Game Boy game: that is why an organisation is linked only on an exact name **and** a boxing item **and** a single candidate.
 - Matchroom Boxing and Queensberry Promotions did not come up in Wikidata's search at all.
 
+## Photos refused on review (round 235)
+
+The first big lookup (2026-12-21) matched 427 new headshots. 73 looked doubtful (a group, a poster, a stamp, a small face) and were looked at one by one: **20 refused** and listed in `data/media/refused-photos.json` (file, Wikidata item, fighter, why: group pictures, posters and stamps, a face too small to know, and one file that shows someone else, Hughie Fury on Fred Kassi's item). 53 were kept. A refused file is never shown: every `media:resolve` run (and so the weekly enrichment) first takes refused files off any fighter that has one, and a new match on a refused file is stored as "no match" with the reason. The refused fighter then has no photo; Wikidata gives one image (P18) per person and no other is tried. To refuse another, add an entry with the reason; to take one back, delete its entry and the fighter is looked up again after 45 days (or clear its `boxer_media` row).
+
 ## Not done, on purpose
 
 - Fighters' other photos (action shots, weigh-ins) and event photos: no free source that can be tied to the right fight automatically.

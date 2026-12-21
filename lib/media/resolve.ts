@@ -1,9 +1,37 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { findHeadshot, headshotByEntity } from "./wikimedia";
 
 export interface ResolveSummary { checked: number; matched: number; noMatch: number; errors: number }
 
 const RECHECK_DAYS = 45;
+/** Round 235: answers written per transaction (about five to ten minutes of lookups). */
+export const BATCH = 250;
+
+/** Round 235: Commons files a person looked at and refused as a headshot (data/media/refused-photos.json), by file title, with the reason. */
+export function refusedPhotos(file = path.join(process.cwd(), "data", "media", "refused-photos.json")): Map<string, string> {
+  try {
+    const j = JSON.parse(fs.readFileSync(file, "utf8")) as { refused?: { file: string; why: string }[] };
+    return new Map((j.refused ?? []).map((r) => [r.file.replace(/_/g, " "), r.why]));
+  } catch { return new Map(); }
+}
+
+/** Takes a refused file away from every fighter shown with it: the photo is cleared and the look is recorded as no match, with the reviewed reason. */
+export function dropRefusedPhotos(db: DatabaseSync, refused = refusedPhotos(), log: (m: string) => void = () => {}): number {
+  if (!refused.size) return 0;
+  const rows = db.prepare("SELECT m.boxer_id id, m.file_title f, m.thumb_url t, b.name FROM boxer_media m JOIN boxers b ON b.id = m.boxer_id WHERE m.status = 'matched'").all() as { id: number; f: string | null; t: string | null; name: string }[];
+  let n = 0;
+  for (const r of rows) {
+    const why = r.f ? refused.get(r.f.replace(/_/g, " ")) : undefined;
+    if (!why) continue;
+    db.prepare("UPDATE boxer_media SET status = 'no_match', reason = ?, thumb_url = NULL, page_url = NULL, license = NULL, license_url = NULL, credit = NULL, checked_at = ? WHERE boxer_id = ?").run(`refused on review: ${why}`, new Date().toISOString(), r.id);
+    db.prepare("UPDATE boxers SET photo_url = NULL, photo_credit = NULL WHERE id = ? AND photo_url = ?").run(r.id, r.t);
+    log(`× ${r.name}: ${r.f} taken away (${why})`);
+    n++;
+  }
+  return n;
+}
 
 /**
  * Worker: finds free-licensed Wikimedia headshots for fighters that don't have one yet.
@@ -12,8 +40,10 @@ const RECHECK_DAYS = 45;
  * retried after RECHECK_DAYS in case Wikidata has since been updated.
  */
 // round 234: fighters already linked to Wikidata come first (one exact lookup each, and most photos are found there), then the rest by rating
-export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void } = {}): Promise<ResolveSummary> {
+export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void; batch?: number } = {}): Promise<ResolveSummary> {
   const { limit = 50, log = () => {} } = opts;
+  const refused = refusedPhotos();
+  dropRefusedPhotos(db, refused, log);
   const cutoff = new Date(Date.now() - RECHECK_DAYS * 86400000).toISOString();
   const rows = db.prepare(`
     SELECT b.id, b.name, b.birth_year AS birthYear, b.wikidata_id AS qid FROM boxers b
@@ -29,13 +59,27 @@ export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: numb
   const setPhoto = db.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ?");
 
   const s: ResolveSummary = { checked: 0, matched: 0, noMatch: 0, errors: 0 };
+  // round 235: the answers are written in batches (one transaction per BATCH fighters, and at the end), not one commit per fighter: every commit makes the
+  // running site rebuild its world once things go quiet, and a commit every second or two kept it rebuilding for the whole run
+  let open = false, inBatch = 0;
+  const begin = () => { if (!open) { db.exec("BEGIN IMMEDIATE"); open = true; } };
+  const commit = () => { if (open) { db.exec("COMMIT"); open = false; inBatch = 0; } };
+  try {
   for (const r of rows) {
     s.checked++;
+    if (inBatch >= (opts.batch ?? BATCH)) commit();
+    inBatch++;
     try {
       // A fighter already linked to Wikidata skips the name search entirely.
       const out = r.qid ? await headshotByEntity(r.qid) : await findHeadshot({ name: r.name, birthYear: r.birthYear });
       const now = new Date().toISOString();
-      if (out.status === "matched") {
+      begin();
+      const no = out.status === "matched" ? refused.get(out.match.fileTitle.replace(/_/g, " ")) : undefined;
+      if (out.status === "matched" && no) {
+        save.run(r.id, "no_match", `refused on review: ${no}`, out.match.wikidataId, out.match.fileTitle, null, null, null, null, null, now);
+        s.noMatch++;
+        log(`× ${r.name}: ${out.match.fileTitle} refused on review (${no})`);
+      } else if (out.status === "matched") {
         const m = out.match;
         save.run(r.id, "matched", null, m.wikidataId, m.fileTitle, m.thumbUrl, m.pageUrl, m.license, m.licenseUrl, m.credit, now);
         setPhoto.run(m.thumbUrl, JSON.stringify({ text: m.credit, license: m.license, licenseUrl: m.licenseUrl, pageUrl: m.pageUrl, source: "Wikimedia Commons" }), r.id);
@@ -52,5 +96,6 @@ export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: numb
       if (/WIKIMEDIA_CONTACT/.test((e as Error).message)) throw e; // misconfiguration: stop, don't burn the list
     }
   }
+  } finally { commit(); }
   return s;
 }

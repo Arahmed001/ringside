@@ -3391,5 +3391,12 @@
  "Show the latest posts": "اعرض أحدث المنشورات",
  "Open the account": "افتح الحساب",
  "Fights on nights we hold no card for, from Wikipedia records (a new card is written)": "نزالات في ليالٍ لا نحفظ لها أمسية، من سجلات ويكيبيديا (تُكتب أمسية جديدة)",
- "New card": "أمسية جديدة"
+ "New card": "أمسية جديدة",
+ "Fights on nights we hold no card for, told the same way by both fighters' Wikipedia articles (a new card is written)": "نزالات في ليالٍ لا نحفظ لها أمسية، يرويها مقالا الملاكمَين في ويكيبيديا بالطريقة نفسها (تُكتب أمسية جديدة)",
+ "Fights on nights we hold no card for, from one fighter's Wikipedia article (a new card is written)": "نزالات في ليالٍ لا نحفظ لها أمسية، من مقالة ملاكم واحد في ويكيبيديا (تُكتب أمسية جديدة)",
+ "Main events the vendor does not have, told the same way by both fighters' Wikipedia articles": "نزالات رئيسية لا يملكها المزوّد، يرويها مقالا الملاكمَين في ويكيبيديا بالطريقة نفسها",
+ "Sex": "الجنس",
+ "Female": "أنثى",
+ "Male": "ذكر",
+ "Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)": "أعضاء قاعة المشاهير وأبطال العالم الذين لا نحفظهم، من ويكي بيانات (يُكتب ملاكم جديد)"
 }
