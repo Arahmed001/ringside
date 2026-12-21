@@ -1458,6 +1458,12 @@
   ]
  },
  {
+  "key": "{name} on {network}",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "{name} on points",
   "files": [
    "lib/preview.ts"
@@ -6078,7 +6084,7 @@
   ]
  },
  {
-  "key": "Facebook’s post embed (Meta), when you press the button to show a Facebook post: it can then see your network address, your browser and which post you opened",
+  "key": "Facebook’s post and page embeds (Meta), when you press the button to show a Facebook post or a fighter’s own page: it can then see your network address, your browser and which post or page you opened",
   "files": [
    "lib/privacy.ts"
   ]
@@ -6639,6 +6645,13 @@
   ]
  },
  {
+  "key": "Fights on nights we hold no card for, from Wikipedia records (a new card is written)",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Fights on this date",
   "files": [
    "app/[locale]/on-this-day/page.tsx"
@@ -6959,6 +6972,12 @@
   "key": "From an official record: a commission disclosure, a company filing or the promoter’s own statement.",
   "files": [
    "components/Money.tsx"
+  ]
+ },
+ {
+  "key": "From the fighter's own accounts",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
   ]
  },
  {
@@ -9248,6 +9267,12 @@
   ]
  },
  {
+  "key": "New card",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "New champion: {name}, {belt}.",
   "files": [
    "lib/night.ts"
@@ -10469,6 +10494,12 @@
   "key": "Open in the dream-fight builder",
   "files": [
    "components/Matchmaking.tsx"
+  ]
+ },
+ {
+  "key": "Open the account",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
   ]
  },
  {
@@ -12852,6 +12883,12 @@
   ]
  },
  {
+  "key": "Show the latest posts",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "Show the map",
   "files": [
    "components/StyleMap.tsx"
@@ -13179,6 +13216,12 @@
   "key": "so far",
   "files": [
    "app/[locale]/fight-of-the-year/page.tsx"
+  ]
+ },
+ {
+  "key": "Social media",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
   ]
  },
  {

@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS boxer_media (
   boxer_id INTEGER PRIMARY KEY REFERENCES boxers(id), status TEXT, reason TEXT, wikidata_id TEXT, file_title TEXT,
   thumb_url TEXT, page_url TEXT, license TEXT, license_url TEXT, credit TEXT, checked_at TEXT
 );
+-- Round 234: a fighter's own social media accounts, from Wikidata (lib/importers/social.ts): the handle only, the address is built when shown. social_checks records
+-- when each linked fighter was last looked up (a fighter with no accounts has a check and no rows).
+CREATE TABLE IF NOT EXISTS boxer_social (
+  boxer_id INTEGER NOT NULL REFERENCES boxers(id), network TEXT NOT NULL, handle TEXT NOT NULL, wikidata_id TEXT, PRIMARY KEY (boxer_id, network)
+);
+CREATE TABLE IF NOT EXISTS social_checks (boxer_id INTEGER PRIMARY KEY REFERENCES boxers(id), wikidata_id TEXT, checked_at TEXT);
 -- Pictures of things that are not fighters (an organisation's logo, a sanctioning body's belt, a venue), each with its licence and author. kind is
 -- 'org_logo' (ref: the org's id), 'belt' (ref: WBA, WBC, IBF, WBO) or 'venue' (ref: name|city). Only 'matched' rows are shown.
 CREATE TABLE IF NOT EXISTS entity_media (

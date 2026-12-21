@@ -91,7 +91,7 @@ function Group({ rows, source, max, pending, busy, decide }: { rows: ProposalRow
     <section aria-labelledby={`g-${rows[0].id}`} className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id={`g-${rows[0].id}`} className="font-display text-2xl font-bold">{kindTitle(t, rows[0].kind)} <span className="text-muted">({rows.length})</span></h2>
+          <h2 id={`g-${rows[0].id}`} className="font-display text-2xl font-bold">{rows[0].source === "wikipedia:history" ? t("Fights on nights we hold no card for, from Wikipedia records (a new card is written)") : kindTitle(t, rows[0].kind)} <span className="text-muted">({rows.length})</span></h2>
           {source && <p className="text-xs text-muted">{source.label} · {source.terms}</p>}
         </div>
         {pending && rows.length > 1 && (confirm ? (
@@ -140,7 +140,8 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
       ...(e.totals ?? []).map((x) => ({ k: `t-${x.name}`, label: `${x.name}: ${t("Career totals")}`, o: record(x.old), n: record(x.new) }))];
   } else if (r.kind === "fight_added") {
     view = [{ k: "winner", label: t("Winner"), o: "–", n: now.winner ? String(now.winner) : t("No winner (draw or no contest)") }, { k: "method", label: t("Method"), o: "–", n: show(now.method) },
-      { k: "round", label: t("Ended in round"), o: "–", n: show(now.endRound) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }, { k: "division", label: t("Division"), o: "–", n: show(now.division) }];
+      { k: "round", label: t("Ended in round"), o: "–", n: show(now.endRound) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }, { k: "division", label: t("Division"), o: "–", n: show(now.division) },
+      ...(now.card ? [{ k: "card", label: t("New card"), o: "–", n: show(now.card) }] : [])];
   } else if (r.kind.startsWith("result_set")) {
     view = [{ k: "method", label: t("Method"), o: show(old.method), n: show(now.method) }, { k: "winner", label: t("Winner"), o: show(old.winner), n: now.winner ? String(now.winner) : t("No winner (draw or no contest)") }, { k: "round", label: t("Ended in round"), o: show(old.endRound), n: show(now.endRound) }];
   } else if (r.kind === "team_dated" || r.kind === "team_ended") {

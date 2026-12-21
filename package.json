@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "media:resolve": "tsx scripts/resolve-media.ts",
+    "social:import": "tsx scripts/import-social.ts",
     "wikidata:import": "tsx scripts/import-wikidata.ts",
     "champions:import": "tsx scripts/import-champions.ts",
     "watch": "tsx scripts/watch.ts",

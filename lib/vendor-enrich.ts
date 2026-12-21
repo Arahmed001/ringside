@@ -8,10 +8,11 @@ import path from "node:path";
  */
 export const DEFAULT_DATABASE = path.join(os.homedir(), "ringside-real/real.db");
 
-export type EnrichStepId = "staging" | "enrich" | "champions" | "venues" | "places" | "headshots" | "entities";
+export type EnrichStepId = "staging" | "enrich" | "champions" | "venues" | "places" | "headshots" | "social" | "entities";
 export interface EnrichStep { id: EnrichStepId; title: string; script: string; args: string[]; what: string }
 
 /** The steps, in the order the runbook gives (the later ones need the earlier: reigns link to fighters only through Wikidata ids, entity pictures need the venues linked). */
+export const HEADSHOTS_PER_RUN = 1000;
 export function enrichSteps(mediaLimit?: number): EnrichStep[] {
   const limit = mediaLimit ? ["--limit", String(mediaLimit)] : [];
   return [
@@ -20,7 +21,9 @@ export function enrichSteps(mediaLimit?: number): EnrichStep[] {
     { id: "champions", title: "Wikipedia: world title reigns", script: "scripts/import-champions.ts", args: [], what: "fetches the four men's lists of WBA, WBC, IBF and WBO champions (cached), reads every reign, and links each to our fighters through their Wikidata ids" },
     { id: "venues", title: "Wikidata: link the venues", script: "scripts/resolve-venues.ts", args: [...limit], what: "looks up the venues of our events that have not been checked yet" },
     { id: "places", title: "OpenStreetMap: place the other venues", script: "scripts/venues-osm.ts", args: [...limit], what: "for venues Wikidata could not place: an address, a kind of place and coordinates from OpenStreetMap, one request a second, each answer stored (so a first run on thousands of venues takes a while and later runs are quick)" },
-    { id: "headshots", title: "Wikimedia Commons: fighter photos", script: "scripts/resolve-media.ts", args: [...limit], what: "finds a free-licensed headshot for fighters that lack one" },
+    // round 234: without --media-limit the headshots step looks up 1,000 fighters a run, not resolve-media's default 50 (at that rate the 2,652 fighters linked to Wikidata took months)
+    { id: "headshots", title: "Wikimedia Commons: fighter photos", script: "scripts/resolve-media.ts", args: limit.length ? limit : ["--limit", String(HEADSHOTS_PER_RUN)], what: "finds a free-licensed headshot for fighters that lack one" },
+    { id: "social", title: "Wikidata: the fighters' social media accounts", script: "scripts/import-social.ts", args: [], what: "the Instagram, X, TikTok, YouTube and Facebook accounts Wikidata records for linked fighters (the handle only; nothing is fetched from the networks)" },
     { id: "entities", title: "Wikimedia Commons: belts, logos and venue photos", script: "scripts/resolve-media.ts", args: ["--entities", ...limit], what: "belt photos, organisation logos and venue photos (venues first, so this follows them)" },
   ];
 }

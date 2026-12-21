@@ -9,7 +9,7 @@ import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } fro
  */
 export const RESULTS_SOURCE_ID = "wikipedia:results";
 
-export interface RecordRow { result: "win" | "loss" | "draw" | "nc"; opponent: string; method: string; round: number | null; scheduled: number | null; /** false when the round cell gave no "(N)": a stoppage's scheduled distance is then unknown */ scheduledShown?: boolean; date: string; quote: string }
+export interface RecordRow { result: "win" | "loss" | "draw" | "nc"; opponent: string; method: string; round: number | null; scheduled: number | null; /** false when the round cell gave no "(N)": a stoppage's scheduled distance is then unknown */ scheduledShown?: boolean; date: string; quote: string; /** round 234: the location cell as written ("MGM Grand Garden Arena, Paradise, Nevada, US"), when the table has one */ location?: string }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const monthIndex = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase());
@@ -55,6 +55,7 @@ export function parseRecordTable(wikitext: string): RecordRow[] {
   const names = header.map((c) => cleanCell(c).toLowerCase());
   const col = (re: RegExp) => names.findIndex((n) => re.test(n));
   const ix = { result: col(/^res/), opponent: col(/^opponent/), type: col(/^type/), round: col(/^(?:round|rd)/), date: col(/^date/) };
+  const locationCol = col(/^location/);
   if (Object.values(ix).some((i) => i < 0)) return [];
   // round 228: "17/09/2016" is read only when the table settles the order itself: a first number above 12 somewhere makes the whole table day-first
   // (a second number above 12, month-first); a table with both, or with neither, leaves its slash dates unread
@@ -80,7 +81,7 @@ export function parseRecordTable(wikitext: string): RecordRow[] {
     if (!result || !date || !method || !cells[ix.opponent]) continue;
     const rm = (cells[ix.round] ?? "").match(/^(\d+)(?::\d+)?\s*(?:\((\d+)\))?/);
     const round = rm ? Number(rm[1]) : null, scheduled = rm?.[2] ? Number(rm[2]) : rm ? Number(rm[1]) : null;
-    out.push({ result, opponent: cells[ix.opponent], method, round, scheduled, scheduledShown: !!rm?.[2], date, quote: cells.join(" | ") });
+    out.push({ result, opponent: cells[ix.opponent], method, round, scheduled, scheduledShown: !!rm?.[2], date, quote: cells.join(" | "), ...(locationCol >= 0 && cells[locationCol] ? { location: cells[locationCol] } : {}) });
   }
   return out;
 }

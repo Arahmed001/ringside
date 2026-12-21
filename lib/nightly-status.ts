@@ -111,7 +111,7 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   if (!s) return null;
   const dead = s.result === "running" && nowMs - Date.parse(s.started) > RUNNING_STALE_HOURS * 3_600_000; // killed with its container, never finished
   const steps: PublicNightly["steps"] = {};
-  for (const st of s.steps) if (["backup", "update", "watch", "offsite"].includes(st.name)) steps[st.name] = typeof st.exitCode === "number" ? st.exitCode : null;
+  for (const st of s.steps) if (["backup", "update", "watch", "news", "offsite", "enrich"].includes(st.name)) steps[st.name] = typeof st.exitCode === "number" ? st.exitCode : null;
   const text = (x: unknown) => (typeof x === "string" && Number.isFinite(Date.parse(x)) ? x : null);
   const upd = s.steps.find((st) => st.name === "update");
   const used = !!upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "");

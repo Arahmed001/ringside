@@ -213,6 +213,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
   // fighters the supplier gave no country, whose Wikidata person names one
   try { for (const f of countriesFromWikidata(db)) console.log(`[fighter-places] ${f.name}: ${f.country} (Wikidata ${f.qid})`); } catch (e) { console.error("fighter countries not filled:", (e as Error).message); }
+  // round 234: a fight added from Wikipedia that the vendor has now brought itself is taken away, so it is not shown twice
+  try { const { dropWikiDuplicates } = await import("./watch/history"); const n = dropWikiDuplicates(db); if (n) console.log(`[wikipedia] ${n} fight(s) added from Wikipedia are now in the vendor's data: removed`); } catch (e) { console.error("Wikipedia duplicates not checked:", (e as Error).message); }
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----

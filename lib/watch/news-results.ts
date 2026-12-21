@@ -17,6 +17,8 @@ import type { Change, WatchContext, WatchResult, WatchSource } from "./types";
  * Two sites that tell one fight differently are believed by neither.
  */
 export const NEWS_RESULTS_SOURCE_ID = "news:results";
+/** The sites read by default; round 234 added the four read for weigh-ins in rounds 232-233 (a dry run of 150 pages each gave 21 results, all read right once "technical unanimous decision" was read as TD). */
+export const DEFAULT_RESULT_SITES = "fightmag,thering,boxing247,boxingnews,boxingnews24,badlefthook,boxinginsider,secondsout";
 
 /** An article address that is a card's results. */
 export const RESULTS_URL = /results|recap|-def-|defeats|outpoints|-stops-|knocks-out|-beats-/i;
@@ -77,7 +79,7 @@ export function proposalsFrom(found: Found[], vendorCheck?: WatchContext["vendor
 
 export const newsResultsSource: WatchSource = {
   id: NEWS_RESULTS_SOURCE_ID,
-  label: "Boxing sites' card-results pages (Fight Mag, The Ring, Boxing247, Boxing News), for fights held with no result",
+  label: "Boxing sites' card-results pages (Fight Mag, The Ring, Boxing247, Boxing News, Boxing News 24, Bad Left Hook, Boxing Insider, Seconds Out), for fights held with no result",
   kind: "results",
   terms: "Scraped under the owner's decision of 2026-12-14 (docs/scraping.md): honest User-Agent, 3 s between requests, robots.txt obeyed unless the owner overrode it for the site, stops at a refusal. Facts only (who won, how, which round); each line is quoted to the approver and linked. A single unofficial source unless two sites agree.",
   enabled: true,
@@ -88,7 +90,7 @@ export const newsResultsSource: WatchSource = {
     const dir = path.join(process.cwd(), "data", "research");
     const f = new PoliteFetcher({ contact, cacheDir: path.join(dir, "cache"), delayMs: Number(process.env.RESEARCH_DELAY_MS ?? 3000), robotsOverride: loadOverrides(dir).map((o) => o.host), onOverride: overrideLogger(dir, "watch news:results") });
     const found: Found[] = [];
-    const keys = (process.env.SCRAPE_SITES ?? "fightmag,thering,boxing247,boxingnews").split(",").filter((k) => SITES[k]);
+    const keys = (process.env.SCRAPE_SITES ?? DEFAULT_RESULT_SITES).split(",").filter((k) => SITES[k]);
     // each site on its own: the fetcher keeps its gap per site, so reading four at once asks no site any faster
     await Promise.all(keys.map(async (key) => {
       const site = SITES[key];

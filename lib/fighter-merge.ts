@@ -112,6 +112,11 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
       }
       if (tableExists(db, "rating_history")) db.prepare("DELETE FROM rating_history WHERE boxer_id = ?").run(from.id); // recomputed
       if (tableExists(db, "wikidata_boxers")) db.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ? WHERE matched_boxer_id = ?").run(into.id, from.id);
+      // round 234: the accounts and their check go with the fighter, unless the one kept already has them
+      for (const t of ["boxer_social", "social_checks"]) if (tableExists(db, t)) {
+        db.prepare(`UPDATE OR IGNORE ${t} SET boxer_id = ? WHERE boxer_id = ?`).run(into.id, from.id);
+        db.prepare(`DELETE FROM ${t} WHERE boxer_id = ?`).run(from.id);
+      }
       if (tableExists(db, "boxer_media")) {
         db.prepare("UPDATE OR IGNORE boxer_media SET boxer_id = ? WHERE boxer_id = ?").run(into.id, from.id);
         db.prepare("DELETE FROM boxer_media WHERE boxer_id = ?").run(from.id);

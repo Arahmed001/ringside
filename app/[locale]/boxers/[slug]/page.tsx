@@ -13,6 +13,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { careerView, getWorld, knockouts, koView, recordStr } from "@/lib/world";
 import { countrySlug } from "@/lib/countries";
 import { getDb } from "@/lib/db";
+import { accountEmbeds } from "@/lib/importers/social";
+import { SocialPosts } from "@/components/SocialPosts";
 import { isKnown, orDash, wikipediaUrl } from "@/lib/facts";
 import { boxerPageNotes } from "@/lib/accounts/corrections";
 import { CorrectionNotes, type NoteRow } from "@/components/CorrectionNotes";
@@ -130,6 +132,7 @@ export default async function BoxerPage({ params }: { params: Promise<{ slug: st
   const videos = await videosForFighter(w, b.id);
   const earliestHeld = completed.length ? Math.min(...completed.map((x) => Number(String(x.date).slice(0, 4)))) : null; // the year of the earliest fight held, for a record counted from the fights alone
   const posts = postsFor("boxer", b.slug);
+  const ownEmbeds = accountEmbeds(w.socialByBoxer.get(b.id) ?? []); // round 234
   const divBoxers = w.boxers.filter((x) => x.sex === b.sex && x.weightClass === b.weightClass && x.bouts >= 5);
   const ape = reachIndex(b, divBoxers);
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
@@ -381,6 +384,12 @@ const HONOURS_SHOWN = 8;
                 ].filter(Boolean).flatMap((el, i) => (i ? [" · ", el] : [el]))
               }</dd></div>
             )}
+            {(w.socialByBoxer.get(b.id) ?? []).length > 0 && (
+              // round 234: the fighter's own accounts, as Wikidata records them; only the link is shown, nothing is loaded from the networks
+              <div className="flex justify-between gap-4 text-xs"><dt className="text-muted">{t("Social media")}</dt><dd className="text-end text-muted">{
+                (w.socialByBoxer.get(b.id) ?? []).map((l) => <a key={l.network} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-ink" aria-label={t("{name} on {network}", { name: t.name(b.name), network: l.label })}>{l.label}</a>).flatMap((el, i) => (i ? [" · ", el] : [el]))
+              }</dd></div>
+            )}
           </dl>
           <CorrectionNotes rows={noteRows} />
           <p className="mt-2 text-xs text-muted"><Link href={`/report?boxer=${b.slug}`} className="inline-block py-1 underline decoration-dotted hover:text-ink">{t("Report a mistake on this profile")}</Link></p>
@@ -522,6 +531,13 @@ const HONOURS_SHOWN = 8;
         <section id="posts">
           <SectionTitle eyebrow={t("Posts")} title={t("Chosen from official accounts")} />
           <Social items={posts} t={t} />
+        </section>
+      )}
+
+      {ownEmbeds.length > 0 && (
+        <section id="accounts">
+          <SectionTitle eyebrow={t("Social media")} title={t("From the fighter's own accounts")} />
+          <SocialPosts items={ownEmbeds.map((e, i) => ({ id: -1 - i, provider: e.network, providerName: e.label, url: e.url, embed: e.embed, account: e.network === "youtube" ? null : e.handle, note: null }))} show={t("Show the latest posts")} open={t("Open the account")} />
         </section>
       )}
 

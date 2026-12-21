@@ -43,7 +43,7 @@ export const CLICK_TO_LOAD: { host: string; what: string }[] = [
   { host: "platform.twitter.com", what: msg("X’s post embed, when you press the button to show an X post: it can then see your network address, your browser and which post you opened") },
   { host: "embed.reddit.com", what: msg("Reddit’s post embed, when you press the button to show a Reddit post: it can then see your network address, your browser and which post you opened") },
   { host: "www.instagram.com", what: msg("Instagram’s post embed (Meta), when you press the button to show an Instagram post: it can then see your network address, your browser and which post you opened") },
-  { host: "www.facebook.com", what: msg("Facebook’s post embed (Meta), when you press the button to show a Facebook post: it can then see your network address, your browser and which post you opened") },
+  { host: "www.facebook.com", what: msg("Facebook’s post and page embeds (Meta), when you press the button to show a Facebook post or a fighter’s own page: it can then see your network address, your browser and which post or page you opened") },
 ];
 
 /** Every place that sends text to the model provider when a key is configured, and exactly what is in it. A test fails if `claude(` is called anywhere else. */

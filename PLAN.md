@@ -3317,3 +3317,53 @@ Check, against round 232:
 | **All** | **3,315** | **5,395** |
 
 No conflicts; 48 decisions on file.
+
+## 361. Round 234: photos for linked fighters, social media links and embeds, four more results sites, fights on nights we hold no card for
+
+The owner asked for fighters' pictures from their social media and fight data from online, then chose options 1-5 and 6 (2026-12-21). Copying photos or posts
+off Instagram, X or Facebook is not done: their profiles are behind sign-in walls, Instagram and Facebook refuse all bots in robots.txt, and the pictures are the
+fighters' and photographers' (docs/media.md: a licence or written permission only). What the round does instead:
+
+**Option 1: photos.** The Commons lookup (`media:resolve`) now asks about fighters linked to Wikidata first (one exact lookup each), then the rest by rating.
+Until now only 750 of the 2,652 linked fighters had ever been looked up, because the lookup ran only after an ingest and the nightly update has been failing on the
+vendor's allowance. Run locally over all of them: **427 new free-licensed photos (142 → 569 matched)**; 1,855 had none usable (mostly no image on Wikidata; 35
+too small, 9 under licences not accepted), 18 network errors left for the next run. The enrichment step of the nightly job (`NIGHTLY_ENRICH`), which runs
+whether or not the update succeeded, now looks up 1,000 fighters a run (it was resolve-media's default of 50). `/api/health` now shows the exit code of the
+`news` and `enrich` steps as well, so whether the enrichment ran can be seen from outside. Live gets its photos from its own enrichment run: setting
+`NIGHTLY_ENRICH` and `WIKIMEDIA_CONTACT` on Fly is the owner's.
+
+**Option 2: social media links.** `npm run social:import` (also the new `social` step of `vendor:enrich`) reads the Instagram (P2003), X (P2002), TikTok (P7085),
+YouTube channel (P2397) and Facebook (P2013) values Wikidata records for linked fighters, 150 to a query, into `boxer_social` (handle only; `social_checks` records
+the look, again after 30 days). A handle not well formed for its network is never stored or shown; the address is built from a fixed pattern. Locally: **841 of
+2,652 fighters have accounts, 1,469 links** (683 Instagram, 422 X, 295 Facebook, 35 TikTok, 34 YouTube). Fighter pages show a "Social media" row; a fighter merge
+carries the rows over.
+
+**Option 5: embeds.** A YouTube channel (its uploads list, on youtube-nocookie.com) and a Facebook page (Meta's Page plugin) open in the platform's own frame on the
+fighter page, under "From the fighter's own accounts", only when the visitor presses the button, through the existing click-to-load cards. Both hosts were already
+the only frames the site may hold; the privacy page's Facebook line now says "post or page". X, Instagram and TikTok stay links: none has an account embed a
+signed-out visitor can rely on, and Instagram's needs a Meta app token.
+
+**Option 3: recent results.** `news:results` already proposed results for held fights with none from four sites. It now reads eight by default, adding Boxing
+News 24, Bad Left Hook, Boxing Insider and Seconds Out. A dry run of 150 pages each: 21 results, all right after one fix: "by Technical Unanimous Decision"
+(Powar v Miller) had been read as a full-distance UD; a technical decision of any kind is now TD.
+
+**Option 4: missing famous fights.** Tyson v Holyfield II was missing because the vendor's cards start in 1995 and only 41 are from the 1990s; §347's source fills
+only cards we hold. A new source, `wikipedia:history` (`npm run watch -- --source history [--limit N]`), reads the record table of every held boxer with a stored
+article and proposes each fight against exactly one other held boxer (born 16-50 years before it) on a night no card is held for either; an approved one also
+writes its card, named "A vs. B", dated and placed from the row (venue, city, country from the location cell). As §347: a proposal per fight (A), shown as a
+single source unless both articles agree (C); the opponent's article, when we hold its title, must have the fight and tell it the same way; a row without the
+exact rounds is refused. The division is the title note's, or both boxers' stored division when the same; otherwise refused. Fights of the last two years are
+left to the vendor, and after every ingest a fight added from Wikipedia that the vendor now has too (same pair within three days) is removed, with its card if
+that leaves it empty (`dropWikiDuplicates`, lib/ingest.ts). `watch --replay` puts approved ones back after a reload. No boxer is made: Leonard v Hagler stays
+out (neither is held).
+
+Dry run over all 2,248 boxers with an article (51,223 rows): **5,225 fights proposable** (1970s 1, 1980s 5, 1990s 96, 2000s 793, 2010s 3,053, 2020s 1,277;
+1,189 told the same by both articles, 2,825 with the division from a title note), among them Tyson v Holyfield I and II and Tyson v Smith (1987). Not proposed:
+5,188 with no known division, 351 the opponent's article lacks, 191 without exact rounds, 60 told differently, 9 at bridgerweight. That is a long queue: a first
+run with `--limit 300` (about 590 fights, the best-rated boxers) is the suggested start.
+
+**Option 6** (after 03:30 UTC on 22 December, read-only): see the round's report.
+
+Tests: tests/social-r234.test.ts (handles, the import and its 30 days, embeds, the photo order and the 1,000 a run, technical decisions) and
+tests/watch-history-r234.test.ts (location, Tyson v Holyfield II proposed and written with its card, the refusals, a refused fight taking its card away, the two-year
+rule and the duplicate removal).

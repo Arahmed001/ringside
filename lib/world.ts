@@ -1,3 +1,4 @@
+import { NETWORKS, socialLink, type SocialLink } from "./importers/social";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
 import { headlineFirst, namesOf } from "./card-order";
@@ -72,6 +73,7 @@ export interface World {
   reignsByBoxer: Map<number, TitleReign[]>; // linked reigns only, by start
   /** the sanctioning bodies' official lists (lib/official.ts), apart from our own rankings */
   official: OfficialIndex;
+  socialByBoxer: Map<number, SocialLink[]>; // round 234: the fighter's own accounts, in the networks' fixed order
   honoursByBoxer: Map<number, Honour[]>; // hall of fame first, then awards, then titles; each by year
   /** Whole-bout punch totals, read from punch_stats the first time something asks (about 1 s at 160k bouts, so not part of the build). */
   punchTotals: () => Map<number, PunchTotals>;
@@ -407,6 +409,15 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   const earningsByBoxer = new Map<number, Earning[]>();
   for (const r of db.prepare("SELECT * FROM earnings ORDER BY year").all() as Record<string, unknown>[])
     push(earningsByBoxer, r.boxer_id as number, { boxerId: r.boxer_id as number, year: r.year as number, totalUsd: r.total_usd as number, ringUsd: n0(r.ring_usd), offRingUsd: n0(r.off_ring_usd), ...prov(r) });
+  const socialByBoxer = new Map<number, SocialLink[]>();
+  if (db.prepare("SELECT 1 x FROM sqlite_master WHERE type='table' AND name='boxer_social'").get()) {
+    const order = new Map(NETWORKS.map((n, i) => [n.id as string, i]));
+    for (const r of db.prepare("SELECT boxer_id, network, handle FROM boxer_social").all() as { boxer_id: number; network: string; handle: string }[]) {
+      const l = socialLink(r.network, r.handle);
+      if (l) push(socialByBoxer, r.boxer_id, l);
+    }
+    for (const list of socialByBoxer.values()) list.sort((a, b) => (order.get(a.network) ?? 9) - (order.get(b.network) ?? 9));
+  }
   const honoursByBoxer = new Map<number, Honour[]>();
   const KIND_ORDER: Record<string, number> = { hall_of_fame: 0, award: 1, title: 2 };
   for (const r of db.prepare("SELECT * FROM honours ORDER BY year, label").all() as Record<string, unknown>[])
@@ -506,7 +517,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     people, peopleBySlug: new Map([...people.values()].map((p) => [p.slug, p])), roles,
     orgs, orgsBySlug: new Map([...orgs.values()].map((o) => [o.slug, o])),
     stints, stintsByBoxer, stintsByPerson, stintsByOrg, weighInsByBout, weighInsByBoxer, officialsByBout, officialsByPerson, scorecardsByBout, cornersByBout,
-    financialsByEvent, pursesByBout, pursesByBoxer, broadcastsByEvent, earningsByBoxer, honoursByBoxer, reignsByBoxer, official, venueOf, placeOf,
+    financialsByEvent, pursesByBout, pursesByBoxer, broadcastsByEvent, earningsByBoxer, socialByBoxer, honoursByBoxer, reignsByBoxer, official, venueOf, placeOf,
     beltPicture: (code) => pictures.belt.get(code.toUpperCase()) ?? null, orgLogo: (id) => pictures.org_logo.get(String(id)) ?? null, pictureList: [...pictures.org_logo.values(), ...pictures.belt.values(), ...pictures.venue.values()],
     punchTotals: () => {
       if (punchTotals) return punchTotals;

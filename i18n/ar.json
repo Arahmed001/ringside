@@ -618,7 +618,7 @@
  "FEA": "FEA",
  "FINISHED": "حُسم مبكرًا",
  "FLY": "FLY",
- "Facebook’s post embed (Meta), when you press the button to show a Facebook post: it can then see your network address, your browser and which post you opened": "تضمين منشورات فيسبوك (ميتا)، عند ضغطك على الزر لإظهار منشور فيسبوك: يستطيع حينها أن يرى عنوان شبكتك ومتصفحك وأي منشور فتحت",
+ "Facebook’s post and page embeds (Meta), when you press the button to show a Facebook post or a fighter’s own page: it can then see your network address, your browser and which post or page you opened": "تضمين منشورات فيسبوك وصفحاته (ميتا)، عند ضغطك على الزر لإظهار منشور فيسبوك أو صفحة الملاكم نفسه: يستطيع حينها أن يرى عنوان شبكتك ومتصفحك وأي منشور أو صفحة فتحت",
  "Factor": "العامل",
  "Fastest finish: {winner} stopped {loser} in round {r}, at {time}.": "أسرع حسم: إيقاف {loser} على يد {winner} في الجولة {r}، عند {time}.",
  "Fastest finish: {winner} stopped {loser} in round {r}.": "أسرع حسم: إيقاف {loser} على يد {winner} في الجولة {r}.",
@@ -3384,5 +3384,12 @@
  "The division is the one both fighters' nearest held fights are in.": "الفئة الوزنية هي فئة أقرب نزالَين محفوظَين للملاكمَين.",
  "The division is the one the title in the article's notes is at.": "الفئة الوزنية هي فئة اللقب المذكور في ملاحظات المقالة.",
  "The two fighters' nearest held fights are in neighbouring divisions; the heavier is used, as for the vendor's catchweight fights.": "أقرب نزالين محفوظين للملاكمَين في فئتين وزنيتين متجاورتين؛ تُستخدم الأثقل، كما في نزالات الوزن المتفق عليه لدى المزوّد.",
- "Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.": "الموافقة تحفظ أيضًا {title} مقالةً لـ{name} في ويكيبيديا: عُثر عليها بالاسم، لا من رابط محفوظ."
+ "Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.": "الموافقة تحفظ أيضًا {title} مقالةً لـ{name} في ويكيبيديا: عُثر عليها بالاسم، لا من رابط محفوظ.",
+ "Social media": "وسائل التواصل الاجتماعي",
+ "{name} on {network}": "{name} على {network}",
+ "From the fighter's own accounts": "من حسابات الملاكم نفسه",
+ "Show the latest posts": "اعرض أحدث المنشورات",
+ "Open the account": "افتح الحساب",
+ "Fights on nights we hold no card for, from Wikipedia records (a new card is written)": "نزالات في ليالٍ لا نحفظ لها أمسية، من سجلات ويكيبيديا (تُكتب أمسية جديدة)",
+ "New card": "أمسية جديدة"
 }

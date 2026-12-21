@@ -142,4 +142,8 @@ the trainer as the one the sentence calls trainer or coach; hedged sentences (co
 or end date of the stint with that trainer that has none, or adds the stint; a date already there is never overwritten. `npm run watch -- --replay`
 puts approved results and trainer dates back after a reload.
 
+Since round 234 `news:results` reads eight sites by default (`SCRAPE_SITES` narrows it): Fight Mag, The Ring, Boxing247, Boxing News, and the four read for
+weigh-ins in rounds 232-233, Boxing News 24, Bad Left Hook, Boxing Insider and Seconds Out. A dry run of 150 pages each gave 21 results for fights we hold with
+no result, all read right once "by technical unanimous decision" was read as a technical decision (TD) rather than a full-distance one.
+
 All the readers share one gap per site (3 s) through `data/research/cache/hosts/`, so several running at once still ask each site once per gap.

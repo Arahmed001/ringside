@@ -11,6 +11,7 @@ const RECHECK_DAYS = 45;
  * Fighters whose provider already supplied a photo are left alone. "no_match" results are
  * retried after RECHECK_DAYS in case Wikidata has since been updated.
  */
+// round 234: fighters already linked to Wikidata come first (one exact lookup each, and most photos are found there), then the rest by rating
 export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void } = {}): Promise<ResolveSummary> {
   const { limit = 50, log = () => {} } = opts;
   const cutoff = new Date(Date.now() - RECHECK_DAYS * 86400000).toISOString();
@@ -19,7 +20,7 @@ export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: numb
     LEFT JOIN boxer_media m ON m.boxer_id = b.id
     WHERE (b.photo_url IS NULL OR m.status = 'matched')
       AND (m.boxer_id IS NULL OR (m.status = 'no_match' AND m.checked_at < ?))
-    ORDER BY b.rating DESC LIMIT ?`).all(cutoff, limit) as { id: number; name: string; birthYear: number | null; qid: string | null }[];
+    ORDER BY (b.wikidata_id IS NOT NULL AND b.wikidata_id <> '') DESC, b.rating DESC LIMIT ?`).all(cutoff, limit) as { id: number; name: string; birthYear: number | null; qid: string | null }[];
 
   const save = db.prepare(`INSERT INTO boxer_media (boxer_id, status, reason, wikidata_id, file_title, thumb_url, page_url, license, license_url, credit, checked_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(boxer_id) DO UPDATE SET status=excluded.status, reason=excluded.reason, wikidata_id=excluded.wikidata_id,

@@ -19,7 +19,8 @@ const stripRecord = (s: string) => s.replace(/\s*\(\s*\d+-\d+[^)]*\)\s*/g, " ").
 /** The method a phrase states, or null when it cannot be told exactly. */
 export function methodOf(phrase: string): string | null {
   const p = phrase.toLowerCase();
-  if (/technical decision/.test(p)) return "TD";
+  // round 234: "by Technical Unanimous Decision" (Powar v Miller) was read as a full-distance UD; a technical decision ends early whichever way the cards split
+  if (/technical (?:(?:unanimous|split|majority) )?decision/.test(p)) return "TD";
   if (/\b(dq|disqualification|disqualified)\b/.test(p)) return "DQ";
   if (/\b(rtd|corner retirement|retirement|retired)\b/.test(p)) return "RTD";
   if (/\b(tko|technical knockout|stoppage|stopped|referee stoppage)\b/.test(p)) return "TKO";
