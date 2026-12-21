@@ -123,7 +123,7 @@ test("round 217: a nightly job stopped by the vendor's used-up allowance says so
 
 test("round 230: a start that was due more than an hour ago with no new run on record is shown as missed, in health, strict health and the doctor", async () => {
   const { describeNightly } = await import("../lib/nightly");
-  // the live case of 2026-12-21: the 20 December run failed on the allowance, the 21 December start never came
+  // a made-up late start: the 20 December run failed on the allowance and the next start is well past
   const s = full({ started: "2026-12-20T03:30:58.755Z", finished: "2026-12-20T05:28:03.157Z", result: "failed", exitCode: 2, next: "2026-12-21T03:30:00.000Z" });
   assert.equal(publicNightly(s, Date.parse("2026-12-21T04:00:00Z"))!.missed, undefined, "half an hour late: not yet");
   assert.deepEqual(publicNightly(s, Date.parse("2026-12-21T21:00:00Z"))!.missed, { due: "2026-12-21T03:30:00.000Z", hoursLate: 17.5 });

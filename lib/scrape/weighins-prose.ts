@@ -106,6 +106,20 @@ export function sentencesOf(text: string): string[] {
   return text.split("\n").flatMap((l) => l.split(/(?<=[\p{Ll}0-9)”"'][.!?])\s+(?=[\p{Lu}“"‘])/u)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
 }
 
+/** Round 231: a date written as a month and a day ("on Sept. 20", "on May 4"), or "at the time", sets a sentence in another fight, and so does the one after it
+ * in the same paragraph. The Ring: "…a tenth-round knockout of Erik Bazinyan (32-0-1 at the time) on Sept. 20 … Munguia weighed 167.7 pounds during the
+ * official pre-fight weigh-in." was read as his weight for Surace, though the page gives 169.1 a paragraph earlier. */
+export const ANOTHER_FIGHT_CONTEXT = /\bon (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\bat the time\b|\bearlier (?:this|that|last) year\b/;
+/** The sentences of a page whose paragraph, up to and including the sentence before, is set in another fight by a date or "at the time" (ANOTHER_FIGHT_CONTEXT). */
+export function afterAnotherFight(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const l of text.split("\n")) {
+    const ss = l.split(/(?<=[\p{Ll}0-9)”"'][.!?])\s+(?=[\p{Lu}“"‘])/u).map((s) => s.trim());
+    for (let i = 1; i < ss.length; i++) if (ANOTHER_FIGHT_CONTEXT.test(ss[i - 1])) out.add(ss[i]);
+  }
+  return out;
+}
+
 /** Bouts in the database from two days before the page to four days after it whose two boxers' surnames are both on the page. */
 /** The page's words, lower-cased, to test a surname against without a regex per boxer. */
 function wordsOf(text: string): Set<string> { return new Set(fold(text).toLowerCase().match(/\p{L}+/gu) ?? []); }
@@ -159,8 +173,9 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
     seen.add(key);
     out.push({ bout: n.bout, fighter: n.fighter, lb, quote });
   };
+  const elsewhere = afterAnotherFight(text);
   for (const s of sentencesOf(text)) {
-    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s) || COMBINED.test(s) || headline(s)) continue;
+    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s) || COMBINED.test(s) || headline(s) || elsewhere.has(s)) continue;
     if (SCRIPT_DATA.test(s)) continue;
     const quote = s;
     const f = fold(s);

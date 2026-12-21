@@ -60,6 +60,14 @@ const AS_LB = String.raw`(?:\s*\(\d{2,3}(?:\.\d+)?\s*lbs?\.?\))?`; // "12st (168
 const BARE = new RegExp(String.raw`^(?<n1>[^()]{3,60}?)\s+(?<w1>${BARE_W})${AS_LB}\s*(?:vs\.?|v\.?|versus)\s+(?<n2>[^()]{3,60}?)(?:\s+(?<w2>${BARE_W})${AS_LB})?\s*(?:\([^)]*\))?\s*$`, "i");
 /** Round 230: one boxer to a line with "V" on the line between them (Queensberry): "JAKE PETTITT - 9st 9oz" / "V" / "ELVIS GUILLEN". */
 const SOLO = new RegExp(String.raw`^(?<n>[^()]{3,60}?)(?:\s*[-–]\s*(?<w>${BARE_W}))?\s*$`, "i");
+/**
+ * Round 231: a promoter's bout sheet (Golden Boy's PDFs): the names on one line, then the boxers' towns and records, then both weights.
+ *   "Jaime MUNGUIA vs. Tureano JOHNSON" / "Tijuana, MEX Nassau, BHS" / "35-0 (28 KOs) 21-2-1 (15 KOs)" / "Weight: 159.8 lbs. Weight: 159.6 lbs."
+ * The weights must follow within three lines, before any other "vs." line. A weight written "146. 8 lbs." is not read; the other side's still is.
+ */
+const SHEET_NAMES = new RegExp(String.raw`^(?<n1>[^()\d]{3,60}?)\s+vs\.?\s+(?<n2>[^()\d]{3,60}?)$`, "i");
+/** Each side's weight, or "" for a side the sheet left blank or wrote broken ("146. 6 lbs.": a space inside the number, as the PDF lays it out). */
+const SHEET_WEIGHTS = new RegExp(String.raw`^Weight:\s*(?<w1>\d{2,3}(?:\.\d+)?(?=\s*lbs?\.?(?:\s|$)))?.*?\s*Weight:\s*(?<w2>\d{2,3}(?:\.\d+)?(?=\s*lbs?\.?\s*$))?.*$`, "i");
 const bareWeight = (s: string) => readStone(s) ?? readWeight(s.replace(/\s*(?:lbs?\.?|pounds)\s*$/i, ""));
 
 /** Every weigh-in line on a page. Weights outside 95-400 lb are not weights; a line whose second boxer has no weight (missed, or not yet weighed) gives only the first. */
@@ -80,6 +88,22 @@ export function parseWeighLines(text: string): WeighLine[] {
     const a = cleanName(m1.groups.n), b = cleanName(m2.groups.n);
     const wa = bareWeight(m1.groups.w), wb = m2.groups.w ? bareWeight(m2.groups.w) : null;
     if (a && b && ok(wa) && (wb === null || ok(wb))) { out.push({ line: `${all[i]} ${all[i + 1]} ${all[i + 2]}`, a: { name: a, lb: wa }, b: { name: b, lb: wb } }); i += 2; }
+  }
+  for (let i = 0; i + 1 < all.length; i++) {
+    const n = all[i].match(SHEET_NAMES)?.groups;
+    if (!n) continue;
+    for (let j = i + 1; j <= i + 3 && j < all.length; j++) {
+      if (SHEET_NAMES.test(all[j])) break;
+      const w = all[j].match(SHEET_WEIGHTS)?.groups;
+      if (!w) continue;
+      const a = cleanName(n.n1), b = cleanName(n.n2), wa = w.w1 ? Number(w.w1) : null, wb = w.w2 ? Number(w.w2) : null;
+      if (!a || !b || (wa !== null && !ok(wa)) || (wb !== null && !ok(wb)) || (wa === null && wb === null)) break;
+      // a side whose weight cannot be read gives nothing; the other side is kept (the reader's lines give their first boxer's weight first)
+      const line = all.slice(i, j + 1).join(" ");
+      out.push(wa !== null ? { line, a: { name: a, lb: wa }, b: { name: b, lb: wb } } : { line, a: { name: b, lb: wb! }, b: { name: a, lb: null } });
+      i = j;
+      break;
+    }
   }
   for (const raw of all) {
     const line = raw.trim();
@@ -212,16 +236,16 @@ export function titleDate(db: DatabaseSync, title: string): string | null {
 export interface PageResult { claims: ResearchFact[]; lines: number; unmatched: string[] }
 
 /** The claims one weigh-in page gives: two per line whose bout is in the database, one where only one boxer's weight is listed. */
-export function claimsFromPage(db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean }): PageResult & { skipped?: string } {
+export function claimsFromPage(db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean; /** round 231: the post that links to this page (a bout sheet's) */ via?: string; /** round 231: the card's date as the linking post states it */ cardDate?: string }): PageResult & { skipped?: string } {
   const title = pageTitle(page.html);
   if (notOfficial(title) || notOfficial(page.url)) return { claims: [], lines: 0, unmatched: [], skipped: `not the official weigh-in: ${title || page.url}` };
   const lines = parseWeighLines(page.text);
   // round 230: a page with no date of its own, or whose date is not the article's (`undated`), is dated by its bouts
-  const own = page.undated ? null : publishedDate(page.html);
+  const own = page.cardDate ?? (page.undated ? null : publishedDate(page.html));
   const tries = own ? null : page.undated ? null : weekdayDates(page.text, page.accessedAt);
   const published = own ?? (page.undated || tries?.length ? pageDate(db, lines, tries) ?? (page.undated && !lines.length ? titleDate(db, title) : null) : null);
   if (!published) return { claims: [], lines: 0, unmatched: [], skipped: own === null && (page.undated || tries?.length) ? "no single card date from the page's bouts" : "no publication date on the page" };
-  const dated = own ? `published ${published}` : page.undated ? `card dated ${published} by its bouts: the page's own date is not the article's` : `dated ${published} by its bouts and the page's weekday date`;
+  const dated = page.cardDate ? `card dated ${published} by the post that links to it` : own ? `published ${published}` : page.undated ? `card dated ${published} by its bouts: the page's own date is not the article's` : `dated ${published} by its bouts and the page's weekday date`;
   const claims: ResearchFact[] = [], unmatched: string[] = [], seen = new Set<string>();
   for (const l of lines) {
     const bout = findBout(db, l.a.name, l.b.name, published);
@@ -238,7 +262,7 @@ export function claimsFromPage(db: DatabaseSync, page: { url: string; html: stri
         kind: "weigh_in",
         event: { name: `${bout.red} vs ${bout.blue}`, date: bout.date, fighters: [bout.red, bout.blue] },
         fighter, values: { officialLb: s.lb }, basis: "reported", source: page.site, sourceUrl: page.url, quote: l.line, accessedAt: page.accessedAt,
-        note: `official weigh-in as listed on the page (${dated})${s.onPage !== fighter ? `; the page spells the name "${s.onPage}"` : ""}`,
+        note: `official weigh-in as listed on the page (${dated})${page.via ? `; the bout sheet linked from ${page.via}` : ""}${s.onPage !== fighter ? `; the page spells the name "${s.onPage}"` : ""}`,
         agent: "scraper:weigh-ins",
       });
     }

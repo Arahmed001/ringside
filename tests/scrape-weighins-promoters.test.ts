@@ -77,9 +77,9 @@ test("round 230: a Queensberry page's own date is ignored; its card is the date 
   assert.equal(pageDate(db(), parseWeighLines("MARK HEFFRON 11st 12lbs 4oz V LEWIS TAYLOR 11st"), null), "2017-11-11");
 });
 
-test("round 230: the promoters are read, Golden Boy is not, and their weigh-in addresses are recognised", () => {
+test("round 230: the promoters are read, and their weigh-in addresses are recognised", () => {
   assert.ok(SITES.matchroom && SITES.queensberry?.undated && SITES.toprank?.flat);
-  assert.ok(!("goldenboy" in SITES), "its weights are in pictures and a PDF");
+  assert.ok(SITES.goldenboy?.sheets, "round 231: Golden Boy is read from its PDF bout sheets, not its pictures");
   for (const p of ["/news/joshua-vs-ruiz-jr-weights-and-running-order/", "/blogs/queensberry-promotions-blog/manchester-velodrome-official-weights", "/news/weigh-in-results-abdullah-mason-vs-albert-bell"]) assert.ok(WEIGH_IN_URL.test(p), p);
 });
 

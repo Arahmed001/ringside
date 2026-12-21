@@ -9,9 +9,9 @@
  * - `flat`: the index is itself the list of articles (Top Rank has one sitemap).
  * - `undated`: the page's publication date is not the article's (Queensberry's posts all carry 22 October 2024, when its blog moved to a new shop);
  *   such a page's card is dated by its bouts instead (lib/scrape/weighins.ts).
- * Golden Boy is not read: its weigh-in posts put the weights in pictures and a PDF bout sheet, with no weights in the text.
+ * - `sheets` (round 231): the weights are in a PDF bout sheet the post links to (Golden Boy; lib/scrape/bout-sheets.ts). Its posts' pictures are not read.
  */
-export const SITES: Record<string, { name: string; index: string; child: RegExp; posts?: string; flat?: boolean; undated?: boolean }> = {
+export const SITES: Record<string, { name: string; index: string; child: RegExp; posts?: string; flat?: boolean; undated?: boolean; sheets?: boolean }> = {
   fightmag: { name: "Fight Mag", index: "https://www.fightmag.com/sitemap_index.xml", child: /post-sitemap/ },
   thering: { name: "The Ring", index: "https://www.ringmagazine.com/sitemap.xml", child: /sitemap-articles/ },
   boxing247: { name: "Boxing247", index: "https://www.boxing247.com/wp-sitemap.xml", child: /posts-post/ },
@@ -21,6 +21,7 @@ export const SITES: Record<string, { name: string; index: string; child: RegExp;
   matchroom: { name: "Matchroom Boxing", index: "https://www.matchroomboxing.com/sitemap_index.xml", child: /news-sitemap/ },
   queensberry: { name: "Queensberry", index: "https://queensberry.co.uk/sitemap.xml", child: /sitemap_articles_/, undated: true },
   toprank: { name: "Top Rank", index: "https://toprank.com/sitemap.xml", child: /$^/, flat: true },
+  goldenboy: { name: "Golden Boy", index: "https://www.goldenboy.com/sitemap.xml", child: /post-sitemap/, sheets: true },
   wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 

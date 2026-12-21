@@ -101,6 +101,34 @@ export function robotsAllows(r: Robots, pathAndQuery: string): boolean {
   return d < 0 || a >= d;
 }
 
+/** Round 231: the bytes of a response, up to `maxBytes`, for a PDF. */
+export async function readCappedBytes(res: Response, maxBytes: number): Promise<Uint8Array> {
+  if (!res.body) return new Uint8Array(await res.arrayBuffer()).slice(0, maxBytes);
+  const reader = res.body.getReader(), parts: Uint8Array[] = [];
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); bytes += value.byteLength;
+    if (bytes >= maxBytes) { await reader.cancel().catch(() => {}); break; }
+  }
+  const out = new Uint8Array(Math.min(bytes, maxBytes));
+  let at = 0;
+  for (const p of parts) { const n = Math.min(p.byteLength, out.length - at); out.set(p.subarray(0, n), at); at += n; if (at >= out.length) break; }
+  return out;
+}
+
+/** Round 231: the text of a PDF, a line to each line of type as the PDF lays it out (unpdf), or null when the bytes are not a PDF or it has no text
+ * (a scanned picture). Pages are joined with a line break. */
+export async function pdfText(bytes: Uint8Array): Promise<string | null> {
+  if (bytes.length < 5 || String.fromCharCode(...bytes.subarray(0, 5)) !== "%PDF-") return null;
+  try {
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const { text } = await extractText(await getDocumentProxy(bytes), { mergePages: true });
+    return text.trim() ? text : null;
+  } catch { return null; }
+}
+
 /** Reads a response body up to `maxBytes` and then stops (and cancels the rest), instead of buffering whatever a server cares to send. */
 export async function readCapped(res: Response, maxBytes: number): Promise<string> {
   if (!res.body) return (await res.text()).slice(0, maxBytes);
@@ -245,7 +273,17 @@ export class PoliteFetcher {
     const xml = /(text|application)\/xml|\+xml/.test(type) && !/xhtml/.test(type);
     // a site's own list of its posts (WordPress's /wp-json/wp/v2/posts) is JSON: read raw, like a sitemap, never as a page
     const json = /application\/json/.test(type), listing = xml || json;
-    if (!/text\/(html|plain)|application\/xhtml/.test(type) && !(gopts.raw && listing)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML and text only; download PDFs by hand)` };
+    // round 231: a PDF is read for its text (Golden Boy's bout sheets, served by Dropbox as application/binary): only one that really is a PDF
+    const maybePdf = /application\/pdf/.test(type) || (/application\/(binary|octet-stream)/.test(type) && /\.pdf(?:$|[?#])/i.test(new URL(res.url || rawUrl).pathname + new URL(rawUrl).pathname));
+    if (maybePdf) {
+      const bytes = await readCappedBytes(res, this.o.maxBytes);
+      const text = await pdfText(bytes);
+      if (text === null) return { ok: false, url: rawUrl, reason: "unsupported", detail: "not a PDF with text (a picture, or not a PDF at all)" };
+      if (cp) { fs.mkdirSync(path.dirname(cp), { recursive: true }); fs.writeFileSync(cp, JSON.stringify({ url: rawUrl, at: this.o.now(), status: res.status, text })); }
+      if (rp) { fs.mkdirSync(path.dirname(rp), { recursive: true }); fs.writeFileSync(rp, JSON.stringify({ url: rawUrl, at: this.o.now(), status: res.status, text, raw: "" })); }
+      return { ok: true, url: rawUrl, text, fromCache: false, status: res.status, ...(gopts.raw ? { raw: "" } : {}), ...(robotsOverridden ? { robotsOverridden } : {}) };
+    }
+    if (!/text\/(html|plain)|application\/xhtml/.test(type) && !(gopts.raw && listing)) return { ok: false, url: rawUrl, reason: "unsupported", detail: `content type ${type || "unknown"} (HTML, text and PDF only)` };
     const raw = await readCapped(res, this.o.maxBytes);
     if (/captcha|cf-chl|attention required|access denied|are you a robot/i.test(raw.slice(0, 4000)) && raw.length < 20000) { this.refused.set(host, "a bot challenge"); return { ok: false, url: rawUrl, reason: "blocked", detail: "the page is a bot challenge (not retried, not worked around)" }; }
     const text = /html/.test(type) ? htmlToText(raw) : raw;

@@ -3175,7 +3175,7 @@ Results:
   - De La Hoya's $23.3M guarantee.
   - Pacquiao's $20M guarantee for Bradley III.
 
-**Option 4: a nightly start that never came** (lib/nightly-status.ts, /api/health, the doctor, docs/nightly.md). On 21 December the health answer still showed the 20 December run, though the next start (03:30) had passed. When `next` is more than an hour past with no new run on record:
+**Option 4: a nightly start that never came** (lib/nightly-status.ts, /api/health, the doctor, docs/nightly.md). Nothing told the owner when a nightly start never came: the health answer would simply keep showing the last run. (The round was written thinking the 21 December start had already passed; it was still 20 December UTC, so none had been missed. See round 231.) When `next` is more than an hour past with no new run on record:
 - `data.nightly.missed` is `{ due, hoursLate }`;
 - `?strict=1` answers 503 with that reason;
 - the doctor warns (`nightly-missed`);
@@ -3201,3 +3201,42 @@ No conflicts; 6 decisions in all (22 on file).
 - fights watch: 90 → 93 (Burton v Sniedze, Conlan v Dos Santos, Kelly v McCauley).
 
 A round 228 test's PTS row lacked its time cell, which went unnoticed while PTS rows were dropped; it is fixed.
+
+## 358. Round 231: Golden Boy's bout sheets, a sentence set in another fight, tie-breaks, second sources
+
+**Option 1: the nightly wording.** Round 230 said the 21 December start had passed when it had not: it was still 20 December in UTC. §357 and the test's comment are corrected; the missed-start check itself stands.
+
+**Option 2: the two tied weigh-ins.**
+- Munguia v Surace was never a tie. The prose reader took The Ring's "Munguia weighed 167.7 pounds during the official pre-fight weigh-in." from a paragraph about his September fight with Bazinyan; the same page gives 169.1, as Top Rank does. A sentence is now not read for this card when the sentence before it, in the same paragraph, dates another fight ("on Sept. 20", "at the time", "earlier this year": `ANOTHER_FIGHT_CONTEXT` in lib/scrape/weighins-prose.ts). Every site was read again: nothing else changed. The decision is removed, and The Ring's 169.1 is a hand claim (`tiebreaks-r231.jsonl`).
+- Nick Ball v Lowe: the WBC and Max Boxing give 125½, as Bad Left Hook does. The decision now excludes only Queensberry's 124 lb 8 oz (Seconds Out and frankwarren.com copy Queensberry's text and are not counted).
+
+**Option 3: the six differing figures.**
+- Holyfield's $35M for Tyson II: a third source (Boxing News, quoting Holyfield).
+- Mayweather v Cotto: a second source for the $32M guarantee. The $45M total is left out: it most likely traces to one Forbes estimate, which answers 403.
+- Joshua v Klitschko's Showtime peak: 763,000 (Awful Announcing, Boxing News 24) against 687,000 (Wikipedia, Balls.ie). Awful Announcing gives 687,000 as an early 15-minute window, so the 687,000 is excluded (decision).
+- De La Hoya's guarantee for Mayweather (2007): $25M (ESPN, SI) against $23.3M (a later ESPN report, Time). No source explains it; neither is published (decision).
+- Fury's "$100M minimum" for Usyk I: dropped, it traces back to Celebrity Net Worth.
+- Pacquiao's $20M guarantee for Bradley III (Boxing News 24, Rappler, ESPN) is not written: it would sit above his verified $7M purse, the commission figure, with Top Rank paying the rest later. Left for the owner.
+
+**Option 4: second sources for money and broadcasts.** One agent backed 20 of 40 event-money and broadcast claims (`money-broadcasts-second-sources-r231.jsonl`); most of the rest have one origin only (SBJ, Dan Rafael) or are projections. Differing figures it found and did not write: Pacquiao v Margarito's crowd 43,162 (Dallas Morning News) against 41,734; Wikipedia gives Mayweather v Maidana's PPV revenue as both $58M and $63M; Next TV's "600,000 to 700,000" for Crawford v Spence. A second agent backed 19 of 39 purse and earnings claims (`purses-earnings-second-sources-r231.jsonl`, 24 claims). Left out by hand: CEOWORLD's earnings table (it repeats Forbes's list), Bleacher Report's $45M for Canelo v Golovkin III (like DraftKings's, it traces to BoxingScene), and Paul v Tyson's $40M and $20M (called estimates; the bout contracts filed in Texas say $2M each, per NY Fights). Differing figures it did not write: Barrios $500K-1M for Pacquiao (EssentiallySports).
+
+**Option 5: Golden Boy's bout sheets** (`--site goldenboy`, lib/scrape/bout-sheets.ts, docs/scraping.md).
+- The fetcher reads a PDF's text (the `unpdf` package, new), a line to each line of type; a scanned PDF with no text is not read.
+- A post's "Click HERE for PDF of Bout Sheet" link goes through an e-mail click counter to Dropbox. The counter's redirects are followed without reading a page; where each post leads is kept in `data/research/bout-sheets.json`, and the sheet is read from Dropbox's download address.
+- **The owner's word (2026-12-21): Dropbox's robots.txt is overridden** (`robots-overrides.json`), since it disallows shared links to bots.
+- A sheet's bout is the names, the towns, the records and "Weight: 159.8 lbs. Weight: 159.6 lbs."; a side written "146. 6 lbs." is left out and the other kept.
+- The posts went up weeks after the fights, so a sheet is dated by the card date its post states ("Friday, Feb. 14, 2020").
+- Result: 34 posts; only four (2020) link a sheet, the later ones have photos only. 17 claims for 8 bouts held in the database; 22 lines are Mexican undercard bouts it does not hold.
+
+Check, against round 230:
+
+| Kind | Verified before | Verified now |
+|---|---|---|
+| Weigh-ins | 2,632 | 2,638 |
+| Purses | 271 | 291 |
+| Event money | 198 | 217 |
+| Earnings | 77 | 87 |
+| Broadcasts | 58 | 75 |
+| **All** | **3,236** | **3,308** |
+
+No conflicts; 23 decisions on file (two removed or narrowed, two added).

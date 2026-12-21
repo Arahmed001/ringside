@@ -23,7 +23,7 @@ or, for corners and results, through the proposals queue the owner approves. Not
 ## Weigh-ins
 
 ```
-npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
+npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank,goldenboy] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
 ```
 
 Walks each site's sitemaps for articles whose address is about a weigh-in (`make-weight`, `weigh-in`, `official-for`, `-weights`...; addresses about
@@ -44,7 +44,18 @@ and the check reads stones as their pounds), or one boxer to a line with `V` on 
 - Top Rank prints only a weekday and day ("Friday, February 21"): the page is tried on each year that day fell on that weekday.
 - Queensberry's posts all carry the date its blog moved (22 October 2024): the date is ignored (`undated` in lib/scrape/sites.ts).
 Such a page is dated by its bouts: the date most of its lines' bouts share (a tie, or one match among three or more lines, dates nothing). A prose
-report with no lines is dated by the one bout between two boxers named in its title. Golden Boy is not read: its weights are in pictures and a PDF.
+report with no lines is dated by the one bout between two boxers named in its title.
+
+**Golden Boy's bout sheets** (round 231, `--site goldenboy`): its "Official Weights" posts have no weights in their text, only a link ("Click HERE for PDF
+of Bout Sheet") through an e-mail click counter to a PDF shared on Dropbox. The scraper follows the counter's redirects without reading any page
+(lib/scrape/bout-sheets.ts), keeps where each post's link leads in `data/research/bout-sheets.json`, and reads the sheet from Dropbox's download address
+(`dl=1`). The fetcher now reads a PDF's text (unpdf), a line to each line of type; a scanned sheet with no text is not read. A sheet gives each bout as the
+names, the towns, the records and then "Weight: 159.8 lbs. Weight: 159.6 lbs.", and the claim's quote is those lines together. The post gives the title and
+the date; the claim's note names the post. **Dropbox's robots.txt disallows shared links (`/scl/`) to bots**, so the sheets are read only once the owner
+lists `dropbox.com` in `data/research/robots-overrides.json`; until then each post is reported as skipped with that reason.
+
+**A sentence set in another fight** (round 231): a sentence is not read for this card's weights when the sentence before it, in the same paragraph, dates
+another fight ("on Sept. 20", "at the time"). The Ring's Munguia v Surace report gave his 167.7 for the Bazinyan fight two months earlier.
 
 `--reread` reads every page again from the cache, however old, and asks only for pages never fetched: use it after a change to a reader, and after a
 vendor load, so lines whose fight was not yet in the database (written to `data/research/scrape-reports/weigh-ins-<site>-unmatched.tsv`) are matched

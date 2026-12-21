@@ -2,7 +2,7 @@
  * Scrapers that turn whole pages of boxing sites into research claims. They write claims only: nothing reaches the database until
  * `npm run research -- check` has confirmed every quote on the live page and a second site agrees (docs/research.md, docs/scraping.md).
  *
- *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
+ *   npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank,goldenboy] [--since 2015-01-01] [--limit 200] [--database ~/ringside-real/real.db]
  *       walks each site's sitemaps for weigh-in articles and writes data/research/inbox/scraped-weigh-ins-<site>.jsonl
  *   npm run scrape -- purses [same options]   purse stories -> data/research/inbox/scraped-purses-<site>.jsonl (prose, US dollars, nothing hedged)
  *   --cards    (weigh-ins) instead, pages that name both boxers of a bout whose weights are not yet verified, from another site, dated within three
@@ -23,6 +23,7 @@ import { loadEnv } from "../lib/i18n/translate";
 import { parseSitemap } from "../lib/scrape/sitemap";
 import { claimsFromPage } from "../lib/scrape/weighins";
 import { NOT_BOXING_URL, PURSE_URL, SITES, WEIGH_IN_URL } from "../lib/scrape/sites";
+import { cardDateOf, directDownload, followRedirects, sheetLink } from "../lib/scrape/bout-sheets";
 import { purseClaimsFromPage } from "../lib/scrape/purse-pages";
 import { boutsWanting, cardPageBout, indexBouts } from "../lib/scrape/card-pages";
 import type { ResearchFact } from "../lib/research/types";
@@ -34,7 +35,7 @@ const DIR = process.env.RESEARCH_DIR ?? path.join(process.cwd(), "data", "resear
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
 
-interface Job { name: string; url: RegExp; extract: (db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean }) => { claims: ResearchFact[]; lines: number; unmatched: string[]; skipped?: string } }
+interface Job { name: string; url: RegExp; extract: (db: DatabaseSync, page: { url: string; html: string; text: string; site: string; accessedAt: string; undated?: boolean; via?: string; cardDate?: string }) => { claims: ResearchFact[]; lines: number; unmatched: string[]; skipped?: string } }
 const JOBS: Record<string, Job> = {
   "weigh-ins": { name: "weigh-ins", url: WEIGH_IN_URL, extract: claimsFromPage },
   purses: { name: "purses", url: PURSE_URL, extract: purseClaimsFromPage },
@@ -65,6 +66,19 @@ async function scrape(job: Job) {
   });
   const today = new Date().toISOString().slice(0, 10);
   fs.mkdirSync(path.join(DIR, "scrape-reports"), { recursive: true });
+  // round 231: where each post's bout-sheet link leads, kept so a re-read does not go through the click counter again
+  const sheetsFile = path.join(DIR, "bout-sheets.json");
+  const sheets: Record<string, string> = fs.existsSync(sheetsFile) ? JSON.parse(fs.readFileSync(sheetsFile, "utf8")) : {};
+  const sheetFor = async (post: string, html: string): Promise<string | null> => {
+    if (sheets[post]) return sheets[post];
+    const link = sheetLink(html);
+    if (!link) return null;
+    const to = await followRedirects(link, process.env.RESEARCH_CONTACT ?? "");
+    if (!to) return null;
+    sheets[post] = directDownload(to);
+    fs.writeFileSync(sheetsFile, JSON.stringify(sheets, null, 1) + "\n");
+    return sheets[post];
+  };
 
   for (const key of sites) {
     const site = SITES[key];
@@ -112,7 +126,16 @@ async function scrape(job: Job) {
         continue;
       }
       read++; readUrls.add(url);
-      const res = job.extract(db, { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today, undated: site.undated });
+      // round 231: a site whose weigh-ins are in a linked PDF bout sheet (Golden Boy): the sheet is read, the post gives the title and the date
+      let page = { url, html: r.raw ?? "", text: r.text, site: site.name, accessedAt: today, undated: site.undated, via: undefined as string | undefined, cardDate: undefined as string | undefined };
+      if (site.sheets && job.name === "weigh-ins") {
+        const sheet = await sheetFor(url, r.raw ?? "");
+        if (!sheet) { skipped.push(`${url}\tno bout sheet linked`); continue; }
+        const s = await f.get(sheet);
+        if (!s.ok) { failed++; skipped.push(`${url}\tthe bout sheet ${sheet} was not read: ${s.detail ?? s.reason}`); continue; }
+        page = { ...page, url: sheet, text: s.text, via: url, cardDate: cardDateOf(r.text) ?? undefined };
+      }
+      const res = job.extract(db, page);
       if (res.skipped) skipped.push(`${url}\t${res.skipped}`);
       if (res.lines) withLines++;
       claims.push(...res.claims);
@@ -133,4 +156,4 @@ async function scrape(job: Job) {
 
 const job = JOBS[argv[0] ?? ""];
 if (job) scrape(job).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
-else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }
+else { console.error("usage: npm run scrape -- weigh-ins|purses [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank,goldenboy] [--since YYYY-MM-DD] [--limit N] [--database PATH]"); process.exit(1); }
