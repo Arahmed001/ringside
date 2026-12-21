@@ -69,6 +69,13 @@ const SHEET_NAMES = new RegExp(String.raw`^(?<n1>[^()\d]{3,60}?)\s+vs\.?\s+(?<n2
 /** Each side's weight, or "" for a side the sheet left blank or wrote broken ("146. 6 lbs.": a space inside the number, as the PDF lays it out). */
 const SHEET_WEIGHTS = new RegExp(String.raw`^Weight:\s*(?<w1>\d{2,3}(?:\.\d+)?(?=\s*lbs?\.?(?:\s|$)))?.*?\s*Weight:\s*(?<w2>\d{2,3}(?:\.\d+)?(?=\s*lbs?\.?\s*$))?.*$`, "i");
 const bareWeight = (s: string) => readStone(s) ?? readWeight(s.replace(/\s*(?:lbs?\.?|pounds)\s*$/i, ""));
+/** Round 233: both weights on the line under the names, joined by "vs" (Seconds Out): "283lbs 7oz vs 237lbs 8oz", "231lbs vs 251lbs", "11st 12lbs v 12st". */
+const LB_OZ = String.raw`\d{2,3}(?:\.\d+)?\s?lbs?\.?(?:\s*\d{1,2}\s?oz)?`;
+const PAIR_WEIGHTS = new RegExp(String.raw`^(?<w1>${STONE}|${LB_OZ})\s*(?:vs\.?|v\.?)\s*(?<w2>${STONE}|${LB_OZ})$`, "i");
+export function readLbOz(s: string): number | null {
+  const m = s.trim().match(/^(\d{2,3}(?:\.\d+)?)\s?lbs?\.?(?:\s*(\d{1,2})\s?oz)?$/i);
+  return m && Number(m[2] ?? 0) < 16 ? Number(m[1]) + Number(m[2] ?? 0) / 16 : readStone(s);
+}
 
 /** Every weigh-in line on a page. Weights outside 95-400 lb are not weights; a line whose second boxer has no weight (missed, or not yet weighed) gives only the first. */
 export function parseWeighLines(text: string): WeighLine[] {
@@ -94,7 +101,8 @@ export function parseWeighLines(text: string): WeighLine[] {
     if (!n) continue;
     for (let j = i + 1; j <= i + 3 && j < all.length; j++) {
       if (SHEET_NAMES.test(all[j])) break;
-      const w = all[j].match(SHEET_WEIGHTS)?.groups;
+      const pair = all[j].match(PAIR_WEIGHTS)?.groups;
+      const w = pair ? { w1: String(readLbOz(pair.w1) ?? ""), w2: String(readLbOz(pair.w2) ?? "") } : all[j].match(SHEET_WEIGHTS)?.groups;
       if (!w) continue;
       const a = cleanName(n.n1), b = cleanName(n.n2), wa = w.w1 ? Number(w.w1) : null, wb = w.w2 ? Number(w.w2) : null;
       if (!a || !b || (wa !== null && !ok(wa)) || (wb !== null && !ok(wb)) || (wa === null && wb === null)) break;
@@ -127,7 +135,7 @@ export function parseWeighLines(text: string): WeighLine[] {
 /** A promoter's title for the official results that also mentions the fight night's running order (Matchroom): "Official weigh-in results and fight night running order". */
 const OFFICIAL_WITH_RUNNING_ORDER = /official[\s-]weigh-?in[\s-]results/i;
 export const notOfficial = (title: string) => NOT_OFFICIAL.test(OFFICIAL_WITH_RUNNING_ORDER.test(title) ? title.replace(/fight[\s-]night(?=[\s-]+running[\s-]order)|\bmanchester[\s-]fight[\s-]night\b|fight night:/gi, "") : title);
-export const NOT_OFFICIAL = /fight[\s-]night|rehydrat|day[\s-]of[\s-]|second[\s-]day|ceremonial|re-?weigh|hydration|pre-?weigh|\b\d+-day|(seven|fourteen|thirty)[\s-]day|check[\s-]weight/i;
+export const NOT_OFFICIAL = /on[\s-](?:pace|track)[\s-]to|fight[\s-]night|rehydrat|day[\s-]of[\s-]|second[\s-]day|ceremonial|re-?weigh|hydration|pre-?weigh|\b\d+-day|(seven|fourteen|thirty)[\s-]day|check[\s-]weight/i;
 
 /** The publication date of an article page: the article:published_time meta, else the JSON-LD datePublished. UTC date, or null. */
 export function publishedDate(html: string): string | null {

@@ -3270,3 +3270,50 @@ Check, against round 231:
 | **All** | **3,308** | **3,315** |
 
 Event money falls by four: the excluded tickets-sold and projected buys. No conflicts; 26 decisions on file.
+
+## 360. Round 233: the held conflicts settled, sentences about other fights, Seconds Out as one source with Queensberry
+
+**Option 1: the 43 held conflicts.** Boxing News 24 and Boxing Insider (held out in round 232) are back in. Most of the conflicts were misreads, now fixed in the prose reader (lib/scrape/weighins-prose.ts, docs/scraping.md). A sentence is skipped when it:
+- sets the weight in a fight against someone not in this bout, straight after the weight ("Hrgovic weighed 247 lbs for his fight against Dubois"; Ruiz's "262 pounds for his April win over Dimitrenko"). A sentence that mentions another fight elsewhere is still read ("fresh off a loss to Flanagan, weighed in at 135½"), as is a title before the name ("fight against WBC champion Devin Haney");
+- gives an earlier weight ("started at 310", "the first time around", "for that fight", "last year", "the first time in his career", "their first contest");
+- reports a claim, a guess or a bound ("claims he's weighing 19 stone", "could soon be weighing 260", "north of 270", "above 129lbs", "just over 260");
+- states a rule ("can't weigh over 170 lbs tomorrow", "the 170 lb. secondary weigh-in", "failing to make the 118lb") or a first try on the scale (Algieri's 144.4; he made 143.6 at the third).
+
+Also fixed:
+- A name before "'s opponent" is no longer given the opponent's weight.
+- A page titled "on pace to make weight", which is a check days before the fight, is not read.
+- A sentence now ends after a result in capitals ("…won via seventh round TKO. Rios is…") and after a fraction ("…at 159½. There will be…"). Before, the next sentence was read with the weight, and its words could hide it (Rios v Alvarado, Brant v Kopylenko are read again).
+
+Compared with the reads at the start of the round, the misreads are gone. Two real weights are lost:
+- Cabrera's 134¼, whose sentence also mentions Cruz's rematch with Davis.
+- Usyk's 221¼ for Joshua I, whose sentence compares it with "his fight with Chisora".
+
+Rough figures such as "just over 213" are no longer read.
+
+The disagreements left were settled with third sources that two agents found and the check read (`inbox/tiebreaks-weigh-ins-r233.jsonl`, 11 claims): Saddo Boxing, Max Boxing, theScore, Sky Sports, Round By Round Boxing, PhilBoxing, Notifight, The Ring, the WBC, the WBA and Fightful. Each losing figure is excluded with its reason (decisions dated 2026-12-21):
+- Boxing News 24's whole list for Ramirez v Barthelemy (2024-04-27) is excluded. It gives Ortiz 200 lb and Dulorme 146.4 in a middleweight bout, so none of it is counted, not even the figures that agree.
+- Where a site gives whole pounds for an exact figure in ounces (Bad Left Hook's 129 for Seconds Out's 129lbs 15oz; Gomez, Cordina, Khatchatryan, Kambosos, Selby, Pacheco), the whole-pound figure is excluded as "floor": it is compatible with the exact one, not a disagreement.
+- With no tie-break, neither side is published: Mathews v Campbell (134 against 135½; Sky Sports' 9st 8lbs 8oz matches neither), Lubin v Arias, Ramirez v Shimizu (the only third page refused us), Fisher v Terrero, and Whyte v Rivas (the WBC's 259 against Seconds Out's 18st 2lbs, the same figure it gives David Price).
+
+**Option 2: held single-source weights.** The 61 prose weights whose sentences carry suspect words ("career high", "lowest since", "compared to", "would") and the weights from pages dated three or more days from their fight were read by hand. All are this fight's weigh-in except Algieri's first try (above). Bad Left Hook's "on pace" pages had already been dealt with by the title rule.
+
+**Option 3: Sky Sports and Seconds Out.**
+- **Sky Sports** is not read. Its only article sitemap lists the last two days' news, so the archive cannot be reached without crawling the site's pages.
+- **Seconds Out** is read (`--site secondsout`): 1,053 claims, 380 of them verified now. It copies Queensberry's reports word for word, as does frankwarren.com, so the check counts all three as one publisher (`SAME_PUBLISHER` in lib/research/check.ts). A figure on Queensberry and Seconds Out is still single-source, and the two never outvote a third site together.
+- Its weights sit on the line under the names ("Andy Ruiz Jr vs Anthony Joshua" / "283lbs 7oz vs 237lbs 8oz"). That line is now read by the bout-sheet reader. Before, prose gave each weight to the name nearest it, so Joshua got Ruiz's 283.
+- Its copies of figures already excluded (Pianeta's swapped 258, Queensberry's 124 lb 8 oz for Nick Ball) are excluded with them.
+
+**Option 4: when the allowance resets.** Not checked: the next nightly run is 03:30 UTC on 22 December, after this round. On 21 December health still showed the last run failed on the vendor allowance (`cause: vendor-allowance`); `allowanceResetsAt` will appear on the first refusal after round 232's deploy if the gateway sends the header.
+
+Check, against round 232:
+
+| Kind | Verified before | Verified now |
+|---|---|---|
+| Weigh-ins | 2,647 | 4,727 |
+| Purses | 291 | 291 |
+| Event money | 213 | 213 |
+| Earnings | 87 | 87 |
+| Broadcasts | 77 | 77 |
+| **All** | **3,315** | **5,395** |
+
+No conflicts; 48 decisions on file.

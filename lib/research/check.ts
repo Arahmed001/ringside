@@ -86,6 +86,11 @@ const QUOTE_HELD = new Set(["verified", "single_source", "conflict", "excluded"]
  *    found the same claim's quote on it: a site that has since blocked the reader, or moved the article, does not undo what was read.
  *    A page that can be read and no longer holds the quote loses it as before.
  */
+/** Round 233: sites that print another's text word for word are one source, not two. Seconds Out and frankwarren.com copy Queensberry's
+ * weigh-in reports, so a figure on Queensberry and Seconds Out is still single-source, and the two never disagree with each other. */
+export const SAME_PUBLISHER: Record<string, string> = { "secondsout.com": "queensberry.co.uk", "frankwarren.com": "queensberry.co.uk" };
+export const publisherOf = (host: string) => SAME_PUBLISHER[host] ?? host;
+
 export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Promise<CheckedFact[]> {
   const tolOf = (kind: string) => opts.tolerance ?? (kind === "weigh_in" ? 0.005 : 0.05); // a weight is read to the pound: 5% (7 lb at welterweight) would call 140 and 147 the same
   const out: CheckedFact[] = [];
@@ -163,7 +168,7 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
     const field = key.split("|").pop()!;
     const within = withinKind(members[0].kind);
     const byHost = new Map<string, CheckedFact[]>();
-    for (const m of members) (byHost.get(m.host) ?? byHost.set(m.host, []).get(m.host)!).push(m);
+    for (const m of members) (byHost.get(publisherOf(m.host)) ?? byHost.set(publisherOf(m.host), []).get(publisherOf(m.host))!).push(m);
     const val = (m: CheckedFact) => (typeof m.values[field] === "number" ? (m.values[field] as number) : 1); // a broadcaster: see above
     const reps = [...byHost.values()].map((l) => l[0]);
     const official = (m: CheckedFact) => m.basis === "disclosed" && (m.doc ? m.doc.official : isOfficialHost(m.host, opts.officialHosts));
@@ -172,10 +177,10 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
     for (const r of reps) { const c = reps.filter((o) => within(val(o), val(r))); if (c.length > cluster.length) cluster = c; }
     const decided = cluster.length >= 2 && cluster.some((m) => !/(^|\.)(wikipedia|wikidata)\.org$/.test(m.host));
     for (const m of members) {
-      const inCluster = cluster.some((c) => c.host === m.host) && within(val(m), val(cluster[0]));
+      const inCluster = cluster.some((c) => publisherOf(c.host) === publisherOf(m.host)) && within(val(m), val(cluster[0]));
       if (reps.length === 1) mark(m.id, field, official(m) ? "verified" : "single_source");
       else if (decided) {
-        if (inCluster) { mark(m.id, field, "verified"); m.agreeing = cluster.filter((c) => c.host !== m.host).map((c) => c.host); } else mark(m.id, field, "conflict");
+        if (inCluster) { mark(m.id, field, "verified"); m.agreeing = cluster.filter((c) => publisherOf(c.host) !== publisherOf(m.host)).map((c) => c.host); } else mark(m.id, field, "conflict");
       } else {
         const officials = reps.filter(official);
         if (officials.length === 1 && official(m) && reps.every((r) => r === m || !official(r))) mark(m.id, field, "verified");
@@ -193,7 +198,7 @@ export async function checkFacts(input: ResearchFact[], opts: CheckOptions): Pro
     if (all.includes("conflict")) {
       c.status = "conflict";
       c.reasons = fs.filter(([, s]) => s === "conflict").map(([k]) => {
-        const others = (groups.get(`${c.kind}|${subjectKey(c)}|${k}`) ?? []).filter((m) => m.host !== c.host).map((m) => `${m.host}: ${m.values[k]}`);
+        const others = (groups.get(`${c.kind}|${subjectKey(c)}|${k}`) ?? []).filter((m) => publisherOf(m.host) !== publisherOf(c.host)).map((m) => `${m.host}: ${m.values[k]}`);
         return `${k} = ${c.values[k]} here but ${others.join("; ")}`;
       });
     } else if (all.length && all.every((s) => s === "verified")) { c.status = "verified"; c.reasons = c.agreeing?.length ? [`also stated by ${c.agreeing.join(", ")}`] : ["official record"]; }

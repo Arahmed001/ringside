@@ -35,7 +35,7 @@ const word = (s: string) => new RegExp(`(?<![\\p{L}])${esc(fold(s))}(?![\\p{L}])
 // round 226: \"officially weighed-in at 139.7lbs\" (a hyphen, then \"at\"), \"coming in at\", \"stepped onto the scales\", \"tipped them at\"
 const VERB = /\b(weigh(?:ed|s|ing)?(?:[-‑]in(?=\s+at\b)|(?![-‑]ins?\b))|scaled?|tipped the scales?|tipped (?:them|it)(?= at\b)|tipping(?= (?:the scales? (?:at )?)?\d)|came in|comes in|coming in(?= at\b)|registered|stepped on(?:to)? the scales?|showed|hit the scales?|made weight|made(?=\s+\d{2,3}(?:\.\d+)?\s*(?:lbs?\b|pounds))|stopped the scales?(?= at\b)|tilted the scales?|checked in(?= at\b)|made (?:the )?(?:[\w-]+ )?limit|was announced as)\b/i;
 /** Clauses about a rule rather than the scale (tested per clause: "…was 145.5lbs, both men clearing the 147 limit" still gives the weight). */
-const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b/i;
+const A_RULE = /\b(?:maximum|allowed|must|stay within|limit)\b|\b(?:can['’]?t|cannot|can not|won['’]t be able to) weigh\b|\bto make (?:the )?\d{2,3}\s?(?:lbs?|pounds)\b/i;
 /** Where a weight sat against the limit, which is not a rule ("weighed in at 154 pounds, right at the division limit", "made the middleweight limit", round 217). */
 const AT_THE_LIMIT = /\b(?:(?:right|just|exactly) )?(?:at|on|under|below|inside|made) the (?:[a-z-]+ )?limit\b(?!\s+(?:of|is|was|for))/gi;
 /** Round 221: "who weighed in at the limit of 154 pounds" is where a weight sat, as "at the limit" is: a weigh-in verb straight before it. "must come in at the limit of 154" is still a rule. */
@@ -43,8 +43,10 @@ const WEIGHED_AT_THE_LIMIT_OF = /\b(?:weighed(?: in)?|came in|tipped the scales?
 /** A "sentence" that is a page's script data, not its text (The Ring's pages carry their article as JSON too: "Nunez weighed \\",\\"nodeType\\"…"). */
 const SCRIPT_DATA = /\\"|"nodeType"|\{"|":\s*[\[{"]/;
 /** Sentences about another fight. */
-export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|(?:his|her|their) (?:19|20)\d\d (?:fight|bout|win|loss|defen[cs]e)|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/i;
-const NOT_OFFICIAL = /fight[\s-]night|fight[\s-]day|second time|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
+export const NOT_THIS_FIGHT = /\b(?:when (?:he|she) (?:weighed|came in|scaled|tipped)|has been (?:heavier|lighter)|first fight|first meeting|(?:their|the|his|her) (?:first|previous|last|original|earlier) (?:fight|bout|meeting|clash|encounter)|when (?:he|she|they) (?:met|fought|faced|beat|lost to|took on)|(?:more|less) than|(?:his|her|their) (?:19|20)\d\d (?:fight|bout|win|loss|defen[cs]e)|had(?:n['’]t| not| never)|never|back in|years? ago|in (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:for|in|at) that (?:fight|bout)|started (?:at|out at)|first (?:contest|fight|meeting|bout)|(?:the )?first time around|last year|first time in (?:his|her|their) (?:entire |whole )?career|\b(?:could|might) (?:soon |easily |still )?(?:be )?weigh|possible that|(?:north|south|upwards) of \d|over the (?:past|last) (?:few |couple of |\w+ )?(?:years|fights|outings)|claim(?:s|ed)? (?:he|she|that)|says? (?:he|she)(?:'s| is| will)|expects? to)/i;
+/** Round 233: two weights joined by "vs" ("283lbs 7oz vs 237lbs 8oz") are a list's line under the names: the list reader pairs them, prose would give the first to the name nearest it. */
+const PAIRED = /\d{2,3}(?:\.\d+)?\s?(?:lbs?\.?|pounds)(?:\s*\d{1,2}\s?oz)?\s+(?:vs\.?|v)\s+\d{2,3}(?:\.\d+)?\s?(?:lbs?|pounds)/i;
+const NOT_OFFICIAL = /first stepped|fight[\s-]night|fight[\s-]day|second time|secondary weigh|rehydrat|day[\s-]of\b|next[\s-]day|second[\s-]day|attempt|re-?weigh|initially|first try|second try|hour later|check weight|\d+-day|pre-?weigh|ceremon|last time|previous|in (?:his|her|their) last|career-(?:heaviest|lightest)|heaviest of (?:his|her) career|lightest of (?:his|her) career/i;
 /** A weight with its unit ("146.5 lbs", "147 pounds", "146½lbs", "236 ¼ pounds", "117lbs 8oz"), not part of a hyphenated adjective, not a limit or a division. */
 // round 224: two boxers' weights added together ("a COMBINED 244 pounds") is nobody's weight
 const COMBINED = /\b(?:combined|between them)\b/i;
@@ -63,10 +65,10 @@ const BARE = /(?:weighed(?:[ -‑]in)?(?: at)?|came in at|comes in at|coming in 
 // round 218: also written with a slash ("255 1/4 lbs", "117 1/2lbs"), which gave 255 for Parker's 255¼
 const FRACTION: Record<string, number> = { "": 0, "¼": 0.25, "½": 0.5, "¾": 0.75, "1/4": 0.25, "1/2": 0.5, "3/4": 0.75 };
 
-/** Round 229: a rough figure ("weighing in at about 215 pounds", "both came in around 142") is not a weight; a conversion ("109.5 kg, which is approximately 241.83 lbs") is. */
+/** Round 229: a rough figure ("weighing in at about 215 pounds", "both came in around 142") is not a weight, nor (round 233) a bound ("weighing in above 129lbs", "just over 260 pounds"); a conversion ("109.5 kg, which is approximately 241.83 lbs") is. */
 function rough(clause: string, at: number): boolean {
   const before = clause.slice(Math.max(0, at - 40), at);
-  return /\b(?:about|around|roughly|approximately|somewhere near)\s*$/i.test(before) && !/\b(?:which|that) is\s+(?:about|around|roughly|approximately)\s*$/i.test(before);
+  return /\b(?:about|around|roughly|approximately|somewhere near|above|over|under|below|nearly|almost|upwards of)\s*$/i.test(before) && !/\b(?:which|that) is\s+(?:about|around|roughly|approximately)\s*$/i.test(before);
 }
 
 function weightsIn(clause: string): { lb: number; at: number }[] {
@@ -100,10 +102,13 @@ function withBareAt(clause: string): { lb: number; at: number }[] {
   return [...out.values()].sort((a, b) => a.at - b.at);
 }
 
+/** Where a sentence ends: a full stop after a small letter, a digit or a closing bracket or quote, or (round 233) after a fight's result in capitals
+ * ("…won via seventh round TKO. Rios is favored…"), before a capital. "Jr." and other abbreviations in capitals stay inside. */
+const SENTENCE_END = /(?<=[\p{Ll}0-9¼½¾)”"'][.!?]|\b(?:T?KO|UD|SD|MD|DQ|RTD|NC)[.!?])\s+(?=[\p{Lu}“"‘])/u;
 /** The sentences of a page's text: lines first, then full stops followed by a capital (abbreviations such as "Jr." stay inside). Accented letters count
  * as letters: until round 213 "…meets Filip Hrgović. Hrgovic came in at 236 ¼ pounds" was one sentence. */
 export function sentencesOf(text: string): string[] {
-  return text.split("\n").flatMap((l) => l.split(/(?<=[\p{Ll}0-9)”"'][.!?])\s+(?=[\p{Lu}“"‘])/u)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
+  return text.split("\n").flatMap((l) => l.split(SENTENCE_END)).map((s) => s.trim()).filter((s) => s.length > 10 && s.split(/\s+/).length <= 80);
 }
 
 /** Round 231: a date written as a month and a day ("on Sept. 20", "on May 4"), or "at the time", sets a sentence in another fight, and so does the one after it
@@ -114,7 +119,7 @@ export const ANOTHER_FIGHT_CONTEXT = /\bon (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Se
 export function afterAnotherFight(text: string): Set<string> {
   const out = new Set<string>();
   for (const l of text.split("\n")) {
-    const ss = l.split(/(?<=[\p{Ll}0-9)”"'][.!?])\s+(?=[\p{Lu}“"‘])/u).map((s) => s.trim());
+    const ss = l.split(SENTENCE_END).map((s) => s.trim());
     for (let i = 1; i < ss.length; i++) if (ANOTHER_FIGHT_CONTEXT.test(ss[i - 1])) out.add(ss[i]);
   }
   return out;
@@ -164,6 +169,28 @@ export function beforeComparison(s: string): string {
   return /\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?\s*(?:lbs?\.?|pounds)/i.test(head) ? head : s;
 }
 
+const TITLE_WORDS = new Set(["world", "british", "commonwealth", "european", "olympic", "silver", "interim", "super", "unified", "undisputed", "former", "champion", "the", "a", "an", "his", "her", "their", "unbeaten", "undefeated", "veteran", "mexican", "american", "colombian", "japanese", "filipino", "argentine", "puerto", "rican", "cuban", "russian", "ukrainian", "irish", "scottish", "welsh", "english", "australian", "german", "french", "boxing", "council", "association", "organization", "organisation", "federation", "lightweight", "heavyweight", "cruiserweight", "middleweight", "welterweight", "featherweight", "bantamweight", "flyweight", "saturday", "friday", "sunday", "and"]);
+/** Round 233: true when the sentence sets the weight in a fight against someone not in this bout: "Hrgovic weighed 247 lbs for his fight against Dubois"
+ * (the bout is Joyce v Hrgovic). Only a capitalised name straight after "fight/bout/clash/rematch against/with/versus" counts. */
+export function namesAnotherOpponent(sentence: string, bout: Candidate, lb?: number): boolean {
+  const ours = new Set(fold(`${bout.red} ${bout.blue}`).toLowerCase().split(/[\s-]+/));
+  for (const m of fold(sentence).matchAll(/\b(?:(?:fight|bout|clash|rematch|meeting) (?:against|with|versus|vs\.?)|(?:win|victory|decision|stoppage|knockout) (?:over|against)|(?:loss|defeat) (?:to|against)) ([^,.;:()]{1,120})/giu)) {
+    // the words after it, up to ten or the next punctuation: a title and a description come before the name ("against WBC champion Devin Haney")
+    const words = m[1].split(/\s+/).slice(0, 10).map((w) => w.replace(/['’]s$/, ""));
+    if (words.some((w) => ours.has(w.toLowerCase()))) continue;
+    // round 233: only when the other fight follows this boxer's own weight closely ("247 lbs for his fight against Dubois"): a sentence that gives
+    // the weight and mentions another fight elsewhere ("fresh off a loss to Flanagan, weighed in at 135½") is still read
+    if (lb !== undefined) {
+      const before = sentence.slice(0, m.index ?? 0);
+      const last = [...before.matchAll(/(\d{2,3})(?:\.\d+)?/g)].pop();
+      if (!last || Math.floor(lb) !== Number(last[1]) || before.length - ((last.index ?? 0) + last[0].length) > 40) continue;
+    }
+    // someone else is named: a capitalised word that is not an abbreviation (WBC, IBF) and not a title word
+    if (words.some((w) => /^\p{Lu}\p{Ll}[\p{L}'’-]*$/u.test(w) && !TITLE_WORDS.has(w.toLowerCase()))) return true;
+  }
+  return false;
+}
+
 export function proseWeights(text: string, candidates: Candidate[]): ProseWeight[] {
   // surname -> the one boxer it means on this page; a surname two candidates share means nobody
   const who = new Map<string, { bout: Candidate; fighter: string } | null>();
@@ -177,6 +204,7 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
   const out: ProseWeight[] = [];
   const seen = new Set<string>();
   const add = (n: (typeof names)[number], lb: number, quote: string) => {
+    if (namesAnotherOpponent(quote, n.bout, lb)) return;
     const key = `${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}`;
     if (seen.has(key)) { const prev = out.find((o) => `${o.bout.date}|${o.bout.red}|${o.bout.blue}|${o.fighter}` === key); if (prev && prev.lb !== lb) prev.lb = NaN; return; } // two different weights for one boxer on one page: neither is used
     seen.add(key);
@@ -187,7 +215,7 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
     // round 232: a comparison after the weight ("…at 169.1 pounds (76.7 kilograms), more than a full pound than in each of his wins…") does not set the
     // weight in another fight: only the words before it are read, and the quote stays the whole sentence
     const read = beforeComparison(s);
-    if (!VERB.test(read) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(read) || COMBINED.test(read) || headline(s) || elsewhere.has(s)) continue;
+    if (!VERB.test(read) || PAIRED.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(read) || COMBINED.test(read) || headline(s) || elsewhere.has(s)) continue;
     if (SCRIPT_DATA.test(s)) continue;
     const quote = s;
     const f = fold(read);
@@ -198,7 +226,9 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
       const pre = c.slice(0, h.at).match(/(\p{L}+)[-‑]$/u), post = c.slice(h.at + (c.slice(h.at).match(h.n.re)?.[0].length ?? 0)).match(/^[-‑](\p{L}+)/u);
       return (!!pre && !own(h.n.fighter, pre[1])) || (!!post && !own(h.n.fighter, post[1]));
     };
-    const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter) && !barrelled(c, h)).sort((a, b) => a.at - b.at);
+    // round 233: a name in the possessive before "opponent", "career" and the like ("Miller's opponent … weighed in at 244.2") is not the one weighed
+    const possessive = (c: string, h: { n: (typeof names)[number]; at: number }) => /^['’]s\s+(?:[\w-]+\s+){0,4}?(?:opponent|foe|rival|challenger|career|promoter|trainer|team|camp|brother|father|son)\b/i.test(c.slice(h.at + (c.slice(h.at).match(h.n.re)?.[0].length ?? 0)));
+    const hits = (c: string) => names.map((n) => ({ n, at: c.search(n.re) })).filter((h) => h.at >= 0 && !otherFirstName(c, h.at, h.n.fighter) && !barrelled(c, h) && !possessive(c, h)).sort((a, b) => a.at - b.at);
     // "A and B tipped the scales at 231.5 lbs and 246 lbs, respectively"
     if (/respectively/i.test(f)) {
       const h = hits(f), w = weightsIn(f);
@@ -272,6 +302,8 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
         // round 226: "Joe Joyce vs. Filip Hrgovic – 275lbs vs. 250lbs": a name straight after "vs." does not own the weight that follows it
         if (fromSentences.has(`${n.bout.date}|${n.bout.red}|${n.bout.blue}|${n.fighter}`)) break;
         if (m[3] !== undefined && /\bvs?\.?\s*$/i.test(folded.slice(Math.max(0, at - 6), at))) continue;
+        // round 233: "Andy Ruiz Jr vs Anthony Joshua" / "283lbs 7oz vs 237lbs 8oz": a weight followed by "vs" and another weight is a paired line, read by the list reader
+        if (/^\s*vs?\.?\s+\d{2,3}/i.test(folded.slice(at + m[0].length, at + m[0].length + 12))) continue;
         const lb0 = listNumber(m[1] ?? m[3] ?? m[5] ?? m[6]);
         if (lb0 === null) continue;
         const oz = Number(m[2] ?? m[4] ?? m[7] ?? 0);

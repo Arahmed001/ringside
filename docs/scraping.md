@@ -63,7 +63,31 @@ read; the quote is still the whole sentence. A comparison before any weight ("ha
 
 **Boxing News 24 and Boxing Insider** (round 232, `--site boxingnews24,boxinginsider`): two more news sites whose robots.txt lets an honest bot read
 posts. Premier Boxing Champions answers with a Cloudflare challenge, so it is not read. Sky Sports and Seconds Out also allow ordinary bots (only named AI
-crawlers are refused) and are not read yet; Seconds Out copies Queensberry's weigh-in reports word for word, so on those cards it is not a second source.
+crawlers are refused); round 233 decides about both (below).
+
+**Seconds Out, and sites that copy another** (round 233, `--site secondsout`): Seconds Out is read. Because it (and frankwarren.com) prints
+Queensberry's reports word for word, the check counts them as one publisher with Queensberry (`SAME_PUBLISHER` in `lib/research/check.ts`): a weight on
+both is still single-source, and they never outvote a third site together. Sky Sports is not read: its only article sitemap lists the last two days'
+news, so its archive cannot be reached without crawling the site's pages.
+
+**More sentences about another fight** (round 233, from the conflicts Boxing News 24 and Boxing Insider brought in). A sentence is skipped when it:
+- sets the weight in a fight against someone not in this bout ("weighed 247 lbs for his fight against Dubois", when the bout is Joyce v Hrgovic). A
+  title, a nationality or "former champion" before the name is passed over ("fight against WBC champion Devin Haney" still counts);
+- says "started at", "the first time around", "for that fight", "last year", "the first time in his career", or reports a claim or a guess
+  ("claims he's weighing", "could soon be weighing", "north of 270", "over the past few years");
+- states a rule rather than a weight ("can't weigh over 170 lbs tomorrow", "the 170 lb. secondary weigh-in"), or a first try on the scale ("when he
+  first stepped on to the scales").
+
+A name before "'s opponent", "'s career" and the like ("Miller's opponent … Dinu came in at 237½") is not the one weighed. A page titled "on pace to make
+weight" is a check days before the fight, not the weigh-in. A sentence now also ends after a result in capitals ("…won via seventh round TKO. Rios is…")
+and after a fraction ("…with Kopylenko at 159½. There will be…"), so a weight is no longer read with the sentence after it.
+
+The another-opponent rule applies only when the other fight follows this boxer's own weight within a few words; a sentence that gives the weight
+and mentions another fight elsewhere ("fresh off a loss to Flanagan, weighed in at 135½") is still read. A bound is not a weight ("weighing in above
+129lbs", "just over 260"), nor a limit missed ("failing to make the 118lb"); "failed to make weight, coming in at 169½" is read.
+
+**Weights on the line under the names** (round 233, Seconds Out): "Andy Ruiz Jr vs Anthony Joshua" / "283lbs 7oz vs 237lbs 8oz" is read by the
+bout-sheet reader, first weight to the first name; prose leaves such a line alone.
 
 `--reread` reads every page again from the cache, however old, and asks only for pages never fetched: use it after a change to a reader, and after a
 vendor load, so lines whose fight was not yet in the database (written to `data/research/scrape-reports/weigh-ins-<site>-unmatched.tsv`) are matched

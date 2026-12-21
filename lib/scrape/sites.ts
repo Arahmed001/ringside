@@ -25,6 +25,8 @@ export const SITES: Record<string, { name: string; index: string; child: RegExp;
   // round 232: two more news sites that let an honest bot read them (robots allow it); Premier Boxing Champions answers with a Cloudflare challenge, so it is not read
   boxingnews24: { name: "Boxing News 24", index: "https://www.boxingnews24.com/wp-sitemap.xml", child: /posts-post/ },
   boxinginsider: { name: "Boxing Insider", index: "https://www.boxinginsider.com/sitemap_index.xml", child: /post-sitemap/ },
+  // round 233: Seconds Out copies Queensberry's reports; the check counts the two as one publisher (lib/research/check.ts SAME_PUBLISHER)
+  secondsout: { name: "Seconds Out", index: "https://www.secondsout.com/sitemap_index.xml", child: /post-sitemap/ },
   wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 
