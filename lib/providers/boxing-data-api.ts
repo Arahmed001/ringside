@@ -707,6 +707,14 @@ const backoff = (attempt: number) => Math.min(30_000, 1000 * 2 ** attempt);
 const RATE_STEPS_MS = [60_000, 120_000, 300_000, 600_000];
 /** how long to wait after the 1st, 2nd, 3rd ... network failure of one request when the run has patience (the last step repeats): a blip is over in seconds, an outage is not */
 const NET_STEPS_MS = [10_000, 30_000, 60_000, 120_000, 300_000, 600_000];
+/** Round 232: when a used-up allowance resets, from RapidAPI's `x-ratelimit-requests-reset` header (seconds from now), as an ISO time to the minute; null
+ * when the gateway does not say, or says something that is not a number of seconds within a year. */
+export function quotaResetsAt(headers: Headers, nowMs: number): string | null {
+  const raw = headers.get("x-ratelimit-requests-reset");
+  const secs = raw !== null && /^\s*\d+\s*$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isFinite(secs) || secs <= 0 || secs > 366 * 86400) return null;
+  return new Date(Math.ceil((nowMs + secs * 1000) / 60000) * 60000).toISOString().replace(/:00\.000Z$/, "Z");
+}
 /** a refusal that says an allowance is used up (monthly, daily): waiting an hour will not help */
 const QUOTA_USED = /\b(monthly|daily|weekly)\b|quota/i;
 const slug = (x: string) => x.replace(/[^a-z0-9._-]+/gi, "-").replace(/^-+|-+$/g, "");
@@ -811,7 +819,11 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
         const said = await explain(res);
         const after = Number(res.headers.get("retry-after"));
         // an allowance that is used up (monthly, daily): no wait helps, so say so now, in the vendor's words
-        if (QUOTA_USED.test(said)) throw new HttpError(`Boxing Data API quota used up on ${p}: ${said}. Waiting will not help: check the plan and the key's app in the RapidAPI dashboard.`, 429);
+        if (QUOTA_USED.test(said)) {
+          // round 232: RapidAPI's gateway says how long until the allowance resets (x-ratelimit-requests-reset, in seconds): the nightly status keeps the date
+          const resets = quotaResetsAt(res.headers, Date.now());
+          throw new HttpError(`Boxing Data API quota used up on ${p}: ${said}. Waiting will not help: check the plan and the key's app in the RapidAPI dashboard.${resets ? ` The allowance resets at ${resets} (the gateway's count).` : ""}`, 429);
+        }
         if (!(o.perHour && o.perHour > 0) && !autoPerHour) { autoPerHour = AUTO_PER_HOUR; log(`the plan refused: no --per-hour was given, so from now on this run sends at most ${AUTO_PER_HOUR} requests an hour (one every ${Math.ceil(3_600_000 / AUTO_PER_HOUR / 1000)} s). Give --per-hour N yourself to choose the pace from the start.`); }
         if ((o.patienceMs ?? 0) > 0) {
           const wait = Number.isFinite(after) && after > 0 ? Math.min(after, 3600) * 1000 : RATE_STEPS_MS[Math.min(rateWaits, RATE_STEPS_MS.length - 1)];

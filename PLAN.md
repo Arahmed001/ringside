@@ -3240,3 +3240,33 @@ Check, against round 230:
 | **All** | **3,236** | **3,308** |
 
 No conflicts; 23 decisions on file (two removed or narrowed, two added).
+
+## 359. Round 232: when the vendor's allowance resets, weights before a comparison, two more news sites, repairs and tie-breaks
+
+**Option 1: why the nightly job keeps failing.** The vendor's Mega plan allows 500,000 requests a month (hard limit). That allowance is used up, so every nightly update stops at once with "quota used up" and loads nothing; the site keeps its data (61 hours old on 21 December). Nothing in the code can load without the allowance, and no vendor request was sent this round. What changes is that the owner can now see when updates resume: RapidAPI's gateway says on its refusal how many seconds remain until the allowance resets (`x-ratelimit-requests-reset`). The update adds the time to its last line, and `data.nightly.allowanceResetsAt`, the strict health reason, the doctor's warning and the job's sentence show it (lib/providers/boxing-data-api.ts `quotaResetsAt`, lib/nightly-status.ts, docs/nightly.md). A gateway that does not send the header gives no date; the first refusal after this deploy will show whether it does.
+
+**Option 2: weights before a comparison.** A sentence with "more than" or "less than" was skipped whole. When a weight in pounds comes before the comparison, only the words before it are read now (`beforeComparison` in lib/scrape/weighins-prose.ts); the quote is still the whole sentence. Every site was read again: 9 new reads (among them The Ring's own 169.1 for Munguia, Beterbiev's 175, Hitchins's 140, Allen's 265 and Fisher's 245.5 for their rematch) and one lost: Boxing News's 134.2 for Keyshawn Davis, because the page's next sentence gives his second-day 141.2, and a page that gives one boxer two weights gives neither.
+
+**Option 3: more weigh-in sites.** Premier Boxing Champions answers an honest bot with a Cloudflare challenge: not read. Boxing News 24 and Boxing Insider allow it and are added (`--site boxingnews24,boxinginsider`). Their first read gave 1,423 claims for 768 bouts and 128 claims for 74 bouts, and would have verified about 1,260 more weigh-ins, but they also opened **43 conflicts on about 21 fights**. Some are misreads on the new sites (Boxing News 24's 200 for Vergil Ortiz, 310 for Andy Ruiz, 170 for Daniel Jacobs, a fight-night weight); others point at weights already held (Bad Left Hook's 148.5 and 153 for Mayweather v Guerrero, against Boxing Insider's 146 and 147). Their claims are held out of this round, in `~/ringside-real/held-r232/` with the check's list of conflicts, to be settled in round 233. Sky Sports and Seconds Out also allow ordinary bots and are not read yet.
+
+**Option 4: unconfirmed claims.** An agent repaired 15 of 29 quotes on the same pages (Wikipedia's citation markers, a space before a full stop after a link, a broadcaster named in the next sentence); 14 are applied. Left out: Wilder v Fury II's "ESPN and Fox Sports", whose only exact words on the page are Arum praising the collaboration. The other 14 stay unconfirmed and unpublished: the page is gone or another article (Sports Brief, CNN, The Sun Malaysia), refuses us (WUSA9, the Review-Journal), is disallowed by robots.txt (ESPN's print pages), or says "17 millones de dólares", which the check does not read.
+
+**Option 5: tie-breaks.**
+- Pacquiao v Margarito: 41,734 is the crowd announced on the night. The Texas licensing report (Dan Rafael, ESPN, by open-records request) gives 40,154 tickets, 9,717 of them free, and 30,437 sold. The five 41,734 claims are excluded as tickets sold (decision, "preliminary"); the 30,437 has one source.
+- Mayweather v Maidana I: both of Wikipedia's PPV revenue figures are computed ($63M is 900,000 buys at the average of two prices; the source cited for $58M gives no dollars): excluded ("derived").
+- Pacquiao v Hatton: 850,000 was Rafael's projection; his later count is about 830,000 (decision, "preliminary").
+- Tyson v Holyfield II's gate: Boxing News's $14,277,200 (16,279 paid) agrees with the $14.3M held.
+- Barrios's purse and Crawford v Spence's buys need no decision (a range is not a figure).
+
+Check, against round 231:
+
+| Kind | Verified before | Verified now |
+|---|---|---|
+| Weigh-ins | 2,638 | 2,647 |
+| Purses | 291 | 291 |
+| Event money | 217 | 213 |
+| Earnings | 87 | 87 |
+| Broadcasts | 75 | 77 |
+| **All** | **3,308** | **3,315** |
+
+Event money falls by four: the excluded tickets-sold and projected buys. No conflicts; 26 decisions on file.

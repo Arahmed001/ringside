@@ -22,6 +22,9 @@ export const SITES: Record<string, { name: string; index: string; child: RegExp;
   queensberry: { name: "Queensberry", index: "https://queensberry.co.uk/sitemap.xml", child: /sitemap_articles_/, undated: true },
   toprank: { name: "Top Rank", index: "https://toprank.com/sitemap.xml", child: /$^/, flat: true },
   goldenboy: { name: "Golden Boy", index: "https://www.goldenboy.com/sitemap.xml", child: /post-sitemap/, sheets: true },
+  // round 232: two more news sites that let an honest bot read them (robots allow it); Premier Boxing Champions answers with a Cloudflare challenge, so it is not read
+  boxingnews24: { name: "Boxing News 24", index: "https://www.boxingnews24.com/wp-sitemap.xml", child: /posts-post/ },
+  boxinginsider: { name: "Boxing Insider", index: "https://www.boxinginsider.com/sitemap_index.xml", child: /post-sitemap/ },
   wbc: { name: "WBC", index: "https://wbcboxing.com/sitemap_index.xml", child: /post-sitemap/, posts: "https://wbcboxing.com/en/wp-json/wp/v2/posts" },
 };
 

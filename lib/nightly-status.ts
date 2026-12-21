@@ -95,6 +95,8 @@ export interface PublicNightly {
   /** why it failed, when that is a known thing the owner acts on (round 217): the vendor's request allowance is used up, so nothing was loaded and the site keeps
    * its data until the allowance resets or the plan is upgraded. Absent otherwise. Says nothing secret: no message, no key. */
   cause?: "vendor-allowance";
+  /** round 232: with `cause`, when the gateway said the allowance resets (an ISO time), so the owner knows when updates resume; absent when it did not say */
+  allowanceResetsAt?: string;
   /** round 230: the start that was due (`next`) more than MISSED_GRACE_HOURS ago with no new run on record: the scheduler did not start it (a stopped or
    * restarted machine, or the scheduler itself). Absent otherwise. A run that starts writes its own status at once, so this clears itself. */
   missed?: { due: string; hoursLate: number };
@@ -103,6 +105,8 @@ export interface PublicNightly {
 export const MISSED_GRACE_HOURS = 1;
 /** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
 const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota/i;
+/** Round 232: the update's own words for when the allowance resets ("The allowance resets at 2027-01-05T14:12Z"), from the gateway's header. */
+const ALLOWANCE_RESETS = /allowance resets at (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)/;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {
   if (!s) return null;
   const dead = s.result === "running" && nowMs - Date.parse(s.started) > RUNNING_STALE_HOURS * 3_600_000; // killed with its container, never finished
@@ -110,7 +114,9 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   for (const st of s.steps) if (["backup", "update", "watch", "offsite"].includes(st.name)) steps[st.name] = typeof st.exitCode === "number" ? st.exitCode : null;
   const text = (x: unknown) => (typeof x === "string" && Number.isFinite(Date.parse(x)) ? x : null);
   const upd = s.steps.find((st) => st.name === "update");
-  const cause = upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "") ? { cause: "vendor-allowance" as const } : {};
+  const used = !!upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "");
+  const resets = used ? (upd!.message ?? "").match(ALLOWANCE_RESETS)?.[1] : undefined;
+  const cause = used ? { cause: "vendor-allowance" as const, ...(resets && Number.isFinite(Date.parse(resets)) ? { allowanceResetsAt: resets } : {}) } : {};
   const next = text(s.next);
   const late = next && s.result !== "running" ? (nowMs - Date.parse(next)) / 3_600_000 : 0;
   const missed = late > MISSED_GRACE_HOURS ? { missed: { due: next!, hoursLate: Math.round(late * 10) / 10 } } : {};

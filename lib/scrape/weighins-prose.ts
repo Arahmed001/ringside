@@ -155,6 +155,15 @@ export function candidatesOnPage(db: DatabaseSync, text: string, published: stri
   return rows.filter((r) => { const a = surnameOf(r.red), b = surnameOf(r.blue); return a.length > 2 && b.length > 2 && onPage(words, text, a) && onPage(words, text, b); });
 }
 
+/** Round 232: the words of a sentence before a comparison ("more than", "less than") that follows a weight in pounds, or the whole sentence. A sentence whose
+ * comparison comes before any weight ("hadn't weighed in at more than 140¾ pounds before") is left whole, so the other-fight rule still skips it. */
+export function beforeComparison(s: string): string {
+  const cmp = s.search(/\b(?:more|less) than\b/i);
+  if (cmp < 0) return s;
+  const head = s.slice(0, cmp);
+  return /\d{2,3}(?:\.\d+)?(?:\s*[¼½¾])?\s*(?:lbs?\.?|pounds)/i.test(head) ? head : s;
+}
+
 export function proseWeights(text: string, candidates: Candidate[]): ProseWeight[] {
   // surname -> the one boxer it means on this page; a surname two candidates share means nobody
   const who = new Map<string, { bout: Candidate; fighter: string } | null>();
@@ -175,10 +184,13 @@ export function proseWeights(text: string, candidates: Candidate[]): ProseWeight
   };
   const elsewhere = afterAnotherFight(text);
   for (const s of sentencesOf(text)) {
-    if (!VERB.test(s) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(s) || COMBINED.test(s) || headline(s) || elsewhere.has(s)) continue;
+    // round 232: a comparison after the weight ("…at 169.1 pounds (76.7 kilograms), more than a full pound than in each of his wins…") does not set the
+    // weight in another fight: only the words before it are read, and the quote stays the whole sentence
+    const read = beforeComparison(s);
+    if (!VERB.test(read) || NOT_OFFICIAL.test(s) || NOT_THIS_FIGHT.test(read) || COMBINED.test(read) || headline(s) || elsewhere.has(s)) continue;
     if (SCRIPT_DATA.test(s)) continue;
     const quote = s;
-    const f = fold(s);
+    const f = fold(read);
     // round 224: a surname that is the end or start of a double-barrelled name is not that boxer ("Smith" in "Billam-Smith")
     // …unless the joined word is the boxer's own ("Barney-Smith" for Royston Barney Smith)
     const own = (fighter: string, w: string | undefined) => !!w && fold(fighter).toLowerCase().split(/[\s-]+/).includes(fold(w).toLowerCase());

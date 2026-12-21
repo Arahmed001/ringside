@@ -153,3 +153,35 @@ test("round 230: a start that was due more than an hour ago with no new run on r
     assert.ok(body.reasons.includes("the nightly job due 2026-12-21T03:30:00.000Z has not started"), JSON.stringify(body.reasons));
   } finally { if (saved === undefined) delete process.env.RINGSIDE_NOW; else process.env.RINGSIDE_NOW = saved; fs.rmSync(file, { force: true }); }
 });
+
+test("round 232: when the vendor's allowance resets, from the gateway's header, in the status, health, strict health, the doctor and the job's sentence", async () => {
+  const { quotaResetsAt } = await import("../lib/providers/boxing-data-api");
+  const now = Date.parse("2026-12-21T16:40:10Z");
+  assert.equal(quotaResetsAt(new Headers({ "x-ratelimit-requests-reset": "1209600" }), now), "2027-01-04T16:41Z");
+  for (const bad of [null, "", "soon", "-5", "0", "99999999999"]) assert.equal(quotaResetsAt(new Headers(bad === null ? {} : { "x-ratelimit-requests-reset": bad }), now), null, String(bad));
+  const { describeNightly } = await import("../lib/nightly");
+  const said = "Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota for Requests on your current plan, MEGA. Waiting will not help: check the plan and the key's app in the RapidAPI dashboard. The allowance resets at 2027-01-04T16:41Z (the gateway's count).";
+  const s = full({ result: "failed", exitCode: 2, steps: [{ name: "update", exitCode: 2, ok: false, message: said, meaning: "the vendor", seconds: 1 }] });
+  const p = publicNightly(s)!;
+  assert.equal(p.cause, "vendor-allowance");
+  assert.equal(p.allowanceResetsAt, "2027-01-04T16:41Z");
+  assert.ok(!JSON.stringify(p).includes("MEGA"), "the date, not the vendor's message");
+  assert.match(describeNightly(p)!, /once the allowance resets \(2027-01-04 16:41 UTC, the gateway says\)/);
+  // a message with no date, or a date that is not one, gives none
+  for (const m of [said.replace(/ The allowance resets.*$/, ""), said.replace("2027-01-04T16:41Z", "2027-13-45T99:99Z")]) assert.equal(publicNightly(full({ result: "failed", exitCode: 2, steps: [{ name: "update", exitCode: 2, ok: false, message: m, meaning: "x", seconds: 1 }] }))!.allowanceResetsAt, undefined);
+  const probe: Probe = {
+    dir: () => ({ exists: true, writable: true }),
+    db: () => ({ exists: true, quickCheck: "ok", lastUpdate: { at: "2026-12-19T03:33:00.000Z", provider: "boxing-data-api" }, tables: ["boxers", "events", "bouts", "users", "sessions", "picks"], rows: { boxers: 9, events: 9, bouts: 9, users: 1 }, mode: 0o600 }),
+    file: () => true, newestBackup: () => new Date("2026-12-21T03:31:00Z"), freeBytes: () => 50 * 1024 ** 3,
+    nightly: () => p,
+  };
+  const found = diagnose({ DATABASE_PATH: "/data/ringside.db", BOXING_PROVIDER: "licensed", BOXING_API_KEY: "k".repeat(50) }, probe, { cwd: "/srv", now: new Date("2026-10-03T12:00:00Z"), production: true });
+  assert.match(found.find((x) => x.id === "nightly")!.message, /allowance is used up until 2027-01-04 16:41 UTC/);
+  try {
+    writeStatus(file, s);
+    const { GET } = await import("../app/api/health/route");
+    const body = JSON.parse(await (await GET(new Request("http://x/api/health?strict=1"))).text());
+    assert.ok(body.reasons.includes("the last nightly job loaded nothing: the vendor's request allowance is used up until 2027-01-04T16:41Z"), JSON.stringify(body.reasons));
+    assert.equal(JSON.parse(await (await GET(new Request("http://x/api/health"))).text()).data.nightly.allowanceResetsAt, "2027-01-04T16:41Z");
+  } finally { fs.rmSync(file, { force: true }); }
+});

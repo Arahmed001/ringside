@@ -40,7 +40,7 @@ export async function GET(req?: Request) {
     const data = { updatedAt: last?.at ?? null, ageHours: age?.ageHours ?? null, stale: daily ? (age ? age.stale : true) : null, ...(nightly ? { nightly } : {}), ...(waiting.waiting ? { updatesWaiting: waiting.waiting } : {}), ...(waiting.overdue ? { updatesOverdueDays: waiting.ageDays } : {}) };
     // `?strict=1` is for an uptime monitor that only reads the status code: 503 when a licensed feed is stale or the last nightly job failed. The default answer is unchanged (a stale feed is
     // a reason to look at the cron, not to restart the container, so a load balancer must not use this form).
-    const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? "the last nightly job loaded nothing: the vendor's request allowance is used up" : "the last nightly job failed"] : []), ...(nightly?.missed ? [`the nightly job due ${nightly.missed.due} has not started`] : [])] : [];
+    const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? `the last nightly job loaded nothing: the vendor's request allowance is used up${nightly.allowanceResetsAt ? ` until ${nightly.allowanceResetsAt}` : ""}` : "the last nightly job failed"] : []), ...(nightly?.missed ? [`the nightly job due ${nightly.missed.due} has not started`] : [])] : [];
     if (reasons.length) return NextResponse.json({ status: "degraded", reasons, fighters: w.boxers.length, bouts: w.bouts.length, data }, { status: 503, headers });
     return NextResponse.json({ status: "ok", fighters: w.boxers.length, bouts: w.bouts.length, data }, { headers });
   } catch (e) {

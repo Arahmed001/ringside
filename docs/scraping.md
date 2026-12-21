@@ -23,7 +23,7 @@ or, for corners and results, through the proposals queue the owner approves. Not
 ## Weigh-ins
 
 ```
-npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank,goldenboy] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
+npm run scrape -- weigh-ins [--site fightmag,thering,boxing247,boxingnews,wbc,badlefthook,matchroom,queensberry,toprank,goldenboy,boxingnews24,boxinginsider] [--since 2015-01-01] [--limit 200] [--reread] --database ~/ringside-real/real.db
 ```
 
 Walks each site's sitemaps for articles whose address is about a weigh-in (`make-weight`, `weigh-in`, `official-for`, `-weights`...; addresses about
@@ -56,6 +56,14 @@ lists `dropbox.com` in `data/research/robots-overrides.json`; until then each po
 
 **A sentence set in another fight** (round 231): a sentence is not read for this card's weights when the sentence before it, in the same paragraph, dates
 another fight ("on Sept. 20", "at the time"). The Ring's Munguia v Surace report gave his 167.7 for the Bazinyan fight two months earlier.
+
+**A comparison after the weight** (round 232): a sentence with "more than" or "less than" was skipped whole, as about another fight. When a weight in
+pounds comes before the comparison ("…at 169.1 pounds (76.7 kilograms), more than a full pound than in each of his wins…"), only the words before it are
+read; the quote is still the whole sentence. A comparison before any weight ("hadn't weighed in at more than 140¾ pounds before") is skipped as before.
+
+**Boxing News 24 and Boxing Insider** (round 232, `--site boxingnews24,boxinginsider`): two more news sites whose robots.txt lets an honest bot read
+posts. Premier Boxing Champions answers with a Cloudflare challenge, so it is not read. Sky Sports and Seconds Out also allow ordinary bots (only named AI
+crawlers are refused) and are not read yet; Seconds Out copies Queensberry's weigh-in reports word for word, so on those cards it is not a second source.
 
 `--reread` reads every page again from the cache, however old, and asks only for pages never fetched: use it after a change to a reader, and after a
 vendor load, so lines whose fight was not yet in the database (written to `data/research/scrape-reports/weigh-ins-<site>-unmatched.tsv`) are matched
