@@ -116,7 +116,20 @@ export const historySource: WatchSource = {
     };
     const cutoff = new Date(Date.now() - MIN_AGE_DAYS * 86400000).toISOString().slice(0, 10);
     const rating = new Map((ctx.main.prepare("SELECT id, rating FROM boxers").all() as { id: number; rating: number }[]).map((r) => [r.id, r.rating]));
-    const holders = h.boxers.filter((b) => b.title).sort((a, b) => (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0)).slice(0, ctx.limit ?? Infinity);
+    let pool = h.boxers.filter((b) => b.title);
+    if (ctx.boxers?.length) {
+      // round 243: only the fighters asked for, by address (a new Hall of Famer has no rating yet, so a run by rating would not reach him)
+      const bySlug = new Map((ctx.main.prepare("SELECT id, slug FROM boxers").all() as { id: number; slug: string }[]).map((r) => [r.slug, r.id]));
+      const want = new Set<number>();
+      for (const s of ctx.boxers) {
+        const id = bySlug.get(s.trim().replace(/^.*\/boxers\//, "").replace(/\/$/, ""));
+        if (id === undefined) { res.refused.push({ scope: s, reason: "no fighter at that address" }); continue; }
+        if (!h.boxers.some((b) => b.id === id && b.title)) { res.refused.push({ scope: s, reason: "no Wikipedia article on record for this fighter" }); continue; }
+        want.add(id);
+      }
+      pool = pool.filter((b) => want.has(b.id));
+    }
+    const holders = pool.sort((a, b) => (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0)).slice(0, ctx.limit ?? Infinity);
     const done = new Set<string>();
     try {
       for (const holder of holders) {

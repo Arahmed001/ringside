@@ -3615,9 +3615,32 @@ The owner asked for options 1-6, then 7 (2026-12-22).
    until 2027-01-03 13:02 UTC". The day after the reset it asks again.
 6. **Two small fixes.** A surname shown alone passes over Jr./Sr./II-IV (posters, name plates, the home page, bout and compare pages, reign timelines): Arnold
    Barboza Jr. is BARBOZA, not JR. The plain address of a name goes to the best known fighter of that name (the Hall of Fame first, then a Wikipedia article),
-   when he alone is: /boxers/muhammad-ali is the Hall of Famer (he was muhammad-ali-3); the namesake moves to the free address. 18 such swaps on a copy
+   when he alone is; the namesake moves to the free address. (Corrected in §370: the Hall of Famer Muhammad Ali was not held at all, so live gave
+   /boxers/muhammad-ali to the British boxer born 1996, who has an article.) 18 such swaps on a copy
    (Kosei Tanaka, Juan Díaz, Emmanuel Rodríguez, ...), done when the site opens and after approvals.
 7. **News pictures tightened:** besides the headline naming one fighter, the picture's own file name must give his surname and no other fighter's, and no
    word saying two people (vs, next, face-off, press...). On real data 7 stories are offered (10 with the file-name rule alone; the 3 dropped name a second fighter in the file). They still wait for a look.
 
 Tests: tests/r242.test.ts (8); tests/r238 and r239 updated for 4 and 7.
+
+## 370. Round 243: the real Muhammad Ali
+
+After round 242 went live, /boxers/muhammad-ali showed the British boxer born 1996 (5-0-1): the Hall of Famer (Q36107) is not in the database. Round 242 had
+assumed he was, at muhammad-ali-3; that was wrong and not checked. Nothing new is needed to add him: the Hall of Fame source (round 235, `watch -- --source
+boxers`) proposes him ("Muhammad Ali (born 1942, United States): International Boxing Hall of Fame (Wikidata Q36107; not in the vendor's data)"; checked on a
+copy), and round 236's rule keeps our namesakes from blocking him. Once an administrator approves it, the address rule gives him /boxers/muhammad-ali (Hall of
+Fame outranks an article), and the 1996 boxer takes the next free address. His fights then come through the wikipedia:history reader against the boxers we
+hold, through the queue (§347).
+
+**Done the same day.** The owner reset the admin password (`npm run accounts -- reset`, code entered by the owner) and signed in; with the owner's yes, only
+the Muhammad Ali (born 1942) proposal was approved. /boxers/muhammad-ali is now the Hall of Famer (born 17 Jan 1942, died 3 Jun 2016, also known as Cassius
+Clay); the British boxer born 1996 moved to /boxers/muhammad-ali-3, the Pakistani namesake stays at -2. Each address answered 503 for about a minute while
+the site rebuilt.
+
+**`--boxer` for the Wikipedia fights reader** (the owner said yes): `watch -- --source history --boxer muhammad-ali[,…]` reads only those fighters'
+records (by address, or the address's full URL). The reader otherwise goes from the highest rating down, and a new Hall of Famer has none, so a `--limit 300`
+run never reaches him. An address with no fighter, or a fighter with no article, is refused by name; `--boxer` with another source stops with a message. On a
+copy with Ali, Frazier and Foreman held: 179 rows of Ali's record read, 4 fights proposed (Frazier 1971, 1974, 1975; Foreman 1974), each on a new card,
+through the queue as before (§347).
+
+Tests: tests/r243.test.ts (1).

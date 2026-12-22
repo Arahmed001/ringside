@@ -6,6 +6,7 @@
  *   npm run watch -- --source results --limit 40  read the Wikipedia records of 40 fighters with past fights held without a result, propose the results found
  *   npm run watch -- --source boxers --limit 100   Hall of Famers and world champions we do not hold, from the Wikidata staging table (round 235; a new fighter is written on approval)
  *   npm run watch -- --source history --limit 200 fights between held boxers on nights no card is held for them, from the 200 best-rated boxers' Wikipedia records (round 234; a new card is written on approval)
+ *   npm run watch -- --source history --boxer muhammad-ali[,joe-frazier]   the same, from these fighters' records only (by address; round 243)
  *   npm run watch -- --source fights --limit 40   named main events the vendor lacks, from the named boxers' Wikipedia records (PLAN §347; proposals only)
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
  *   npm run watch -- --source news:team          trainer-change stories -> dated trainer stints
@@ -114,10 +115,11 @@ async function main() {
     console.log(`applied by the run (${src.autoApply.note}): ${a.applied}${a.refused ? `; ${a.refused} could not be applied and wait for review` : ""}`);
     return;
   }
+  if (arg("boxer") && !/(^|:)history$/.test(id)) { console.error("--boxer is for --source history only"); process.exit(2); }
   const dryRun = flag("dry-run");
   const orgs = arg("org")?.split(",").map((x) => x.trim().toUpperCase());
   const r = await runWatch(id, {
-    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
+    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, boxers: arg("boxer")?.split(",").filter(Boolean), log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
     fetch: { refresh: flag("refresh"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) },
   }, acc, { dryRun });
   console.log(`\n${reportLines(r, dryRun).join("\n")}`);
