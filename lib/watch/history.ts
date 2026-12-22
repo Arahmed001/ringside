@@ -1,3 +1,4 @@
+import { DIVISIONS } from "../divisions";
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -71,13 +72,18 @@ export function shiftedTwin(h: Held, a: Boxer, b: Boxer, date: string, winnerId:
  * The division: the title note's; else (round 235) the one both boxers' nearest held fights within two years are in, or the heavier of two neighbouring
  * ones, the rule wikipedia:fights uses; else both boxers' stored division when it is the same.
  */
-export function divisionFor(row: RecordRow, a: { wc: string | null }, b: { wc: string | null }, near?: () => string | null): { division: string; from: string } | { refused: string } {
+export function divisionFor(row: RecordRow, a: { wc: string | null; noFights?: boolean }, b: { wc: string | null; noFights?: boolean }, near?: () => string | null): { division: string; from: string } | { refused: string } {
   const noted = noteDivision(row);
   if (noted === "none") return { refused: "the title note names bridgerweight, a division we do not keep" };
   if (noted) return { division: noted, from: "title note" };
   const n = near?.();
   if (n) return { division: n, from: "both fighters' nearest held fights (within two years)" };
   if (a.wc && a.wc === b.wc) return { division: a.wc, from: "both fighters' divisions (as we hold them now)" };
+  // round 237: two neighbouring stored divisions, the heavier (the nearest-fights rule's catchweight answer), only when one of the two has no fights held to
+  // judge by (a fighter added from Wikidata: 1,905 of their fights were refused on a copy for want of a division). A vendor fighter's stored division is
+  // where the career is now, no guide to a fight years before; it gave 1,855 fights a guessed division on the copy, so not for them.
+  const i = DIVISIONS.findIndex((d) => d.name === a.wc), j = DIVISIONS.findIndex((d) => d.name === b.wc);
+  if ((a.noFights || b.noFights) && i >= 0 && j >= 0 && Math.abs(i - j) === 1) return { division: DIVISIONS[Math.max(i, j)]!.name, from: "the heavier of the two fighters' neighbouring divisions (as we hold them now)" };
   return { refused: "no title note names the division, the two boxers' nearest held fights do not settle it, and their divisions differ: the division is not known" };
 }
 
@@ -145,7 +151,8 @@ export const historySource: WatchSource = {
           const fight = fights[0]!;
           const twin = shiftedTwin(h, holder, opponent, row.date, fight.winner?.id ?? null);
           if (twin) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `the vendor holds this fight on ${twin.date} (same two boxers, same outcome, within ${SHIFT_DAYS} days): the same fight under another date; nothing proposed` }); continue; }
-          const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null }, { wc: meta.get(opponent.id)?.wc ?? null }, () => divisionOf(h, holder, opponent, row.date));
+          const none = (x: { id: number }) => !(h.byBoxer.get(x.id) ?? []).some((q) => !(q.x ?? "").startsWith(WIKI_BOUT_PREFIX));
+          const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null, noFights: none(holder) }, { wc: meta.get(opponent.id)?.wc ?? null, noFights: none(opponent) }, () => divisionOf(h, holder, opponent, row.date));
           const noted = told.map((t) => noteDivision(t.row)).find((x) => x && x !== "none");
           const d = "refused" in div && noted ? { division: noted, from: "title note" } : div;
           if ("refused" in d) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: d.refused }); continue; }

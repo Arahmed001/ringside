@@ -3462,3 +3462,45 @@ the same way; the backup and the news step still run.
 
 **Hall of Fame non-participants.** The owner's choice (2026-12-22): the trainers, referees, promoters and writers added from the Hall of Fame stay as profiles,
 with "Division not known" and no fights; no removal command.
+
+## 364. Round 237: career articles, linked twins, people outside the ring, the nightly history, the legends' fights, apostrophes, the push window
+
+The owner chose options 1-6 and 7 after (2026-12-22).
+
+**Option 1: career articles.** Muhammad Ali himself was proposed (his own item, Q36107); but the bodies' lists link his reigns through "Boxing career of Muhammad
+Ali", whose item is the article, so the reigns would not have reached him, and with no reign his division came from Wikidata's weight, his 1960 Olympic
+light heavyweight. Now `resolveQids` follows a career article to its subject (`careerSubject`); approving a fighter, and `--fix-divisions`
+(`attachCareerReigns`), give them the reigns still stored under the article; those reigns count for the division. An item with no English label takes its
+Wikipedia title for a name: Hilmer Kenty, Loreto Garza, Paul Banke, Akhmed Kotiev and Manny Siaca are now proposed (Clancy, Clabby, Citro, Bimstein are
+trainers with no division: refused by the round-236 rule).
+
+**The division order** is now: a title reign; a held fight; a division the infobox names; Wikidata's one weight (often an amateur or early one); the rest
+of the article. `--fix-divisions --recheck` applies it to the fighters already added and lists each change (on a copy: Muhammad Ali Light Heavyweight →
+Heavyweight, Laila Ali Middleweight → Light Heavyweight).
+
+**Option 2: linked twins.** A Hall of Famer or champion whose one namesake we hold, unlinked and born within a year, is proposed as a link (`boxer_linked`):
+approving writes the item and the facts the profile lacks (birth date, article, a death never before a held fight) and gives it the item's reigns; it is put
+back by `watch --replay`. A weaker match stays refused for a merge by hand. On real.db: eight (Miguel Ángel González, Hasim Rahman, Humberto Soto, Jesús Rojas,
+Jonathan González, Alexandro Santiago, Ricardo Sandoval, Hamzah Sheeraz); five stay refused (José López v Jose Jaret Lopez and the like).
+
+**Option 3: people outside the ring.** `boxers.roles` (trainer, referee, promoter, manager, writer, official) from Wikidata's occupations, written on approval
+and by `--fix-divisions` for the profiles with no fights. Such a profile shows its roles instead of "Division not known" and a note ("In the record for work
+outside the ring"), a fighter born before 1860 with no division shows "Bare-knuckle era", and the page description and print view no longer give a 0-0-0
+record and a 1500 rating. The owner keeps these profiles (2026-12-22).
+
+**Option 4: the nightly history.** `/data/nightly-history.json` keeps the last 14 finished nights; `/api/health` adds `failedInARow` and `recent`; the
+administrators' page `/review/updates` warns when the last night failed (and how many in a row), a start was missed, the allowance is used up, or the data
+is stale. In December the vendor data went three days stale with one night on record.
+
+**Option 5: the legends' fights.** On a copy with the 1,154 new fighters approved, the history reader proposes 3,792 of their fights; 1,905 more were refused
+for want of a division (two new fighters have no held fights to judge by). Two neighbouring stored divisions now give the heavier when one of the two has no
+fights held (not for two vendor fighters: their stored division says nothing of a fight years ago, and that gave 1,855 vendor fights a guessed division).
+Result: 4,325 fights for 1,095 of the 1,152; still refused: 1,372 with divisions further apart, 268 rows without exact rounds, 87 told differently by the
+two articles.
+
+**Option 6: apostrophes.** The search box folds apostrophes (straight, curly, backtick) and keeps the split word, so "amato", "damato", "d'amato" and
+"D’Amato" find Cus D'Amato first (`searchNormalize`; the Ask rules' `normalize` is unchanged, as they read possessives after it).
+
+**Option 7: the push window.** `.githooks/pre-push` refuses a push to `main` between 03:30 and 05:00 UTC (docs/fly-deploy.md), after the 04:59:46 push.
+
+Tests: tests/r237.test.ts (4), tests/r236.test.ts (career, link, roles), tests/r235.test.ts updated.

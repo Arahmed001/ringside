@@ -301,7 +301,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     vendorRecord: [r.vendor_wins, r.vendor_losses, r.vendor_draws].every((x) => typeof x === "number" && x >= 0) ? { wins: r.vendor_wins as number, losses: r.vendor_losses as number, draws: r.vendor_draws as number, ...supplierTotals(r) } : null,
     photoUrl: (r.photo_url as string) ?? null,
     photoCredit: r.photo_credit ? (JSON.parse(r.photo_credit as string) as Boxer["photoCredit"]) : null,
-    birthDate: (r.birth_date as string) ?? null, deathDate: (r.death_date as string) ?? null, birthPlace: S((r.birth_place as string) ?? null), residence: S((r.residence as string) ?? null),
+    birthDate: (r.birth_date as string) ?? null, deathDate: (r.death_date as string) ?? null, roles: typeof r.roles === "string" && r.roles !== "[]" ? (JSON.parse(r.roles) as string[]) : null, birthPlace: S((r.birth_place as string) ?? null), residence: S((r.residence as string) ?? null),
     wikidataId: (r.wikidata_id as string) ?? null, boxrecId: (r.boxrec_id as string) ?? null,
     ibhofId: (r.ibhof_id as string) ?? null, olympediaId: (r.olympedia_id as string) ?? null, wikipediaTitle: (r.wikipedia_title as string) ?? null,
     aliases: r.aliases ? (JSON.parse(r.aliases as string) as string[]) : [],

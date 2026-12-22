@@ -10,6 +10,7 @@
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
  *   npm run watch -- --source news:team          trainer-change stories -> dated trainer stints
  *   npm run watch -- --fix-divisions                fighters added from Wikidata without a division get one (round 236; their pages failed without)
+ *   npm run watch -- --fix-divisions --recheck      every fighter added from Wikidata by the current order (round 237: the infobox's division before Wikidata's weight); lists each change
  *   npm run watch -- --doubles [--remove]           fights from Wikipedia the vendor also holds under another date (round 236): listed; --remove takes the copies away
  *   npm run watch -- --replay                      put every approved result back after the database was loaded again (the approvals live in the accounts database)
  *   npm run watch -- --list                        the pending proposals
@@ -55,10 +56,12 @@ async function main() {
   if (flag("fix-divisions")) {
     // round 236: fighters added from Wikidata without a division (their pages fail): set from their reigns, fights, Wikidata weight or article infobox
     const m = await getDb();
-    const r = await fixNewDivisions(m, { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")), gapMs: Number(arg("gap-ms") ?? 1500), log: (x) => console.log(x) });
+    const r = await fixNewDivisions(m, { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")), gapMs: Number(arg("gap-ms") ?? 1500), log: (x) => console.log(x) }, undefined, { recheck: flag("recheck") });
     const by = new Map<string, number>(); for (const x of r.set) by.set(x.from.replace(/ \(.*\)$/, ""), (by.get(x.from.replace(/ \(.*\)$/, "")) ?? 0) + 1);
     console.log(`${r.set.length} given a division (${[...by].map(([k, v]) => `${v} from ${k}`).join(", ")}); ${r.left.length} still without one${r.left.length ? `: ${r.left.join(", ")}` : ""}`);
+    if (r.changed.length) console.log(`${r.changed.length} division(s) changed by the current order: ${r.changed.join("; ")}`);
     console.log(`${r.deaths.length} death date(s) written from Wikidata${r.deaths.length ? `: ${r.deaths.join(", ")}` : ""}`);
+    console.log(`${r.roles.length} role(s) outside the ring written${r.roles.length ? `: ${r.roles.join("; ")}` : ""}`);
     return;
   }
   if (flag("doubles")) {

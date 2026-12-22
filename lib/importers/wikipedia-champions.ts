@@ -256,7 +256,19 @@ export async function resolveQids(titles: string[], o: FetchOptions = {}): Promi
     const hop = (t: string) => { let x = t; for (const n of j.query?.normalized ?? []) if (n.from === x) x = n.to; for (const r of j.query?.redirects ?? []) if (r.from === x) x = r.to; return x; };
     for (const t of batch) { const q = byTitle.get(hop(t)); if (q) out.set(t, q); }
   }
+  // round 237: a list links some champions through an article about their career ("Boxing career of Muhammad Ali"); its item is the article, not the man,
+  // so the reign is given the person's item, from the article's subject title
+  const careers = uniq.filter((t) => careerSubject(t));
+  if (careers.length) {
+    const people = await resolveQids(careers.map((t) => careerSubject(t)!), o);
+    for (const t of careers) { const q = people.get(careerSubject(t)!); if (q) out.set(t, q); }
+  }
   return out;
+}
+
+/** The person an article about a boxing career is about ("Boxing career of Muhammad Ali" → "Muhammad Ali"), else null. */
+export function careerSubject(title: string): string | null {
+  return title.match(/^(?:professional |amateur )?(?:boxing )?career of (.+)$/i)?.[1]?.trim() ?? null;
 }
 
 // ---- storing -----------------------------------------------------------------------------------------------------------------------------------

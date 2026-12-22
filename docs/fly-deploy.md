@@ -36,3 +36,9 @@ Do one step, check the "You should see", then go to the next.
 **What it will not do:** deploy a red `main`; deploy a change to Markdown and `docs/` only; deploy while the nightly update is running (it says so in the run and stops; **Run workflow** on the Actions page deploys later); run two deploys at once. Without the secret it does nothing. To switch it off, delete the secret or the workflow file.
 
 **Undo a bad deploy:** deploy the earlier commit again (`fly deploy --ha=false -a ringsidedb` from that commit, or revert on `main` and push). The disk is not rolled back.
+
+## No pushes to main during the nightly window (round 237)
+
+Every push to `main` deploys, and a deploy restarts the machine; between 03:30 and 05:00 UTC that would cut off the nightly job. `.githooks/pre-push`
+refuses a push to `main` in that window (other branches pass). Turn it on once per clone with `git config core.hooksPath .githooks`; for a real emergency,
+`RINGSIDE_ALLOW_WINDOW_PUSH=1 git push …` lets one through. It was added after a push at 04:59:46 UTC on 22 December 2026.

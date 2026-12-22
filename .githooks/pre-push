@@ -1,0 +1,11 @@
+#!/bin/sh
+# Round 237: no push to main while the nightly job may be running (03:30-05:00 UTC): a deploy restarts the machine under it. Pushes to other branches pass.
+# Turned on once per clone: git config core.hooksPath .githooks   (RINGSIDE_ALLOW_WINDOW_PUSH=1 lets one through, for an emergency fix)
+now=$(date -u +%H%M)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$now" -ge 0330 ] && [ "$now" -lt 0500 ] && [ "${RINGSIDE_ALLOW_WINDOW_PUSH:-}" != "1" ]; then
+    echo "pre-push: refused: it is $(date -u +%H:%M) UTC, inside the nightly window (03:30-05:00 UTC); push to main after 05:00." >&2
+    exit 1
+  fi
+done
+exit 0

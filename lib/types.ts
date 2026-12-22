@@ -33,6 +33,8 @@ export interface Boxer {
   birthDate: string | null;
   /** round 236: from Wikidata, for fighters added from it (and any linked fighter once backfilled) */
   deathDate?: string | null;
+  /** round 237: roles outside the ring (trainer, referee, promoter, manager, writer, official) of a profile added from Wikidata with no fights */
+  roles?: string[] | null;
   birthPlace: string | null;
   residence: string | null;
   wikidataId: string | null;

@@ -122,6 +122,10 @@ A backup on the disk that dies is not one. Set `NIGHTLY_OFFSITE_CMD` to a comman
 - **A start that never came** (round 230): when `next` is more than an hour past and no new run is on record (the machine was stopped or restarted then, or the scheduler is not running), `data.nightly.missed` is `{ due, hoursLate }`, `?strict=1` answers 503 with the reason, and the doctor warns (`nightly-missed`). It clears itself once a run starts, since a run writes its status at once.
 - **When a used-up allowance resets** (round 232): RapidAPI's gateway says, on its refusal, how many seconds remain until the plan's allowance resets (`x-ratelimit-requests-reset`). The update adds the time to its last line ("The allowance resets at 2027-01-04T16:41Z"), and the nightly status passes it on as `data.nightly.allowanceResetsAt`, in `?strict=1`'s reason, in the doctor's warning and in the job's sentence, so the owner knows when updates resume without opening the dashboard. Nothing else from the vendor's message is shown. A gateway that does not send the header gives no date.
 - **`npm run doctor -- --production`**: warns when the last night failed, its off-host copy failed, or the next start was missed.
+- **`/data/nightly-history.json`** (round 237): the last 14 finished nights, newest first (`startedAt`, `finishedAt`, `result`, `exitCode`, the update step's exit
+  code). The status file holds only the latest night, so in December 2026 the vendor data went three days stale with one failure on record. `/api/health`
+  adds `data.nightly.failedInARow` and `data.nightly.recent` from it, and **the administrators' page `/review/updates` shows a warning** when the last night
+  failed or was interrupted (with how many in a row), the start due was missed, the allowance is used up, or a licensed feed's data is stale.
 
 **The first night, by hand.** In the host's shell, with the real environment: `npm run nightly`. Watch the lines above, then `GET /api/health`, then `npm run backup -- verify /data/backups/<newest>`. Do this before relying on the schedule.
 

@@ -100,6 +100,10 @@ export interface PublicNightly {
   /** round 230: the start that was due (`next`) more than MISSED_GRACE_HOURS ago with no new run on record: the scheduler did not start it (a stopped or
    * restarted machine, or the scheduler itself). Absent otherwise. A run that starts writes its own status at once, so this clears itself. */
   missed?: { due: string; hoursLate: number };
+  /** round 237: how many of the latest finished runs failed one after another (0 when the last one did not), from the history file; absent without one */
+  failedInARow?: number;
+  /** round 237: the last nights, newest first (at most HISTORY_KEEP): when each started and how it ended */
+  recent?: { startedAt: string; result: NightlyResult; update: number | null }[];
 }
 /** How long after its due time a start may take before it counts as missed: a start writes its status at once, so an hour is generous. */
 export const MISSED_GRACE_HOURS = 1;
@@ -123,8 +127,36 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next, ...cause, ...missed };
 }
 
+/**
+ * Round 237: the last nights, beside the status file (which holds only the latest run), so a run of failures shows: the vendor data went three days stale
+ * in December 2026 with nothing but the latest night on record. One entry per finished run, newest first, HISTORY_KEEP kept.
+ */
+export const HISTORY_FILE = "nightly-history.json";
+export const HISTORY_KEEP = 14;
+export type HistoryEntry = { startedAt: string; finishedAt: string | null; result: NightlyResult; exitCode: number | null; update: number | null };
+export const historyPath = (statusFile: string) => path.join(path.dirname(statusFile), HISTORY_FILE);
+export function readHistory(file: string): HistoryEntry[] {
+  try { const j = JSON.parse(fs.readFileSync(file, "utf8")); return Array.isArray(j) ? (j as HistoryEntry[]).filter((e) => e && typeof e.startedAt === "string" && RESULTS.has(String(e.result))) : []; }
+  catch { return []; }
+}
+export function appendHistory(file: string, s: NightlyStatus): void {
+  const upd = s.steps.find((st) => st.name === "update");
+  const entry: HistoryEntry = { startedAt: s.started, finishedAt: s.finished ?? null, result: s.result, exitCode: typeof s.exitCode === "number" ? s.exitCode : null, update: upd && typeof upd.exitCode === "number" ? upd.exitCode : null };
+  const list = [entry, ...readHistory(file).filter((e) => e.startedAt !== s.started)].slice(0, HISTORY_KEEP);
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(list, null, 2) + "\n");
+  fs.renameSync(tmp, file);
+}
+/** Failed (or interrupted) runs one after another, counted from the newest. */
+export const failedInARow = (h: HistoryEntry[]): number => { let n = 0; for (const e of h) { if (e.result === "failed" || e.result === "interrupted") n++; else break; } return n; };
+
 /** The job's last result for the health route and the doctor: null when the job has never run (or is not used). */
-export const lastNightly = (env?: Record<string, string | undefined>, nowMs?: number): PublicNightly | null => publicNightly(readStatus(statusPath(env)), nowMs);
+export const lastNightly = (env?: Record<string, string | undefined>, nowMs?: number): PublicNightly | null => {
+  const file = statusPath(env), p = publicNightly(readStatus(file), nowMs);
+  if (!p) return null;
+  const h = readHistory(historyPath(file));
+  return h.length ? { ...p, failedInARow: failedInARow(h), recent: h.map((e) => ({ startedAt: e.startedAt, result: e.result, update: e.update })) } : p;
+};
 
 /** `HH:MM` (UTC) or null when it is off or not that. */
 export function parseSchedule(text: string | undefined): { hour: number; minute: number } | null {

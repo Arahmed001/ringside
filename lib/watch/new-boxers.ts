@@ -3,7 +3,7 @@ import { sparql, type Binding } from "../importers/wikidata";
 import { slugify } from "../slug";
 import { canonicalCountry } from "../format";
 import { DIVISIONS, normalizeDivision } from "../divisions";
-import { fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
+import { careerSubject, fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
 import { sameName } from "./fights";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -31,6 +31,33 @@ export function maySamePerson(h: { y: number | null; first: string | null; last:
   if (!h.first || !h.last) return true;
   const a = Number(h.first.slice(0, 4)) - born, b = Number(h.last.slice(0, 4)) - born;
   return a >= 16 && b <= 50;
+}
+
+export type Role = "trainer" | "referee" | "promoter" | "manager" | "writer" | "official";
+/** Round 237: the roles outside the ring that Wikidata's occupations (P106) name, in a fixed order; "boxer" and others give none. */
+export function rolesFromOccupations(labels: string[]): Role[] {
+  const has = (re: RegExp) => labels.some((l) => re.test(l));
+  const out: Role[] = [];
+  if (has(/trainer|coach|cornerman|cutman/i)) out.push("trainer");
+  if (has(/referee|boxing judge/i)) out.push("referee");
+  if (has(/promoter/i)) out.push("promoter");
+  if (has(/manager/i)) out.push("manager");
+  if (has(/journalist|writer|historian|editor|commentator|broadcaster/i)) out.push("writer");
+  if (has(/executive|sports official|sports administrator|businessperson/i)) out.push("official");
+  return out;
+}
+
+/** Round 237: each candidate's occupations from Wikidata (English labels), 200 to a query. */
+export async function occupations(qids: string[], fetchRows: (q: string) => Promise<Binding[]> = sparql): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  for (let i = 0; i < qids.length; i += 200) {
+    const part = qids.slice(i, i + 200);
+    for (const r of await fetchRows(`SELECT ?b ?oLabel WHERE { VALUES ?b { ${part.map((q) => `wd:${q}`).join(" ")} } ?b wdt:P106 ?o . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`)) {
+      const q = r.b?.value.split("/").pop(), l = r.oLabel?.value;
+      if (q && l) (out.get(q) ?? out.set(q, []).get(q)!).push(l);
+    }
+  }
+  return out;
 }
 
 /** Each candidate's sex from Wikidata (P21), 200 to a query. */
@@ -120,10 +147,15 @@ export function divisionFromArticle(w: string): { division: string; from: string
  * their pages failed). In order: the division of their latest world-title reign on the bodies' lists; their latest fight we hold; their weight on Wikidata
  * (the lightest division whose limit it is within); the first division named in the "weight" line of their Wikipedia article's infobox. Else none.
  */
-export async function divisionForNew(db: DatabaseSync, x: { qid: string; boxerId?: number | null; weightKg?: number | null; enwiki?: string | null }, fetch?: FetchOptions): Promise<{ division: string; from: string } | null> {
+export async function divisionForNew(db: DatabaseSync, x: { qid: string; name?: string | null; boxerId?: number | null; weightKg?: number | null; enwiki?: string | null }, fetch?: FetchOptions): Promise<{ division: string; from: string } | null> {
   const has = (t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
   if (has("title_reigns")) {
-    for (const r of db.prepare("SELECT division FROM title_reigns WHERE wikidata_id = ? ORDER BY COALESCE(start_date, '') DESC").all(x.qid) as { division: string }[]) {
+    // round 237: with the reigns the lists linked through an article about this fighter's career ("Boxing career of Muhammad Ali")
+    const hasTitle = (db.prepare("PRAGMA table_info(title_reigns)").all() as { name: string }[]).some((c) => c.name === "wiki_title");
+    const career = hasTitle && x.name ? (db.prepare("SELECT division, start_date, wiki_title t FROM title_reigns WHERE wiki_title LIKE '%career of %'").all() as { division: string; start_date: string | null; t: string }[])
+      .filter((r) => (careerSubject(r.t) ?? "").toLowerCase() === x.name!.toLowerCase()) : [];
+    const own = db.prepare("SELECT division, start_date FROM title_reigns WHERE wikidata_id = ?").all(x.qid) as { division: string; start_date: string | null }[];
+    for (const r of [...own, ...career].sort((a, b) => (b.start_date ?? "").localeCompare(a.start_date ?? ""))) {
       const d = normalizeDivision(r.division ?? ""); if (d) return { division: d, from: "latest world-title reign" };
     }
   }
@@ -131,16 +163,15 @@ export async function divisionForNew(db: DatabaseSync, x: { qid: string; boxerId
     const b = db.prepare("SELECT b.weight_class wc FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?) AND b.weight_class IS NOT NULL ORDER BY e.date DESC LIMIT 1").get(x.boxerId, x.boxerId) as { wc: string } | undefined;
     const d = b && normalizeDivision(b.wc); if (d) return { division: d, from: "latest fight held" };
   }
-  if (x.weightKg && x.weightKg > 40 && x.weightKg < 200) {
-    return { division: kgDivision(x.weightKg), from: `weight on Wikidata (${x.weightKg} kg)` };
-  }
+  // round 237: a division the infobox names comes before Wikidata's one weight, which is often an amateur or early one (Muhammad Ali's 1960 Olympic light
+  // heavyweight); the rest of the article (a weight in its infobox, its categories, its opening) comes after it
+  let article: { division: string; from: string } | null = null;
   if (x.enwiki && fetch) {
-    try {
-      const w = (await fetchPage(x.enwiki.replace(/ /g, "_"), fetch)).wikitext;
-      const d = divisionFromArticle(w); if (d) return d;
-    } catch { /* no article or no answer: none */ }
+    try { article = divisionFromArticle((await fetchPage(x.enwiki.replace(/ /g, "_"), fetch)).wikitext); } catch { /* no article or no answer: none */ }
+    if (article?.from === "Wikipedia infobox") return article;
   }
-  return null;
+  if (x.weightKg && x.weightKg > 40 && x.weightKg < 200) return { division: kgDivision(x.weightKg), from: `weight on Wikidata (${x.weightKg} kg)` };
+  return article;
 }
 
 /** Why the staging table's boxer is notable: the Hall of Fame, the world titles on the bodies' lists, or both. */
@@ -161,26 +192,44 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     ORDER BY (ibhof_id IS NOT NULL) DESC, birth_year, qid LIMIT ?`).all(opts.limit ?? -1) as unknown as Staged[];
   res.compared = staged.length;
   // round 236: with each held boxer's first and last fight, so a namesake with no birth year is judged by when they fought
-  const held = db.prepare(`SELECT b.name, b.aliases, b.birth_year y, b.external_id ext, MIN(e.date) first, MAX(e.date) last FROM boxers b
-    LEFT JOIN bouts x ON x.red_id = b.id OR x.blue_id = b.id LEFT JOIN events e ON e.id = x.event_id GROUP BY b.id`).all() as { name: string; aliases: string | null; y: number | null; ext: string; first: string | null; last: string | null }[];
+  const held = db.prepare(`SELECT b.name, b.aliases, b.birth_year y, b.external_id ext, b.wikidata_id wq, MIN(e.date) first, MAX(e.date) last FROM boxers b
+    LEFT JOIN bouts x ON x.red_id = b.id OR x.blue_id = b.id LEFT JOIN events e ON e.id = x.event_id GROUP BY b.id`).all() as { name: string; aliases: string | null; y: number | null; ext: string; wq: string | null; first: string | null; last: string | null }[];
   const byLast = new Map<string, typeof held>();
   const last = (n: string) => n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).at(-1) ?? "";
   for (const h of held) for (const n of [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])]) (byLast.get(last(n)) ?? byLast.set(last(n), []).get(last(n))!).push(h);
   const sex = await sexes(staged.map((s) => s.qid), opts.fetchRows ?? sparql);
   const country = await countries(staged.map((s) => s.qid), opts.fetchRows ?? sparql);
   const alias = await aliasesOf(staged.map((s) => s.qid), opts.fetchRows ?? sparql);
+  const occ = await occupations(staged.map((s) => s.qid), opts.fetchRows ?? sparql);
   for (const s of staged) {
     const scope = `boxer|${s.qid}`;
     res.scope.push(scope);
-    if (/^Q\d+$/.test(s.name) || /^(?:boxing career|career) of\b/i.test(s.name)) { res.refused.push({ scope: s.name, reason: "not a person's name (no English label, or an article about a career)" }); continue; }
-    const twin = (byLast.get(last(s.name)) ?? []).find((h) => [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])].some((n) => sameName(n, s.name)) && maySamePerson(h, s.birth_year));
+    // round 237: an item with no English label takes its Wikipedia title for a name ("Hilmer Kenty"; "Whitey Bimstein"), less a "(boxer)" kind of ending
+    if (/^Q\d+$/.test(s.name) && s.enwiki && !careerSubject(s.enwiki)) s.name = s.enwiki.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (/^Q\d+$/.test(s.name)) { res.refused.push({ scope: s.name, reason: "no name: no English label on Wikidata and no English Wikipedia article" }); continue; }
+    if (careerSubject(s.name)) { res.refused.push({ scope: s.name, reason: `an article about ${careerSubject(s.name)}'s career, not a person: the lists' reigns linked to it are given to the person (their own Wikidata item)` }); continue; }
+    const twins = (byLast.get(last(s.name)) ?? []).filter((h) => [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])].some((n) => sameName(n, s.name)) && maySamePerson(h, s.birth_year));
+    const twin = twins[0];
+    // round 237: the one namesake we hold, unlinked, born within a year of the Wikidata person: proposed as a link (our fighter is this Hall of Famer or
+    // champion), which brings the item's facts, reigns and photo to the profile we have, not a second profile. A weaker match stays refused, for a merge by hand.
+    if (twin && twins.length === 1 && !twin.wq && twin.y && s.birth_year && Math.abs(twin.y - s.birth_year) <= 1) {
+      const why = whyNotable(db, s);
+      const apply = { qid: s.qid, ext: twin.ext, name: s.name, birthDate: s.birth_date, birthYear: s.birth_year, wikipediaTitle: s.enwiki, deathDate: s.death_date };
+      res.changes.push({
+        kind: "boxer_linked", targetKey: `link|${twin.ext}|${s.qid}`,
+        label: `${twin.name} (born ${twin.y}) is ${s.name} (born ${s.birth_year}) on Wikidata: ${why.join("; ")} (${s.qid}); link them`,
+        old: { wikidata: null }, new: { wikidata: s.qid, name: s.name, born: s.birth_date ?? s.birth_year },
+        evidence: { url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why, corroboration: "the same name, born within a year, the only namesake we hold", ...(s.enwiki ? { page: s.enwiki.replace(/ /g, "_") } : {}), held: twin.name, apply },
+      });
+      continue;
+    }
     if (twin) { res.refused.push({ scope: s.name, reason: `we already hold ${twin.name}${twin.y ? ` (born ${twin.y})` : ""}: probably the same person, not linked to Wikidata; a merge or a link is the way, not a new fighter` }); continue; }
     const sx = sex.get(s.qid);
     if (!sx) { res.refused.push({ scope: s.name, reason: "Wikidata does not give the sex as male or female" }); continue; }
-    const div = await divisionForNew(db, { qid: s.qid, weightKg: s.weight_kg ?? null, enwiki: s.enwiki }, opts.fetch);
+    const div = await divisionForNew(db, { qid: s.qid, name: s.name, weightKg: s.weight_kg ?? null, enwiki: s.enwiki }, opts.fetch);
     if (!div) { res.refused.push({ scope: s.name, reason: "no division known (no title reign on the bodies' lists, no weight on Wikidata, none in the article's infobox)" }); continue; }
     const why = whyNotable(db, s);
-    const fields = { name: s.name, sex: sx, birthDate: s.birth_date, birthYear: s.birth_year, country: country.get(s.qid) ?? null, heightCm: s.height_cm, nickname: s.nickname, wikipediaTitle: s.enwiki, deathDate: s.death_date, ibhofId: s.ibhof_id, weightClass: div.division, divisionFrom: div.from,
+    const fields = { name: s.name, sex: sx, birthDate: s.birth_date, birthYear: s.birth_year, country: country.get(s.qid) ?? null, heightCm: s.height_cm, nickname: s.nickname, wikipediaTitle: s.enwiki, deathDate: s.death_date, ibhofId: s.ibhof_id, weightClass: div.division, divisionFrom: div.from, roles: rolesFromOccupations(occ.get(s.qid) ?? []),
       aliases: [...new Set(alias.get(s.qid) ?? [])].filter((x) => x !== s.name).slice(0, 8) };
     const change: Change = {
       kind: "boxer_added",
@@ -206,12 +255,35 @@ export const newBoxersSource: WatchSource = {
   terms: "Wikidata facts are CC0. Read from the staging table filled by wikidata:import, plus one query of Wikidata's query service per 200 candidates for their sex, with a contact header.",
   enabled: true,
   run: (ctx: WatchContext) => newBoxerChanges(ctx.main, { limit: ctx.limit, fetch: { ...ctx.fetch, log: ctx.log } }),
-  apply: (main, p) => applyNewBoxer(main, p),
+  apply: (main, p) => (p.kind === "boxer_linked" ? applyBoxerLink(main, p) : applyNewBoxer(main, p)),
 };
 
-type Apply = { qid: string; name: string; sex: "male" | "female"; birthDate: string | null; birthYear: number | null; country: string | null; heightCm: number | null; nickname: string | null; wikipediaTitle: string | null; ibhofId?: string | null; aliases?: string[]; weightClass?: string | null; deathDate?: string | null };
+type Apply = { qid: string; name: string; sex: "male" | "female"; birthDate: string | null; birthYear: number | null; country: string | null; heightCm: number | null; nickname: string | null; wikipediaTitle: string | null; ibhofId?: string | null; aliases?: string[]; weightClass?: string | null; deathDate?: string | null; roles?: string[] };
 
 /** Writes an approved fighter, linked to Wikidata (the staging row and any reigns of that item point to it). Refused (`stale`) when a fighter of ours now carries the item. */
+/**
+ * Round 237: links a fighter we hold to the Wikidata person they are (an approved boxer_linked): the item, and what the profile lacks of its birth date and
+ * year, Wikipedia article and death date (never one before a fight we hold); the bodies' reigns of the item; the staging row marked as matched. Stale when
+ * the fighter is gone, carries another item, or another fighter carries this one.
+ */
+export function applyBoxerLink(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
+  const a = ((p.evidence ?? {}) as { apply?: { qid: string; ext: string; birthDate?: string | null; birthYear?: number | null; wikipediaTitle?: string | null; deathDate?: string | null } }).apply;
+  if (p.kind !== "boxer_linked" || !a || !/^Q\d+$/.test(a.qid ?? "") || !a.ext) return { ok: false, error: "bad_proposal" };
+  const b = main.prepare("SELECT id, wikidata_id q FROM boxers WHERE external_id = ?").get(a.ext) as { id: number; q: string | null } | undefined;
+  if (!b) return { ok: false, error: "stale" };
+  if (b.q === a.qid) return { ok: true, changed: false };
+  if (b.q || main.prepare("SELECT 1 x FROM boxers WHERE wikidata_id = ?").get(a.qid)) return { ok: false, error: "stale" };
+  const cols = new Set((main.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((c) => c.name));
+  const lastFight = (main.prepare("SELECT MAX(e.date) d FROM bouts x JOIN events e ON e.id = x.event_id WHERE x.red_id = ? OR x.blue_id = ?").get(b.id, b.id) as { d: string | null }).d;
+  const death = /^\d{4}-\d{2}-\d{2}/.test(a.deathDate ?? "") && (!lastFight || a.deathDate!.slice(0, 10) >= lastFight) ? a.deathDate!.slice(0, 10) : null;
+  const title = a.wikipediaTitle && !main.prepare("SELECT 1 x FROM boxers WHERE REPLACE(wikipedia_title, ' ', '_') = REPLACE(?, ' ', '_')").get(a.wikipediaTitle) ? a.wikipediaTitle : null;
+  main.prepare(`UPDATE boxers SET wikidata_id = ?, birth_date = COALESCE(birth_date, ?), birth_year = COALESCE(birth_year, ?), wikipedia_title = COALESCE(wikipedia_title, ?)
+    ${cols.has("death_date") ? ", death_date = COALESCE(death_date, ?)" : ""} WHERE id = ?`).run(a.qid, a.birthDate ?? null, a.birthYear ?? null, title, ...(cols.has("death_date") ? [death] : []), b.id);
+  if (main.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'wikidata_boxers'").get()) main.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ?, match_method = 'review' WHERE qid = ?").run(b.id, a.qid);
+  if (main.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get()) main.prepare("UPDATE title_reigns SET boxer_id = ? WHERE wikidata_id = ? AND boxer_id IS NULL").run(b.id, a.qid);
+  return { ok: true, changed: true };
+}
+
 export function applyNewBoxer(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
   const a = ((p.evidence ?? {}) as { apply?: Apply }).apply;
   if (p.kind !== "boxer_added" || !a || !/^Q\d+$/.test(a.qid ?? "") || !a.name || (a.sex !== "male" && a.sex !== "female")) return { ok: false, error: "bad_proposal" };
@@ -229,18 +301,27 @@ export function applyNewBoxer(main: DatabaseSync, p: { kind: string; targetKey: 
   const title = a.wikipediaTitle && !main.prepare("SELECT 1 x FROM boxers WHERE REPLACE(wikipedia_title, ' ', '_') = REPLACE(?, ' ', '_')").get(a.wikipediaTitle) ? a.wikipediaTitle : null;
   const id = Number(main.prepare(`INSERT INTO boxers (external_id, slug, name, nickname, country, birth_year, height_cm, birth_date, wikidata_id, wikipedia_title, sex, active, aliases, weight_class${hasDeath ? ", death_date" : ""}${hasIbhof ? ", ibhof_id" : ""})
     VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?${hasDeath ? ",?" : ""}${hasIbhof ? ",?" : ""})`).run(ext, slug, a.name, a.nickname ?? null, a.country ?? null, a.birthYear ?? null, a.heightCm ?? null, a.birthDate ?? null, a.qid, title, a.sex, a.aliases?.length ? JSON.stringify(a.aliases) : null, a.weightClass ?? null, ...(hasDeath ? [/^\d{4}-\d{2}-\d{2}/.test(a.deathDate ?? "") ? a.deathDate!.slice(0, 10) : null] : []), ...(hasIbhof ? [a.ibhofId ?? null] : [])).lastInsertRowid);
+  if (cols.has("roles") && a.roles?.length) main.prepare("UPDATE boxers SET roles = ? WHERE id = ?").run(JSON.stringify(a.roles), id); // round 237
   const has = (t: string) => !!main.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
   if (has("wikidata_boxers")) main.prepare("UPDATE wikidata_boxers SET matched_boxer_id = ?, match_method = 'approved' WHERE qid = ?").run(id, a.qid);
-  if (has("title_reigns")) main.prepare("UPDATE title_reigns SET boxer_id = ? WHERE wikidata_id = ? AND boxer_id IS NULL").run(id, a.qid);
+  if (has("title_reigns")) {
+    main.prepare("UPDATE title_reigns SET boxer_id = ? WHERE wikidata_id = ? AND boxer_id IS NULL").run(id, a.qid);
+    // round 237: reigns the lists linked through an article about this fighter's career (stored before such links were followed to the person)
+    const names = new Set([a.name, a.wikipediaTitle].filter((x): x is string => !!x).map((x) => x.toLowerCase()));
+    const hasTitle = (main.prepare("PRAGMA table_info(title_reigns)").all() as { name: string }[]).some((c) => c.name === "wiki_title");
+    const careerOf = hasTitle ? main.prepare("SELECT id, wiki_title t FROM title_reigns WHERE boxer_id IS NULL AND wiki_title LIKE '%career of %'").all() as { id: number; t: string }[] : [];
+    const take = main.prepare("UPDATE title_reigns SET boxer_id = ?, wikidata_id = ? WHERE id = ?");
+    for (const r of careerOf) if (names.has((careerSubject(r.t) ?? "").toLowerCase())) take.run(id, a.qid, r.id);
+  }
   return { ok: true, changed: true };
 }
 
 /** Puts every approved fighter back after the database was loaded again; run before the fights' replay, which needs them. */
 export function replayNewBoxers(main: DatabaseSync, acc: DatabaseSync): { applied: number; alreadyThere: number; skipped: number } {
-  const rows = acc.prepare("SELECT kind, target_key, new_json, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind = 'boxer_added'").all(NEW_BOXERS_SOURCE_ID) as { kind: string; target_key: string; new_json: string | null; evidence_json: string | null }[];
+  const rows = acc.prepare("SELECT kind, target_key, new_json, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind IN ('boxer_added', 'boxer_linked') ORDER BY kind").all(NEW_BOXERS_SOURCE_ID) as { kind: string; target_key: string; new_json: string | null; evidence_json: string | null }[];
   const out = { applied: 0, alreadyThere: 0, skipped: 0 };
   for (const r of rows) {
-    const res = applyNewBoxer(main, { kind: r.kind, targetKey: r.target_key, old: null, new: JSON.parse(r.new_json ?? "null"), evidence: JSON.parse(r.evidence_json ?? "{}") });
+    const res = (r.kind === "boxer_linked" ? applyBoxerLink : applyNewBoxer)(main, { kind: r.kind, targetKey: r.target_key, old: null, new: JSON.parse(r.new_json ?? "null"), evidence: JSON.parse(r.evidence_json ?? "{}") });
     if (res.ok && res.changed) out.applied++; else if (res.ok) out.alreadyThere++; else out.skipped++;
   }
   return out;
@@ -260,14 +341,32 @@ export function wikidataTwins(main: DatabaseSync): { added: string; vendor: stri
  * Round 236: gives a division to the fighters added from Wikidata that have none (the 1,171 approved on 2026-12-22, written before divisions were set), by the
  * same order as divisionForNew. Returns what was set and who is left without one.
  */
-export async function fixNewDivisions(db: DatabaseSync, fetch?: FetchOptions): Promise<{ set: { name: string; division: string; from: string }[]; left: string[]; deaths: string[] }> {
-  const rows = db.prepare(`SELECT b.id, b.name, b.wikidata_id qid, b.wikipedia_title enwiki, w.weight_kg kg FROM boxers b LEFT JOIN wikidata_boxers w ON w.qid = b.wikidata_id
-    WHERE b.external_id LIKE '${WIKIDATA_BOXER_PREFIX}%' AND (b.weight_class IS NULL OR b.weight_class = '')`).all() as { id: number; name: string; qid: string; enwiki: string | null; kg: number | null }[];
-  const out = { set: [] as { name: string; division: string; from: string }[], left: [] as string[], deaths: [] as string[] };
+/** Round 237: reigns the lists linked through an article about a fighter's career, given to the fighter added from Wikidata whose name or article it is. */
+export function attachCareerReigns(db: DatabaseSync): number {
+  if (!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get()) return 0;
+  const reigns = db.prepare("SELECT id, wiki_title t FROM title_reigns WHERE boxer_id IS NULL AND wiki_title LIKE '%career of %'").all() as { id: number; t: string }[];
+  const find = db.prepare(`SELECT id, wikidata_id q FROM boxers WHERE external_id LIKE '${WIKIDATA_BOXER_PREFIX}%' AND (LOWER(name) = LOWER(?) OR LOWER(wikipedia_title) = LOWER(?))`);
+  const take = db.prepare("UPDATE title_reigns SET boxer_id = ?, wikidata_id = ? WHERE id = ?");
+  let n = 0;
+  for (const r of reigns) {
+    const who = careerSubject(r.t); if (!who) continue;
+    const b = find.all(who, who) as { id: number; q: string }[];
+    if (b.length === 1) { take.run(b[0]!.id, b[0]!.q, r.id); n++; }
+  }
+  return n;
+}
+
+export async function fixNewDivisions(db: DatabaseSync, fetch?: FetchOptions, fetchRows?: (q: string) => Promise<Binding[]>, opts: { recheck?: boolean } = {}): Promise<{ changed: string[]; set: { name: string; division: string; from: string }[]; left: string[]; deaths: string[]; roles: string[] }> {
+  attachCareerReigns(db);
+  // round 237: --recheck goes over every fighter added from Wikidata by the current order (Muhammad Ali had been placed by an Olympic weight); only changes are written
+  const rows = db.prepare(`SELECT b.id, b.name, b.wikidata_id qid, b.wikipedia_title enwiki, w.weight_kg kg, b.weight_class wc FROM boxers b LEFT JOIN wikidata_boxers w ON w.qid = b.wikidata_id
+    WHERE b.external_id LIKE '${WIKIDATA_BOXER_PREFIX}%' ${opts.recheck ? "" : "AND (b.weight_class IS NULL OR b.weight_class = '')"}`).all() as { id: number; name: string; qid: string; enwiki: string | null; kg: number | null; wc: string | null }[];
+  const out = { changed: [] as string[], set: [] as { name: string; division: string; from: string }[], left: [] as string[], deaths: [] as string[], roles: [] as string[] };
   const upd = db.prepare("UPDATE boxers SET weight_class = ? WHERE id = ?");
   const found: { id: number; division: string }[] = [];
   for (const r of rows) {
-    const d = await divisionForNew(db, { qid: r.qid, boxerId: r.id, weightKg: r.kg, enwiki: r.enwiki }, fetch);
+    const d = await divisionForNew(db, { qid: r.qid, name: r.name, boxerId: r.id, weightKg: r.kg, enwiki: r.enwiki }, fetch);
+    if (r.wc) { if (d && d.division !== r.wc) { found.push({ id: r.id, division: d.division }); out.changed.push(`${r.name}: ${r.wc} → ${d.division} (${d.from})`); } continue; }
     if (d) { found.push({ id: r.id, division: d.division }); out.set.push({ name: r.name, ...d }); } else out.left.push(r.name);
   }
   db.exec("BEGIN IMMEDIATE");
@@ -282,5 +381,17 @@ export async function fixNewDivisions(db: DatabaseSync, fetch?: FetchOptions): P
     for (const x of deaths) { setDeath.run(x.d, x.id); out.deaths.push(`${x.name} (${x.d})`); }
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
+  // round 237: the roles outside the ring of those with no fights held (trainers, referees, promoters, writers of the Hall of Fame), from Wikidata; "[]" marks one asked
+  if ((db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).some((c) => c.name === "roles")) {
+    const none = db.prepare(`SELECT b.id, b.name, b.wikidata_id q FROM boxers b WHERE b.external_id LIKE '${WIKIDATA_BOXER_PREFIX}%' AND b.roles IS NULL AND b.wikidata_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM bouts x WHERE x.red_id = b.id OR x.blue_id = b.id)`).all() as { id: number; name: string; q: string }[];
+    if (none.length) {
+      const occ = await occupations(none.map((r) => r.q), fetchRows ?? sparql);
+      const set = db.prepare("UPDATE boxers SET roles = ? WHERE id = ?");
+      db.exec("BEGIN IMMEDIATE");
+      try { for (const r of none) { const roles = rolesFromOccupations(occ.get(r.q) ?? []); set.run(JSON.stringify(roles), r.id); if (roles.length) out.roles.push(`${r.name} (${roles.join(", ")})`); } db.exec("COMMIT"); }
+      catch (e) { db.exec("ROLLBACK"); throw e; }
+    }
+  }
   return out;
 }

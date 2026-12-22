@@ -5,7 +5,7 @@ import path from "node:path";
 import { pingMonitor } from "./nightly-ping";
 import { backupDatabases, pruneBackups, verifyBackup } from "./backup";
 import {
-  exitMeaning, nextSlot, parseSchedule, publicNightly, statusPath, writeStatus,
+  appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, statusPath, writeStatus,
   type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult,
 } from "./nightly-status";
 import { isDue, parseWatchSources, type WatchPlan } from "./watch/schedule";
@@ -366,6 +366,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
     const end = now();
     Object.assign(status, { finished: end.toISOString(), result, exitCode, exitMeaning: exitMeaning(exitCode), next: cfg.schedule ? nextSlot(end, cfg.schedule).toISOString() : null });
     save();
+    try { appendHistory(historyPath(statusFile), status); } catch (e) { say(`could not write the history file: ${(e as Error).message}`); } // round 237
     releaseNightlyLock(lock);
     say(`finished: ${result}, exit ${exitCode} (${exitMeaning(exitCode)})${status.next ? `; next scheduled ${status.next}` : ""}`);
     if (cfg.pingUrl) { const p = await pingMonitor(cfg.pingUrl, result, o.pingFetch); say(`heartbeat: ${p.note}`); }

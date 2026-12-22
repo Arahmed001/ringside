@@ -86,3 +86,28 @@ test("round 236: a division from a Wikipedia article: several-line weight lists,
   assert.equal(divisionFromArticle("{{Infobox person\n| name = Cus\n}}\nCus trained heavyweight champion Mike Tyson.\n[[Category:Heavyweight boxers]]"), null);
   assert.equal(divisionFromArticle(box("| weight = ", "An English bare-knuckle fighter.")), null);
 });
+
+test("round 237: career articles give the person; a namesake we hold is linked; roles outside the ring from occupations", async () => {
+  const { careerSubject } = await import("../lib/importers/wikipedia-champions");
+  const { applyBoxerLink, attachCareerReigns, rolesFromOccupations } = await import("../lib/watch/new-boxers");
+  assert.equal(careerSubject("Boxing career of Muhammad Ali"), "Muhammad Ali");
+  assert.equal(careerSubject("Muhammad Ali"), null);
+  assert.deepEqual(rolesFromOccupations(["coach", "boxer", "boxing trainer", "boxing manager"]), ["trainer", "manager"]);
+  assert.deepEqual(rolesFromOccupations(["writer", "historian", "boxer", "journalist"]), ["writer"]);
+  assert.deepEqual(rolesFromOccupations(["boxer"]), []);
+  const d = new DatabaseSync(":memory:");
+  d.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT, wikidata_id TEXT, wikipedia_title TEXT, birth_date TEXT, birth_year INT, death_date TEXT);
+    CREATE TABLE title_reigns (id INTEGER PRIMARY KEY, wiki_title TEXT, wikidata_id TEXT, boxer_id INT);
+    CREATE TABLE wikidata_boxers (qid TEXT, matched_boxer_id INT, match_method TEXT);
+    CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT); CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT);
+    INSERT INTO boxers VALUES (1, 'wikidata:Q36107', 'Muhammad Ali', 'Q36107', 'Muhammad Ali', NULL, 1942, NULL), (2, 'v2', 'Humberto Soto', NULL, NULL, NULL, 1980, NULL);
+    INSERT INTO title_reigns VALUES (1, 'Boxing career of Muhammad Ali', 'Q108559710', NULL), (2, NULL, 'Q3110247', NULL);
+    INSERT INTO events VALUES (1, '2020-01-01'); INSERT INTO bouts VALUES (1, 1, 2, 99);`);
+  assert.equal(attachCareerReigns(d), 1);
+  assert.deepEqual({ ...d.prepare("SELECT boxer_id b, wikidata_id q FROM title_reigns WHERE id = 1").get() }, { b: 1, q: "Q36107" });
+  const link = (death: string | null) => ({ kind: "boxer_linked", targetKey: "link|v2|Q3110247", old: null, new: null, evidence: { apply: { qid: "Q3110247", ext: "v2", birthDate: "1980-05-11", birthYear: 1980, wikipediaTitle: "Humberto Soto", deathDate: death } } });
+  assert.deepEqual(applyBoxerLink(d, link("2019-01-01")), { ok: true, changed: true });
+  assert.deepEqual({ ...d.prepare("SELECT wikidata_id q, birth_date bd, death_date dd, wikipedia_title t FROM boxers WHERE id = 2").get() }, { q: "Q3110247", bd: "1980-05-11", dd: null, t: "Humberto Soto" }, "a death before a fight we hold is not written");
+  assert.equal((d.prepare("SELECT boxer_id b FROM title_reigns WHERE id = 2").get() as { b: number }).b, 2);
+  assert.deepEqual(applyBoxerLink(d, link(null)), { ok: true, changed: false });
+});

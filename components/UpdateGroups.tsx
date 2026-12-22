@@ -16,6 +16,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
     if (kind === "result_set_alone") return t("News-site results with no vendor outcome to compare");
     if (kind === "result_set_conflict") return t("News-site results the vendor's outcome contradicts");
   }
+  if (kind === "boxer_linked") return t("Fighters we hold who are Hall of Famers or world champions on Wikidata (the profile is linked, no new fighter)");
   if (kind === "boxer_added") return t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)");
   if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Fights on nights we hold no card for, told the same way by both fighters' Wikipedia articles (a new card is written)") : t("Fights on nights we hold no card for, from one fighter's Wikipedia article (a new card is written)");
   if (kind === "fight_added" && field === "fight.both_articles") return t("Main events the vendor does not have, told the same way by both fighters' Wikipedia articles");

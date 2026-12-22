@@ -99,16 +99,17 @@ test("new fighters from Wikidata: Hall of Famers and world champions we do not h
     ? ["Q1", "Q2", "Q3", "Q4", "Q6"].map((x) => b(x, "P21", "Q6581097"))
     : [b("Q1", "P27", "x", "United States of America"), b("Q2", "P27", "x", "United States of America"), b("Q6", "P1532", "x", "United States of America"), b("Q6", "P27", "x", "Argentina")];
   const r = await newBoxerChanges(d, { fetchRows });
-  assert.deepEqual(r.changes.map((c) => (c.new as { name: string }).name).sort(), ["Marvelous Marvin Hagler", "Roberto Durán", "Sugar Ray Leonard"]);
-  assert.match(r.refused.find((x) => x.scope === "Carlos Ortíz")!.reason, /we already hold Carlos Ortiz/);
-  assert.match(r.refused.find((x) => x.scope === "Q4")!.reason, /not a person's name/);
+  assert.deepEqual(r.changes.filter((c) => c.kind === "boxer_added").map((c) => (c.new as { name: string }).name).sort(), ["Marvelous Marvin Hagler", "Roberto Durán", "Sugar Ray Leonard"]);
+  // round 237: the one namesake we hold, born the same year: a link, not a refusal
+  assert.deepEqual(r.changes.filter((c) => c.kind === "boxer_linked").map((c) => c.targetKey), ["link|v1|Q3"]);
+  assert.match(r.refused.find((x) => x.scope === "Q4")!.reason, /no name/);
   const country = (n: string) => (r.changes.find((c) => (c.new as { name: string }).name === n)!.new as { country: string | null }).country;
   assert.equal(country("Sugar Ray Leonard"), "United States");
   assert.equal(country("Roberto Durán"), null, "country for sport and citizenship disagree: left blank");
   const div = (n: string) => (r.changes.find((c) => (c.new as { name: string }).name === n)!.new as { weightClass: string }).weightClass;
   assert.deepEqual([div("Marvelous Marvin Hagler"), div("Sugar Ray Leonard"), div("Roberto Durán")], ["Middleweight", "Welterweight", "Lightweight"], "round 236: from the reign, else the Wikidata weight");
 
-  for (const c of r.changes.filter((c) => /Leonard|Hagler/.test(c.label))) assert.deepEqual(applyNewBoxer(d, c), { ok: true, changed: true });
+  for (const c of r.changes.filter((c) => c.kind === "boxer_added" && /Leonard|Hagler/.test(c.label))) assert.deepEqual(applyNewBoxer(d, c), { ok: true, changed: true });
   const hagler = d.prepare("SELECT id, slug, sex, wikidata_id, wikipedia_title, active FROM boxers WHERE external_id = 'wikidata:Q2'").get() as Record<string, unknown>;
   assert.deepEqual({ ...hagler, id: undefined }, { id: undefined, slug: "marvelous-marvin-hagler", sex: "male", wikidata_id: "Q2", wikipedia_title: "Marvelous Marvin Hagler", active: 0 });
   assert.equal((d.prepare("SELECT aliases FROM boxers WHERE external_id = 'wikidata:Q2'").get() as { aliases: string }).aliases, '["Marvin Hagler"]', "Wikidata's English alias, one-word ones left out");

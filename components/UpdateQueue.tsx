@@ -142,6 +142,11 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
     view = [{ k: "winner", label: t("Winner"), o: "–", n: now.winner ? String(now.winner) : t("No winner (draw or no contest)") }, { k: "method", label: t("Method"), o: "–", n: show(now.method) },
       { k: "round", label: t("Ended in round"), o: "–", n: show(now.endRound) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }, { k: "division", label: t("Division"), o: "–", n: show(now.division) },
       ...(now.card ? [{ k: "card", label: t("New card"), o: "–", n: show(now.card) }] : [])];
+  } else if (r.kind === "boxer_linked") {
+    // round 237: a fighter we hold, linked to the Wikidata person they are
+    const ev = (r.evidence ?? {}) as { held?: string; why?: string[] };
+    view = [{ k: "held", label: t("Our fighter"), o: show(ev.held), n: show(now.name) }, { k: "born", label: t("Born"), o: "–", n: show(now.born) },
+      { k: "item", label: t("Wikidata"), o: "–", n: show(now.wikidata) }, { k: "why", label: t("Why"), o: "–", n: (ev.why ?? []).join("; ") || "–" }];
   } else if (r.kind === "boxer_added") {
     // round 235: a fighter we do not hold, from Wikidata
     view = [{ k: "name", label: t("Name"), o: "–", n: show(now.name) }, { k: "sex", label: t("Sex"), o: "–", n: now.sex === "female" ? t("Female") : t("Male") },

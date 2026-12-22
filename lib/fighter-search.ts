@@ -19,6 +19,17 @@ interface Index { entries: Entry[]; /** every distinct word of every name (and e
 export const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ًͯ-ٰٟـ]/g, "")
   .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase()
   .replace(/[łđðøıæœßþ]/g, (c) => LATIN_FOLD[c]).replace(/\b(?:junior|senior|2nd|3rd|4th)\b/g, (x) => SUFFIX_FOLD[x]).replace(/\s+/g, " ").trim();
+/**
+ * Round 237, for the search box only (the Ask rules read possessives after normalize): an apostrophe (straight, curly or a backtick, as phones type it) is dropped, so "D'Amato", "D’Amato" and "DAmato" meet; a word that had one is
+ * also kept split ("d amato"), so "amato" starts a word and ranks with the names that start with what was typed, above Yamato.
+ */
+export const searchNormalize = (s: string) => {
+  const f = normalize(s);
+  if (!/['’‘ʼ`]/.test(f)) return f;
+  const joined = f.replace(/['’‘ʼ`]/g, ""), split = f.replace(/['’‘ʼ`]/g, " ").replace(/\s+/g, " ").trim();
+  const extra = split.split(" ").filter((w) => !joined.split(" ").includes(w));
+  return extra.length ? `${joined} ${extra.join(" ")}` : joined;
+};
 /** Letters that do not come apart by accent (Ł, Đ, Ø, ı, ß, Æ), as the plain letters people type them with. */
 const LATIN_FOLD: Record<string, string> = { ł: "l", đ: "d", ð: "d", ø: "o", ı: "i", æ: "ae", œ: "oe", ß: "ss", þ: "th" };
 /** A name's suffix as it is written and as it is typed: "Jr." and "Junior", "III" and "3rd". */
@@ -36,7 +47,7 @@ function indexOf(w: World, names: Names): Index {
   if (!idx) {
     const entries = w.boxers.map((b) => {
       const ar = names[b.name], arNick = b.nickname ? names[b.nickname] : undefined;
-      return { b, name: normalize(ar ? `${b.name} ${ar}` : b.name), hay: normalize(`${b.name} ${ar ?? ""} ${b.nickname ?? ""} ${arNick ?? ""} ${b.aliases.join(" ")}`) };
+      return { b, name: searchNormalize(ar ? `${b.name} ${ar}` : b.name), hay: searchNormalize(`${b.name} ${ar ?? ""} ${b.nickname ?? ""} ${arNick ?? ""} ${b.aliases.join(" ")}`) };
     });
     // "Junior" is folded to "jr" so the written suffix and the word meet, but it is also a first name (Junior Witter): a slip in it ("Junor Witter") is near "junior", not near "jr"
     const spelled = (hay: string) => { const long = hay.replace(/\bjr\b/g, "junior").replace(/\bsr\b/g, "senior"); return long === hay ? hay : `${hay} ${long}`; };
@@ -54,7 +65,7 @@ function indexOf(w: World, names: Names): Index {
  * matches, `forgiving` looks for near spellings (below), about 30 ms at 20,000 fighters, and the recent answers are kept.
  */
 export function searchFighters(w: World, query: string, opts: { limit?: number; minBouts?: number; names?: Names; /** try near spellings when nothing matches exactly (default yes) */ forgiving?: boolean } = {}): BoxerFull[] {
-  const q = normalize(query);
+  const q = searchNormalize(query);
   if (!q) return [];
   const { limit = 8, minBouts = 0, names = NO_NAMES, forgiving: tryNear = true } = opts;
   const words = wordsOf(q);

@@ -67,7 +67,8 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
     if (!b) return { path: `/boxers/${slug}`, title: t("Fighter"), description: t("Fighter profile on Ringside: record, ratings, team and fight history.") };
     return {
       path: `/boxers/${b.slug}`, type: "profile" as const, title: t.name(b.name), noindex: !isListedBoxer(b), // a fighter with no fights on record is a name and nothing else
-      description: ((v) => !knockouts(b) // a career held in part whose knockouts the supplier does not give: the record alone
+      // round 237: a profile with no fights held (a Hall of Famer added from Wikidata) is not described by a record and a rating it does not have
+      description: b.bouts === 0 ? t("{name}: profile, title history and honours on Ringside. No fights of theirs are held yet.", { name: t.name(b.name) }) : ((v) => !knockouts(b) // a career held in part whose knockouts the supplier does not give: the record alone
         ? (hasCountry(b.country)
           ? t("{name}: {division} boxer from {country}. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v)
           : t("{name}: {division} boxer. Record {record} and a {rating} Elo rating. Fight history, team, weigh-ins and scouting report.", v))
@@ -78,6 +79,8 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
       }),
     };
   });
+
+const ROLE_WORD: Record<string, string> = { trainer: "Trainer", referee: "Referee", promoter: "Promoter", manager: "Manager", writer: "Writer", official: "Official" };
 
 export default async function BoxerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -206,6 +209,8 @@ const HONOURS_SHOWN = 8;
   // the line under the name; a fighter with no country shows the white flag alone (a link, read out as "Unknown"), never the word
   // round 236: a fighter with no fights held (added from Wikidata) shows no style, rating, scouting report or look-alikes, which would all be made of nothing
   const noRecord = b.bouts === 0;
+  // round 237: the Hall of Fame's trainers, referees, promoters and writers are shown by their work outside the ring
+  const roles = b.roles ?? [];
   const died = b.deathDate ?? null;
   const headFacts = [died ? t("Died {date}", { date: fmtDate(died, undefined, t.locale) }) : b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter((x): x is string => !!x);
   return (
@@ -231,7 +236,8 @@ const HONOURS_SHOWN = 8;
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {div ? <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip transition hover:text-ink">{divisionLabel(b.weightClass, b.sex, t)}</Link>
-              : <span className="chip text-muted">{t("Division not known")}</span>}
+              : noRecord && roles.length ? roles.map((r) => <span key={r} className="chip">{t(ROLE_WORD[r] ?? r)}</span>)
+              : <span className="chip text-muted">{b.birthYear && b.birthYear < 1860 ? t("Bare-knuckle era") : t("Division not known")}</span>}
             {rank && <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip !border-gold/50 !text-gold">{t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) })}</Link>}
             {!noRecord && <span className="chip" style={{ borderColor: ARCH_COLOR[a] + "55", color: ARCH_COLOR[a] }}>{t(a)}</span>}
             {(w.official.byBoxer.get(b.id) ?? []).filter((p) => p.sex === "male").map((p) => (
@@ -478,7 +484,9 @@ const HONOURS_SHOWN = 8;
       <CareerMoneyCard w={w} boxer={b} />
 
       {noRecord ? (
-        <section className="card p-5 text-sm text-muted">{t("No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.")}</section>
+        <section className="card p-5 text-sm text-muted">{roles.length && !div
+          ? t("In the record for work outside the ring: {roles}. No fights of theirs are held.", { roles: roles.map((r) => t(ROLE_WORD[r] ?? r).toLowerCase()).join(", ") })
+          : t("No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.")}</section>
       ) : <>
       <section id="scouting" className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="card p-5">
@@ -562,13 +570,14 @@ const HONOURS_SHOWN = 8;
       </section>
     </div>
     <FighterPrintSheet
-      name={t.name(b.name)} nickname={b.nickname ? t.name(b.nickname) : null} division={divisionLabel(b.weightClass, b.sex, t)}
+      name={t.name(b.name)} nickname={b.nickname ? t.name(b.nickname) : null}
+      division={div ? divisionLabel(b.weightClass, b.sex, t) : noRecord && roles.length ? roles.map((r) => t(ROLE_WORD[r] ?? r)).join(" · ") : b.birthYear && b.birthYear < 1860 ? t("Bare-knuckle era") : t("Division not known")}
       rankLine={rank ? t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) }) : null} belts={printBelts}
       line={[hasCountry(b.country) ? countryName(b.country, t.locale) : null, ...headFacts].filter(Boolean).join(" · ")}
       stats={[
         { label: t("Record"), value: recordStr(b), sub: career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights") },
         { label: t("Knockouts"), value: koStat.value, sub: koStat.sub },
-        { label: t("Rating"), value: String(Math.round(b.rating)), sub: t("Elo-style") },
+        { label: t("Rating"), value: noRecord ? "–" : String(Math.round(b.rating)), sub: noRecord ? t("No fights held yet") : t("Elo-style") },
         { label: t("Reach"), value: orDash(b.reachCm, (n) => t("{n}cm", { n })), sub: isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: (div ? limitLabel(div, t) : "–") }) : (div ? limitLabel(div, t) : "–") },
       ]}
       recent={printRows} recentTitle={t.n(printRows.length, "Last fight", "Last {n} fights")} next={printNext} />

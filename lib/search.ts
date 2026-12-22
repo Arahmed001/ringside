@@ -1,7 +1,7 @@
 import type { World } from "./world";
 import type { BoxerFull, EventRow, Org, Person } from "./types";
 import { isEmptyTable, searchFighters } from "./fighter-search";
-import { normalize } from "./fighter-search";
+import { searchNormalize as normalize } from "./fighter-search";
 import { buildWordIndex, nearTexts, wordsOf } from "./fuzzy";
 import { divisionLabel } from "./divisions";
 import { countryName, fmtDate } from "./format";
