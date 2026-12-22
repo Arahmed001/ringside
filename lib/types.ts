@@ -31,6 +31,8 @@ export interface Boxer {
   photoUrl: string | null;
   photoCredit: PhotoCredit | null;
   birthDate: string | null;
+  /** round 236: from Wikidata, for fighters added from it (and any linked fighter once backfilled) */
+  deathDate?: string | null;
   birthPlace: string | null;
   residence: string | null;
   wikidataId: string | null;

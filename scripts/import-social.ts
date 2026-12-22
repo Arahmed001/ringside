@@ -5,11 +5,17 @@
  * A fighter is looked at again after 30 days. Also the "social" step of vendor:enrich, so the nightly enrichment keeps it current.
  */
 import { getDb } from "../lib/db";
+import path from "node:path";
+import { accountsPath } from "../lib/accounts/store";
+import { holdLock, lowerPriority } from "../lib/jobs";
 import { importSocial } from "../lib/importers/social";
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : undefined; };
 
 (async () => {
+  lowerPriority(); // round 236: behind the site's own requests, one run at a time
+  const lock = holdLock("social", path.dirname(accountsPath()));
+  if (!lock.ok) { console.error(`another ${"social"} run (process ${lock.pid}, since ${lock.since}) is still going`); process.exit(4); }
   if (!(process.env.WIKIMEDIA_CONTACT ?? "").trim()) throw new Error("Set WIKIMEDIA_CONTACT (an email address or web page): Wikimedia asks automated clients to identify themselves.");
   const db = await getDb();
   const limit = arg("limit") ? Number(arg("limit")) : Infinity;

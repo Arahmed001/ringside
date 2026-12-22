@@ -5,6 +5,9 @@
  * npm run media:resolve -- --name "Some Boxer" --year 1990    dry-run lookup, writes nothing
  */
 import { getDb } from "../lib/db";
+import path from "node:path";
+import { accountsPath } from "../lib/accounts/store";
+import { holdLock, lowerPriority } from "../lib/jobs";
 import { resolveMissingMedia } from "../lib/media/resolve";
 import { findHeadshot } from "../lib/media/wikimedia";
 import { resolveEntityMedia, type EntityKind } from "../lib/media/entities";
@@ -12,6 +15,9 @@ import { resolveEntityMedia, type EntityKind } from "../lib/media/entities";
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : undefined; };
 
 async function main() {
+  lowerPriority(); // round 236: behind the site's own requests, one run at a time
+  const lock = holdLock("media", path.dirname(accountsPath()));
+  if (!lock.ok) { console.error(`another ${"media"} run (process ${lock.pid}, since ${lock.since}) is still going`); process.exit(4); }
   const name = arg("name");
   if (name) {
     const out = await findHeadshot({ name, birthYear: Number(arg("year")) });

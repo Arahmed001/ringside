@@ -3405,3 +3405,42 @@ Hearns I and II, Durán v Leonard I-III, Durán v Hagler, plus Camacho's and Dan
 **Option 6** (read-only `/api/health` check of `allowanceResetsAt` after 03:30 UTC on 22 December): see the round's report.
 
 Tests: tests/r235.test.ts (6).
+
+## 363. Round 236: one fight under two dates, legends wrongly held back, jobs that cannot take the site down, the new fighters' pages, the title-reign queue
+
+The owner chose options 1-5 and 6 after (2026-12-22), after round 235's live runs.
+
+**Option 1: one fight under two dates.** A spot-check of the history proposals found 16 of 593 (about 3%) were fights the vendor already holds under another
+date, 6 to 92 days off (Usyk v Mendoza a week; Felix Cash v Cullen and Jesse Hart v Gavronski exactly three months, a month slip), 3 of them in the "both articles
+agree" group. `wikipedia:history` now refuses a fight when the vendor holds the same two boxers within 120 days with the same outcome (`SHIFT_DAYS`,
+`shiftedTwin`); writing one (an approval or `watch --replay`) is refused the same way; the cleanup after every ingest (`dropWikiDuplicates`) removes such copies.
+`npm run watch -- --doubles` lists the fights from Wikipedia the vendor also holds; `--remove` takes them away (and the empty cards) and recomputes the ratings.
+Over every article: 45 fights refused that would have been doubles; 6,066 proposable.
+
+**Option 2: legends wrongly held back.** A held namesake with no birth year counted as the same person, so Muhammad Ali (we hold a Pakistani boxer of that name
+fighting in 2026), Carlos Ortiz, Alfonso Zamora, Peter Jackson and others were refused. Now such a namesake is the same person only if every fight we hold for
+them falls when the candidate was 16 to 50 (`maySamePerson`). Dry run: 1,192 proposable (21 more), 14 real namesakes still refused. A rule run against the old one
+showed it proposed nobody the new one refuses: no doubles were approved.
+
+**Option 3: jobs that cannot take the site down.** The site went down on 22 December (00:46-00:50 UTC, restarted by the owner) with two full history runs going
+at once beside a rebuild after 1,171 new fighters. Now `watch`, `media:resolve` and `social:import` run at nice 10 and hold a lock file each beside the accounts
+database (a second copy refuses, exit 4; a dead run's lock is taken over: `lib/jobs.ts`). Group approvals (`decideGroup`, the baseline) work in chunks of 50
+with a 20 ms pause between them, each chunk's bookkeeping one transaction (`decideInChunks`); approving 1,171 at once had held the server for ~90 s.
+
+**Option 4: the new fighters' pages.** Every page of a fighter added from Wikidata failed (500): they had no division, which the site assumes everywhere. A new
+fighter's division now comes from their latest world-title reign, else their latest fight held, else their Wikidata weight, else the first division in their
+article's infobox; without one they are not proposed. `npm run watch -- --fix-divisions` gives the 1,171 on live a division by the same order. The page of a
+fighter with no fights held shows no style, rating, scouting report, rating history or look-alikes (they were made of nothing: "#783 among all middleweights"),
+and a note instead. `boxers.death_date` is new: written for approved fighters, and by `--fix-divisions` for any linked fighter from the Wikidata staging, never
+a date before a fight we hold; the page shows "Died …" instead of an age. On a copy: Frazier, Hagler, de León given divisions from their reigns, and 40 death
+dates (37 vendor fighters, all after their last fight: Gatti, Whitaker, Patrick Day, Dadashev, Ricky Hatton among them). New fighters stay out of the rankings.
+
+**Option 5: the title-reign queue.** A dry run of `wikipedia:champions` shows the 66 differences behind the 52 still waiting on live: defences counted, reigns
+ended and new champions (Joshua WBA heavyweight super, Canelo WBC super middleweight, Haney IBF welterweight, Foster IBF/WBO super featherweight), notes
+reworded. Recommended: approve all three groups. Three remove-and-add pairs are the same reign moved on the page (Masuda, Samedov, Mando Ramos); two dates are
+worth a look (Andrew Cancio's 2019 reign now starts and ends the same day; Haye's WBA cruiserweight reign now ends on 8 March 2008, the Maccarinelli fight,
+not 12 May).
+
+**Option 6** (the nightly vendor update after 03:30 UTC): see the round's report.
+
+Tests: tests/r236.test.ts (4), tests/vendor-gate-groups.test.ts (chunks), tests/r235.test.ts updated (divisions).

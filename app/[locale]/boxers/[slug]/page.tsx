@@ -179,7 +179,7 @@ export default async function BoxerPage({ params }: { params: Promise<{ slug: st
   "regular champion": msg("Regular champion"), "interim champion": msg("Interim champion"),
 };
 const HONOURS_SHOWN = 8;
-  const bioAge = b.birthDate ? Math.floor((Date.parse(w.today) - Date.parse(b.birthDate)) / (365.25 * 86400000)) : null;
+  const bioAge = b.birthDate ? Math.floor((Date.parse(b.deathDate ?? w.today) - Date.parse(b.birthDate)) / (365.25 * 86400000)) : null;
   let nextBlock = null as React.ReactNode;
   if (upcoming) {
     const oppId = upcoming.redId === b.id ? upcoming.blueId : upcoming.redId;
@@ -204,7 +204,10 @@ const HONOURS_SHOWN = 8;
     .map((p) => (p.titleType === "interim" ? t("{body} interim champion", { body: p.body }) : p.titleType === "regular" ? t("{body} regular champion", { body: p.body }) : t("{body} champion", { body: p.body })));
 
   // the line under the name; a fighter with no country shows the white flag alone (a link, read out as "Unknown"), never the word
-  const headFacts = [b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter((x): x is string => !!x);
+  // round 236: a fighter with no fights held (added from Wikidata) shows no style, rating, scouting report or look-alikes, which would all be made of nothing
+  const noRecord = b.bouts === 0;
+  const died = b.deathDate ?? null;
+  const headFacts = [died ? t("Died {date}", { date: fmtDate(died, undefined, t.locale) }) : b.age !== null ? t("Age {age}", { age: b.age }) : null, b.stance ? t(b.stance) : null, b.turnedPro !== null ? t("Pro since {year}", { year: b.turnedPro }) : null].filter((x): x is string => !!x);
   return (
     <>
     <div className="space-y-10 no-print">
@@ -229,7 +232,7 @@ const HONOURS_SHOWN = 8;
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip transition hover:text-ink">{divisionLabel(b.weightClass, b.sex, t)}</Link>
             {rank && <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip !border-gold/50 !text-gold">{t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) })}</Link>}
-            <span className="chip" style={{ borderColor: ARCH_COLOR[a] + "55", color: ARCH_COLOR[a] }}>{t(a)}</span>
+            {!noRecord && <span className="chip" style={{ borderColor: ARCH_COLOR[a] + "55", color: ARCH_COLOR[a] }}>{t(a)}</span>}
             {(w.official.byBoxer.get(b.id) ?? []).filter((p) => p.sex === "male").map((p) => (
               <Link key={`${p.body}${p.division}`} href={`/rankings/${slugifyDivision(p.division)}?list=${p.body.toLowerCase()}`} className="chip !border-gold/50 !text-gold" title={t("The {body} list as relayed by Boxing Data API", { body: p.body })}>
                 {p.place === "champion" ? (p.titleType === "interim" ? t("{body} interim champion", { body: p.body }) : p.titleType === "regular" ? t("{body} regular champion", { body: p.body }) : t("{body} champion", { body: p.body })) : t("#{rank} {body}", { rank: p.place, body: p.body })}
@@ -246,7 +249,7 @@ const HONOURS_SHOWN = 8;
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={t("Record")} value={recordStr(b)} sub={career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights")} />
             <Stat label={t("Knockouts")} value={koUnknown ? koStat.value : ko.kos} sub={koStat.sub} />
-            <Stat label={t("Rating")} value={Math.round(b.rating)} sub={t("Elo-style")} countUp />
+            {noRecord ? <Stat label={t("Rating")} value="–" sub={t("No fights held yet")} /> : <Stat label={t("Rating")} value={Math.round(b.rating)} sub={t("Elo-style")} countUp />}
             <Stat label={t("Reach")} value={orDash(b.reachCm, (n) => t("{n}cm", { n }))} sub={isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: limitLabel(div, t) }) : limitLabel(div, t)} />
           </div>
           {recent.length > 0 && (
@@ -288,8 +291,8 @@ const HONOURS_SHOWN = 8;
       <JumpNav sections={[
         ...(numbers && numbers.fights >= 5 ? [{ id: "numbers", label: t("By the numbers") }] : []),
         ...(hasHighlights ? [{ id: "highlights", label: t("Career highlights") }] : []),
-        { id: "profile", label: t("Profile") }, { id: "scouting", label: t("Scouting report") }, { id: "form", label: t("Rating history") },
-        { id: "similar", label: t("Style similarity") }, ...(news.length ? [{ id: "news", label: t("In the news") }] : []), ...(videos.length ? [{ id: "videos", label: t("Official videos") }] : []), ...(posts.length ? [{ id: "posts", label: t("Posts") }] : []), { id: "record", label: t("Fight record") }, { id: "discussion", label: t("Discussion") },
+        { id: "profile", label: t("Profile") }, ...(noRecord ? [] : [{ id: "scouting", label: t("Scouting report") }, { id: "form", label: t("Rating history") },
+        { id: "similar", label: t("Style similarity") }]), ...(news.length ? [{ id: "news", label: t("In the news") }] : []), ...(videos.length ? [{ id: "videos", label: t("Official videos") }] : []), ...(posts.length ? [{ id: "posts", label: t("Posts") }] : []), { id: "record", label: t("Fight record") }, { id: "discussion", label: t("Discussion") },
       ]} />
 
       {numbers && numbers.fights >= 5 && (
@@ -363,7 +366,8 @@ const HONOURS_SHOWN = 8;
           <div className="eyebrow mb-3">{t("Profile")}</div>
           <dl className="space-y-2.5 text-sm">
             {([
-              [t("Born"), b.birthDate ? `${fmtDate(b.birthDate, undefined, t.locale)}${bioAge !== null ? ` (${bioAge})` : ""}${b.birthPlace ? ` · ${t.name(b.birthPlace)}` : ""}` : b.birthYear !== null ? String(b.birthYear) : null],
+              [t("Born"), b.birthDate ? `${fmtDate(b.birthDate, undefined, t.locale)}${bioAge !== null && !b.deathDate ? ` (${bioAge})` : ""}${b.birthPlace ? ` · ${t.name(b.birthPlace)}` : ""}` : b.birthYear !== null ? String(b.birthYear) : null],
+              [t("Died"), b.deathDate ? `${fmtDate(b.deathDate, undefined, t.locale)}${bioAge !== null ? ` (${t("aged {n}", { n: bioAge })})` : ""}` : null],
               [t("Lives in"), b.residence ? t.name(b.residence) : null],
               [t("Also known as"), b.aliases.length ? b.aliases.map((x) => t.name(x)).join(", ") : null],
               [t("Pro debut"), b.debutDate ? fmtDate(b.debutDate, undefined, t.locale) : b.turnedPro !== null ? String(b.turnedPro) : null],
@@ -472,6 +476,9 @@ const HONOURS_SHOWN = 8;
 
       <CareerMoneyCard w={w} boxer={b} />
 
+      {noRecord ? (
+        <section className="card p-5 text-sm text-muted">{t("No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.")}</section>
+      ) : <>
       <section id="scouting" className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="card p-5">
           <div className="eyebrow mb-1">{t("Scouting report")}</div>
@@ -512,6 +519,7 @@ const HONOURS_SHOWN = 8;
           ))}
         </div>
       </section>
+      </>}
 
       {news.length > 0 && (
         <section id="news">

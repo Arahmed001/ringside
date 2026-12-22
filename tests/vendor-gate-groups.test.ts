@@ -93,26 +93,26 @@ test("a group describes exactly the proposals in it: the count, filled/replaced,
 test("a group is decided whole whatever its size, only if it is the group the page showed, and only by an administrator", async () => {
   await reset();
   await hold(night(2));
-  assert.deepEqual(groups.decideGroup(editor, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc), { error: "forbidden" });
-  assert.deepEqual(groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N - 1 }, db, acc), { error: "group_changed" });
+  assert.deepEqual(await groups.decideGroup(editor, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc), { error: "forbidden" });
+  assert.deepEqual(await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N - 1 }, db, acc), { error: "group_changed" });
   assert.equal(waiting(), N, "a changed group is never decided");
-  assert.deepEqual(groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "rejected", note: "  ", expectCount: N }, db, acc), { error: "note_required" });
-  const r = groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc);
+  assert.deepEqual(await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "rejected", note: "  ", expectCount: N }, db, acc), { error: "note_required" });
+  const r = await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc);
   assert.ok(!("error" in r)); assert.equal(r.report.approved, N); assert.deepEqual(r.failed, {});
   assert.equal(waiting(), 0);
   assert.equal((db.prepare("SELECT COUNT(*) c FROM boxers WHERE height_cm = 177").get() as { c: number }).c, N);
   assert.equal((acc.prepare("SELECT COUNT(*) c FROM audit WHERE action = 'update.group_approve'").get() as { c: number }).c, 1);
-  assert.deepEqual(groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: 1 }, db, acc), { error: "group_empty" });
+  assert.deepEqual(await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: 1 }, db, acc), { error: "group_empty" });
 });
 
 test("rejecting a group keeps our values, and a stale member does not stop the rest", async () => {
   await reset();
   await hold(night(3));
   db.prepare("UPDATE boxers SET height_cm = 199 WHERE external_id = 'F5'").run(); // one held row moved on
-  const r = groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc);
+  const r = await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc);
   assert.ok(!("error" in r)); assert.equal(r.report.approved, N - 1); assert.deepEqual(r.failed, { stale: 1 });
   assert.equal(waiting(), 1, "the stale one stays waiting");
-  const rej = groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "rejected", note: "moved", expectCount: 1 }, db, acc);
+  const rej = await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "rejected", note: "moved", expectCount: 1 }, db, acc);
   assert.ok(!("error" in rej)); assert.equal(rej.report.rejected, 1);
 });
 
@@ -125,10 +125,10 @@ test("THE BASELINE: accepting everything waiting is one logged step, needs a not
     await hold(f);
     const total = waiting();
     assert.ok(total > N);
-    assert.deepEqual(groups.acceptEverythingWaiting(editor, { note: "x", expectCount: total }, db, acc), { error: "forbidden" });
-    assert.deepEqual(groups.acceptEverythingWaiting(admin, { note: "", expectCount: total }, db, acc), { error: "note_required" });
-    assert.deepEqual(groups.acceptEverythingWaiting(admin, { note: "first night", expectCount: total + 1 }, db, acc), { error: "group_changed" });
-    const r = groups.acceptEverythingWaiting(admin, { note: "first night of holding", expectCount: total }, db, acc);
+    assert.deepEqual(await groups.acceptEverythingWaiting(editor, { note: "x", expectCount: total }, db, acc), { error: "forbidden" });
+    assert.deepEqual(await groups.acceptEverythingWaiting(admin, { note: "", expectCount: total }, db, acc), { error: "note_required" });
+    assert.deepEqual(await groups.acceptEverythingWaiting(admin, { note: "first night", expectCount: total + 1 }, db, acc), { error: "group_changed" });
+    const r = await groups.acceptEverythingWaiting(admin, { note: "first night of holding", expectCount: total }, db, acc);
     assert.ok(!("error" in r)); assert.equal(r.report.approved, total); assert.equal(r.report.ratingsRecomputed, true);
     assert.equal(rows(db), rows(a.d), "every table, ratings included, is what an ungated update leaves");
     const log = acc.prepare("SELECT actor, action, detail FROM audit WHERE action = 'update.baseline'").all() as { actor: string; detail: string }[];
@@ -174,7 +174,7 @@ test("a rule keeps the changes it accepts out of the queue, is logged for the ni
     assert.equal(used.length, 2); assert.match(used.map((u) => u.detail).join(" "), /"accepted":113/); assert.match(used.map((u) => u.detail).join(" "), /"accepted":1/);
     assert.deepEqual((acc.prepare("SELECT used_count u FROM watch_rules ORDER BY id").all() as { u: number }[]).map((x) => x.u), [N - 7, 1]);
     // approve the rest: the database is what an ungated update leaves
-    const r = groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: 7 }, db, acc);
+    const r = await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: 7 }, db, acc);
     assert.ok(!("error" in r));
     assert.equal(rows(db), rows(a.d));
   } finally { a.d.close(); a.done(); }
@@ -222,4 +222,19 @@ test("the routes: groups, the baseline and the rules are for administrators only
   assert.equal((await call(ru.DELETE, "DELETE", undefined, { cookie: E, url: `http://localhost:3100/api/x?id=${made.json.id}` })).status, 403);
   assert.equal((await call(ru.DELETE, "DELETE", undefined, { cookie: A, url: `http://localhost:3100/api/x?id=${made.json.id}` })).status, 200);
   void props;
+});
+
+test("round 236: a large group is decided in chunks, giving the server's thread back between them (approving 1,171 at once held it for 90 seconds)", async () => {
+  await reset();
+  await hold(night(2));
+  const total = waiting();
+  assert.ok(total >= N);
+  let ticks = 0;
+  const t = setInterval(() => { ticks++; }, 1);
+  try {
+    const r = await groups.decideGroup(admin, { source: gate.VENDOR_SOURCE_ID, kind: "field_change", field: "boxers.height_cm", decision: "approved", note: "", expectCount: N }, db, acc);
+    assert.ok(!("error" in r) && r.report.approved === N);
+  } finally { clearInterval(t); }
+  assert.ok(ticks >= 2, `other work ran between chunks (${ticks} ticks)`);
+  assert.equal(waiting(), total - N);
 });

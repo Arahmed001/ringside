@@ -90,7 +90,9 @@ test("new fighters from Wikidata: Hall of Famers and world champions we do not h
       ('Q4','Q4',NULL,1975,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
       ('Q5','Not Notable',NULL,1990,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
       ('Q6','Roberto Durán',NULL,1951,'Argentina',NULL,'modern/duran',NULL,NULL,NULL,NULL,NULL);
-    INSERT INTO title_reigns VALUES (1,'WBC','Middleweight','Marvin Hagler','Q2',NULL),(2,'WBA','Super Middleweight','?','Q4',NULL);`);
+    INSERT INTO title_reigns VALUES (1,'WBC','Middleweight','Marvin Hagler','Q2',NULL),(2,'WBA','Super Middleweight','?','Q4',NULL);
+    ALTER TABLE wikidata_boxers ADD COLUMN weight_kg REAL; UPDATE wikidata_boxers SET weight_kg = 66 WHERE qid = 'Q1'; UPDATE wikidata_boxers SET weight_kg = 61 WHERE qid = 'Q6';
+    ALTER TABLE title_reigns ADD COLUMN start_date TEXT;`);
   const b = (q: string, p: string, v: string, label?: string) => ({ b: { value: `http://www.wikidata.org/entity/${q}` }, s: { value: `http://www.wikidata.org/entity/${v}` }, p: { value: `http://www.wikidata.org/prop/direct/${p}` }, ...(label ? { cLabel: { value: label } } : {}) });
   const fetchRows = async (q: string) => q.includes("altLabel") ? [{ b: { value: "http://www.wikidata.org/entity/Q2" }, a: { value: "Marvin Hagler" } }, { b: { value: "http://www.wikidata.org/entity/Q2" }, a: { value: "Hagler" } }]
     : q.includes("P21")
@@ -103,6 +105,8 @@ test("new fighters from Wikidata: Hall of Famers and world champions we do not h
   const country = (n: string) => (r.changes.find((c) => (c.new as { name: string }).name === n)!.new as { country: string | null }).country;
   assert.equal(country("Sugar Ray Leonard"), "United States");
   assert.equal(country("Roberto Durán"), null, "country for sport and citizenship disagree: left blank");
+  const div = (n: string) => (r.changes.find((c) => (c.new as { name: string }).name === n)!.new as { weightClass: string }).weightClass;
+  assert.deepEqual([div("Marvelous Marvin Hagler"), div("Sugar Ray Leonard"), div("Roberto Durán")], ["Middleweight", "Welterweight", "Lightweight"], "round 236: from the reign, else the Wikidata weight");
 
   for (const c of r.changes.filter((c) => /Leonard|Hagler/.test(c.label))) assert.deepEqual(applyNewBoxer(d, c), { ok: true, changed: true });
   const hagler = d.prepare("SELECT id, slug, sex, wikidata_id, wikipedia_title, active FROM boxers WHERE external_id = 'wikidata:Q2'").get() as Record<string, unknown>;

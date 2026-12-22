@@ -33,9 +33,9 @@ export async function POST(req: Request) {
   const b = r.body, expectCount = Number(b.expectCount);
   if (!Number.isInteger(expectCount) || expectCount < 1) return fail("bad_request");
   const main = await getDb(), acc = accountsDb();
-  const res = b.action === "baseline" ? acceptEverythingWaiting(user, { note: str(b.note, 600), expectCount }, main, acc)
+  const res = b.action === "baseline" ? await acceptEverythingWaiting(user, { note: str(b.note, 600), expectCount }, main, acc)
     : b.action === "decide" && typeof b.source === "string" && typeof b.kind === "string" && typeof b.field === "string" && (b.decision === "approved" || b.decision === "rejected")
-      ? decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount }, main, acc)
+      ? await decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount }, main, acc)
       : null;
   if (!res) return fail("bad_request");
   if ("error" in res) return fail(res.error, status[res.error]);

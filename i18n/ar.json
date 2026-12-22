@@ -3398,5 +3398,10 @@
  "Sex": "الجنس",
  "Female": "أنثى",
  "Male": "ذكر",
- "Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)": "أعضاء قاعة المشاهير وأبطال العالم الذين لا نحفظهم، من ويكي بيانات (يُكتب ملاكم جديد)"
+ "Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)": "أعضاء قاعة المشاهير وأبطال العالم الذين لا نحفظهم، من ويكي بيانات (يُكتب ملاكم جديد)",
+ "Died {date}": "توفي {date}",
+ "Died": "الوفاة",
+ "aged {n}": "عن عمر {n}",
+ "No fights held yet": "لا نزالات محفوظة بعد",
+ "No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.": "لا نحفظ أي نزال لهذا الملاكم بعد. يبدأ السجل والتصنيف وتقرير الاستكشاف والملاكمون المشابهون مع أول نزال يُضاف."
 }

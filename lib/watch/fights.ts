@@ -50,7 +50,7 @@ export function readHeld(main: DatabaseSync) {
   const boxers = (main.prepare("SELECT id, external_id ext, name, aliases, nickname, wikipedia_title title FROM boxers").all() as { id: number; ext: string; name: string; aliases: string | null; nickname: string | null; title: string | null }[])
     .map((b): Boxer => ({ ...b, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [] }));
   const byId = new Map(boxers.map((b) => [b.id, b]));
-  const bouts = main.prepare("SELECT b.id, b.event_id ev, b.red_id r, b.blue_id u, b.status, b.weight_class wc, e.date FROM bouts b JOIN events e ON e.id = b.event_id").all() as { id: number; ev: number; r: number; u: number; status: string | null; wc: string; date: string }[];
+  const bouts = main.prepare("SELECT b.id, b.event_id ev, b.red_id r, b.blue_id u, b.status, b.weight_class wc, b.winner_id w, b.external_id x, e.date FROM bouts b JOIN events e ON e.id = b.event_id").all() as { id: number; ev: number; r: number; u: number; w: number | null; x: string | null; status: string | null; wc: string; date: string }[];
   const byBoxer = new Map<number, typeof bouts>();
   for (const b of bouts) for (const x of [b.r, b.u]) (byBoxer.get(x) ?? byBoxer.set(x, []).get(x)!).push(b);
   const byEvent = new Map<number, typeof bouts>();

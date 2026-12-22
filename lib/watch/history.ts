@@ -55,6 +55,19 @@ function busy(h: Held, a: Boxer, b: Boxer, date: string): string | null {
 }
 
 /**
+ * Round 236: how far apart the vendor's date and Wikipedia's may be and still be one fight. The 2026-12-22 check found 16 of 593 proposals were fights the vendor
+ * holds under another date, 6 to 92 days off (Usyk v Mendoza a week, Felix Cash v Cullen and Jesse Hart v Gavronski exactly three months: a month slip).
+ */
+export const SHIFT_DAYS = 120;
+/** The vendor's fight of the same two boxers within SHIFT_DAYS with the same outcome (the same winner, or both without one): this fight under another date. */
+export function shiftedTwin(h: Held, a: Boxer, b: Boxer, date: string, winnerId: number | null): { date: string } | null {
+  const t = Date.parse(date);
+  const q = (h.byBoxer.get(a.id) ?? []).find((q) => q.status !== "cancelled" && !(q.x ?? "").startsWith(WIKI_BOUT_PREFIX) && (q.r === b.id || q.u === b.id)
+    && Math.abs(Date.parse(q.date) - t) <= SHIFT_DAYS * 86400000 && (q.w ?? null) === winnerId);
+  return q ? { date: q.date } : null;
+}
+
+/**
  * The division: the title note's; else (round 235) the one both boxers' nearest held fights within two years are in, or the heavier of two neighbouring
  * ones, the rule wikipedia:fights uses; else both boxers' stored division when it is the same.
  */
@@ -130,6 +143,8 @@ export const historySource: WatchSource = {
           const sig = fights.map((f) => JSON.stringify([f!.winner?.id ?? null, f!.method, f!.endRound, f!.rounds]));
           if (sig.length === 2 && sig[0] !== sig[1]) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: "the two fighters' articles tell this fight differently; nothing proposed" }); continue; }
           const fight = fights[0]!;
+          const twin = shiftedTwin(h, holder, opponent, row.date, fight.winner?.id ?? null);
+          if (twin) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `the vendor holds this fight on ${twin.date} (same two boxers, same outcome, within ${SHIFT_DAYS} days): the same fight under another date; nothing proposed` }); continue; }
           const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null }, { wc: meta.get(opponent.id)?.wc ?? null }, () => divisionOf(h, holder, opponent, row.date));
           const noted = told.map((t) => noteDivision(t.row)).find((x) => x && x !== "none");
           const d = "refused" in div && noted ? { division: noted, from: "title note" } : div;
@@ -166,6 +181,13 @@ interface NewCard { externalId: string; name: string; date: string; venue: strin
 export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
   const c = ((p.evidence ?? {}) as { apply?: { newCard?: NewCard; eventExternalId?: string } }).apply?.newCard;
   if (p.kind !== "fight_added" || !c?.externalId?.startsWith(HISTORY_EVENT_PREFIX) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date ?? "") || !c.name) return { ok: false, error: "bad_proposal" };
+  // round 236: the vendor holds this fight under another date (same two boxers and outcome within SHIFT_DAYS): not written, nor put back by a replay
+  const ap = (p.evidence as { apply?: { redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null } }).apply ?? {};
+  const idOf = (x?: string | null) => (x ? (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id ?? null : null);
+  const [ra, ba, wa] = [idOf(ap.redExternalId), idOf(ap.blueExternalId), idOf(ap.winnerExternalId)];
+  if (ra && ba && main.prepare(`SELECT 1 x FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.external_id, '') NOT LIKE ? AND COALESCE(v.status, '') <> 'cancelled'
+      AND ((v.red_id = ? AND v.blue_id = ?) OR (v.red_id = ? AND v.blue_id = ?)) AND ABS(julianday(e.date) - julianday(?)) <= ? AND COALESCE(v.winner_id, 0) = ?`)
+    .get(`${WIKI_BOUT_PREFIX}%`, ra, ba, ba, ra, c.date, SHIFT_DAYS, wa ?? 0)) return { ok: false, error: "stale" };
   const had = !!main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(c.externalId);
   if (!had) main.prepare("INSERT INTO events (external_id, name, date, venue, city, country) VALUES (?,?,?,?,?,?)").run(c.externalId, c.name, c.date, c.venue ?? null, c.city ?? null, c.country ?? null);
   const out = applyFight(main, p);
@@ -175,12 +197,21 @@ export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: s
 
 /**
  * Round 234: after a vendor load, a fight added from Wikipedia (either source) that the vendor now has as well (the same two boxers within three days, on a
- * card of the vendor's) is taken away, and a card this source wrote that is left empty goes with it, so no fight is shown twice. Returns how many were removed.
+ * card of the vendor's; round 236: or within SHIFT_DAYS with the same outcome, the same fight under another date) is taken away, and a card this source wrote that is left empty goes with it, so no fight is shown twice. Returns how many were removed.
  */
+/** The fights from Wikipedia that the vendor also holds (see dropWikiDuplicates), with what each is, for a list before anything is removed. */
+export function wikiDuplicates(main: DatabaseSync): { id: number; fight: string; wikiDate: string; vendorDate: string }[] {
+  return main.prepare(`SELECT w.id, rb.name || ' v ' || bb.name fight, we.date wikiDate, MIN(ve.date) vendorDate
+    FROM bouts w JOIN events we ON we.id = w.event_id JOIN boxers rb ON rb.id = w.red_id JOIN boxers bb ON bb.id = w.blue_id
+    JOIN bouts v ON v.id <> w.id AND ((v.red_id = w.red_id AND v.blue_id = w.blue_id) OR (v.red_id = w.blue_id AND v.blue_id = w.red_id))
+    JOIN events ve ON ve.id = v.event_id
+    WHERE w.external_id LIKE 'wikipedia:%' AND COALESCE(w.status, '') <> 'cancelled' AND COALESCE(v.external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(v.status, '') <> 'cancelled'
+      AND (ABS(julianday(ve.date) - julianday(we.date)) <= 3 OR (ABS(julianday(ve.date) - julianday(we.date)) <= ${SHIFT_DAYS} AND COALESCE(v.winner_id, 0) = COALESCE(w.winner_id, 0)))
+    GROUP BY w.id ORDER BY we.date`).all() as unknown as { id: number; fight: string; wikiDate: string; vendorDate: string }[];
+}
+
 export function dropWikiDuplicates(main: DatabaseSync): number {
-  const dupes = main.prepare(`SELECT w.id FROM bouts w JOIN events we ON we.id = w.event_id WHERE w.external_id LIKE 'wikipedia:%' AND COALESCE(w.status, '') <> 'cancelled' AND EXISTS (
-    SELECT 1 FROM bouts v JOIN events ve ON ve.id = v.event_id WHERE v.id <> w.id AND COALESCE(v.external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(v.status, '') <> 'cancelled'
-      AND ((v.red_id = w.red_id AND v.blue_id = w.blue_id) OR (v.red_id = w.blue_id AND v.blue_id = w.red_id)) AND ABS(julianday(ve.date) - julianday(we.date)) <= 3)`).all() as { id: number }[];
+  const dupes = wikiDuplicates(main);
   for (const d of dupes) main.prepare("DELETE FROM bouts WHERE id = ?").run(d.id);
   main.prepare("DELETE FROM events WHERE external_id LIKE ? AND NOT EXISTS (SELECT 1 FROM bouts b WHERE b.event_id = events.id)").run(`${HISTORY_EVENT_PREFIX}%`);
   return dupes.length;

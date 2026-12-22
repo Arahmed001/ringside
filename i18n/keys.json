@@ -2908,6 +2908,12 @@
   ]
  },
  {
+  "key": "aged {n}",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "All {n} fighters",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
@@ -5223,6 +5229,18 @@
   "key": "Did you mean one of these fighters?",
   "files": [
    "app/[locale]/not-found.tsx"
+  ]
+ },
+ {
+  "key": "Died",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Died {date}",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
   ]
  },
  {
@@ -9637,6 +9655,18 @@
   "key": "No fighters yet.",
   "files": [
    "app/[locale]/countries/page.tsx"
+  ]
+ },
+ {
+  "key": "No fights held yet",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
   ]
  },
  {

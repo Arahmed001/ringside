@@ -201,7 +201,7 @@ async function main() {
     const main = new DatabaseSync(hold);
     const waiting = (acc.prepare("SELECT COUNT(*) c FROM proposals WHERE status = 'pending'").get() as { c: number }).c;
     const t1 = Date.now();
-    const accepted = groups.acceptEverythingWaiting(admin, { note: "rehearsal", expectCount: waiting }, main, acc);
+    const accepted = await groups.acceptEverythingWaiting(admin, { note: "rehearsal", expectCount: waiting }, main, acc);
     const ms = Date.now() - t1;
     main.close();
     const ok = !("error" in accepted) && accepted.report.approved === waiting;

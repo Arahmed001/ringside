@@ -9,6 +9,8 @@
  *   npm run watch -- --source fights --limit 40   named main events the vendor lacks, from the named boxers' Wikipedia records (PLAN §347; proposals only)
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
  *   npm run watch -- --source news:team          trainer-change stories -> dated trainer stints
+ *   npm run watch -- --fix-divisions                fighters added from Wikidata without a division get one (round 236; their pages failed without)
+ *   npm run watch -- --doubles [--remove]           fights from Wikipedia the vendor also holds under another date (round 236): listed; --remove takes the copies away
  *   npm run watch -- --replay                      put every approved result back after the database was loaded again (the approvals live in the accounts database)
  *   npm run watch -- --list                        the pending proposals
  *
@@ -17,15 +19,16 @@
  */
 import path from "node:path";
 import { getDb } from "../lib/db";
-import { accountsDb } from "../lib/accounts/store";
+import { accountsDb, accountsPath } from "../lib/accounts/store";
+import { holdLock, lowerPriority } from "../lib/jobs";
 import { CHAMPION_SOURCES } from "../lib/importers/wikipedia-champions";
 import { SOURCES, runWatch } from "../lib/watch/run";
 import { listProposals } from "../lib/watch/proposals";
 import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
-import { replayHistory } from "../lib/watch/history";
-import { replayNewBoxers } from "../lib/watch/new-boxers";
+import { dropWikiDuplicates, replayHistory, wikiDuplicates } from "../lib/watch/history";
+import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
 import { replayTeam } from "../lib/watch/team";
 import { replayDatedTeam } from "../lib/watch/news-team";
 import { recomputeRatings } from "../lib/ingest";
@@ -37,10 +40,37 @@ const flag = (k: string) => process.argv.includes(`--${k}`);
 
 async function main() {
   const acc = accountsDb();
+  if (!flag("list")) {
+    // round 236: one watch run at a time, and behind the site's own requests
+    lowerPriority();
+    const lock = holdLock("watch", path.dirname(accountsPath()));
+    if (!lock.ok) { console.error(`another watch run (process ${lock.pid}, since ${lock.since}) is still going: wait for it to finish, then run this again`); process.exit(4); }
+  }
   if (flag("list")) {
     const rows = listProposals(acc);
     for (const p of rows) console.log(`#${p.id} [${p.source}] ${p.kind}: ${p.label}`);
     console.log(`${rows.length} pending`);
+    return;
+  }
+  if (flag("fix-divisions")) {
+    // round 236: fighters added from Wikidata without a division (their pages fail): set from their reigns, fights, Wikidata weight or article infobox
+    const m = await getDb();
+    const r = await fixNewDivisions(m, { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")), gapMs: Number(arg("gap-ms") ?? 1500), log: (x) => console.log(x) });
+    const by = new Map<string, number>(); for (const x of r.set) by.set(x.from.replace(/ \(.*\)$/, ""), (by.get(x.from.replace(/ \(.*\)$/, "")) ?? 0) + 1);
+    console.log(`${r.set.length} given a division (${[...by].map(([k, v]) => `${v} from ${k}`).join(", ")}); ${r.left.length} still without one${r.left.length ? `: ${r.left.join(", ")}` : ""}`);
+    console.log(`${r.deaths.length} death date(s) written from Wikidata${r.deaths.length ? `: ${r.deaths.join(", ")}` : ""}`);
+    return;
+  }
+  if (flag("doubles")) {
+    // round 236: fights added from Wikipedia that the vendor also holds (within three days, or within 120 with the same outcome: one fight under two dates).
+    // Lists them; with --remove takes them away (and the cards this source wrote that are left empty) and recomputes the ratings.
+    const m = await getDb();
+    const list = wikiDuplicates(m);
+    for (const d of list) console.log(`  ${d.fight}: Wikipedia ${d.wikiDate}, vendor ${d.vendorDate}`);
+    if (!flag("remove")) { console.log(`${list.length} fight(s) shown twice; nothing removed (add --remove to take the Wikipedia copies away)`); return; }
+    const n = dropWikiDuplicates(m);
+    if (n) recomputeRatings(m);
+    console.log(`${n} Wikipedia copies removed; ratings recomputed`);
     return;
   }
   if (flag("replay")) {

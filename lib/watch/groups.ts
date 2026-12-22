@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { audit } from "../accounts/store";
 import type { User } from "../accounts/users";
-import { decide, type DecideError, type DecideReport } from "./decide";
+import { decideInChunks, type DecideError, type DecideReport } from "./decide";
 import { groupOf } from "./group-key";
 import { VENDOR_SOURCE_ID } from "./vendor-gate";
 
@@ -58,12 +58,12 @@ function idsOf(acc: DatabaseSync, source: string, kind: string | null, field: st
 }
 
 /** Decides on every waiting proposal of one group. `expectCount` is how many the administrator was shown: any other number is refused (`group_changed`). */
-export function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): GroupResult | { error: GroupError } {
+export async function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): Promise<GroupResult | { error: GroupError }> {
   if (!admin || admin.role !== "admin") return { error: "forbidden" };
   const ids = idsOf(acc, g.source, g.kind, g.field);
   if (!ids.length) return { error: "group_empty" };
   if (ids.length !== g.expectCount) return { error: "group_changed" };
-  const report = decide(admin, ids, g.decision, g.note, main, acc, BIG);
+  const report = await decideInChunks(admin, ids, g.decision, g.note, main, acc, BIG);
   if ("error" in report) return report;
   const failed: Record<string, number> = {};
   for (const r of report.results) if (!r.ok) failed[r.error ?? "failed"] = (failed[r.error ?? "failed"] ?? 0) + 1;
@@ -75,13 +75,13 @@ export function decideGroup(admin: User | null, g: { source: string; kind: strin
  * The baseline action: accept the present state of the vendor's feed, in one logged step: every waiting vendor proposal. It is the answer to "the first night of holding left
  * a pile": after looking at the groups and their samples, an administrator accepts what is there so that what arrives afterwards is the real news. A note is required.
  */
-export function acceptEverythingWaiting(admin: User | null, o: { note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): GroupResult | { error: GroupError } {
+export async function acceptEverythingWaiting(admin: User | null, o: { note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): Promise<GroupResult | { error: GroupError }> {
   if (!admin || admin.role !== "admin") return { error: "forbidden" };
   if (!o.note.trim()) return { error: "note_required" };
   const ids = idsOf(acc, VENDOR_SOURCE_ID, null, null);
   if (!ids.length) return { error: "group_empty" };
   if (ids.length !== o.expectCount) return { error: "group_changed" };
-  const report = decide(admin, ids, "approved", o.note, main, acc, BIG);
+  const report = await decideInChunks(admin, ids, "approved", o.note, main, acc, BIG);
   if ("error" in report) return report;
   const failed: Record<string, number> = {};
   for (const r of report.results) if (!r.ok) failed[r.error ?? "failed"] = (failed[r.error ?? "failed"] ?? 0) + 1;
