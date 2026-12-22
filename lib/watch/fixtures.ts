@@ -1,3 +1,4 @@
+import { groupOf } from "./group-key";
 import type { DatabaseSync } from "node:sqlite";
 import { normalizeDivision } from "../divisions";
 import { divisionOf, readHeld, sameName } from "./fights";
@@ -297,5 +298,8 @@ export const fixturesSource: WatchSource = {
     return { changes: r.changes, scope: failed.length ? [] : ["sched|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...r.refused], compared: r.compared, retire: (k) => (k.split("|")[1] ?? "9999") <= today };
   },
   apply: (main, p) => applyFixture(main, p),
+  // round 241 (the owner, 2026-12-22): a fight both schedules list, with both names exactly as held, goes on without review; one schedule only, or a name
+  // matched by its spelling, still waits for a look
+  autoApply: { when: (p) => groupOf(p.kind, p.targetKey, p.evidence) === "scheduled.both", note: "a fight on both schedules (the owner's choice, 2026-12-22)" },
 };
 

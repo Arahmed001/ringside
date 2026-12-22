@@ -33,6 +33,12 @@ a stamp, a sign, magazine covers) and were looked at one by one: **23 refused** 
 added to the list; 19 kept (single-person shots, and the magazine covers, which show the fighter). Marco Verde's file is named after another boxer but shows Verde,
 so it stays. The `--wikipedia` run now takes refused pictures away first, as the Wikidata run does, and records them so they are not written again.
 
+**Round 241.** The owner (2026-12-22): "use scraped images for fighters we do not have an image for". The promoters' pictures now go on by themselves: the
+photos run applies each one it proposes (still only for a fighter with no photo, never over one) and marks it approved with the note "applied by the run",
+an audit row `update.auto_approve` and no admin's name. News stories' pictures still wait at /review/updates: the only one checked showed someone else.
+`npm run watch -- --source photos --apply-pending` puts on the promoters' pictures already waiting without reading the pages again. The same goes for coming
+fights listed on both schedules with both names as held (`--source fixtures --apply-pending`); a fight on one schedule, or with a name matched by spelling, waits.
+
 ## Not done, on purpose
 
 - Fighters' other photos (action shots, weigh-ins) and event photos: no free source that can be tied to the right fight automatically.

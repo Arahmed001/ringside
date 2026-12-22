@@ -3575,3 +3575,20 @@ of Verde). `resolveWikipediaLeads` now runs `dropRefusedPhotos` first, so the ow
 "wikipedia lead: refused on review" and not asked again. Those fighters show the drawn portrait.
 
 Tests: tests/r240.test.ts (2).
+
+## 368. Round 241: the promoters' pictures go on without review
+
+The owner (2026-12-22), seeing most fighters still without a picture: "use scraped images for fighters we do not have an image for". The pictures had been
+found (the first production photos run read 38 + 54 + 71 promoter pictures and 513 news stories; its exit code 3 only says some names were refused) but sat in
+the approval queue with everything else (219 updates waiting).
+
+A watch source may now say which of its changes apply by themselves (`autoApply` on `WatchSource`): after the run, `applyAutomatically` applies each pending one
+it says yes to through the source's own `apply`, marks it approved with no admin and the note "applied by the run: …", and writes an `update.auto_approve` audit
+row; one that cannot be applied (the fighter has a photo now, the file is gone) stays pending. `web:photos` says yes to the promoters' pictures only; news
+stories' pictures still wait for a look. `watch -- --source photos --apply-pending` does it for what is already waiting.
+
+**Coming fights too** (the owner said yes the same day): `online:fixtures` says yes to a fight both schedules list with both names exactly as held (the
+"both schedules" group); one schedule only, or a name matched by its spelling, waits. On a copy with the live schedules: 39 proposed, **13 applied by the run**
+(24 Dec to 20 Feb), 26 waiting.
+
+Tests: tests/r241.test.ts (2).

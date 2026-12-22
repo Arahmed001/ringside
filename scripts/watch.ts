@@ -12,6 +12,7 @@
  *   npm run watch -- --fix-divisions                fighters added from Wikidata without a division get one (round 236; their pages failed without)
  *   npm run watch -- --fix-divisions --recheck      every fighter added from Wikidata by the current order (round 237: the infobox's division before Wikidata's weight); lists each change
  *   npm run watch -- --doubles [--remove]           fights from Wikipedia the vendor also holds under another date (round 236): listed; --remove takes the copies away
+ *   npm run watch -- --source photos --apply-pending   puts on the promoters' pictures already waiting, without reading the pages again (round 241)
  *   npm run watch -- --replay                      put every approved result back after the database was loaded again (the approvals live in the accounts database)
  *   npm run watch -- --list                        the pending proposals
  *
@@ -23,7 +24,7 @@ import { getDb } from "../lib/db";
 import { accountsDb, accountsPath } from "../lib/accounts/store";
 import { holdLock, lowerPriority } from "../lib/jobs";
 import { CHAMPION_SOURCES } from "../lib/importers/wikipedia-champions";
-import { SOURCES, runWatch } from "../lib/watch/run";
+import { SOURCES, applyAutomatically, runWatch } from "../lib/watch/run";
 import { listProposals } from "../lib/watch/proposals";
 import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
@@ -106,6 +107,13 @@ async function main() {
   const id = arg("source");
   if (!id) throw new Error(`Say which source: --source ${SOURCES.filter((s) => s.run).map((s) => s.id.split(":").pop()).join(" | ")}`);
   const main = await getDb();
+  if (flag("apply-pending")) { // round 241: applies what the source applies by itself among its pending changes, without looking at the source again
+    const src = SOURCES.find((s) => s.id === id || s.id.endsWith(`:${id}`));
+    if (!src?.autoApply) throw new Error(`${id}: nothing of it is applied without review.`);
+    const a = applyAutomatically(src, main, acc);
+    console.log(`applied by the run (${src.autoApply.note}): ${a.applied}${a.refused ? `; ${a.refused} could not be applied and wait for review` : ""}`);
+    return;
+  }
   const dryRun = flag("dry-run");
   const orgs = arg("org")?.split(",").map((x) => x.trim().toUpperCase());
   const r = await runWatch(id, {

@@ -57,4 +57,9 @@ export interface WatchSource {
   run?(ctx: WatchContext): Promise<WatchResult>;
   /** writes one approved change to the live data; only an admin's approval ever calls it. Safe to run twice; refuses a change that no longer fits what is held. */
   apply(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome;
+  /**
+   * Round 241 (the owner, 2026-12-22: "use scraped images for fighters we do not have an image for"): the pending changes this says yes to are applied
+   * by the run itself, with no one's approval, and marked approved with a note saying so. The rest wait for an admin as before.
+   */
+  autoApply?: { when(p: { kind: string; targetKey: string; evidence: unknown }): boolean; note: string };
 }

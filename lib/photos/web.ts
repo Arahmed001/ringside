@@ -201,4 +201,7 @@ export const webPhotosSource: WatchSource = {
     return { changes: r.changes, scope: failed.length ? [] : ["photo|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...r.refused], compared: found.length + news.length };
   },
   apply: (main, p) => applyPhoto(main, p),
+  // round 241: the promoters' own pictures, labelled with the fighter's name, go on without review (the owner's choice, 2026-12-22); a news story's picture can show
+  // someone else, so those still wait for a look
+  autoApply: { when: (p) => p.kind === "photo_found" && (p.evidence as { kind?: string } | null)?.kind === "promoter", note: "a promoter's picture (the owner's choice, 2026-12-22)" },
 };
