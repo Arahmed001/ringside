@@ -6,6 +6,7 @@ import { divisionLabel } from "@/lib/divisions";
 import { getT } from "@/lib/i18n/server";
 import { countryName, fmtDate, hasCountry, placeLine } from "@/lib/format";
 import { recordStr } from "@/lib/career";
+import { surnameOf } from "@/lib/name-plate";
 
 /** A real (licensed) photo when we have one, otherwise the generated portrait. */
 function Fighter({ boxer, x }: { boxer: BoxerFull; x: number }) {
@@ -24,7 +25,7 @@ export async function Poster({ event, main, red, blue, className = "", priority 
   const h = hash(event.name + event.date);
   const [c0, c1, accent] = pickBy(h, 1, POSTER_HUES);
   const u = `p${event.id}`;
-  const sur = (n: string) => { const last = t.name(n).split(" ").slice(-1)[0]; return t.locale === "en" ? last.toUpperCase() : last; };
+  const sur = (n: string) => { const last = surnameOf(t.name(n)); return t.locale === "en" ? last.toUpperCase() : last; };
   const rs = sur(red.name), bs = sur(blue.name);
   const info = t.n(main.rounds, "{division} · {n} round", "{division} · {n} rounds", { division: divisionLabel(main.weightClass, red.sex, t) }).toUpperCase();
   const up = (x: string) => x.toUpperCase();

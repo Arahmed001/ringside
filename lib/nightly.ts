@@ -3,9 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pingMonitor } from "./nightly-ping";
-import { backupDatabases, pruneBackups, verifyBackup } from "./backup";
+import { backupDatabases, pictureFolders, pruneBackups, verifyBackup } from "./backup";
 import {
-  appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, statusPath, writeStatus,
+  allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
   type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult,
 } from "./nightly-status";
 import { isDue, parseWatchSources, type WatchPlan } from "./watch/schedule";
@@ -193,6 +193,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
   const dbPath = o.env.DATABASE_PATH?.trim() || path.join(root, "data", "ringside.db");
   const dataDir = path.dirname(dbPath);
   const statusFile = statusPath({ DATABASE_PATH: dbPath });
+  const allowanceUntil = allowanceWait(readStatus(statusFile), now().getTime()); // round 242: read before this run writes its own status
   const lockDir = o.lockDir ?? o.env.RINGSIDE_LOCK_DIR ?? os.tmpdir();
   for (const w of cfg.warnings) say(`warning: ${w}`);
 
@@ -222,6 +223,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           root: backups, keep: Infinity, now: now(),
           files: [{ name: "ringside", path: dbPath }, { name: "accounts", path: o.env.ACCOUNTS_DB_PATH?.trim() || path.join(dataDir, "accounts.db"), private: true }],
           extra: [{ name: "model-fit", path: path.join(dataDir, "model-fit.json") }],
+          folders: pictureFolders(dataDir), // round 242
         });
         const bad = r.files.filter((f) => f.integrity !== "ok");
         const problems = !r.files.some((f) => f.name === "ringside") ? [`no sports database found at ${path.basename(dbPath)}`] : verifyBackup(r.dir, { requireChecksums: true }); // the sports database is required; accounts.db exists once someone has signed up
@@ -240,7 +242,10 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
     // ---- 2. the update ----
     let updateCode: number | null = null;
     if (aborted()) record("update", { exitCode: null, ok: false, skipped: true, message: "stopped before the update began", seconds: 0 });
-    else {
+    else if (allowanceUntil) {
+      // round 242: the vendor said its allowance is used up and when it resets: not asked again before then; the other steps run as every night
+      record("update", { exitCode: null, ok: true, skipped: true, message: `not asked: the vendor's request allowance is used up until ${allowanceUntil.slice(0, 16).replace("T", " ")} UTC (the allowance resets at ${allowanceUntil}); the site keeps its data`, seconds: 0 });
+    } else {
       const t0 = Date.now();
       const key = o.env.BOXING_API_KEY?.trim();
       if (!key && !o.updateCommand) {
@@ -380,6 +385,8 @@ export function describeNightly(s: ReturnType<typeof publicNightly>): string | n
   const when = s.finishedAt ?? s.startedAt;
   // round 230: a start that was due and never happened comes first, so the older result is not read as last night's
   const missed = s.missed ? `The nightly job due ${s.missed.due.slice(0, 16).replace("T", " ")} UTC has not started (${s.missed.hoursLate} hours late). Before that: ` : "";
+  // round 242: a night that did not ask the vendor, its allowance being used up, finished everything else
+  if (s.result !== "failed" && s.result !== "running" && s.cause === "vendor-allowance") return missed + `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) did everything but the update: the vendor's request allowance is used up${s.allowanceResetsAt ? ` until ${s.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC` : ""}, so it was not asked. The site keeps its data until then.`;
   return missed + (s.result === "ok" ? `The last nightly job finished ${when.slice(0, 16).replace("T", " ")} UTC with everything done.`
     : s.result === "running" ? `A nightly job started ${when.slice(0, 16).replace("T", " ")} UTC and has not finished.`
     : s.cause === "vendor-allowance" ? `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) loaded nothing: the vendor's request allowance is used up. The site keeps its data; the update works again once the allowance resets${s.allowanceResetsAt ? ` (${s.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC, the gateway says)` : ""} or the plan is upgraded (the RapidAPI dashboard shows which).`

@@ -52,3 +52,8 @@ fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run backup -- verif
 ## What it costs and what it does not do
 
 A few cents a month at this size. It does not make copies more often than the nightly job runs, and it does not replace Fly's own volume snapshots (use both). A lost passphrase is unrecoverable by design; a lost storage key can be replaced in the storage service's dashboard.
+
+## The pictures (round 242)
+
+The backup folder now also holds `pictures-fighter-photos.db` and `pictures-news-images.db`, so the off-site copy carries the downloaded pictures too. After
+restoring the databases, `npm run backup -- pictures <backup folder>` puts back any picture that is missing (checked against its sha256; nothing is replaced).

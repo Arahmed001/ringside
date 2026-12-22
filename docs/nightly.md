@@ -155,3 +155,8 @@ ours (check the fighter). An approved fight writes its card (when none is held) 
 a fight written this way that the vendor has brought (the same two within three days) or whose date is three days gone; `watch --replay` puts back the approved
 ones still to come. To look every night, add it to `WATCH_SOURCES` (for example `WATCH_SOURCES=fixtures:nightly`, or `champions:weekly,fixtures:nightly`).
 Refused, and counted: a fighter we do not hold (or a name that fits more than one), an opponent still to be named, and a fight with no scheduled rounds given.
+
+## The vendor's allowance (round 242)
+
+When a night's update stopped because the vendor's monthly allowance is used up, and the vendor said when it resets, the following nights skip the update
+until that time (recorded as skipped, not failed; the backup and the rest still run). Health gives `cause: "vendor-allowance"` and the reset time.

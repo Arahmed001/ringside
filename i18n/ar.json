@@ -3428,5 +3428,7 @@
  "Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)": "صور ملاكمين من أخبار لا تذكر سواهم (تحقق من الوجه: قد تُظهر صورة الخبر شخصًا آخر)",
  "Fighter pictures from the promoters' own fighter pages": "صور ملاكمين من صفحات المروّجين الخاصة بهم",
  "Named on the page as": "الاسم في الصفحة",
- "Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.": "غير مرخّصة: الصورة ملك للموقع الذي نشرها. وافق عليها فقط إن كانت تُظهر هذا الملاكم وحده."
+ "Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.": "غير مرخّصة: الصورة ملك للموقع الذي نشرها. وافق عليها فقط إن كانت تُظهر هذا الملاكم وحده.",
+ "Coming fights with a fighter we hold nothing of: approving makes a profile for them": "نزالات قادمة مع ملاكم لا نملك عنه شيئًا: الموافقة تنشئ له ملفًا",
+ "New fighter profile: {name} (against {opponent})": "ملف ملاكم جديد: {name} (في مواجهة {opponent})"
 }

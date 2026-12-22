@@ -51,16 +51,19 @@ test("the schedules are read: Boxing News 24 cards with rounds and division; the
 test("proposals: only two held, active boxers; a close spelling only against an exact opponent; no rounds, an unnamed opponent and a past date are refused", () => {
   const d = world();
   const r = fixtureChanges(d, [...parseBn24(BN24), ...parseBbc(BBC, "2027-01")], "2026-12-22");
-  assert.deepEqual(r.changes.map((c) => c.label), [
+  // round 242: Jake Paul v Cedric Doumbe (no Cedric Doumbe held, of any era) now comes with a profile for him, in a group of its own
+  assert.deepEqual(r.changes.map((c) => c.label).sort(), [
     "Chantelle Cameron v Mikaela Mayer, 2026-12-24 (Jake Paul vs. Cedric Doumbe)",
+    "Jake Paul v Cedric Doumbe, 2026-12-24 (Jake Paul vs. Cedric Doumbe)",
     "Vasyl Lomachenko v Charly Suarez, 2027-02-13 (Vasiliy Lomachenko vs. Charly Suarez)",
   ]);
-  assert.deepEqual((r.changes[1].evidence as { spelled: string[] }).spelled, ['"Vasiliy Lomachenko" read as Vasyl Lomachenko']);
-  assert.equal(groupOf("fight_scheduled", r.changes[1].targetKey, r.changes[1].evidence), "scheduled.spelled");
-  assert.equal(groupOf("fight_scheduled", r.changes[0].targetKey, r.changes[0].evidence), "scheduled.one");
+  const by = (who: string) => r.changes.find((c) => c.label.startsWith(who))!;
+  assert.deepEqual((by("Vasyl").evidence as { spelled: string[] }).spelled, ['"Vasiliy Lomachenko" read as Vasyl Lomachenko']);
+  assert.equal(groupOf("fight_scheduled", by("Vasyl").targetKey, by("Vasyl").evidence), "scheduled.spelled");
+  assert.equal(groupOf("fight_scheduled", by("Chantelle").targetKey, by("Chantelle").evidence), "scheduled.one");
+  assert.equal(groupOf("fight_scheduled", by("Jake").targetKey, by("Jake").evidence), "scheduled.new");
   const why = r.refused.map((x) => x.reason).join("; ");
   assert.match(why, /an opponent still to be named/);
-  assert.match(why, /only one of the two/); // Jake Paul v Cedric Doumbe
   assert.match(why, /no scheduled rounds given yet/); // the BBC's Navarro Jr. v Kuzdzien
   assert.equal(fixtureChanges(d, parseBn24(BN24), "2026-12-24").changes.length, 1, "a fight on or before today is not proposed");
 });
@@ -72,22 +75,24 @@ test("an approved coming fight writes its card and the fight as scheduled, bille
   assert.deepEqual(applyFixture(d, r.changes[0], "2026-12-22"), { ok: true, changed: false }, "twice is once");
   assert.deepEqual({ ...d.prepare("SELECT name, date, venue, city, country, status FROM events WHERE external_id LIKE 'online:event:2026-12-24%'").get() },
     { name: "Jake Paul vs. Cedric Doumbe", date: "2026-12-24", venue: "Coca-Cola Arena", city: "Dubai", country: "United Arab Emirates", status: "scheduled" });
-  assert.deepEqual({ ...d.prepare("SELECT rounds, weight_class, status, position, method FROM bouts WHERE external_id LIKE 'online:bout:2026-12-24%'").get() },
+  assert.deepEqual({ ...d.prepare("SELECT rounds, weight_class, status, position, method FROM bouts WHERE external_id LIKE 'online:bout:2026-12-24%' AND weight_class = 'Super Welterweight'").get() },
     { rounds: 10, weight_class: "Super Welterweight", status: "scheduled", position: 99, method: null });
   assert.equal(fixtureChanges(d, parseBn24(BN24), "2026-12-22").changes.length, 0, "written already: not proposed again");
   // the vendor brings Cameron v Mayer a day later
   d.exec(`INSERT INTO events VALUES (20,'e20','Paul vs. Doumbe','2026-12-25',NULL,NULL,NULL,NULL); INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, rounds, position) VALUES (200,'v20',20,2,1,10,0);`);
   assert.deepEqual(dropOnlineFixtures(d, "2026-12-23"), { vendor: 1, past: 0 });
-  assert.deepEqual(dropOnlineFixtures(d, "2027-02-17"), { vendor: 0, past: 1 }, "Lomachenko v Suarez, four days gone with no result");
+  assert.equal((d.prepare("SELECT COUNT(*) n FROM boxers WHERE external_id LIKE 'online:boxer:%'").get() as { n: number }).n, 1, "Cedric Doumbe's profile, made with his fight");
+  assert.deepEqual(dropOnlineFixtures(d, "2027-02-17"), { vendor: 0, past: 2 }, "Paul v Doumbe and Lomachenko v Suarez, days gone with no result");
   assert.equal((d.prepare("SELECT COUNT(*) n FROM events WHERE external_id LIKE 'online:%'").get() as { n: number }).n, 0, "its cards, left empty, go too");
-  assert.deepEqual(applyFixture(d, r.changes[1], "2027-02-17"), { ok: false, error: "stale" }, "a past fight is not written back by a replay");
+  assert.equal((d.prepare("SELECT COUNT(*) n FROM boxers WHERE external_id LIKE 'online:boxer:%'").get() as { n: number }).n, 0, "and a profile left with no fight");
+  assert.deepEqual(applyFixture(d, r.changes.find((c) => c.label.startsWith("Chantelle"))!, "2027-02-17"), { ok: false, error: "stale" }, "a past fight is not written back by a replay");
 });
 
 test("a schedule page that cannot be read leaves pending fights alone; a fight whose date has passed is retired either way", async () => {
   const d = world();
   const r = await fixturesSource.run!({ main: d, fetch: {}, log: () => {}, fetchText: async (u: string) => { if (u.includes("bbc")) throw new Error("answered 403"); return BN24; }, today: "2026-12-22" } as never);
   assert.deepEqual(r.scope, []);
-  assert.equal(r.changes.length, 2);
+  assert.equal(r.changes.length, 3, "Cameron v Mayer, Lomachenko v Suarez, and (round 242) Paul v Doumbe with a profile for Doumbe");
   assert.equal(r.retire!("sched|2026-12-22|b1|b2"), true);
   assert.equal(r.retire!("sched|2026-12-24|b1|b2"), false);
   assert.match(r.refused.map((x) => x.reason).join(" "), /BBC Sport 2026-12: answered 403/);

@@ -26,6 +26,7 @@ import { divisionLabel } from "@/lib/divisions";
 import { BoutScore } from "@/components/Awards";
 import { PrintButton } from "@/components/PrintButton";
 import { AddToCalendar } from "@/components/AddToCalendar";
+import { surnameOf } from "@/lib/name-plate";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string; id: string }> }) => metaFor(params, async ({ id }, t) => {
   const w = await getWorld();
@@ -82,7 +83,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
   const locked = b.upcoming && b.status !== "cancelled" ? lockedFor(db, b.id) : null;
   const punches = punchLines(db, b.id);
   const winner = b.winnerId ? (b.winnerId === red.id ? red : blue) : null;
-  const surname = (n: string) => t.name(n).split(" ").slice(-1)[0];
+  const surname = (n: string) => surnameOf(t.name(n));
   const missed = (name: string, x: { officialLb: number | null; limitLb: number | null }) => t("{name} (+{n} lb)", { name: t.name(name), n: ((x.officialLb ?? 0) - (x.limitLb ?? 0)).toFixed(1) });
   const trainerOf = (boxerId: number) => { const c = corners.find((x) => x.boxerId === boxerId && x.role === "head_trainer"); return c ? w.people.get(c.personId) : null; };
 

@@ -4,6 +4,7 @@ import type { User } from "../accounts/users";
 import { SOURCES } from "./run";
 import { applyCorrections } from "../accounts/corrections";
 import { recomputeRatings } from "../ingest";
+import { giveFamousSlugs } from "../slug-owner";
 
 export const MAX_BATCH = 50;
 export type DecideError = "forbidden" | "not_found" | "not_pending" | "unknown_source" | "stale" | "gone" | "bad_proposal" | "note_required" | "too_many" | "failed";
@@ -88,6 +89,7 @@ function finish(st: State, main: DatabaseSync, acc: DatabaseSync): DecideReport 
   if (report.changedData) {
     try { applyCorrections(main, acc); } catch (e) { console.error("corrections not applied:", (e as Error).message); }
     if (st.ratings) { recomputeRatings(main); report.ratingsRecomputed = true; }
+    try { giveFamousSlugs(main); } catch (e) { console.error("plain addresses not given:", (e as Error).message); } // round 242: a Hall of Famer just approved takes his name's address
   }
   return report;
 }

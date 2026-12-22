@@ -4669,6 +4669,12 @@
   ]
  },
  {
+  "key": "Coming fights with a fighter we hold nothing of: approving makes a profile for them",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Coming up",
   "files": [
    "app/[locale]/page.tsx"
@@ -9418,6 +9424,12 @@
   "key": "New champion: {name}, {belt}.",
   "files": [
    "lib/night.ts"
+  ]
+ },
+ {
+  "key": "New fighter profile: {name} (against {opponent})",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {

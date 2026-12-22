@@ -60,6 +60,47 @@ export function parseGoldenBoy(html: string): Found[] {
   return out;
 }
 
+/** Round 242: Salita, the boxers page: each picture's alt text is "<name>, Salita Promotions boxer"; the file is the one Next's image route is asked for. */
+export function parseSalita(html: string): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<img alt="([^"]+?), Salita Promotions boxer"[^>]*?srcSet="\/_next\/image\?url=([^&"]+)/g)) {
+    const file = decodeURIComponent(m[2]);
+    if (!/^\/media\/[\w/.-]+\.(?:webp|jpe?g|png)$/i.test(file)) continue;
+    out.push({ name: decode(m[1]), imageUrl: `https://www.salitapromotions.com${file}`, pageUrl: "https://www.salitapromotions.com/boxers", credit: "Salita Promotions", kind: "promoter" });
+  }
+  return out;
+}
+
+/** Round 242: Matchroom, the all-boxers page: a card per boxer with its picture, the name (first and last name split by a line break) and the boxer's page. */
+export function parseMatchroom(html: string): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<div class="boxer-card" href="(https:\/\/www\.matchroomboxing\.com\/boxers\/[a-z0-9-]+\/)">\s*<div class="image">\s*<img[^>]*?src="([^"]+)"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/g)) {
+    const name = decode(m[3].replace(/<br\s*\/?>/g, " ").replace(/\s+/g, " ").trim());
+    if (name) out.push({ name, imageUrl: m[2], pageUrl: m[1], credit: "Matchroom Boxing", kind: "promoter" });
+  }
+  return out;
+}
+
+/**
+ * Round 242: Boxxer, its fighters as WordPress gives them (the fighters page draws the same list with a script): the title and the featured picture. The same
+ * list holds videos and fight nights; a fighter is an entry filed under a weight class (`divisions`: the ids of the categories named "...weight").
+ */
+export const boxxerDivisions = (json: string): Set<number> =>
+  new Set((JSON.parse(json) as { id: number; name: string }[]).filter((c) => /weight$/i.test(c.name)).map((c) => c.id));
+export function parseBoxxer(json: string, divisions: Set<number>): Found[] {
+  const rows = JSON.parse(json) as { title?: { rendered?: string }; link?: string; portfolio_category?: number[]; _embedded?: { "wp:featuredmedia"?: { source_url?: string; media_details?: { sizes?: Record<string, { source_url?: string }> } }[] } }[];
+  const title = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t);
+  const out: Found[] = [];
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!(r.portfolio_category ?? []).some((c) => divisions.has(c))) continue;
+    const media = r._embedded?.["wp:featuredmedia"]?.[0];
+    const img = media?.media_details?.sizes?.medium_large?.source_url ?? media?.media_details?.sizes?.large?.source_url ?? media?.source_url;
+    const name = decode(r.title?.rendered ?? "").trim();
+    if (name && img && r.link?.startsWith("https://www.boxxer.com/")) out.push({ name: title(name), imageUrl: img, pageUrl: r.link, credit: "BOXXER", kind: "promoter" });
+  }
+  return out;
+}
+
 /** The names of held boxers a headline holds, longest first (two to four capitalised words in a row). */
 export function namesIn(headline: string): string[] {
   const words = headline.replace(/[’']s\b/g, "").split(/[\s,:;!?"“”()]+/).filter(Boolean);
@@ -71,10 +112,27 @@ export function namesIn(headline: string): string[] {
   return out;
 }
 
+/** Round 242: the words of a picture's file name ("/uploads/2026/10/Tyson-Fury_Press-02.jpg" -> tyson fury press), folded. */
+const fileWords = (url: string | null): string[] => {
+  const stem = decodeURIComponent((url ?? "").split("?")[0].split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/-\d+x\d+$/, "");
+  return stem.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+};
+const TWO = new Set(["vs", "v", "versus", "and", "with", "next", "face", "faceoff", "off", "meets", "against", "beats", "press", "presser", "conference", "crowd"]);
+/** The picture is this fighter's by its own name: their surname (or each word of a two-word surname) is in it, and no word saying two people or a crowd. */
+export function pictureNames(url: string | null, name: string, otherSurnames: { has(s: string): boolean } = new Set<string>()): boolean {
+  const w = fileWords(url);
+  if (!w.length || w.some((x) => TWO.has(x))) return false;
+  const parts = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x));
+  const surname = parts.at(-1);
+  if (!surname || !w.includes(surname)) return false;
+  // another fighter's surname in it ("benn-strickland.jpg", "mayweather-ortiz-hbo.jpg"): two people, or the other one
+  return !w.some((x) => x.length > 2 && !parts.includes(x) && otherSurnames.has(x));
+}
+
 /** The news stories with a saved picture whose headline names exactly one held boxer and no fight between two. */
 export function newsCandidates(main: DatabaseSync, held = readHeld(main), today = new Date().toISOString().slice(0, 10), hasImage: (id: number) => boolean = (id) => !!readNewsImage(id)): Found[] {
   const idx = nameIndex(held);
-  const rows = main.prepare(`SELECT i.id, i.title, i.url, i.source FROM news_items i JOIN news_images m ON m.source = i.source AND m.guid = i.guid ORDER BY i.published DESC`).all() as { id: number; title: string; url: string; source: string }[];
+  const rows = main.prepare(`SELECT i.id, i.title, i.url, i.source, m.image_url img FROM news_items i JOIN news_images m ON m.source = i.source AND m.guid = i.guid ORDER BY i.published DESC`).all() as { id: number; title: string; url: string; source: string; img: string | null }[];
   const outlet = new Map(NEWS_SOURCES.map((x) => [x.id, x.name]));
   const out: Found[] = [];
   for (const r of rows) {
@@ -86,6 +144,9 @@ export function newsCandidates(main: DatabaseSync, held = readHeld(main), today 
     for (const n of namesIn(r.title)) for (const b of idx.get(n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(" ").at(-1) ?? "") ?? []) if ([b.name, ...b.aliases].some((x) => sameName(x, n))) anyEra.add(b.id);
     if (hits.size !== 1 || anyEra.size > 1) continue;
     const [[, name]] = [...hits];
+    // round 242 (option 7): the picture's own file name must name this fighter and no one else ("tyson-fury-next-to-anthony-joshua.jpg", "usyk-vs-wilder.jpg" and
+    // "MANC-KHANvBROOK.jpg" are not one fighter's picture); the one news picture looked at before showed someone else entirely
+    if (!pictureNames(r.img, name, idx)) continue;
     out.push({ name, imageUrl: null, newsId: r.id, pageUrl: r.url, credit: outlet.get(r.source) ?? r.source, kind: "news", headline: r.title });
   }
   return out;
@@ -113,6 +174,19 @@ export async function readPromoters(log: (m: string) => void, get: (url: string)
   });
   await one("Queensberry", async () => parseQueensberry(await get("https://www.queensberry.co.uk/pages/boxers")));
   await one("Golden Boy", async () => parseGoldenBoy(await get("https://www.goldenboy.com/fighters/")));
+  // round 242: three more promoters with a readable list (Probellum and MTK answer 403, Most Valuable Promotions has no list, Zuffa Boxing draws its page with a script)
+  await one("Matchroom", async () => parseMatchroom(await get("https://www.matchroomboxing.com/boxers-2/")));
+  await one("Salita", async () => parseSalita(await get("https://www.salitapromotions.com/boxers")));
+  await one("BOXXER", async () => {
+    const out: Found[] = [];
+    const divisions = boxxerDivisions(await get("https://www.boxxer.com/wp-json/wp/v2/portfolio_category?per_page=100"));
+    for (let page = 1; page <= 5; page++) { // WordPress answers 400 past the last page, which ends the loop
+      let x: Found[];
+      try { x = parseBoxxer(await get(`https://www.boxxer.com/wp-json/wp/v2/portfolio?per_page=100&page=${page}&_embed=wp:featuredmedia`), divisions); } catch (e) { if (page > 1) break; throw e; }
+      out.push(...x);
+    }
+    return out;
+  });
   return { found, failed };
 }
 

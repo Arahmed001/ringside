@@ -22,7 +22,7 @@ export interface BackupResult { dir: string; files: { name: string; bytes: numbe
 const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z$/;
 export const stampOf = (d: Date) => d.toISOString().replace(/\.\d+Z$/, "Z").replace(/:/g, "-");
 
-export function backupDatabases(opts: { root: string; files: BackupFile[]; keep?: number; now?: Date; extra?: BackupFile[] }): BackupResult {
+export function backupDatabases(opts: { root: string; files: BackupFile[]; keep?: number; now?: Date; extra?: BackupFile[]; folders?: BackupFile[] }): BackupResult {
   const dir = path.join(opts.root, stampOf(opts.now ?? new Date()));
   if (fs.existsSync(dir)) throw new Error(`${dir} already exists (two backups in the same second?)`);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -39,6 +39,16 @@ export function backupDatabases(opts: { root: string; files: BackupFile[]; keep?
     result.files.push({ name: f.name, bytes: fs.statSync(out).size, integrity });
   }
   for (const f of opts.extra ?? []) if (fs.existsSync(f.path)) fs.copyFileSync(f.path, path.join(dir, path.basename(f.path)));
+  // round 242: the picture folders (fighter-photos, news-images), each packed into one database file, so the checks, checksums and off-site copy treat it as the others
+  for (const f of opts.folders ?? []) {
+    if (!fs.existsSync(f.path)) { result.skipped.push(`${f.name} (no folder at ${f.path})`); continue; }
+    const out = path.join(dir, `${PICTURES_PREFIX}${f.name}.db`);
+    packFolder(f.path, out);
+    const copy = new DatabaseSync(out, { readOnly: true });
+    let integrity = "?";
+    try { integrity = String((copy.prepare("PRAGMA integrity_check").get() as { integrity_check: string }).integrity_check); } finally { copy.close(); }
+    result.files.push({ name: `${PICTURES_PREFIX}${f.name}`, bytes: fs.statSync(out).size, integrity });
+  }
   const manifest = fs.readdirSync(dir).filter((n) => n !== MANIFEST).sort().map((n) => `${sha256File(path.join(dir, n))}  ${n}`);
   fs.writeFileSync(path.join(dir, MANIFEST), manifest.join("\n") + "\n", { mode: 0o600 });
   result.pruned = pruneBackups(opts.root, opts.keep ?? DEFAULT_BACKUPS_KEPT);
@@ -86,4 +96,52 @@ export function verifyBackup(dir: string, opts: { requireChecksums?: boolean } =
     finally { db?.close(); }
   }
   return problems;
+}
+
+/** Round 242: the picture folders kept beside the sports database, which a lost volume would otherwise take with it. */
+export const PICTURES_PREFIX = "pictures-";
+export const pictureFolders = (dataDir: string): BackupFile[] => [
+  { name: "fighter-photos", path: path.join(dataDir, "fighter-photos") },
+  { name: "news-images", path: path.join(dataDir, "news-images") },
+];
+const PICTURE_NAME = /^[A-Za-z0-9._-]+$/;
+
+/** Packs the plain files of a folder (no subfolders, names of letters, digits, dot, dash and underscore) into one database: name, sha256, bytes. */
+export function packFolder(dir: string, out: string): number {
+  const db = new DatabaseSync(out);
+  try {
+    db.exec("CREATE TABLE files (name TEXT PRIMARY KEY, sha256 TEXT NOT NULL, bytes BLOB NOT NULL)");
+    const add = db.prepare("INSERT INTO files VALUES (?, ?, ?)");
+    let n = 0;
+    db.exec("BEGIN");
+    for (const name of fs.readdirSync(dir).sort()) {
+      const f = path.join(dir, name);
+      if (!PICTURE_NAME.test(name) || !fs.statSync(f).isFile()) continue;
+      const bytes = fs.readFileSync(f);
+      add.run(name, crypto.createHash("sha256").update(bytes).digest("hex"), bytes);
+      n++;
+    }
+    db.exec("COMMIT");
+    return n;
+  } finally { db.close(); }
+}
+
+/** Puts back the files of a packed folder that are missing from `dir`; a file already there is never replaced. Each one is checked against its sha256 first. */
+export function unpackFolder(packed: string, dir: string): { written: number; present: number; bad: number } {
+  const db = new DatabaseSync(packed, { readOnly: true });
+  const r = { written: 0, present: 0, bad: 0 };
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    for (const row of db.prepare("SELECT name, sha256, bytes FROM files ORDER BY name").iterate() as Iterable<{ name: string; sha256: string; bytes: Uint8Array }>) {
+      if (!PICTURE_NAME.test(row.name)) { r.bad++; continue; }
+      const f = path.join(dir, row.name);
+      if (fs.existsSync(f)) { r.present++; continue; }
+      const bytes = Buffer.from(row.bytes);
+      if (crypto.createHash("sha256").update(bytes).digest("hex") !== row.sha256) { r.bad++; continue; }
+      fs.writeFileSync(f + ".tmp", bytes);
+      fs.renameSync(f + ".tmp", f);
+      r.written++;
+    }
+  } finally { db.close(); }
+  return r;
 }

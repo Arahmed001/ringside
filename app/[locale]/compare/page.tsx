@@ -20,6 +20,7 @@ import { getT } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo-server";
 import { upcomingEvents, liveBouts } from "@/lib/events";
 import type { BoxerFull } from "@/lib/types";
+import { surnameOf } from "@/lib/name-plate";
 
 export const generateMetadata = ({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ a?: string; b?: string }> }) => metaFor(params, async (p, t) => {
   const base = {
@@ -148,7 +149,7 @@ async function Result({ A, B, w }: { A: BoxerFull; B: BoxerFull; w: Awaited<Retu
                 <div className="mt-1 grid grid-cols-2 gap-3 text-xs">
                   {([[A, c.a], [B, c.b]] as const).map(([f, fights]) => (
                     <div key={f.id} className="min-w-0">
-                      <div className="truncate text-muted">{t.name(f.name).split(" ").slice(-1)[0]}</div>
+                      <div className="truncate text-muted">{surnameOf(t.name(f.name))}</div>
                       {fights.map((x) => (
                         <div key={x.id} className={x.winnerId === f.id ? "text-win" : x.winnerId === null ? "text-muted" : "text-red-ink"}>
                           {x.winnerId === null ? t("Draw") : `${x.winnerId === f.id ? t("W") : t("L")} ${methodLabel(x.method, x.endRound, t)}`}

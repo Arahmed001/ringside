@@ -108,7 +108,7 @@ export interface PublicNightly {
 /** How long after its due time a start may take before it counts as missed: a start writes its status at once, so an hour is generous. */
 export const MISSED_GRACE_HOURS = 1;
 /** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
-const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota/i;
+const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota|allowance is used up/i;
 /** Round 232: the update's own words for when the allowance resets ("The allowance resets at 2027-01-05T14:12Z"), from the gateway's header. */
 const ALLOWANCE_RESETS = /allowance resets at (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)/;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {
@@ -118,7 +118,8 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   for (const st of s.steps) if (["backup", "update", "watch", "news", "offsite", "enrich"].includes(st.name)) steps[st.name] = typeof st.exitCode === "number" ? st.exitCode : null;
   const text = (x: unknown) => (typeof x === "string" && Number.isFinite(Date.parse(x)) ? x : null);
   const upd = s.steps.find((st) => st.name === "update");
-  const used = !!upd && !upd.ok && ALLOWANCE_USED.test(upd.message ?? "");
+  // round 242: a night that did not ask the vendor because the allowance was known to be used up says so too (the update was skipped, not failed)
+  const used = !!upd && (!upd.ok || !!upd.skipped) && ALLOWANCE_USED.test(upd.message ?? "");
   const resets = used ? (upd!.message ?? "").match(ALLOWANCE_RESETS)?.[1] : undefined;
   const cause = used ? { cause: "vendor-allowance" as const, ...(resets && Number.isFinite(Date.parse(resets)) ? { allowanceResetsAt: resets } : {}) } : {};
   const next = text(s.next);
@@ -167,4 +168,15 @@ export function parseSchedule(text: string | undefined): { hour: number; minute:
 export function nextSlot(from: Date, s: { hour: number; minute: number }): Date {
   const t = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), s.hour, s.minute);
   return new Date(t > from.getTime() ? t : t + 86_400_000);
+}
+
+/**
+ * Round 242: when the last night's update said the vendor's allowance is used up and when it resets, and that time is still ahead: the time (ISO). The next
+ * nights do not ask the vendor before then (each request would be refused, and the night would count as failed for nothing). Null otherwise.
+ */
+export function allowanceWait(s: NightlyStatus | null, nowMs = Date.now()): string | null {
+  const upd = s?.steps.find((st) => st.name === "update");
+  if (!upd || !ALLOWANCE_USED.test(upd.message ?? "")) return null;
+  const at = (upd.message ?? "").match(ALLOWANCE_RESETS)?.[1];
+  return at && Number.isFinite(Date.parse(at)) && Date.parse(at) > nowMs ? at : null;
 }

@@ -9,7 +9,8 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
   }
   // round 238: coming fights from the online schedules, split by whether both schedules tell them
   if (kind === "fight_scheduled") {
-    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string; spelled?: string[] } | null | undefined;
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string; spelled?: string[]; newFighter?: unknown } | null | undefined;
+    if (e?.newFighter) return "scheduled.new"; // round 242: with a profile for a fighter we held nothing of: always looked at
     return e?.spelled?.length ? "scheduled.spelled" : e?.corroboration === "both schedules" ? "scheduled.both" : "scheduled.one";
   }
   // round 239: fighter pictures, the promoters' labelled ones apart from news pictures (which may show someone else)

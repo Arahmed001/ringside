@@ -3,6 +3,7 @@ import Link from "@/components/L";
 import { getT } from "@/lib/i18n/server";
 import type { World } from "@/lib/world";
 import type { Belt } from "@/lib/lineage";
+import { surnameOf } from "@/lib/name-plate";
 
 const SHADES = ["var(--gold)", "var(--gold-2)", "var(--gold-3)", "var(--gold-4)"];
 
@@ -22,7 +23,7 @@ export async function ReignTimeline({ w, belt }: { w: World; belt: Belt }) {
             <Link key={r.n} href={`/boxers/${who?.slug ?? ""}`} title={`${t.name(who?.name ?? "")} · ${r.start} → ${r.end ?? t("present")} · ${t.n(r.defenses.length, "{n} defence", "{n} defences")}`}
               className="absolute top-1.5 bottom-1.5 overflow-hidden rounded-lg px-1.5 text-xs font-semibold leading-[2.6rem] text-black/80 transition hover:brightness-110"
               style={{ left: `${left}%`, width: `${Math.max(0.6, right - left)}%`, background: SHADES[i % SHADES.length] }}>
-              {right - left > 7 ? t.name(who?.name ?? "").split(" ").slice(-1)[0] : ""}
+              {right - left > 7 ? surnameOf(t.name(who?.name ?? "")) : ""}
             </Link>
           );
         })}

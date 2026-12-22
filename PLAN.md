@@ -3592,3 +3592,32 @@ stories' pictures still wait for a look. `watch -- --source photos --apply-pendi
 (24 Dec to 20 Feb), 26 waiting.
 
 Tests: tests/r241.test.ts (2).
+
+## 369. Round 242: pictures backed up, three more promoters, other-language Wikipedia, new fighters from the schedules, the allowance wait
+
+The owner asked for options 1-6, then 7 (2026-12-22).
+
+1. **The picture folders are backed up.** The nightly backup (and `npm run backup`) packs `fighter-photos` and `news-images` into `pictures-<folder>.db`
+   (one row per file with its sha256), integrity-checked and listed in the checksums like the databases. `npm run backup -- pictures <backup folder>` writes
+   back only the files that are missing, after the checksum; nothing is replaced. On real data: news-images 1,244 KB.
+2. **Three more promoters:** Matchroom (`/boxers-2/`, 91), Salita (`/boxers`, 28) and BOXXER (its WordPress list, 22: only entries filed under a weight class,
+   not its videos). Probellum and MTK answer 403 (not worked around); Most Valuable Promotions has no list; Zuffa is a script shell. Dry run on a copy: 106
+   proposed; the contact sheet was clean. They go on by themselves like the other promoters (round 241).
+3. **Other languages' Wikipedia articles** (`media:resolve -- --other-languages`): for a fighter with no picture and a Wikidata item whose English article gave
+   none (or who has none), the lead picture of his article in another language (Spanish, Japanese, German, French, ... 40 in order), through the same Commons
+   licence checks and the refused list. On a copy: 1,984 checked, 19 matched; 6 were the wrong man or a group and were refused on review (Zokirov, Boltaev,
+   Jarrell Miller, Gabriel Rosado, Emanuele Blandamura, Jameel McCline); 13 kept.
+4. **A coming fight with one fighter we hold and one we don't** (Jake Paul v Cedric Doumbe): proposed in a group of its own ("approving makes a profile for
+   them"), never applied by the run. Approving makes a plain profile (name, the opponent's sex, active, the fight's division; no country) and the fight. The
+   profile goes when its fight goes and it has none other, or when a real profile of that name arrives. On a copy: 7 such fights, all applied, twice is once.
+5. **The vendor's allowance**: when the last night's update stopped on the monthly allowance with its reset time, the next nights do not ask until then; the
+   step is recorded as skipped (not a failure), and health and the admin page say "did everything but the update: the vendor's request allowance is used up
+   until 2027-01-03 13:02 UTC". The day after the reset it asks again.
+6. **Two small fixes.** A surname shown alone passes over Jr./Sr./II-IV (posters, name plates, the home page, bout and compare pages, reign timelines): Arnold
+   Barboza Jr. is BARBOZA, not JR. The plain address of a name goes to the best known fighter of that name (the Hall of Fame first, then a Wikipedia article),
+   when he alone is: /boxers/muhammad-ali is the Hall of Famer (he was muhammad-ali-3); the namesake moves to the free address. 18 such swaps on a copy
+   (Kosei Tanaka, Juan Díaz, Emmanuel Rodríguez, ...), done when the site opens and after approvals.
+7. **News pictures tightened:** besides the headline naming one fighter, the picture's own file name must give his surname and no other fighter's, and no
+   word saying two people (vs, next, face-off, press...). On real data 7 stories are offered (10 with the file-name rule alone; the 3 dropped name a second fighter in the file). They still wait for a look.
+
+Tests: tests/r242.test.ts (8); tests/r238 and r239 updated for 4 and 7.

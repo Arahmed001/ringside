@@ -99,13 +99,14 @@ function PhotoEvidence({ ev, t }: { ev: PhotoEv; t: ReturnType<typeof useT> }) {
   );
 }
 
-type ScheduledEv = { lines?: string[]; urls?: string[]; spelled?: string[]; corroboration?: string };
+type ScheduledEv = { lines?: string[]; urls?: string[]; spelled?: string[]; corroboration?: string; newFighter?: { name: string; opponent: string } };
 /** Round 238: where a coming fight was read, and any name read as one of ours spelled differently. */
 function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof useT> }) {
   return (
     <div className="space-y-1 text-xs text-muted">
       {(ev.lines ?? []).map((l) => <p key={l} dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{l}</p>)}
       {(ev.spelled ?? []).map((l) => <p key={l} className="text-gold" dir="ltr" lang="en">{l}</p>)}
+      {ev.newFighter && <p className="text-gold">{t("New fighter profile: {name} (against {opponent})", { name: ev.newFighter.name, opponent: ev.newFighter.opponent })}</p>}
       <p>{t("Read on")} {(ev.urls ?? []).map((u, i) => <span key={u}>{i ? " · " : ""}<a href={/^https:\/\//.test(u) ? u : "#"} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{new URL(u).hostname.replace(/^www\./, "")}</a></span>)} · {t("A coming fight, with no result: it is taken away when the vendor brings it, or three days after its date.")}</p>
     </div>
   );

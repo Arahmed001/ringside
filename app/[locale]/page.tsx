@@ -31,6 +31,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { NewsList } from "@/components/NewsList";
 import { Videos } from "@/components/Videos";
 import { recentNews, recentVideos } from "@/lib/news/read";
+import { surnameOf } from "@/lib/name-plate";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string }> }) => metaFor(params, (p, t) => ({ path: "/", title: t("Boxing ratings, rankings and predictions"), description: t("Every fighter, every fight, every number. Ratings, rankings, predictions and scouting reports for professional boxing.") }));
 
@@ -62,7 +63,7 @@ export default async function Home() {
     return { id: b.id, red: t.name(r.name), blue: t.name(u.name), redId: r.id, blueId: u.id, modelPickId: redFav ? r.id : u.id, modelPct: Math.round(Math.max(pr.pA, pr.pB) * 100), label: t.locale === "en" ? `${r.sex === "female" ? "W " : ""}${b.weightClass.replace("weight", "")}` : divisionLabel(b.weightClass, r.sex, t) };
   });
 
-  const surname = (n: string) => t.name(n).split(" ").slice(-1)[0];
+  const surname = (n: string) => surnameOf(t.name(n));
   // the live answer under the question box: the first example question, answered from the database (cached per language and day; hidden when the league cannot answer it)
   const examples = exampleQuestions(w, t);
   const answer = await askData(examples[0], { w, t, names: await getNames(t.locale) }, clientId(await headers()));

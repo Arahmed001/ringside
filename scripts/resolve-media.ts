@@ -1,6 +1,7 @@
 /**
  * npm run media:resolve                       resolve headshots for fighters that lack one
  * npm run media:resolve -- --limit 200
+ * npm run media:resolve -- --other-languages   the same from the fighter's article in another language (Spanish, Japanese, German, ...) (round 242)
  * npm run media:resolve -- --wikipedia         instead: the free lead picture of each fighter's own Wikipedia article (round 239)
  * npm run media:resolve -- --entities          instead: logos, belts and venue photos (--kind belt,org_logo,venue to pick; --limit caps each)
  * npm run media:resolve -- --name "Some Boxer" --year 1990    dry-run lookup, writes nothing
@@ -9,7 +10,7 @@ import { getDb } from "../lib/db";
 import path from "node:path";
 import { accountsPath } from "../lib/accounts/store";
 import { holdLock, lowerPriority } from "../lib/jobs";
-import { resolveMissingMedia, resolveWikipediaLeads } from "../lib/media/resolve";
+import { resolveMissingMedia, resolveOtherWikipediaLeads, resolveWikipediaLeads } from "../lib/media/resolve";
 import { findHeadshot } from "../lib/media/wikimedia";
 import { resolveEntityMedia, type EntityKind } from "../lib/media/entities";
 
@@ -32,6 +33,12 @@ async function main() {
     if (bad.length) throw new Error(`--kind takes belt, org_logo or venue, not ${bad.join(", ")}.`);
     const e = await resolveEntityMedia(db, { limit: Number(arg("limit") ?? 50), kinds, log: console.log });
     console.log(`\nchecked ${e.checked} · matched ${e.matched} · no match ${e.noMatch} · errors ${e.errors}`);
+    return;
+  }
+  if (process.argv.includes("--other-languages")) {
+    // round 242: the free lead picture of the fighter's article in another language (Spanish, Japanese, German, ...), for fighters with a Wikidata item and no photo
+    const w = await resolveOtherWikipediaLeads(db, { limit: Number(arg("limit") ?? 5000), log: console.log });
+    console.log(`\nWikipedia lead pictures (other languages): checked ${w.checked} · matched ${w.matched} · none usable ${w.noMatch} · errors ${w.errors}`);
     return;
   }
   if (process.argv.includes("--wikipedia")) {

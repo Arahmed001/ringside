@@ -112,7 +112,7 @@ export async function resolveWikipediaLeads(db: DatabaseSync, opts: { limit?: nu
   const dropped = dropRefusedPhotos(db, refused, log);
   if (dropped) log(`${dropped} photo${dropped === 1 ? "" : "s"} refused on review taken away`);
   const rows = db.prepare(`SELECT b.id, b.name, b.wikipedia_title t FROM boxers b LEFT JOIN boxer_media m ON m.boxer_id = b.id
-    WHERE COALESCE(b.photo_url, '') = '' AND COALESCE(b.wikipedia_title, '') <> '' AND COALESCE(m.reason, '') NOT LIKE 'wikipedia lead:%' ORDER BY b.rating DESC LIMIT ?`).all(limit) as { id: number; name: string; t: string }[];
+    WHERE COALESCE(b.photo_url, '') = '' AND COALESCE(b.wikipedia_title, '') <> '' AND COALESCE(m.reason, '') NOT LIKE 'wikipedia lead%' ORDER BY b.rating DESC LIMIT ?`).all(limit) as { id: number; name: string; t: string }[];
   const lookup = opts.lookup ?? leadImages;
   const image = opts.image ?? imageFor;
   const save = db.prepare(`INSERT INTO boxer_media (boxer_id, status, reason, wikidata_id, file_title, thumb_url, page_url, license, license_url, credit, checked_at)
@@ -154,8 +154,9 @@ export async function resolveWikipediaLeads(db: DatabaseSync, opts: { limit?: nu
 }
 
 /** The free lead picture of each article (by its title as given), from English Wikipedia's PageImages. */
-export async function leadImages(titles: string[]): Promise<Map<string, string>> {
-  const r = await api<{ query?: { normalized?: { from: string; to: string }[]; redirects?: { from: string; to: string }[]; pages?: { title: string; pageimage?: string }[] } }>("https://en.wikipedia.org/w/api.php",
+export async function leadImages(titles: string[], lang = "en"): Promise<Map<string, string>> {
+  if (!/^[a-z-]{2,12}$/.test(lang)) throw new Error(`not a Wikipedia language: ${lang}`);
+  const r = await api<{ query?: { normalized?: { from: string; to: string }[]; redirects?: { from: string; to: string }[]; pages?: { title: string; pageimage?: string }[] } }>(`https://${lang}.wikipedia.org/w/api.php`,
     { action: "query", prop: "pageimages", piprop: "name", pilicense: "free", redirects: "1", titles: titles.join("|") });
   const to = new Map<string, string>();
   for (const p of r.query?.pages ?? []) if (p.pageimage) to.set(p.title, p.pageimage);
@@ -163,4 +164,84 @@ export async function leadImages(titles: string[]): Promise<Map<string, string>>
   const hop = (t: string) => { let x = t; for (const m of [...(r.query?.normalized ?? []), ...(r.query?.redirects ?? [])]) if (m.from === x) x = m.to; return x; };
   for (const t of titles) { const f = to.get(hop(t)); if (f) out.set(t, f); }
   return out;
+}
+
+/** Round 242: the languages asked, in order of preference: the first whose article leads with a free picture gives it. */
+export const OTHER_LANGS = ["es", "ja", "de", "fr", "it", "pt", "ru", "pl", "nl", "th", "ko", "tl", "id", "uk", "hu", "cs", "sv", "tr", "ro", "ar", "fa", "zh", "vi", "ka", "hy", "kk", "uz", "az", "bg", "sr", "hr", "fi", "da", "no", "he", "ms", "sw", "lt", "lv", "be"];
+
+/** The articles a Wikidata item links to, by language (only the Wikipedias in OTHER_LANGS). */
+export async function articlesOf(qids: string[]): Promise<Map<string, Map<string, string>>> {
+  const r = await api<{ entities?: Record<string, { sitelinks?: Record<string, { title: string }> }> }>("https://www.wikidata.org/w/api.php", { action: "wbgetentities", ids: qids.join("|"), props: "sitelinks" });
+  const out = new Map<string, Map<string, string>>();
+  for (const [q, e] of Object.entries(r.entities ?? {})) {
+    const m = new Map<string, string>();
+    for (const lang of OTHER_LANGS) { const t = e.sitelinks?.[`${lang.replace(/-/g, "_")}wiki`]?.title; if (t) m.set(lang, t); }
+    out.set(q, m);
+  }
+  return out;
+}
+
+/**
+ * Round 242 (option 3): the free lead picture of the fighter's article in another language, for fighters with a Wikidata item and no photo whose English article
+ * (if any) has been looked at already. Many Latin American, Japanese, Thai and European fighters have a Spanish, Japanese, Thai or German article and no English
+ * one, or an English one without a picture. The same licence, size and review rules as every Commons file; written at once like the English lead pictures.
+ */
+export async function resolveOtherWikipediaLeads(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void; articles?: typeof articlesOf; lookup?: (titles: string[], lang: string) => Promise<Map<string, string>>; image?: typeof imageFor; refused?: Map<string, string> } = {}): Promise<ResolveSummary> {
+  const { limit = 5000, log = () => {} } = opts;
+  const refused = opts.refused ?? refusedPhotos();
+  const dropped = dropRefusedPhotos(db, refused, log);
+  if (dropped) log(`${dropped} photo${dropped === 1 ? "" : "s"} refused on review taken away`);
+  const rows = db.prepare(`SELECT b.id, b.name, b.wikidata_id q FROM boxers b LEFT JOIN boxer_media m ON m.boxer_id = b.id
+    WHERE COALESCE(b.photo_url, '') = '' AND COALESCE(b.wikidata_id, '') <> '' AND COALESCE(m.reason, '') NOT LIKE 'wikipedia lead (other languages)%'
+      AND (COALESCE(b.wikipedia_title, '') = '' OR COALESCE(m.reason, '') LIKE 'wikipedia lead:%') ORDER BY b.rating DESC LIMIT ?`).all(limit) as { id: number; name: string; q: string }[];
+  const articles = opts.articles ?? articlesOf, lookup = opts.lookup ?? leadImages, image = opts.image ?? imageFor;
+  const save = db.prepare(`INSERT INTO boxer_media (boxer_id, status, reason, wikidata_id, file_title, thumb_url, page_url, license, license_url, credit, checked_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(boxer_id) DO UPDATE SET status=excluded.status, reason=excluded.reason, wikidata_id=excluded.wikidata_id, file_title=excluded.file_title,
+    thumb_url=excluded.thumb_url, page_url=excluded.page_url, license=excluded.license, license_url=excluded.license_url, credit=excluded.credit, checked_at=excluded.checked_at`);
+  const setPhoto = db.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ? AND COALESCE(photo_url, '') = ''");
+  const s: ResolveSummary = { checked: 0, matched: 0, noMatch: 0, errors: 0 };
+  for (let i = 0; i < rows.length; i += 50) {
+    const part = rows.slice(i, i + 50);
+    let links: Map<string, Map<string, string>>;
+    try { links = await articles(part.map((r) => r.q)); } catch (e) { s.errors += part.length; log(`! ${(e as Error).message}`); continue; }
+    // one request per language for the whole part: the lead pictures of every article in it
+    const leads = new Map<string, Map<string, string>>();
+    for (const lang of OTHER_LANGS) {
+      const titles = [...new Set(part.map((r) => links.get(r.q)?.get(lang)).filter((t): t is string => !!t))];
+      if (!titles.length) continue;
+      try { leads.set(lang, await lookup(titles, lang)); } catch (e) { log(`! ${lang}: ${(e as Error).message}`); }
+    }
+    const answers: { r: (typeof part)[number]; lang?: string; file?: string; why: string; got: Awaited<ReturnType<typeof imageFor>> | null }[] = [];
+    for (const r of part) {
+      const mine = links.get(r.q);
+      if (!mine?.size) { answers.push({ r, why: "no article in another language", got: null }); continue; }
+      let pick: { lang: string; file: string } | null = null, why = "no free picture leads any of its articles";
+      for (const lang of OTHER_LANGS) {
+        const t = mine.get(lang), file = t ? leads.get(lang)?.get(t) : undefined;
+        if (!file) continue;
+        const no = refused.get(file.replace(/_/g, " "));
+        if (no) { why = `refused on review: ${no}`; continue; }
+        pick = { lang, file }; break;
+      }
+      if (!pick) { answers.push({ r, why, got: null }); continue; }
+      try { answers.push({ r, ...pick, why: "", got: await image(pick.file) }); } catch (e) { s.errors++; log(`! ${r.name}: ${(e as Error).message}`); }
+    }
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const { r, lang, file, why, got } of answers) {
+        s.checked++;
+        const now = new Date().toISOString();
+        if (got && !("reject" in got)) {
+          save.run(r.id, "matched", `wikipedia lead (other languages): the ${lang} article's own free picture`, r.q, got.fileTitle, got.thumbUrl, got.pageUrl, got.license, got.licenseUrl, got.credit, now);
+          setPhoto.run(got.thumbUrl, JSON.stringify({ text: got.credit, license: got.license, licenseUrl: got.licenseUrl, pageUrl: got.pageUrl, source: "Wikimedia Commons" }), r.id);
+          s.matched++; log(`✓ ${r.name} → ${got.fileTitle} (${lang}, ${got.license})`);
+        } else {
+          save.run(r.id, "no_match", `wikipedia lead (other languages): ${got ? (got as { reject: string }).reject : why}`, r.q, file ?? null, null, null, null, null, null, now);
+          s.noMatch++;
+        }
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+  }
+  return s;
 }

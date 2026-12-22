@@ -1,4 +1,5 @@
 import { groupOf } from "./group-key";
+import { slugify } from "../slug";
 import type { DatabaseSync } from "node:sqlite";
 import { normalizeDivision } from "../divisions";
 import { divisionOf, readHeld, sameName } from "./fights";
@@ -17,6 +18,8 @@ export const FIXTURES_SOURCE_ID = "online:fixtures";
 export const ONLINE_PREFIX = "online:";
 export const ONLINE_EVENT_PREFIX = "online:event:";
 export const ONLINE_BOUT_PREFIX = "online:bout:";
+/** round 242: a fighter on a schedule we held nothing of, made with the fight */
+export const ONLINE_BOXER_PREFIX = "online:boxer:";
 /** days after its date a fight written here, with no result, is taken away */
 export const STALE_DAYS = 3;
 const BN24 = "https://www.boxingnews24.com/boxing-schedule/";
@@ -125,6 +128,11 @@ export function closeBoxer(h: Held, name: string, date: string, byName = nameInd
   })));
   return fits.size === 1 ? [...fits][0] : null;
 }
+/** Round 242: a name to make a profile from: two to four words of letters, none of them one of ours (any era, any alias), and no placeholder. */
+const newName = (n: string, known: Set<string>) => {
+  const t = n.trim().replace(/\s+/g, " ");
+  return /^\p{Lu}[\p{L}.'’-]*(?: (?:\p{Lu}[\p{L}.'’-]*|de|la|del|da|dos|van|von|der|di|le|el|bin|ibn)){1,3}$/u.test(t) && !/\b(?:tba|tbc|tbd|opponent|winner|loser)\b/i.test(t) && !known.has(fold(t));
+};
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’‘`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 export function nameIndex(h: Held): Map<string, Boxer[]> {
   const m = new Map<string, Boxer[]>();
@@ -133,7 +141,7 @@ export function nameIndex(h: Held): Map<string, Boxer[]> {
 }
 
 export interface FixtureCard { key: string; name: string; date: string; venue: string | null }
-interface Matched { f: Fixture; red: Boxer; blue: Boxer; spelled: string[] }
+interface Matched { f: Fixture; red: Boxer; blue: Boxer; spelled: string[]; /** round 242: the side no fighter of ours carries, of any era: a profile to make */ fresh?: Boxer }
 
 /** Reads both schedules (each on its own: one that fails leaves the other) and matches the fights to held boxers. */
 export async function readFixtures(ctx: Pick<WatchContext, "log"> & { fetchText?: (url: string) => Promise<string>; today?: string; months?: number }): Promise<{ fixtures: Fixture[]; failed: string[] }> {
@@ -163,6 +171,8 @@ async function fetchText(url: string): Promise<string> {
 export function fixtureChanges(main: DatabaseSync, fixtures: Fixture[], today: string): { changes: Change[]; refused: { scope: string; reason: string }[]; compared: number } {
   const h = readHeld(main);
   const idx = nameIndex(h);
+  const known = new Set(h.boxers.flatMap((b) => [b.name, ...b.aliases].map(fold)));
+  const freshIds = new Map<string, number>();
   const refusedBy = new Map<string, number>();
   const refuse = (why: string) => refusedBy.set(why, (refusedBy.get(why) ?? 0) + 1);
   const matched: Matched[] = [];
@@ -174,6 +184,20 @@ export function fixtureChanges(main: DatabaseSync, fixtures: Fixture[], today: s
     // a side not named exactly may be found spelled close, only when the other side is named exactly (one guess per fight at most)
     const side = (n: string, other: string) => heldBoxer(h, n, f.date, idx) ?? (heldBoxer(h, other, f.date, idx) ? (() => { const c = closeBoxer(h, n, f.date, idx); if (c) spelled.push(`"${n}" read as ${c.name}`); return c; })() : null);
     const found = pairs.map(([a, b]) => ({ a, b, red: side(a, b), blue: side(b, a) })).filter((x) => x.red && x.blue && x.red.id !== x.blue.id);
+    if (found.length !== 1 && pairs.length === 1) {
+      // round 242: one side ours, named exactly, and the other a full name no fighter of ours carries, of any era (not one spelled close): the fight comes with a profile for them
+      const [a, b] = pairs[0];
+      const held = heldBoxer(h, a, f.date, idx) ?? heldBoxer(h, b, f.date, idx);
+      const other = held && heldBoxer(h, a, f.date, idx) ? b : a;
+      if (held && !heldBoxer(h, other, f.date, idx) && newName(other, known) && !closeBoxer(h, other, f.date, idx)) {
+        const ext = `${ONLINE_BOXER_PREFIX}${slugify(other.trim())}`;
+        if (!freshIds.has(ext)) freshIds.set(ext, -1 - freshIds.size); // the same new fighter on both schedules is one
+        const fresh: Boxer = { id: freshIds.get(ext)!, ext, name: other.trim().replace(/\s+/g, " "), aliases: [], nickname: null, title: null };
+        const isA = other === a;
+        matched.push({ f: { ...f, a, b }, red: isA ? fresh : held, blue: isA ? held : fresh, spelled: [], fresh });
+        continue;
+      }
+    }
     if (found.length !== 1) { refuse(pairs.length && pairs.every(([a, b]) => heldBoxer(h, a, f.date, idx) || heldBoxer(h, b, f.date, idx)) ? "only one of the two is a boxer we hold (or is named by more than one)" : "neither boxer is one we hold (or each is named by more than one)"); continue; }
     matched.push({ f: { ...f, a: found[0].a, b: found[0].b }, red: found[0].red!, blue: found[0].blue!, spelled: spelled.filter((x) => x.startsWith(`"${found[0].a}"`) || x.startsWith(`"${found[0].b}"`)) });
   }
@@ -199,7 +223,9 @@ export function fixtureChanges(main: DatabaseSync, fixtures: Fixture[], today: s
     if (near(red, 1).some((q) => !ours(q)) || near(blue, 1).some((q) => !ours(q))) { refuse("one of them has another fight held that night"); continue; }
     if (near(red, 3).some((q) => ours(q) && (q.r === blue.id || q.u === blue.id) && q.date === f.date)) continue; // written here already
     const card = f.source === "BBC Sport" ? cards.get(f.cardKey) ?? { key: f.cardKey, name: f.card, date: f.date, venue: f.venue } : { key: f.cardKey, name: f.card, date: f.date, venue: f.venue };
-    const division = f.division ?? (group.map((x) => x.f.division).find(Boolean) ?? null) ?? divisionOf(h, red, blue, f.date);
+    const fresh = group.find((x) => x.fresh)?.fresh;
+    const ourSide = fresh ? (red === fresh ? blue : red) : null;
+    const division = f.division ?? (group.map((x) => x.f.division).find(Boolean) ?? null) ?? (ourSide ? divisionOf(h, ourSide, ourSide, f.date) : divisionOf(h, red, blue, f.date));
     const rounds = f.rounds ?? group.map((x) => x.f.rounds).find((x) => x != null) ?? null;
     // every fight we show has its scheduled rounds (as the Wikipedia fights, round 223): a fight neither schedule gives them for waits until one does
     if (rounds == null) { refuse("no scheduled rounds given yet"); continue; }
@@ -212,9 +238,10 @@ export function fixtureChanges(main: DatabaseSync, fixtures: Fixture[], today: s
       evidence: {
         sources, lines: group.map((x) => `${x.f.source}: "${x.f.a} vs. ${x.f.b}"${x.f.detail ? `, ${x.f.detail}` : ""} (${x.f.date})`), urls: [...new Set(group.map((x) => x.f.url))],
         corroboration: sources.length > 1 ? "both schedules" : "one schedule",
+        ...(fresh && ourSide ? { newFighter: { name: fresh.name, opponent: ourSide.name } } : {}),
         spelled: [...new Set(group.flatMap((x) => x.spelled))],
         // the site bills a card's fights from the highest position down (lib/world.ts): the schedule's main event highest, a fight only the BBC lists below those
-        apply: { order: f.source === "Boxing News 24" ? 100 - (f.order ?? 50) : 40 - (f.order ?? 0), eventExternalId: `${ONLINE_EVENT_PREFIX}${card.key}`, card: card.name, date: card.date, venue: card.venue, redExternalId: red.ext, blueExternalId: blue.ext, division, rounds, fightDate: f.date },
+        apply: { order: f.source === "Boxing News 24" ? 100 - (f.order ?? 50) : 40 - (f.order ?? 0), eventExternalId: `${ONLINE_EVENT_PREFIX}${card.key}`, card: card.name, date: card.date, venue: card.venue, redExternalId: red.ext, blueExternalId: blue.ext, division, rounds, fightDate: f.date , ...(fresh && ourSide ? { newBoxer: { externalId: fresh.ext, name: fresh.name, opponentExternalId: ourSide.ext } } : {})},
       },
     });
   }
@@ -230,6 +257,27 @@ export function applyFixture(main: DatabaseSync, p: { kind: string; evidence: un
   if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) return { ok: true, changed: false };
   if (date <= today) return { ok: false, error: "stale" };
   const id = (x: string) => (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id;
+  // round 242: a fighter we held nothing of comes with the fight: a profile with the name, made once; refused if one of ours carries the name by now (the vendor brought them)
+  const nb = (p.evidence as { apply?: { newBoxer?: { externalId?: string; name?: string; opponentExternalId?: string } } }).apply?.newBoxer;
+  if (nb) {
+    if (!nb.externalId?.startsWith(ONLINE_BOXER_PREFIX) || !nb.name || ![a.redExternalId, a.blueExternalId].includes(nb.externalId)) return { ok: false, error: "bad_proposal" };
+    if (!id(nb.externalId)) {
+      const k = fold(nb.name);
+      const theirs = (main.prepare("SELECT name, aliases FROM boxers WHERE external_id NOT LIKE ?").all(`${ONLINE_BOXER_PREFIX}%`) as { name: string; aliases: string | null }[])
+        .some((b) => [b.name, ...(b.aliases ? (JSON.parse(b.aliases) as string[]) : [])].some((x) => fold(x) === k));
+      if (theirs) return { ok: false, error: "stale" };
+      if (date <= today) return { ok: false, error: "stale" };
+      const cols = new Set((main.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((c) => c.name));
+      const opp = cols.has("sex") ? main.prepare("SELECT sex FROM boxers WHERE external_id = ?").get(nb.opponentExternalId ?? "") as { sex: string | null } | undefined : undefined;
+      const base = slugify(nb.name) || "boxer";
+      let slug = base, n = 2;
+      while (main.prepare("SELECT 1 x FROM boxers WHERE slug = ?").get(slug)) slug = `${base}-${n++}`;
+      // the same sex as the opponent (a schedule's fight is between two of one sex), active, in the fight's division; nothing else is known (no country from where they fight)
+      const put: [string, string | number | null][] = [["external_id", nb.externalId], ["slug", slug], ["name", nb.name], ["sex", opp?.sex ?? null], ["active", 1], ["weight_class", a.division ?? null]];
+      const have = put.filter(([c]) => cols.has(c));
+      main.prepare(`INSERT INTO boxers (${have.map(([c]) => c).join(", ")}) VALUES (${have.map(() => "?").join(",")})`).run(...have.map(([, v]) => v));
+    }
+  }
   const red = id(a.redExternalId), blue = id(a.blueExternalId);
   if (!red || !blue) return { ok: false, error: "gone" };
   const near = main.prepare(`SELECT b.red_id r, b.blue_id u, b.external_id x FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id IN (?, ?) OR b.blue_id IN (?, ?)) AND COALESCE(b.status, '') <> 'cancelled'
@@ -268,8 +316,16 @@ export function dropOnlineFixtures(main: DatabaseSync, today = new Date().toISOS
     JOIN events ve ON ve.id = v.event_id WHERE w.external_id LIKE ? AND COALESCE(v.external_id, '') NOT LIKE ? AND COALESCE(v.status, '') <> 'cancelled' AND ABS(julianday(ve.date) - julianday(we.date)) <= 3 GROUP BY w.id`)
     .all(`${ONLINE_BOUT_PREFIX}%`, `${ONLINE_PREFIX}%`) as { id: number }[];
   for (const r of vendor) main.prepare("DELETE FROM bouts WHERE id = ?").run(r.id);
+  // round 242: a profile made with a coming fight goes once one of ours carries the name (the vendor brought them, and the fight with them), or when it has no fight left
+  const stubs = main.prepare("SELECT id, name FROM boxers WHERE external_id LIKE ?").all(`${ONLINE_BOXER_PREFIX}%`) as { id: number; name: string }[];
+  if (stubs.length) {
+    const ours = new Set((main.prepare("SELECT name, aliases FROM boxers WHERE external_id NOT LIKE ?").all(`${ONLINE_BOXER_PREFIX}%`) as { name: string; aliases: string | null }[])
+      .flatMap((b) => [b.name, ...(b.aliases ? (JSON.parse(b.aliases) as string[]) : [])].map(fold)));
+    for (const b of stubs) if (ours.has(fold(b.name))) main.prepare("DELETE FROM bouts WHERE (red_id = ? OR blue_id = ?) AND external_id LIKE ?").run(b.id, b.id, `${ONLINE_BOUT_PREFIX}%`);
+  }
   const past = main.prepare(`DELETE FROM bouts WHERE external_id LIKE ? AND method IS NULL AND event_id IN (SELECT id FROM events WHERE julianday(?) - julianday(date) > ?)`).run(`${ONLINE_BOUT_PREFIX}%`, today, STALE_DAYS);
   dropEmptyOnlineEvents(main);
+  main.prepare("DELETE FROM boxers WHERE external_id LIKE ? AND NOT EXISTS (SELECT 1 FROM bouts b WHERE b.red_id = boxers.id OR b.blue_id = boxers.id)").run(`${ONLINE_BOXER_PREFIX}%`);
   return { vendor: vendor.length, past: Number(past.changes) };
 }
 

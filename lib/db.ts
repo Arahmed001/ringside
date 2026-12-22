@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { ingest, recomputeRatings } from "./ingest";
+import { giveFamousSlugs } from "./slug-owner";
 import { applyContributions } from "./accounts/contributions";
 import { applyCorrections } from "./accounts/corrections";
 import { REIGN_SCHEMA } from "./importers/wikipedia-champions";
@@ -201,6 +202,7 @@ function syncCommunity(db: DatabaseSync) {
   try { applyContributions(db); } catch (e) { console.error("community edits not applied:", (e as Error).message); }
   // accepted corrections to the vendor's values (a fresh or restored database has not had them applied); a corrected result changes ratings
   try { if (applyCorrections(db).boutsChanged) recomputeRatings(db); } catch (e) { console.error("corrections not applied:", (e as Error).message); }
+  try { giveFamousSlugs(db); } catch (e) { console.error("plain addresses not given:", (e as Error).message); } // round 242: /boxers/muhammad-ali is the Hall of Famer
 }
 
 /** Opens the DB, creating and seeding it from the configured provider on first run. */

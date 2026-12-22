@@ -26,7 +26,7 @@ function world() {
     INSERT INTO news_items VALUES (1,'boxing-news','g1','Amir Khan Rules Out December Manny Pacquiao Fight','https://www.boxingnewsonline.net/a','2026-12-20'),
       (2,'boxing-news','g2','Manny Pacquiao eyes one more title','https://www.boxingnewsonline.net/b','2026-12-21'),
       (3,'boxing-news','g3','Bruce Carrington vs Opponent One set','https://www.boxingnewsonline.net/c','2026-12-21');
-    INSERT INTO news_images VALUES ('boxing-news','g1','x'),('boxing-news','g2','x'),('boxing-news','g3','x');`);
+    INSERT INTO news_images VALUES ('boxing-news','g1','https://x/khan.jpg'),('boxing-news','g2','https://x/manny-pacquiao.jpg'),('boxing-news','g3','https://x/x.jpg');`);
   return d;
 }
 const png = (w = 300, h = 400) => sharp({ create: { width: w, height: h, channels: 3, background: "#884422" } }).png().toBuffer();

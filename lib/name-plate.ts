@@ -13,9 +13,17 @@ const WORD_EM = 0.56; // measured in a browser (round 137): the heavy condensed 
 /** Latin capitals in the Arabic pages' font (Tajawal) are wider than in the English pages' (Barlow Condensed): 0.675 em a letter measured, 0.72 allowed. */
 const WORD_EM_AR = 0.72;
 
+/** Round 242: the surname shown alone (posters, plates, headings): the last word, passing over a suffix ("Arnold Barboza Jr." is BARBOZA, not JR.). */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv|v)\.?,?$/i;
+export function surnameOf(name: string): string {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  while (w.length > 1 && SUFFIX.test(w[w.length - 1])) w.pop();
+  return (w[w.length - 1] ?? "").replace(/,$/, "");
+}
+
 export function plateOf(name: string, size: number, locale: string = "en"): Plate {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  const surname = (words[words.length - 1] ?? "").replace(/[,.]/g, "");
+  const surname = surnameOf(name).replace(/[,.]/g, "");
   const initials = [...(words[0] ?? "")][0] && words.length > 1 ? [...words[0]][0] + [...surname][0] : [...(surname || "?")].slice(0, 2).join("");
   const usable = size * 0.88;
   const fit = Math.min(size * 0.34, usable / Math.max(1, [...surname].length * (locale === "ar" ? WORD_EM_AR : WORD_EM)));

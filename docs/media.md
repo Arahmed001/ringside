@@ -59,3 +59,11 @@ Only fighters with no photo get one, and a fighter's photo is never replaced by 
 named by their content hash, in `fighter-photos/` beside the database, and served at `/api/fighter-photo/<hash>.webp`: a visitor's browser asks no one else for them.
 `watch --replay` puts the approved ones back after a reload. Instagram, Facebook and X are not read: their robots.txt refuses every crawler and their profiles sit behind
 sign-in (round 234). Matchroom has no fighter list page (404); Premier Boxing Champions answers 403. To ask once a week, add `photos:weekly` to `WATCH_SOURCES`.
+
+## Round 242
+
+- Promoters read: Top Rank, Golden Boy, Queensberry, Matchroom, Salita, BOXXER. Probellum and MTK answer 403 and are left alone.
+- `npm run media:resolve -- --other-languages` (with `WIKIMEDIA_CONTACT`): the lead picture of the fighter's article in another language, for fighters the
+  English run left without one. Same licence checks; `data/media/refused-photos.json` applies (6 entries added on review).
+- A news picture is offered only when its file name gives the fighter's surname and no other fighter's (`pictureNames`).
+- The picture folders are in the nightly backup (`pictures-fighter-photos.db`, `pictures-news-images.db`); restore with `npm run backup -- pictures <folder>`.
