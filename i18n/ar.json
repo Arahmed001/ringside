@@ -3419,5 +3419,10 @@
  "The fight data has never been updated.": "لم تُحدَّث بيانات النزالات قط.",
  "The daily update needs attention": "التحديث اليومي يحتاج إلى متابعة",
  "The reason is in /data/nightly-status.json on the server; docs/nightly.md says what each one means.": "السبب في الملف ‎/data/nightly-status.json على الخادم، ويشرح docs/nightly.md معنى كل سبب.",
- "{name}: profile, title history and honours on Ringside. No fights of theirs are held yet.": "{name}: الملف الشخصي وسجل الألقاب والتكريمات على رينغسايد. لا نحفظ أي نزال له بعد."
+ "{name}: profile, title history and honours on Ringside. No fights of theirs are held yet.": "{name}: الملف الشخصي وسجل الألقاب والتكريمات على رينغسايد. لا نحفظ أي نزال له بعد.",
+ "Coming fights told by both online schedules (Boxing News 24 and BBC Sport)": "نزالات قادمة يذكرها الجدولان على الإنترنت (Boxing News 24 وBBC Sport)",
+ "Coming fights where a name is spelled differently from ours: check the fighter": "نزالات قادمة كُتب فيها اسم بطريقة تختلف عن اسمنا: تحقق من الملاكم",
+ "Coming fights told by one online schedule": "نزالات قادمة يذكرها جدول واحد على الإنترنت",
+ "A coming fight, with no result: it is taken away when the vendor brings it, or three days after its date.": "نزال قادم بلا نتيجة: يُحذف عندما يأتي به المزوّد، أو بعد ثلاثة أيام من موعده.",
+ "Card": "الأمسية"
 }

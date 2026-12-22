@@ -7,6 +7,11 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
     const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string } | null | undefined;
     return e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : "fight.one_article";
   }
+  // round 238: coming fights from the online schedules, split by whether both schedules tell them
+  if (kind === "fight_scheduled") {
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string; spelled?: string[] } | null | undefined;
+    return e?.spelled?.length ? "scheduled.spelled" : e?.corroboration === "both schedules" ? "scheduled.both" : "scheduled.one";
+  }
   if (kind === "field_change") { const [type, , column] = targetKey.split("|"); return `${TABLE_OF[type] ?? type}.${column}`; }
   if (kind === "result_change") return "result";
   if (kind === "list_change") return "lists";

@@ -146,3 +146,12 @@ SIGTERM (a stop or redeploy) reaches the site, the scheduler and, through it, a 
 ## 8. Why no scheduler dependency
 
 The scheduler is about 80 lines of Node (`lib/nightly-schedule.ts`, `scripts/nightly-scheduler.ts`) and a 20-line shell entrypoint. `supercronic` (Fly's blueprint) would add a binary to download in the image build, a checksum to maintain and a crontab file, to say "once a day". It has no memory of whether tonight's run already happened (the status file on the volume is what gives that here), and the random delay needs extra shell. Not worth a dependency.
+
+## Coming fights from the online schedules (round 238)
+
+`npm run watch -- --source fixtures` reads Boxing News 24's fight schedule and the BBC Sport boxing calendar (this month and the next three) and proposes each
+coming fight between two boxers we hold, on /review/updates, in three groups: told by both schedules, by one, and those where a name is spelled differently from
+ours (check the fighter). An approved fight writes its card (when none is held) and the fight as scheduled, with no result. Every vendor update then takes away
+a fight written this way that the vendor has brought (the same two within three days) or whose date is three days gone; `watch --replay` puts back the approved
+ones still to come. To look every night, add it to `WATCH_SOURCES` (for example `WATCH_SOURCES=fixtures:nightly`, or `champions:weekly,fixtures:nightly`).
+Refused, and counted: a fighter we do not hold (or a name that fits more than one), an opponent still to be named, and a fight with no scheduled rounds given.

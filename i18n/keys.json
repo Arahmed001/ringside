@@ -2267,6 +2267,12 @@
   ]
  },
  {
+  "key": "A coming fight, with no result: it is taken away when the vendor brings it, or three days after its date.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "A competitive fight on paper: {name} {pct}%",
   "files": [
    "lib/matchmaking.ts"
@@ -4229,6 +4235,12 @@
   ]
  },
  {
+  "key": "Card",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Card number",
   "files": [
    "components/SocialQueue.tsx"
@@ -4636,6 +4648,24 @@
   "key": "Comeback",
   "files": [
    "lib/fight-score.ts"
+  ]
+ },
+ {
+  "key": "Coming fights told by both online schedules (Boxing News 24 and BBC Sport)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Coming fights told by one online schedule",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Coming fights where a name is spelled differently from ours: check the fighter",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -5100,6 +5130,7 @@
   "files": [
    "app/[locale]/weights/page.tsx",
    "components/FighterPrintSheet.tsx",
+   "components/UpdateQueue.tsx",
    "lib/ask/tools.ts"
   ]
  },
@@ -16453,6 +16484,7 @@
  {
   "key": "Venue",
   "files": [
+   "components/UpdateQueue.tsx",
    "components/VenueTable.tsx",
    "components/ui.tsx"
   ]

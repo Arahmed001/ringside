@@ -81,6 +81,18 @@ export function UpdateQueue() {
   );
 }
 
+type ScheduledEv = { lines?: string[]; urls?: string[]; spelled?: string[]; corroboration?: string };
+/** Round 238: where a coming fight was read, and any name read as one of ours spelled differently. */
+function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof useT> }) {
+  return (
+    <div className="space-y-1 text-xs text-muted">
+      {(ev.lines ?? []).map((l) => <p key={l} dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{l}</p>)}
+      {(ev.spelled ?? []).map((l) => <p key={l} className="text-gold" dir="ltr" lang="en">{l}</p>)}
+      <p>{t("Read on")} {(ev.urls ?? []).map((u, i) => <span key={u}>{i ? " · " : ""}<a href={/^https:\/\//.test(u) ? u : "#"} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{new URL(u).hostname.replace(/^www\./, "")}</a></span>)} · {t("A coming fight, with no result: it is taken away when the vendor brings it, or three days after its date.")}</p>
+    </div>
+  );
+}
+
 const kindTitle = (t: ReturnType<typeof useT>, kind: string) => kind === "fight_added" ? t("Main events the vendor does not have, from Wikipedia records") : kind === "field_change" ? t("Changes to details we hold") : kind === "result_change" ? t("Results") : kind === "result_set" ? t("Wikipedia results the vendor's outcome agrees with") : kind === "result_set_alone" ? t("Wikipedia results with no vendor outcome to compare") : kind === "result_set_conflict" ? t("Wikipedia results the vendor's outcome contradicts") : kind === "team_added" ? t("Trainers, managers, gyms and promoters named in Wikipedia articles") : kind === "team_dated" ? t("Trainers a news story says a fighter started with") : kind === "team_ended" ? t("Trainers a news story says a fighter split with") : kind === "list_change" ? t("Official ranking lists") : kind === "reign_added" ? t("New title reigns") : kind === "reign_removed" ? t("Title reigns no longer on the page") : kind === "reign_changed" ? t("Changed title reigns") : kind;
 
 function Group({ rows, source, max, pending, busy, decide }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void }) {
@@ -142,6 +154,10 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
     view = [{ k: "winner", label: t("Winner"), o: "–", n: now.winner ? String(now.winner) : t("No winner (draw or no contest)") }, { k: "method", label: t("Method"), o: "–", n: show(now.method) },
       { k: "round", label: t("Ended in round"), o: "–", n: show(now.endRound) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }, { k: "division", label: t("Division"), o: "–", n: show(now.division) },
       ...(now.card ? [{ k: "card", label: t("New card"), o: "–", n: show(now.card) }] : [])];
+  } else if (r.kind === "fight_scheduled") {
+    // round 238: a coming fight from the online schedules
+    view = [{ k: "date", label: t("Date"), o: "–", n: show(now.date) }, { k: "card", label: t("Card"), o: "–", n: show(now.card) }, { k: "venue", label: t("Venue"), o: "–", n: show(now.venue) },
+      { k: "division", label: t("Division"), o: "–", n: show(now.division) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }];
   } else if (r.kind === "boxer_linked") {
     // round 237: a fighter we hold, linked to the Wikidata person they are
     const ev = (r.evidence ?? {}) as { held?: string; why?: string[] };
@@ -183,6 +199,7 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
       {wiki && <p className="text-muted">{t("Read on")} <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(ev.page!)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{ev.page!.replace(/_/g, " ")}</a>{ev.revision && <> · <a href={`https://en.wikipedia.org/w/index.php?oldid=${encodeURIComponent(ev.revision)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{t("revision {n}", { n: ev.revision })}</a></>}</p>}
       {(r.kind === "team_dated" || r.kind === "team_ended") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.")}</p>}
       {r.kind === "team_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("Read from a sentence of the fighter's own article, which can be about someone else (an opponent's trainer, a former one): approve it only if the sentence says it.")}</p>}
+      {r.kind === "fight_scheduled" && <ScheduledEvidence ev={ev as ScheduledEv} t={t} />}
       {r.kind === "fight_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {ev.corroboration === "both fighters' articles agree" ? t("Both fighters' Wikipedia articles tell this fight the same way.") : t("Single unofficial source: one fighter's Wikipedia article. The fight is added to the card and counted in both records once approved.")} {(ev.divisionFrom === "title note" ? t("The division is the one the title in the article's notes is at.") : ev.divisionFrom === "heavier neighbour" ? t("The two fighters' nearest held fights are in neighbouring divisions; the heavier is used, as for the vendor's catchweight fights.") : t("The division is the one both fighters' nearest held fights are in."))}</p>}
       {r.kind === "fight_added" && ((ev as { apply?: { titles?: { name: string; title: string }[] } }).apply?.titles ?? []).map((x) => <p key={x.title} className="text-xs text-muted">{t("Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.", { title: x.title.replace(/_/g, " "), name: t.name(x.name) })}</p>)}
       {r.kind.startsWith("result_set") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span>{ev.corroboration && <> · {t("Single unofficial source: a result is the commission's or the sanctioning body's to state, so approve it only if you can check it.")}</>}{ev.notes && <> · <span dir="ltr" lang="en">{ev.notes}</span></>}{ev.vendor?.outcome && <> · {t("The vendor's own copy says: {outcome}", { outcome: ev.vendor.outcome })}</>}</p>}

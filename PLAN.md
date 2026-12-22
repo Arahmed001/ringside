@@ -3504,3 +3504,37 @@ two articles.
 **Option 7: the push window.** `.githooks/pre-push` refuses a push to `main` between 03:30 and 05:00 UTC (docs/fly-deploy.md), after the 04:59:46 push.
 
 Tests: tests/r237.test.ts (4), tests/r236.test.ts (career, link, roles), tests/r235.test.ts updated.
+
+## 365. Round 238: coming fights from the online schedules
+
+The owner asked why the home page showed no upcoming fights (2026-12-22): the vendor's plan has brought no card after 19 December (the database holds three cards
+in all of December, none to come). The owner: "don't just stick to the vendor listing, scrape and find fights online too".
+
+**Sources tried.** Boxing News 24's fight schedule (whole cards to March 2027: main event, undercard, rounds, division, venue) and the BBC Sport boxing calendar
+(one line per fight, month by month, with the show and UK time) answer an honest User-Agent and their robots.txt allow them. ESPN's schedule page answers but its
+robots.txt refuses AI crawlers, so it is left; box.live, Premier Boxing Champions, World Boxing News's schedule and The Sportsman answer 403: not worked around.
+
+**`online:fixtures`** (`lib/watch/fixtures.ts`). A fight is proposed (`fight_scheduled`) only between two boxers we hold who have fought in the last four years,
+each named once. A name spelled differently (Vasiliy/Vasyl Lomachenko, Zhanibek/Janibek Alimkhanuly, Matt/Matty McHale) is read as ours only when the other side
+is named exactly and one active boxer with that surname has a first name within two letters (three when the first three agree); such fights are a group of their
+own on the approval page. The BBC joins the two names with a hyphen, which names have too: every split is tried. A BBC time before 08:00 UK is the night before
+where the fight is (the Americas). A fight told by both schedules is one proposal, on the Boxing News 24 card, and grouped as told by both. The card's billing
+follows the schedule (main event highest, as the site reads positions). Refused and counted: an opponent still to be named (29), a fighter we do not hold or a
+name fitting more than one (23: Cedric Doumbe, Teofimo Lopez, Alistair Overeem...), and no scheduled rounds given (15, mostly BBC-only undercard fights: every fight
+we show has its rounds, as the Wikipedia fights since round 223).
+
+**Leaving.** Every vendor update (`lib/ingest.ts`) takes away a fight written here that the vendor now has (the same two within three days) or whose date is
+three days gone with no result, and the cards of ours left empty: results stay the vendor's (or the news watchers'). `watch --replay` puts back the approved
+ones still to come; a page that could not be read leaves its pending fights alone, and a pending fight whose date has passed is retired.
+
+**On a copy of real.db with the pages read 2026-12-22:** 211 fights listed, 39 proposed (16 told by both schedules) on 17 cards from 24 December to 13 February
+(Cameron v Mayer II, Ioka v Gaballo, Serrano v Falzon, Nasukawa v Vargas, Barboza v Duarte, Alimkhanuly v Bank, Lomachenko v Suarez...). With all approved the
+home page leads with Cameron v Mayer and "Coming up" lists 17 cards; /events, the card pages, the fighters' pages and Ask answer 200. A run straight after proposes
+nothing again.
+
+**The vendor's allowance.** The owner's update the same morning stopped at once: the plan's monthly allowance is used up until 2027-01-03 13:02 UTC (nothing
+written). So the tidy-up inside the vendor update cannot run until then: the site itself (`lib/world.ts`) now leaves out a fight written here whose date has
+passed with no result, and a card of ours whose date has passed (checked on the copy: a card moved to 20 December answers 404, the fighter's page drops the
+fight, "Coming up" counts 16 cards).
+
+Tests: tests/r238.test.ts (4).

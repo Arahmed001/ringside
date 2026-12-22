@@ -261,10 +261,10 @@ async function mapSlices<T, U>(a: readonly T[], f: (x: T) => U): Promise<U[]> {
  * The rows of a query one at a time, mapped as they come, letting the event loop answer requests every 1,024 rows (see `pause`). `.all()` first held every raw row
  * of the table (a plain object with thirty fields and its own copy of every string, 160,000 times for the bouts): a third of a gigabyte of garbage per rebuild.
  */
-async function mapRows<U>(stmt: StatementSync, f: (r: Record<string, unknown>) => U): Promise<U[]> {
+async function mapRows<U>(stmt: StatementSync, f: (r: Record<string, unknown>) => U, ...params: string[]): Promise<U[]> {
   const out: U[] = [];
   let i = 0;
-  for (const r of stmt.iterate() as Iterable<Record<string, unknown>>) { out.push(f(r)); if ((++i & 1023) === 0) await pause(); }
+  for (const r of stmt.iterate(...params) as Iterable<Record<string, unknown>>) { out.push(f(r)); if ((++i & 1023) === 0) await pause(); }
   return out;
 }
 
@@ -308,7 +308,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     debutDate: S((r.debut_date as string) ?? null), retiredDate: S((r.retired_date as string) ?? null),
   }));
 
-  const events = (db.prepare("SELECT * FROM events ORDER BY date").all() as Record<string, unknown>[]).map((e): EventRow => ({
+  const events = (db.prepare("SELECT * FROM events WHERE NOT (COALESCE(external_id, '') LIKE 'online:event:%' AND date < ?) ORDER BY date").all(today) as Record<string, unknown>[]).map((e): EventRow => ({
     id: e.id as number, name: e.name as string, date: e.date as string, venue: e.venue as string,
     city: placeOr(e.city), country: placeOr(e.country),
     // a cancelled event never counts as upcoming; a postponed one does, under its new date
@@ -321,7 +321,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   const nameOf = new Map(boxersBase.map((b) => [b.id, b]));
   const evOf = new Map(events.map((e) => [e.id, e]));
   await pause();
-  const bouts = (await mapRows(db.prepare("SELECT * FROM bouts"), (b): BoutRow => {
+  const bouts = (await mapRows(db.prepare("SELECT b.* FROM bouts b JOIN events e ON e.id = b.event_id WHERE NOT (COALESCE(b.external_id, '') LIKE 'online:bout:%' AND e.date < ? AND b.method IS NULL)"), (b): BoutRow => {
       const ev = evOf.get(b.event_id as number)!;
       const red = nameOf.get(b.red_id as number)!, blue = nameOf.get(b.blue_id as number)!;
       const exhibition = isExhibition(ev.date, red.name, blue.name);
@@ -339,7 +339,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant,
         fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,
       };
-    }))
+    }, today))
     // a fight added from Wikipedia that the vendor has since brought itself (the two meeting within three days on a vendor bout) is not counted twice
     .filter((b, _i, all) => !b.fromWikipedia || !all.some((o) => !o.fromWikipedia && o.status !== "cancelled" && ((o.redId === b.redId && o.blueId === b.blueId) || (o.redId === b.blueId && o.blueId === b.redId))
       && Math.abs(Date.parse(o.date) - Date.parse(b.date)) <= 3 * 86400000))

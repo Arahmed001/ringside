@@ -29,6 +29,7 @@ import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
 import { dropWikiDuplicates, replayHistory, wikiDuplicates } from "../lib/watch/history";
+import { replayFixtures } from "../lib/watch/fixtures";
 import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
 import { replayTeam } from "../lib/watch/team";
 import { replayDatedTeam } from "../lib/watch/news-team";
@@ -90,6 +91,8 @@ async function main() {
     if (r.applied || fx.applied || hx.applied) recomputeRatings(m);
     console.log(`approved fights on new cards (Wikipedia): ${hx.applied} put back, ${hx.alreadyThere} already in place, ${hx.skipped} left alone (the vendor has brought the fight, or a boxer is gone)`);
     console.log(`approved Wikipedia fights: ${fx.applied} put back, ${fx.alreadyThere} already in place, ${fx.skipped} left alone (the vendor has brought the fight, or a boxer or card is gone)`);
+    const fs2 = replayFixtures(m, acc); // round 238: coming fights from the online schedules, those still to come
+    console.log(`approved coming fights (online schedules): ${fs2.applied} put back, ${fs2.alreadyThere} already in place, ${fs2.skipped} left alone (past, or the vendor has them)`);
     const tm = replayTeam(m, acc);
     console.log(`approved corners: ${tm.applied} put back, ${tm.alreadyThere} already in place, ${tm.skipped} left alone`);
     const td = replayDatedTeam(m, acc);
