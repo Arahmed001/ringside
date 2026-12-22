@@ -28,6 +28,11 @@ A Commons file is accepted only if its licence is free (CC0, CC BY, CC BY-SA, pu
 
 The first big lookup (2026-12-21) matched 427 new headshots. 73 looked doubtful (a group, a poster, a stamp, a small face) and were looked at one by one: **20 refused** and listed in `data/media/refused-photos.json` (file, Wikidata item, fighter, why: group pictures, posters and stamps, a face too small to know, and one file that shows someone else, Hughie Fury on Fred Kassi's item). 53 were kept. A refused file is never shown: every `media:resolve` run (and so the weekly enrichment) first takes refused files off any fighter that has one, and a new match on a refused file is stored as "no match" with the reason. The refused fighter then has no photo; Wikidata gives one image (P18) per person and no other is tried. To refuse another, add an entry with the reason; to take one back, delete its entry and the fighter is looked up again after 45 days (or clear its `boxer_media` row).
 
+**Round 240.** The first production run of `--wikipedia` (2026-12-22) wrote 450 lead pictures. 42 looked doubtful by file name (fights, two or more people,
+a stamp, a sign, magazine covers) and were looked at one by one: **23 refused** (fights, group and two-person shots, a stamp, a road sign, a face too small) and
+added to the list; 19 kept (single-person shots, and the magazine covers, which show the fighter). Marco Verde's file is named after another boxer but shows Verde,
+so it stays. The `--wikipedia` run now takes refused pictures away first, as the Wikidata run does, and records them so they are not written again.
+
 ## Not done, on purpose
 
 - Fighters' other photos (action shots, weigh-ins) and event photos: no free source that can be tied to the right fight automatically.

@@ -3563,3 +3563,15 @@ under a licence not accepted). One (Breidis Prescott, a ringside crowd) was adde
 "Photo: Queensberry Promotions · Promoter's website (not licensed)"; the picture route answers image/webp.
 
 Tests: tests/r239.test.ts (4).
+
+## 367. Round 240: Wikipedia lead pictures refused on review
+
+The owner said yes (2026-12-22) to refusing the wrong lead pictures from the first production `media:resolve -- --wikipedia` run (2,890 articles checked, 450
+photos written). 42 doubtful by file name were put on a contact sheet and looked at: **23 refused** and added to `data/media/refused-photos.json` with their Wikidata
+items (Takeshi Fuji, Rodrigo Valdez, Jack Kearns, Jesse Feliciano, Robeisy Ramírez, Pongsaklek Wonjongkam, Park Chan-hee, Chris Pyatt, Willie Ritchie, Vassiliy
+Jirov, Gaby Canizales, Anthony Ogogo, Holman Williams, Yoshio Shirai, Humberto González, Miguel Ángel Castellini, Yori Boy Campas, Dick Tiger, Etinosa Oliha,
+Edwin Rosario, Mike Anchondo, Jersey Joe Walcott, Randy Turpin); 19 kept, among them the magazine covers and Marco Verde (file named after another boxer, picture
+of Verde). `resolveWikipediaLeads` now runs `dropRefusedPhotos` first, so the owner's next `--wikipedia` run takes the 23 away; each is then recorded as
+"wikipedia lead: refused on review" and not asked again. Those fighters show the drawn portrait.
+
+Tests: tests/r240.test.ts (2).

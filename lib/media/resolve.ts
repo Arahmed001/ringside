@@ -105,9 +105,12 @@ export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: numb
  * and no photo. Only the free ones (`pilicense=free`, then the same licence and size rules as every Commons file: `imageFor`); a file refused on review stays
  * refused. Fifty articles a request. Written at once, as the Wikidata headshots are, with the credit and licence, and recorded in boxer_media.
  */
-export async function resolveWikipediaLeads(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void; lookup?: (titles: string[]) => Promise<Map<string, string>>; image?: typeof imageFor } = {}): Promise<ResolveSummary> {
+export async function resolveWikipediaLeads(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void; lookup?: (titles: string[]) => Promise<Map<string, string>>; image?: typeof imageFor; refused?: Map<string, string> } = {}): Promise<ResolveSummary> {
   const { limit = 5000, log = () => {} } = opts;
-  const refused = refusedPhotos();
+  const refused = opts.refused ?? refusedPhotos();
+  // round 240: a lead picture refused on review after it was written is taken away first, as the Wikidata run does
+  const dropped = dropRefusedPhotos(db, refused, log);
+  if (dropped) log(`${dropped} photo${dropped === 1 ? "" : "s"} refused on review taken away`);
   const rows = db.prepare(`SELECT b.id, b.name, b.wikipedia_title t FROM boxers b LEFT JOIN boxer_media m ON m.boxer_id = b.id
     WHERE COALESCE(b.photo_url, '') = '' AND COALESCE(b.wikipedia_title, '') <> '' AND COALESCE(m.reason, '') NOT LIKE 'wikipedia lead:%' ORDER BY b.rating DESC LIMIT ?`).all(limit) as { id: number; name: string; t: string }[];
   const lookup = opts.lookup ?? leadImages;
