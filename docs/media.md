@@ -33,3 +33,18 @@ The first big lookup (2026-12-21) matched 427 new headshots. 73 looked doubtful 
 - Fighters' other photos (action shots, weigh-ins) and event photos: no free source that can be tied to the right fight automatically.
 - Belt images per title and division: Wikidata has one per body, not per belt.
 - Any image from a vendor or a promoter without their written permission. BoxRec images are never used. With permission, an editor records the picture at /review/photos: see [photo-permissions.md](photo-permissions.md).
+
+## More pictures: promoters, news stories, Wikipedia lead pictures (round 239)
+
+The owner asked for pictures for as many fighters as possible from the web, and chose three sources (2026-12-22):
+
+| What | Where from | Command | Licence |
+|---|---|---|---|
+| Promoter headshot | The promoters' own fighter pages, each picture labelled with the fighter's name: Top Rank (the fighter pages its sitemap lists), Queensberry (/pages/boxers), Golden Boy (/fighters/) | `npm run watch -- --source photos`, then approve at /review/updates | **Not licensed**: shown by the owner's choice, credited "Promoter's website (not licensed)" with a link |
+| News picture | The picture of a story the news job saved, when the headline names one fighter we hold (of any era) and no fight | the same | **Not licensed**: "News story (not licensed)". A story's picture can show someone else: its own group on the approval page; check the face |
+| Wikipedia lead picture | The free picture leading the fighter's own English Wikipedia article (`pilicense=free`), through the same licence and size rules as every Commons file | `npm run media:resolve -- --wikipedia` (writes at once, as the Wikidata headshots) | Free licence, credited as Commons |
+
+Only fighters with no photo get one, and a fighter's photo is never replaced by these. The promoters' and news pictures are saved on this server, shrunk to 480 px WebP and
+named by their content hash, in `fighter-photos/` beside the database, and served at `/api/fighter-photo/<hash>.webp`: a visitor's browser asks no one else for them.
+`watch --replay` puts the approved ones back after a reload. Instagram, Facebook and X are not read: their robots.txt refuses every crawler and their profiles sit behind
+sign-in (round 234). Matchroom has no fighter list page (404); Premier Boxing Champions answers 403. To ask once a week, add `photos:weekly` to `WATCH_SOURCES`.

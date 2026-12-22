@@ -12,6 +12,11 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
     const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string; spelled?: string[] } | null | undefined;
     return e?.spelled?.length ? "scheduled.spelled" : e?.corroboration === "both schedules" ? "scheduled.both" : "scheduled.one";
   }
+  // round 239: fighter pictures, the promoters' labelled ones apart from news pictures (which may show someone else)
+  if (kind === "photo_found") {
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { kind?: string } | null | undefined;
+    return e?.kind === "news" ? "photo.news" : "photo.promoter";
+  }
   if (kind === "field_change") { const [type, , column] = targetKey.split("|"); return `${TABLE_OF[type] ?? type}.${column}`; }
   if (kind === "result_change") return "result";
   if (kind === "list_change") return "lists";

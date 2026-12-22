@@ -6503,6 +6503,18 @@
   ]
  },
  {
+  "key": "Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Fighter pictures from the promoters' own fighter pages",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Fighter profile on Ringside: record, ratings, team and fight history.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -9338,6 +9350,12 @@
   ]
  },
  {
+  "key": "Named on the page as",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Names are shown on the leaderboard unless you turn that off. Do not use your real name if you would rather not be found.",
   "files": [
    "components/AccountPanel.tsx"
@@ -10125,6 +10143,12 @@
    "app/[locale]/bouts/[id]/page.tsx",
    "app/[locale]/events/[id]/page.tsx",
    "components/ui.tsx"
+  ]
+ },
+ {
+  "key": "Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -13497,7 +13521,8 @@
  {
   "key": "Source",
   "files": [
-   "app/[locale]/data/page.tsx"
+   "app/[locale]/data/page.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {

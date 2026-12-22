@@ -7,12 +7,13 @@ import { fightsSource } from "./fights";
 import { historySource } from "./history";
 import { newBoxersSource } from "./new-boxers";
 import { fixturesSource } from "./fixtures";
+import { webPhotosSource } from "../photos/web";
 import { teamSource } from "./team";
 import { vendorSource } from "./vendor-apply";
 import { reconcile, type ReconcileReport } from "./proposals";
 import type { WatchContext, WatchResult, WatchSource } from "./types";
 
-/** Every source the watcher knows. A new source is added here disabled, with its terms written down, and enabled once someone has read them. */export const SOURCES: WatchSource[] = [championsSource, resultsSource, fightsSource, historySource, newBoxersSource, newsResultsSource, teamSource, newsTeamSource, vendorSource, fixturesSource];
+/** Every source the watcher knows. A new source is added here disabled, with its terms written down, and enabled once someone has read them. */export const SOURCES: WatchSource[] = [championsSource, resultsSource, fightsSource, historySource, newBoxersSource, newsResultsSource, teamSource, newsTeamSource, vendorSource, fixturesSource, webPhotosSource];
 
 export interface WatchReport { source: string; compared: number; changes: number; refused: WatchResult["refused"]; proposals: ReconcileReport | null }
 

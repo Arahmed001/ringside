@@ -3538,3 +3538,28 @@ passed with no result, and a card of ours whose date has passed (checked on the 
 fight, "Coming up" counts 16 cards).
 
 Tests: tests/r238.test.ts (4).
+
+## 366. Round 239: pictures from the promoters, the news stories and Wikipedia
+
+The owner (2026-12-22): "images still not showing for as many fighters as possible, we agreed to grab images from internet, social media etc". Told why Instagram,
+Facebook and X stay out (robots.txt refuses every crawler, profiles behind sign-in: getting them would mean getting past those blocks), the owner chose the
+promoters' fighter pages, the news stories' pictures, and more Commons.
+
+**`web:photos`** (`lib/photos/web.ts`): Top Rank (38 fighter pages from its sitemap, the picture whose alt text is the name), Queensberry (54 cards on /pages/boxers)
+and Golden Boy (71 on /fighters/); and the saved picture of a news story whose headline names exactly one fighter we hold, of any era (so "Amir Khan Rules Out
+December Manny Pacquiao Fight" is not Pacquiao's), with no "vs". A fighter is matched as for the coming fights (one name, fought in the last four years). One
+picture a fighter, a promoter's before a story's, only for fighters with no photo; saved shrunk (480 px WebP, by content hash) and proposed (`photo_found`) in two
+groups, the promoters' and the news stories'; the review page shows the picture. Approval writes it with the credit and a link, never over a photo.
+
+**On real.db (2026-12-22):** 163 promoter pictures read; 38 of those fighters have a photo already, 22 are not ours or not active; **104 proposed** (103 from
+the promoters, 1 news picture). A contact sheet of all 104 showed clean studio headshots, and the one news picture was a UFC press shot of someone else:
+news pictures need the look the group asks for. Production holds more stories, so more news pictures will come up there.
+
+**Commons: `media:resolve -- --wikipedia`.** The free lead picture of the fighter's own Wikipedia article, for the 1,757 with an article and no photo, fifty a
+request and the lookups done before one short write. On a copy: **68 new photos** (1,635 articles lead with no free picture, 30 too small, 3 refused on review, 3
+under a licence not accepted). One (Breidis Prescott, a ringside crowd) was added to the refused list.
+
+**On a copy with all approved:** 102 promoter pictures and 68 Commons photos written (549 → 719 photos); Moses Itauma's page shows his Queensberry picture,
+"Photo: Queensberry Promotions · Promoter's website (not licensed)"; the picture route answers image/webp.
+
+Tests: tests/r239.test.ts (4).

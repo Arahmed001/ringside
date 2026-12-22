@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { findHeadshot, headshotByEntity } from "./wikimedia";
+import { api, findHeadshot, headshotByEntity, imageFor } from "./wikimedia";
 
 export interface ResolveSummary { checked: number; matched: number; noMatch: number; errors: number }
 
@@ -98,4 +98,66 @@ export async function resolveMissingMedia(db: DatabaseSync, opts: { limit?: numb
   }
   } finally { commit(); }
   return s;
+}
+
+/**
+ * Round 239 (the owner: more photos, Commons included): the lead picture of the fighter's own English Wikipedia article, for fighters with a stored article
+ * and no photo. Only the free ones (`pilicense=free`, then the same licence and size rules as every Commons file: `imageFor`); a file refused on review stays
+ * refused. Fifty articles a request. Written at once, as the Wikidata headshots are, with the credit and licence, and recorded in boxer_media.
+ */
+export async function resolveWikipediaLeads(db: DatabaseSync, opts: { limit?: number; log?: (m: string) => void; lookup?: (titles: string[]) => Promise<Map<string, string>>; image?: typeof imageFor } = {}): Promise<ResolveSummary> {
+  const { limit = 5000, log = () => {} } = opts;
+  const refused = refusedPhotos();
+  const rows = db.prepare(`SELECT b.id, b.name, b.wikipedia_title t FROM boxers b LEFT JOIN boxer_media m ON m.boxer_id = b.id
+    WHERE COALESCE(b.photo_url, '') = '' AND COALESCE(b.wikipedia_title, '') <> '' AND COALESCE(m.reason, '') NOT LIKE 'wikipedia lead:%' ORDER BY b.rating DESC LIMIT ?`).all(limit) as { id: number; name: string; t: string }[];
+  const lookup = opts.lookup ?? leadImages;
+  const image = opts.image ?? imageFor;
+  const save = db.prepare(`INSERT INTO boxer_media (boxer_id, status, reason, wikidata_id, file_title, thumb_url, page_url, license, license_url, credit, checked_at)
+    VALUES (?,?,?,NULL,?,?,?,?,?,?,?) ON CONFLICT(boxer_id) DO UPDATE SET status=excluded.status, reason=excluded.reason, file_title=excluded.file_title, thumb_url=excluded.thumb_url,
+    page_url=excluded.page_url, license=excluded.license, license_url=excluded.license_url, credit=excluded.credit, checked_at=excluded.checked_at`);
+  const setPhoto = db.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ? AND COALESCE(photo_url, '') = ''");
+  const s: ResolveSummary = { checked: 0, matched: 0, noMatch: 0, errors: 0 };
+  for (let i = 0; i < rows.length; i += 50) {
+    const part = rows.slice(i, i + 50);
+    let files: Map<string, string>;
+    try { files = await lookup(part.map((r) => r.t.replace(/_/g, " "))); } catch (e) { s.errors += part.length; log(`! ${(e as Error).message}`); continue; }
+    // the lookups first, then one short write: the database is never held while waiting on the network
+    const answers: { r: (typeof part)[number]; file: string | undefined; no: string | undefined; got: Awaited<ReturnType<typeof imageFor>> | null }[] = [];
+    for (const r of part) {
+      const file = files.get(r.t.replace(/_/g, " "));
+      const no = file ? refused.get(file.replace(/_/g, " ")) : undefined;
+      let got: Awaited<ReturnType<typeof imageFor>> | null = null;
+      try { got = file && !no ? await image(file) : null; } catch (e) { s.errors++; log(`! ${r.name}: ${(e as Error).message}`); continue; }
+      answers.push({ r, file, no, got });
+    }
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const { r, file, no, got } of answers) {
+        s.checked++;
+        const now = new Date().toISOString();
+        if (got && !("reject" in got)) {
+          save.run(r.id, "matched", "wikipedia lead: the article's own free picture", got.fileTitle, got.thumbUrl, got.pageUrl, got.license, got.licenseUrl, got.credit, now);
+          setPhoto.run(got.thumbUrl, JSON.stringify({ text: got.credit, license: got.license, licenseUrl: got.licenseUrl, pageUrl: got.pageUrl, source: "Wikimedia Commons" }), r.id);
+          s.matched++; log(`✓ ${r.name} → ${got.fileTitle} (${got.license})`);
+        } else {
+          save.run(r.id, "no_match", `wikipedia lead: ${no ? `refused on review: ${no}` : !file ? "no free picture leads the article" : (got as { reject: string }).reject}`, file ?? null, null, null, null, null, null, now);
+          s.noMatch++;
+        }
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+  }
+  return s;
+}
+
+/** The free lead picture of each article (by its title as given), from English Wikipedia's PageImages. */
+export async function leadImages(titles: string[]): Promise<Map<string, string>> {
+  const r = await api<{ query?: { normalized?: { from: string; to: string }[]; redirects?: { from: string; to: string }[]; pages?: { title: string; pageimage?: string }[] } }>("https://en.wikipedia.org/w/api.php",
+    { action: "query", prop: "pageimages", piprop: "name", pilicense: "free", redirects: "1", titles: titles.join("|") });
+  const to = new Map<string, string>();
+  for (const p of r.query?.pages ?? []) if (p.pageimage) to.set(p.title, p.pageimage);
+  const out = new Map<string, string>();
+  const hop = (t: string) => { let x = t; for (const m of [...(r.query?.normalized ?? []), ...(r.query?.redirects ?? [])]) if (m.from === x) x = m.to; return x; };
+  for (const t of titles) { const f = to.get(hop(t)); if (f) out.set(t, f); }
+  return out;
 }

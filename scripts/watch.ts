@@ -30,6 +30,7 @@ import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
 import { dropWikiDuplicates, replayHistory, wikiDuplicates } from "../lib/watch/history";
 import { replayFixtures } from "../lib/watch/fixtures";
+import { replayPhotos } from "../lib/photos/web";
 import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
 import { replayTeam } from "../lib/watch/team";
 import { replayDatedTeam } from "../lib/watch/news-team";
@@ -93,6 +94,8 @@ async function main() {
     console.log(`approved Wikipedia fights: ${fx.applied} put back, ${fx.alreadyThere} already in place, ${fx.skipped} left alone (the vendor has brought the fight, or a boxer or card is gone)`);
     const fs2 = replayFixtures(m, acc); // round 238: coming fights from the online schedules, those still to come
     console.log(`approved coming fights (online schedules): ${fs2.applied} put back, ${fs2.alreadyThere} already in place, ${fs2.skipped} left alone (past, or the vendor has them)`);
+    const ph = replayPhotos(m, acc); // round 239: approved pictures from the promoters and news stories
+    console.log(`approved pictures (web): ${ph.applied} put back, ${ph.alreadyThere} already in place, ${ph.skipped} left alone (the fighter has a photo, or the file is gone)`);
     const tm = replayTeam(m, acc);
     console.log(`approved corners: ${tm.applied} put back, ${tm.alreadyThere} already in place, ${tm.skipped} left alone`);
     const td = replayDatedTeam(m, acc);

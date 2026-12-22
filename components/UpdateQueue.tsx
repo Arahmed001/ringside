@@ -81,6 +81,24 @@ export function UpdateQueue() {
   );
 }
 
+type PhotoEv = { picture?: string; pageUrl?: string; nameRead?: string; headline?: string | null; kind?: string };
+/** Round 239: the picture itself, the name the page gave it, and where it was found. */
+function PhotoEvidence({ ev, t }: { ev: PhotoEv; t: ReturnType<typeof useT> }) {
+  const ok = !!ev.picture && /^\/api\/fighter-photo\/[a-f0-9]{16}\.webp$/.test(ev.picture);
+  return (
+    <div className="flex gap-4 text-xs text-muted">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {ok && <img src={ev.picture} alt="" width={120} height={150} className="h-[150px] w-[120px] rounded-xl object-cover object-top" />}
+      <div className="space-y-1">
+        {ev.nameRead && <p>{t("Named on the page as")} <span dir="ltr" lang="en">{ev.nameRead}</span></p>}
+        {ev.headline && <p dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.headline}</p>}
+        {ev.pageUrl && /^https:\/\//.test(ev.pageUrl) && <p>{t("Read on")} <a href={ev.pageUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{new URL(ev.pageUrl).hostname.replace(/^www\./, "")}</a></p>}
+        <p>{t("Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.")}</p>
+      </div>
+    </div>
+  );
+}
+
 type ScheduledEv = { lines?: string[]; urls?: string[]; spelled?: string[]; corroboration?: string };
 /** Round 238: where a coming fight was read, and any name read as one of ours spelled differently. */
 function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof useT> }) {
@@ -154,6 +172,9 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
     view = [{ k: "winner", label: t("Winner"), o: "–", n: now.winner ? String(now.winner) : t("No winner (draw or no contest)") }, { k: "method", label: t("Method"), o: "–", n: show(now.method) },
       { k: "round", label: t("Ended in round"), o: "–", n: show(now.endRound) }, { k: "rounds", label: t("Scheduled rounds"), o: "–", n: show(now.rounds) }, { k: "division", label: t("Division"), o: "–", n: show(now.division) },
       ...(now.card ? [{ k: "card", label: t("New card"), o: "–", n: show(now.card) }] : [])];
+  } else if (r.kind === "photo_found") {
+    // round 239: a picture for a fighter with none
+    view = [{ k: "from", label: t("Source"), o: "–", n: show(now.from) }];
   } else if (r.kind === "fight_scheduled") {
     // round 238: a coming fight from the online schedules
     view = [{ k: "date", label: t("Date"), o: "–", n: show(now.date) }, { k: "card", label: t("Card"), o: "–", n: show(now.card) }, { k: "venue", label: t("Venue"), o: "–", n: show(now.venue) },
@@ -199,6 +220,7 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
       {wiki && <p className="text-muted">{t("Read on")} <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(ev.page!)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{ev.page!.replace(/_/g, " ")}</a>{ev.revision && <> · <a href={`https://en.wikipedia.org/w/index.php?oldid=${encodeURIComponent(ev.revision)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{t("revision {n}", { n: ev.revision })}</a></>}</p>}
       {(r.kind === "team_dated" || r.kind === "team_ended") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.")}</p>}
       {r.kind === "team_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("Read from a sentence of the fighter's own article, which can be about someone else (an opponent's trainer, a former one): approve it only if the sentence says it.")}</p>}
+      {r.kind === "photo_found" && <PhotoEvidence ev={ev as PhotoEv} t={t} />}
       {r.kind === "fight_scheduled" && <ScheduledEvidence ev={ev as ScheduledEv} t={t} />}
       {r.kind === "fight_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {ev.corroboration === "both fighters' articles agree" ? t("Both fighters' Wikipedia articles tell this fight the same way.") : t("Single unofficial source: one fighter's Wikipedia article. The fight is added to the card and counted in both records once approved.")} {(ev.divisionFrom === "title note" ? t("The division is the one the title in the article's notes is at.") : ev.divisionFrom === "heavier neighbour" ? t("The two fighters' nearest held fights are in neighbouring divisions; the heavier is used, as for the vendor's catchweight fights.") : t("The division is the one both fighters' nearest held fights are in."))}</p>}
       {r.kind === "fight_added" && ((ev as { apply?: { titles?: { name: string; title: string }[] } }).apply?.titles ?? []).map((x) => <p key={x.title} className="text-xs text-muted">{t("Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.", { title: x.title.replace(/_/g, " "), name: t.name(x.name) })}</p>)}

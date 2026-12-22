@@ -3424,5 +3424,9 @@
  "Coming fights where a name is spelled differently from ours: check the fighter": "نزالات قادمة كُتب فيها اسم بطريقة تختلف عن اسمنا: تحقق من الملاكم",
  "Coming fights told by one online schedule": "نزالات قادمة يذكرها جدول واحد على الإنترنت",
  "A coming fight, with no result: it is taken away when the vendor brings it, or three days after its date.": "نزال قادم بلا نتيجة: يُحذف عندما يأتي به المزوّد، أو بعد ثلاثة أيام من موعده.",
- "Card": "الأمسية"
+ "Card": "الأمسية",
+ "Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)": "صور ملاكمين من أخبار لا تذكر سواهم (تحقق من الوجه: قد تُظهر صورة الخبر شخصًا آخر)",
+ "Fighter pictures from the promoters' own fighter pages": "صور ملاكمين من صفحات المروّجين الخاصة بهم",
+ "Named on the page as": "الاسم في الصفحة",
+ "Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.": "غير مرخّصة: الصورة ملك للموقع الذي نشرها. وافق عليها فقط إن كانت تُظهر هذا الملاكم وحده."
 }

@@ -1,0 +1,204 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import { readHeld, sameName } from "../watch/fights";
+import { heldBoxer, nameIndex } from "../watch/fixtures";
+import { readNewsImage, shrink } from "../news/images";
+import { NEWS_SOURCES } from "../news/sources";
+import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "../watch/types";
+
+/**
+ * Round 239 (the owner, 2026-12-22: "images still not showing for as many fighters as possible, we agreed to grab images from internet, social media etc";
+ * chose promoter photos, news pictures and more Commons). Pictures of fighters who have none, from:
+ *  - the promoters' own fighter pages (Top Rank, Queensberry, Golden Boy), each picture labelled with the fighter's name by the page itself;
+ *  - the pictures of news stories the news job already saved, when the headline names one fighter we hold and no fight ("vs").
+ * These are not licensed: the pictures belong to the promoters, the outlets and their photographers, and are shown by the owner's choice with a credit and a
+ * link to where they were found (as the outlets' pictures on the news page, round 196). Instagram, Facebook and X are not read: they refuse every crawler and
+ * keep profiles behind sign-in. Every picture is a proposal an administrator approves seeing it (`photo_found`); a fighter with a photo is never changed.
+ * The picture is saved here, shrunk (480 px, WebP), so a visitor's browser asks no one else for it.
+ */
+export const WEB_PHOTOS_SOURCE_ID = "web:photos";
+export const PHOTO_ROUTE = "/api/fighter-photo/";
+export const PHOTO_FILE = /^[a-f0-9]{16}\.webp$/;
+export const MAX_DOWNLOADS = 400;
+export const photosDir = () => path.join(path.dirname(process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db")), "fighter-photos");
+
+export interface Found { name: string; imageUrl: string | null; newsId?: number; pageUrl: string; credit: string; kind: "promoter" | "news"; headline?: string }
+
+const decode = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&#x27;|&rsquo;|&#8217;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim();
+const abs = (u: string, base: string) => { try { return new URL(u.startsWith("//") ? `https:${u}` : u, base).toString(); } catch { return null; } };
+const titleCase = (slug: string) => slug.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+/** Top Rank: the fighter pages its sitemap lists; on each, the picture whose alt text is the fighter's name. */
+export const topRankPages = (sitemap: string): string[] => [...new Set([...sitemap.matchAll(/<loc>(https:\/\/www\.toprank\.com\/fighters\/[a-z0-9-]+)<\/loc>/g)].map((m) => m[1]))];
+export function parseTopRankFighter(html: string, pageUrl: string): Found | null {
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+    const alt = m[0].match(/\balt="([^"]+)"/)?.[1];
+    const src = m[0].match(/\bsrcset="([^" ]+)/)?.[1] ?? m[0].match(/\bsrc="([^"]+)"/)?.[1];
+    if (!alt || !src || /background|profile picture of|logo/i.test(alt) || !/api\.toprank\.com\/storage\/uploads\//.test(src)) continue;
+    return { name: decode(alt), imageUrl: abs(src, pageUrl), pageUrl, credit: "Top Rank", kind: "promoter" };
+  }
+  return null;
+}
+
+/** Queensberry: the boxers page, a card per fighter linking to /pages/<name>, with the picture. */
+export function parseQueensberry(html: string, pageUrl = "https://www.queensberry.co.uk/pages/boxers"): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<a href="\/pages\/([a-z0-9-]+)"[^>]*fighter-card-links[^>]*>[\s\S]*?<img[^>]*\bsrc="([^"]+)"/g)) {
+    const url = abs(m[2], pageUrl);
+    if (url) out.push({ name: titleCase(m[1].replace(/-\d+$/, "")), imageUrl: url, pageUrl: `https://www.queensberry.co.uk/pages/${m[1]}`, credit: "Queensberry Promotions", kind: "promoter" });
+  }
+  return out;
+}
+
+/** Golden Boy: the fighters page, an item per fighter: the picture, then the link and the name. */
+export function parseGoldenBoy(html: string): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<img src="([^"]+)" class="fighter-image">\s*<a href="(https:\/\/www\.goldenboy\.com\/fighter-profile\/[a-z0-9-]+\/?)">[\s\S]*?<h5 class="fighter-name">([\s\S]*?)<\/h5>/g))
+    out.push({ name: decode(m[3]), imageUrl: m[1], pageUrl: m[2], credit: "Golden Boy Promotions", kind: "promoter" });
+  return out;
+}
+
+/** The names of held boxers a headline holds, longest first (two to four capitalised words in a row). */
+export function namesIn(headline: string): string[] {
+  const words = headline.replace(/[’']s\b/g, "").split(/[\s,:;!?"“”()]+/).filter(Boolean);
+  const out: string[] = [];
+  for (let n = 4; n >= 2; n--) for (let i = 0; i + n <= words.length; i++) {
+    const w = words.slice(i, i + n);
+    if (w.every((x) => /^[\p{Lu}][\p{L}.'’-]*$/u.test(x) || /^(?:de|la|del|van|von|da|dos|Jr\.?)$/.test(x))) out.push(w.join(" "));
+  }
+  return out;
+}
+
+/** The news stories with a saved picture whose headline names exactly one held boxer and no fight between two. */
+export function newsCandidates(main: DatabaseSync, held = readHeld(main), today = new Date().toISOString().slice(0, 10), hasImage: (id: number) => boolean = (id) => !!readNewsImage(id)): Found[] {
+  const idx = nameIndex(held);
+  const rows = main.prepare(`SELECT i.id, i.title, i.url, i.source FROM news_items i JOIN news_images m ON m.source = i.source AND m.guid = i.guid ORDER BY i.published DESC`).all() as { id: number; title: string; url: string; source: string }[];
+  const outlet = new Map(NEWS_SOURCES.map((x) => [x.id, x.name]));
+  const out: Found[] = [];
+  for (const r of rows) {
+    if (/\bvs?\.?\s|\bversus\b|\brematch\b|\btrilogy\b/i.test(r.title) || !hasImage(r.id)) continue;
+    const hits = new Map<number, string>();
+    for (const n of namesIn(r.title)) { const b = heldBoxer(held, n, today, idx); if (b && ![...hits.values()].some((x) => x.includes(n))) hits.set(b.id, n); }
+    // any other boxer we hold named in full, of any era (Amir Khan in "Amir Khan Rules Out December Manny Pacquiao Fight"), and the picture may be theirs
+    const anyEra = new Set<number>();
+    for (const n of namesIn(r.title)) for (const b of idx.get(n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(" ").at(-1) ?? "") ?? []) if ([b.name, ...b.aliases].some((x) => sameName(x, n))) anyEra.add(b.id);
+    if (hits.size !== 1 || anyEra.size > 1) continue;
+    const [[, name]] = [...hits];
+    out.push({ name, imageUrl: null, newsId: r.id, pageUrl: r.url, credit: outlet.get(r.source) ?? r.source, kind: "news", headline: r.title });
+  }
+  return out;
+}
+
+export const userAgent = () => `RingsidePhotos/0.1 (+${process.env.RESEARCH_CONTACT || "https://ringsidedb.app"})`;
+async function fetchBytes(url: string, accept = "text/html"): Promise<Buffer> {
+  const r = await fetch(url, { headers: { "user-agent": userAgent(), accept }, signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  const b = Buffer.from(await r.arrayBuffer());
+  await new Promise((res) => setTimeout(res, 1000));
+  return b;
+}
+
+export interface PhotoDeps { fetchText?: (url: string) => Promise<string>; fetchImage?: (url: string) => Promise<Buffer>; dir?: string; today?: string; hasNewsImage?: (id: number) => boolean; readNews?: (id: number) => Buffer | null }
+
+/** Every promoter picture found, each page on its own (one that fails leaves the others). */
+export async function readPromoters(log: (m: string) => void, get: (url: string) => Promise<string>): Promise<{ found: Found[]; failed: string[] }> {
+  const found: Found[] = [], failed: string[] = [];
+  const one = async (label: string, f: () => Promise<Found[]>) => { try { const x = await f(); if (!x.length) throw new Error("no fighters read (the page may have changed shape)"); found.push(...x); log(`${label}: ${x.length} fighters with a picture`); } catch (e) { failed.push(`${label}: ${(e as Error).message}`); } };
+  await one("Top Rank", async () => {
+    const out: Found[] = [];
+    for (const u of topRankPages(await get("https://www.toprank.com/sitemap.xml"))) { try { const f = parseTopRankFighter(await get(u), u); if (f) out.push(f); } catch { /* one page */ } }
+    return out;
+  });
+  await one("Queensberry", async () => parseQueensberry(await get("https://www.queensberry.co.uk/pages/boxers")));
+  await one("Golden Boy", async () => parseGoldenBoy(await get("https://www.goldenboy.com/fighters/")));
+  return { found, failed };
+}
+
+/** The proposals: one picture for each held fighter without one (a promoter's first, else the newest story's), saved shrunk under its content hash. */
+export async function photoChanges(main: DatabaseSync, found: Found[], deps: PhotoDeps & { log?: (m: string) => void } = {}): Promise<{ changes: Change[]; refused: { scope: string; reason: string }[] }> {
+  const held = readHeld(main);
+  const idx = nameIndex(held);
+  const today = deps.today ?? new Date().toISOString().slice(0, 10);
+  const photo = new Map((main.prepare("SELECT id, COALESCE(photo_url, '') p FROM boxers").all() as { id: number; p: string }[]).map((r) => [r.id, r.p]));
+  const dir = deps.dir ?? photosDir();
+  fs.mkdirSync(dir, { recursive: true });
+  const refusedBy = new Map<string, number>(); const refuse = (w: string) => refusedBy.set(w, (refusedBy.get(w) ?? 0) + 1);
+  const chosen = new Map<number, Found>();
+  for (const f of found) {
+    const b = heldBoxer(held, f.name, today, idx);
+    if (!b) { refuse(`${f.kind === "news" ? "news" : "promoter"}: not a fighter we hold who fought in the last four years, or a name fitting more than one`); continue; }
+    if (photo.get(b.id)) { refuse("the fighter has a photo already"); continue; }
+    if (!chosen.has(b.id) || (chosen.get(b.id)!.kind === "news" && f.kind === "promoter")) chosen.set(b.id, f);
+  }
+  const changes: Change[] = [];
+  let downloads = 0;
+  for (const [id, f] of chosen) {
+    const b = held.byId.get(id)!;
+    let raw: Buffer | null = null;
+    try {
+      if (f.kind === "news") raw = (deps.readNews ?? ((n: number) => readNewsImage(n)?.bytes ?? null))(f.newsId!);
+      else if (downloads++ < MAX_DOWNLOADS) raw = await (deps.fetchImage ?? ((u: string) => fetchBytes(u, "image/*")))(f.imageUrl!);
+    } catch (e) { refuse(`picture not fetched (${(e as Error).message.slice(0, 80)})`); continue; }
+    if (!raw) { refuse("picture not available"); continue; }
+    const small = await shrink(raw);
+    if (!small || small.type !== "image/webp") { refuse("not a picture that could be read"); continue; }
+    const file = `${createHash("sha256").update(small.bytes).digest("hex").slice(0, 16)}.webp`;
+    if (!fs.existsSync(path.join(dir, file))) { const tmp = path.join(dir, `${file}.tmp`); fs.writeFileSync(tmp, small.bytes); fs.renameSync(tmp, path.join(dir, file)); }
+    changes.push({
+      kind: "photo_found", targetKey: `photo|${b.ext}`,
+      label: `${b.name}: a picture from ${f.credit}`,
+      old: null, new: { fighter: b.name, picture: `${PHOTO_ROUTE}${file}`, from: f.credit },
+      evidence: { kind: f.kind, nameRead: f.name, pageUrl: f.pageUrl, imageUrl: f.imageUrl, headline: f.headline ?? null, picture: `${PHOTO_ROUTE}${file}`,
+        apply: { ext: b.ext, file, credit: f.credit, pageUrl: f.pageUrl, kind: f.kind } },
+    });
+  }
+  deps.log?.(`${changes.length} pictures proposed`);
+  return { changes, refused: [...refusedBy].map(([reason, n]) => ({ scope: "photos", reason: `${n}: ${reason}` })) };
+}
+
+export const CREDIT_SOURCE = { promoter: "Promoter's website (not licensed)", news: "News story (not licensed)" } as const;
+
+/** Puts an approved picture on the fighter, unless they have one by now. */
+export function applyPhoto(main: DatabaseSync, p: { kind: string; evidence: unknown }, dir = photosDir()): ApplyOutcome {
+  const a = ((p.evidence ?? {}) as { apply?: { ext?: string; file?: string; credit?: string; pageUrl?: string; kind?: "promoter" | "news" } }).apply;
+  if (p.kind !== "photo_found" || !a?.ext || !a.file || !PHOTO_FILE.test(a.file) || !a.credit || !a.pageUrl || !/^https:\/\//.test(a.pageUrl)) return { ok: false, error: "bad_proposal" };
+  const b = main.prepare("SELECT id, COALESCE(photo_url, '') p FROM boxers WHERE external_id = ?").get(a.ext) as { id: number; p: string } | undefined;
+  if (!b) return { ok: false, error: "gone" };
+  const url = `${PHOTO_ROUTE}${a.file}`;
+  if (b.p === url) return { ok: true, changed: false };
+  if (b.p) return { ok: false, error: "stale" };
+  if (!fs.existsSync(path.join(dir, a.file))) return { ok: false, error: "gone" };
+  main.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ?").run(url, JSON.stringify({ text: a.credit, license: "", licenseUrl: null, pageUrl: a.pageUrl, source: CREDIT_SOURCE[a.kind ?? "promoter"] }), b.id);
+  return { ok: true, changed: true };
+}
+
+/** After a reload: every approved picture back on its fighter (those without a photo). */
+export function replayPhotos(main: DatabaseSync, acc: DatabaseSync, dir = photosDir()): { applied: number; alreadyThere: number; skipped: number } {
+  const rows = acc.prepare("SELECT kind, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind = 'photo_found'").all(WEB_PHOTOS_SOURCE_ID) as { kind: string; evidence_json: string | null }[];
+  const out = { applied: 0, alreadyThere: 0, skipped: 0 };
+  for (const r of rows) {
+    const res = applyPhoto(main, { kind: r.kind, evidence: JSON.parse(r.evidence_json ?? "{}") }, dir);
+    if (res.ok && res.changed) out.applied++; else if (res.ok) out.alreadyThere++; else out.skipped++;
+  }
+  return out;
+}
+
+export const webPhotosSource: WatchSource = {
+  id: WEB_PHOTOS_SOURCE_ID,
+  label: "Fighter pictures (promoters' fighter pages, news stories' pictures)",
+  kind: "details",
+  terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo. Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
+  enabled: true,
+  async run(ctx: WatchContext & PhotoDeps): Promise<WatchResult> {
+    const get = ctx.fetchText ?? (async (u: string) => (await fetchBytes(u)).toString("utf8"));
+    const { found, failed } = await readPromoters(ctx.log, get);
+    const news = newsCandidates(ctx.main, undefined, ctx.today, ctx.hasNewsImage);
+    ctx.log(`news stories naming one fighter, with a picture: ${news.length}`);
+    const r = await photoChanges(ctx.main, [...found, ...news], ctx);
+    // a promoter page that could not be read leaves the pending pictures alone
+    return { changes: r.changes, scope: failed.length ? [] : ["photo|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...r.refused], compared: found.length + news.length };
+  },
+  apply: (main, p) => applyPhoto(main, p),
+};
