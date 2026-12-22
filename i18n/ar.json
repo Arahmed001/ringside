@@ -3403,5 +3403,6 @@
  "Died": "الوفاة",
  "aged {n}": "عن عمر {n}",
  "No fights held yet": "لا نزالات محفوظة بعد",
- "No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.": "لا نحفظ أي نزال لهذا الملاكم بعد. يبدأ السجل والتصنيف وتقرير الاستكشاف والملاكمون المشابهون مع أول نزال يُضاف."
+ "No fights of this fighter's are held yet. The record, rating, scouting report and similar fighters start with the first fight added.": "لا نحفظ أي نزال لهذا الملاكم بعد. يبدأ السجل والتصنيف وتقرير الاستكشاف والملاكمون المشابهون مع أول نزال يُضاف.",
+ "Division not known": "الوزن غير معروف"
 }

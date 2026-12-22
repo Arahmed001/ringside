@@ -40,11 +40,12 @@ const byAlias = new Map<string, Division>();
 for (const d of DIVISIONS) for (const a of d.aliases) byAlias.set(a, d);
 
 /** "Welterweight" or "Women's Welterweight": the divisions share names and limits, but the rankings are separate. */
-export const divisionLabel = (name: string, sex: "male" | "female", t: T = tEn) => (sex === "female" ? t("Women’s {division}", { division: t(name) }) : t(name));
+// round 236: a fighter added from Wikidata may have no division known (null): every helper takes that, the page shows "Division not known"
+export const divisionLabel = (name: string | null | undefined, sex: "male" | "female", t: T = tEn) => (!name ? t("Division not known") : sex === "female" ? t("Women’s {division}", { division: t(name) }) : t(name));
 
-export const slugifyDivision = (n: string) => n.toLowerCase().replace(/\s+/g, "-");
+export const slugifyDivision = (n: string | null | undefined) => (n ?? "").toLowerCase().replace(/\s+/g, "-");
 export const divisionFromSlug = (s: string) => DIVISIONS.find((d) => slugifyDivision(d.name) === s);
-export const divisionInfo = (name: string) => byName.get(name.toLowerCase());
+export const divisionInfo = (name: string | null | undefined) => (name ? byName.get(name.toLowerCase()) : undefined);
 
 export function limitLabel(d: Division, t: T = tEn): string {
   return d.lb === null ? t("Over 200 lb") : t("{lb} lb · {kg} kg", { lb: d.lb, kg: d.kg ?? "" });

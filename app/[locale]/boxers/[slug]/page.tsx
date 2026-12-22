@@ -125,7 +125,7 @@ export default async function BoxerPage({ params }: { params: Promise<{ slug: st
   }
   const history = w.history.get(b.id) ?? [];
   const rank = rankOf(w, b);
-  const div = divisionInfo(b.weightClass)!;
+  const div = divisionInfo(b.weightClass); // none for a fighter added from Wikidata whose division is not known (round 236)
   const a = archetype(b);
   const similar = similarTo(b, w, 4);
   const news = await newsForFighter(w, b.id);
@@ -230,7 +230,8 @@ const HONOURS_SHOWN = 8;
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip transition hover:text-ink">{divisionLabel(b.weightClass, b.sex, t)}</Link>
+            {div ? <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip transition hover:text-ink">{divisionLabel(b.weightClass, b.sex, t)}</Link>
+              : <span className="chip text-muted">{t("Division not known")}</span>}
             {rank && <Link href={`/rankings/${slugifyDivision(b.weightClass)}${b.sex === "female" ? "?sex=female" : ""}`} className="chip !border-gold/50 !text-gold">{t("#{rank} {division}", { rank, division: divisionLabel(b.weightClass, b.sex, t) })}</Link>}
             {!noRecord && <span className="chip" style={{ borderColor: ARCH_COLOR[a] + "55", color: ARCH_COLOR[a] }}>{t(a)}</span>}
             {(w.official.byBoxer.get(b.id) ?? []).filter((p) => p.sex === "male").map((p) => (
@@ -250,7 +251,7 @@ const HONOURS_SHOWN = 8;
             <Stat label={t("Record")} value={recordStr(b)} sub={career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights")} />
             <Stat label={t("Knockouts")} value={koUnknown ? koStat.value : ko.kos} sub={koStat.sub} />
             {noRecord ? <Stat label={t("Rating")} value="–" sub={t("No fights held yet")} /> : <Stat label={t("Rating")} value={Math.round(b.rating)} sub={t("Elo-style")} countUp />}
-            <Stat label={t("Reach")} value={orDash(b.reachCm, (n) => t("{n}cm", { n }))} sub={isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: limitLabel(div, t) }) : limitLabel(div, t)} />
+            <Stat label={t("Reach")} value={orDash(b.reachCm, (n) => t("{n}cm", { n }))} sub={isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: (div ? limitLabel(div, t) : "–") }) : (div ? limitLabel(div, t) : "–")} />
           </div>
           {recent.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -568,7 +569,7 @@ const HONOURS_SHOWN = 8;
         { label: t("Record"), value: recordStr(b), sub: career.source !== "loaded" ? t.n(career.total, "{n} fight in all", "{n} fights in all") : t.n(b.bouts, "{n} fight", "{n} fights") },
         { label: t("Knockouts"), value: koStat.value, sub: koStat.sub },
         { label: t("Rating"), value: String(Math.round(b.rating)), sub: t("Elo-style") },
-        { label: t("Reach"), value: orDash(b.reachCm, (n) => t("{n}cm", { n })), sub: isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: limitLabel(div, t) }) : limitLabel(div, t) },
+        { label: t("Reach"), value: orDash(b.reachCm, (n) => t("{n}cm", { n })), sub: isKnown(b.heightCm) ? t("{h}cm tall · {limit}", { h: b.heightCm, limit: (div ? limitLabel(div, t) : "–") }) : (div ? limitLabel(div, t) : "–") },
       ]}
       recent={printRows} recentTitle={t.n(printRows.length, "Last fight", "Last {n} fights")} next={printNext} />
     </>

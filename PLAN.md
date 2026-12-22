@@ -3444,3 +3444,21 @@ not 12 May).
 **Option 6** (the nightly vendor update after 03:30 UTC): see the round's report.
 
 Tests: tests/r236.test.ts (4), tests/vendor-gate-groups.test.ts (chunks), tests/r235.test.ts updated (divisions).
+
+**After the deploy (2026-12-22).** On live, `--doubles --remove` took away the 25 doubles (42,826 → 42,801 bouts); `--fix-divisions` placed most of the 1,171
+new fighters but left 80 without a division, whose pages still failed: the infobox reader read only the `weight =` line, while these articles spread the value
+over several lines (`{{plainlist| * [[Middleweight]] …}}`), spell it `weight_class`, or give kilograms; the bare-knuckle men give none; and the Hall of Fame's
+non-participants (trainers, referees, promoters, writers: Wikidata calls nearly all of them "boxer") have no weight at all. Now: the fighter page, search, the
+share image and the helpers take a fighter with no division ("Division not known", no rankings link), so none can fail again; `divisionFromArticle` reads
+the whole field, `weight_class`, kg or lb, takes the last division listed (where the career ended, as the reign and fight rules take the latest), and only
+for a boxer's infobox the article's categories, else its opening paragraph (a trainer's article never gives one). Of the 80, 44 are placed; the others are
+the bare-knuckle men and the non-participants. Approvals of round 235 (no division in them) are written again by `watch --replay` after a reload, which then
+runs the division fix: they were refused before, and the 1,171 would have gone missing at the next full reload.
+
+**The nightly update (option 6).** It failed on 22 December at 03:34 UTC: the backfill refuses to load into a database holding fighters that did not come from
+the feed (its guard against mixing the real league with the demo one), and the 1,171 fighters approved from Wikidata that night counted as such. Fighters
+added on review from Wikidata (`wikidata:Q…`) now count as ours (`foreignFighters`); the test covers it. Until this is deployed every nightly update fails
+the same way; the backup and the news step still run.
+
+**Hall of Fame non-participants.** The owner's choice (2026-12-22): the trainers, referees, promoters and writers added from the Hall of Fame stay as profiles,
+with "Division not known" and no fights; no removal command.

@@ -15,8 +15,11 @@ export const FEED_FIGHTER_PREFIX = "bda-f-";
 export function foreignFighters(db: DatabaseSync): { total: number; fromFeed: number; foreign: number; example: string | null } {
   const q = (sql: string) => (db.prepare(sql).get() as { c: number }).c;
   const total = q("SELECT COUNT(*) c FROM boxers");
-  const fromFeed = q(`SELECT COUNT(*) c FROM boxers WHERE external_id LIKE '${FEED_FIGHTER_PREFIX}%'`);
-  const example = (db.prepare(`SELECT name FROM boxers WHERE external_id NOT LIKE '${FEED_FIGHTER_PREFIX}%' LIMIT 1`).get() as { name: string } | undefined)?.name ?? null;
+  // round 236: fighters added on review from Wikidata (approved Hall of Famers and champions, "wikidata:Q…") belong with the real ones: not foreign. Counting
+  // them stopped the nightly update on 22 December, the night after the first 1,171 were approved.
+  const own = `(external_id LIKE '${FEED_FIGHTER_PREFIX}%' OR external_id LIKE 'wikidata:%')`;
+  const fromFeed = q(`SELECT COUNT(*) c FROM boxers WHERE ${own}`);
+  const example = (db.prepare(`SELECT name FROM boxers WHERE NOT ${own} LIMIT 1`).get() as { name: string } | undefined)?.name ?? null;
   return { total, fromFeed, foreign: total - fromFeed, example };
 }
 

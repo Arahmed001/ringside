@@ -74,3 +74,15 @@ test("jobs: a second run of the same job is refused while the first holds the lo
   if (mine.ok) mine.release();
   assert.equal(fs.existsSync(file), false);
 });
+
+test("round 236: a division from a Wikipedia article: several-line weight lists, weight_class, kilograms, a boxer's categories, never a trainer's text", async () => {
+  const { divisionFromArticle } = await import("../lib/watch/new-boxers");
+  const box = (field: string, rest = "") => `{{Infobox boxer\n| name = X\n${field}\n| height = 1\n}}\n${rest}`;
+  assert.equal(divisionFromArticle(box("| weight = {{plainlist|\n* [[Middleweight]]\n* [[Heavyweight]]\n}}"))?.division, "Heavyweight");
+  assert.equal(divisionFromArticle(box("| weight_class = [[Lightweight]]"))?.division, "Lightweight");
+  assert.equal(divisionFromArticle(box("| weight = 63.5 kg (140 lbs)"))?.division, "Super Lightweight");
+  assert.equal(divisionFromArticle(box("| weight = ", "X was a boxer.\n[[Category:Light-heavyweight boxers]]"))?.division, "Light Heavyweight");
+  assert.equal(divisionFromArticle(box("| weight = ", "X was an English heavyweight prizefighter.\n== Career ==\nfought a middleweight"))?.division, "Heavyweight");
+  assert.equal(divisionFromArticle("{{Infobox person\n| name = Cus\n}}\nCus trained heavyweight champion Mike Tyson.\n[[Category:Heavyweight boxers]]"), null);
+  assert.equal(divisionFromArticle(box("| weight = ", "An English bare-knuckle fighter.")), null);
+});

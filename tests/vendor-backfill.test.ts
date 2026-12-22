@@ -15,7 +15,11 @@ test("a database that holds the demo league is foreign to the feed: counted, wit
   db.prepare("INSERT INTO boxers (external_id, slug, name, country, birth_year, stance, height_cm, reach_cm, weight_class, turned_pro, active) VALUES ('bda-f-x1', 'real-one', 'Real One', 'Denmark', 1999, 'Orthodox', 180, 180, 'Welterweight', 2019, 1)").run();
   const g = foreignFighters(db);
   assert.deepEqual([g.fromFeed, g.foreign], [1, f.foreign], "the feed's fighters are told apart by their id");
-  db.prepare("DELETE FROM boxers WHERE external_id = 'bda-f-x1'").run();
+  // round 236: a fighter added on review from Wikidata is ours, not foreign (counting them stopped the nightly update)
+  db.prepare("INSERT INTO boxers (external_id, slug, name, country, birth_year, stance, height_cm, reach_cm, weight_class, turned_pro, active) VALUES ('wikidata:Q1', 'from-wikidata', 'From Wikidata', 'Denmark', 1950, 'Orthodox', 180, 180, 'Welterweight', 1970, 0)").run();
+  const h = foreignFighters(db);
+  assert.deepEqual([h.fromFeed, h.foreign], [2, f.foreign], "a fighter added from Wikidata counts with the feed's");
+  db.prepare("DELETE FROM boxers WHERE external_id IN ('bda-f-x1', 'wikidata:Q1')").run();
 });
 
 test("a daily update starts at the latest card that has happened, less an overlap; cancelled and coming cards do not count; nothing yet means nothing to update", async () => {

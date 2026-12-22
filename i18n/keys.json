@@ -5342,6 +5342,13 @@
   ]
  },
  {
+  "key": "Division not known",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx",
+   "lib/divisions.ts"
+  ]
+ },
+ {
   "key": "Division rank",
   "files": [
    "lib/preview.ts"

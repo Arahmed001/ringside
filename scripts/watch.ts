@@ -70,7 +70,7 @@ async function main() {
     if (!flag("remove")) { console.log(`${list.length} fight(s) shown twice; nothing removed (add --remove to take the Wikipedia copies away)`); return; }
     const n = dropWikiDuplicates(m);
     if (n) recomputeRatings(m);
-    console.log(`${n} Wikipedia copies removed; ratings recomputed`);
+    console.log(n ? `${n} Wikipedia copies removed; ratings recomputed` : "nothing to remove");
     return;
   }
   if (flag("replay")) {
@@ -79,6 +79,10 @@ async function main() {
     const fx = replayFights(m, acc);
     const nb = replayNewBoxers(m, acc); // round 235: fighters added from Wikidata first: the fights below may need them
     console.log(`approved new fighters (Wikidata): ${nb.applied} put back, ${nb.alreadyThere} already in place, ${nb.skipped} left alone (a fighter of ours now carries the Wikidata item)`);
+    if (nb.applied) { // round 236: those approved before divisions were set get theirs again (from the Wikipedia cache the first fix filled)
+      const fd = await fixNewDivisions(m, { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")), gapMs: 1500 });
+      console.log(`divisions of new fighters: ${fd.set.length} set, ${fd.left.length} not known; ${fd.deaths.length} death date(s) written`);
+    }
     const hx = replayHistory(m, acc); // round 234: fights on cards the vendor does not have, with their cards
     if (r.applied || fx.applied || hx.applied) recomputeRatings(m);
     console.log(`approved fights on new cards (Wikipedia): ${hx.applied} put back, ${hx.alreadyThere} already in place, ${hx.skipped} left alone (the vendor has brought the fight, or a boxer is gone)`);

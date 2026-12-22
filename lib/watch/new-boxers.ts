@@ -89,6 +89,32 @@ async function aliasesOf(qids: string[], fetchRows: (q: string) => Promise<Bindi
   return out;
 }
 
+const kgDivision = (kg: number) => (DIVISIONS.find((d) => d.kg !== null && kg <= d.kg + 0.05) ?? DIVISIONS[DIVISIONS.length - 1]).name;
+
+/**
+ * Round 236: a division from a Wikipedia article. The infobox's weight field (weight, weights, weight class, weight_class), which may run over several
+ * lines ({{plainlist| * [[Lightweight]] * [[Welterweight]] }}): the last division it names (the list goes lightest first, so the last is where the career
+ * ended, as the reign and fight rules take the latest), else a weight in kg or lb in it. Only for a boxer's infobox: the article's categories ("World
+ * heavyweight boxing champions"), else the first division in its opening paragraph. A trainer's or referee's article (no boxer infobox) gives none: "trained
+ * heavyweight champion Mike Tyson" is not a division.
+ */
+export function divisionFromArticle(w: string): { division: string; from: string } | null {
+  const field = w.match(/^\s*\|\s*weight(?:\(s\)|s)?(?:[\s_]*class(?:es)?)?\s*=([\s\S]*?)(?=^\s*\||^\s*\}\}\s*$)/im)?.[1] ?? "";
+  const named = (text: string) => [...text.matchAll(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]|((?:(?:light|super|junior)[- ])?(?:cruiser|feather|bantam|fly|welter|middle|heavy|minimum|straw|atom|light)weight)/gi)]
+    .map((m) => normalizeDivision((m[1] ?? m[2] ?? "").trim())).filter((d): d is string => !!d);
+  const fromField = named(field);
+  if (fromField.length) return { division: fromField[fromField.length - 1]!, from: "Wikipedia infobox" };
+  const kg = field.match(/(\d{2,3}(?:\.\d+)?)\s*(?:kg|kilo)/i)?.[1], lb = field.match(/(\d{2,3}(?:\.\d+)?)\s*(?:lb|pound)/i)?.[1];
+  const weight = kg ? Number(kg) : lb ? Number(lb) * 0.45359237 : null;
+  if (weight && weight > 40 && weight < 200) return { division: kgDivision(weight), from: `Wikipedia infobox (${Math.round(weight * 10) / 10} kg)` };
+  if (!/\{\{\s*Infobox[ _](?:boxer|martial artist)/i.test(w)) return null;
+  const cats = [...w.matchAll(/\[\[Category:([^\]|]+)/gi)].map((m) => m[1]!).filter((c) => /boxers|boxing champions/i.test(c));
+  for (const c of cats) { const d = named(c)[0]; if (d) return { division: d, from: `Wikipedia category (${c})` }; }
+  const lead = w.replace(/\{\{[\s\S]*?\}\}/g, "").split(/^==/m)[0]!.replace(/<ref[\s\S]*?(?:\/>|<\/ref>)/g, "");
+  const first = named(lead)[0];
+  return first ? { division: first, from: "Wikipedia article's opening" } : null;
+}
+
 /**
  * Round 236: a fighter's division, which every page of the site needs (the vendor's fighters always have one; the first 1,171 added from Wikidata had none, and
  * their pages failed). In order: the division of their latest world-title reign on the bodies' lists; their latest fight we hold; their weight on Wikidata
@@ -106,16 +132,12 @@ export async function divisionForNew(db: DatabaseSync, x: { qid: string; boxerId
     const d = b && normalizeDivision(b.wc); if (d) return { division: d, from: "latest fight held" };
   }
   if (x.weightKg && x.weightKg > 40 && x.weightKg < 200) {
-    const d = DIVISIONS.find((d) => d.kg !== null && x.weightKg! <= d.kg + 0.05) ?? DIVISIONS[DIVISIONS.length - 1];
-    return { division: d.name, from: `weight on Wikidata (${x.weightKg} kg)` };
+    return { division: kgDivision(x.weightKg), from: `weight on Wikidata (${x.weightKg} kg)` };
   }
   if (x.enwiki && fetch) {
     try {
       const w = (await fetchPage(x.enwiki.replace(/ /g, "_"), fetch)).wikitext;
-      const line = w.match(/^\s*\|\s*weight(?:\(s\)|s)?(?:\s*class)?\s*=\s*(.+)$/im)?.[1] ?? "";
-      for (const m of line.matchAll(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]|([A-Za-z][A-Za-z -]*weight)/g)) {
-        const d = normalizeDivision((m[1] ?? m[2] ?? "").trim()); if (d) return { division: d, from: "Wikipedia infobox" };
-      }
+      const d = divisionFromArticle(w); if (d) return d;
     } catch { /* no article or no answer: none */ }
   }
   return null;
@@ -194,7 +216,8 @@ export function applyNewBoxer(main: DatabaseSync, p: { kind: string; targetKey: 
   const a = ((p.evidence ?? {}) as { apply?: Apply }).apply;
   if (p.kind !== "boxer_added" || !a || !/^Q\d+$/.test(a.qid ?? "") || !a.name || (a.sex !== "male" && a.sex !== "female")) return { ok: false, error: "bad_proposal" };
   const ext = `${WIKIDATA_BOXER_PREFIX}${a.qid}`;
-  if (!a.weightClass) return { ok: false, error: "bad_proposal" }; // round 236: a fighter needs a division (proposals of round 235 had none: see fixNewDivisions)
+  // a new proposal always carries a division (round 236); the approvals of round 235 had none and are still written on a replay after a reload, and the
+  // replay then gives them one (fixNewDivisions); a fighter with none shows "Division not known"
   if (main.prepare("SELECT 1 x FROM boxers WHERE external_id = ?").get(ext)) return { ok: true, changed: false };
   if (main.prepare("SELECT 1 x FROM boxers WHERE wikidata_id = ?").get(a.qid)) return { ok: false, error: "stale" };
   const taken = (s: string) => !!main.prepare("SELECT 1 x FROM boxers WHERE slug = ?").get(s);
