@@ -3001,6 +3001,12 @@
   ]
  },
  {
+  "key": "All fighters with a picture",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "All headlines",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -3293,9 +3299,93 @@
   ]
  },
  {
+  "key": "Approving adds each fight to the card we hold for that night; ratings are worked out again.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving adds each to the fighter's corner and team history, with the article or story as its source.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving adds these reigns to the champions pages and the fighters' honours, as the bodies' Wikipedia lists give them.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Approving changes the stored reign to what the list says now (the columns named); the fighter and the title stay.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving links our profile to the Wikidata item: its birth date, Hall of Fame mark, reigns and picture come with it. No new fighter.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving makes a profile for each (no fights yet); run the fights reader with --boxer or --unrated afterwards to bring their fights.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving makes a profile for each, with no fights; the fights reader then brings their fights against fighters we hold.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving puts each picture on the fighter's page with its credit; a fighter who already has a photo keeps it.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving takes these reigns off: the list no longer has them (often a reign moved to another page or merged).",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving writes each fight and a card for its night on one article's word (the line says why only one); ratings are worked out again.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving writes each fight and a card for its night; ratings are worked out again.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving writes each result; ratings are worked out again.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving writes the new value over the one held; the next vendor load does not undo it.",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -5378,6 +5468,7 @@
   "files": [
    "app/[locale]/compare/page.tsx",
    "components/EmbedBuilder.tsx",
+   "components/PhotoCoverage.tsx",
    "components/RecordsFilter.tsx",
    "components/StyleMap.tsx",
    "components/UpdateQueue.tsx",
@@ -5516,6 +5607,12 @@
   "key": "Draw: {how}",
   "files": [
    "lib/correction-text.ts"
+  ]
+ },
+ {
+  "key": "Drawn portrait",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
@@ -5670,6 +5767,7 @@
    "app/[locale]/data/page.tsx",
    "app/[locale]/review/forum/page.tsx",
    "app/[locale]/review/page.tsx",
+   "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
    "app/[locale]/review/reports/page.tsx",
    "app/[locale]/review/social/page.tsx"
@@ -7679,6 +7777,12 @@
   ]
  },
  {
+  "key": "How many ranked fighters have a picture, and where the pictures came from.",
+  "files": [
+   "app/[locale]/review/photos/coverage/page.tsx"
+  ]
+ },
+ {
   "key": "How much head trainers change their fighters’ results, estimated with a model that separates a trainer’s effect from their fighters’ own ability, with honest error bars, plus what happens when fighters change trainer.",
   "files": [
    "app/[locale]/trainers/page.tsx"
@@ -8669,6 +8773,7 @@
    "components/AccountPanel.tsx",
    "components/ContributeForm.tsx",
    "components/ForumQueue.tsx",
+   "components/PhotoCoverage.tsx",
    "components/PhotoQueue.tsx",
    "components/PhotoSubmit.tsx",
    "components/ReportForm.tsx",
@@ -9519,6 +9624,12 @@
   ]
  },
  {
+  "key": "News stories",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "News to read",
   "files": [
    "app/[locale]/news/page.tsx",
@@ -10062,6 +10173,7 @@
   "key": "none",
   "files": [
    "app/[locale]/data/page.tsx",
+   "components/PhotoCoverage.tsx",
    "lib/correction-text.ts"
   ]
  },
@@ -10105,6 +10217,12 @@
   "files": [
    "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Not allowed.",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
@@ -10696,6 +10814,12 @@
   ]
  },
  {
+  "key": "Opponents in our legends' Wikipedia records whom we do not hold (a new fighter is written; then their fights can be read)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Opposition faced",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -11125,6 +11249,19 @@
   ]
  },
  {
+  "key": "Picture coverage",
+  "files": [
+   "app/[locale]/review/photos/coverage/page.tsx",
+   "app/[locale]/review/photos/page.tsx"
+  ]
+ },
+ {
+  "key": "Picture coverage by division",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "Picture from <o>{name}</o>",
   "files": [
    "components/NewsList.tsx"
@@ -11466,6 +11603,12 @@
   ]
  },
  {
+  "key": "Promoters' sites",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "Promotion",
   "files": [
    "app/[locale]/orgs/[slug]/page.tsx",
@@ -11653,6 +11796,12 @@
   "files": [
    "app/embed/[locale]/fighter/[slug]/page.tsx",
    "components/HoverPreview.tsx"
+  ]
+ },
+ {
+  "key": "Ranked fighters with a picture",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
@@ -12000,6 +12149,12 @@
   ]
  },
  {
+  "key": "Recorded by an editor",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "Recorded by the editors",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -12009,6 +12164,7 @@
  {
   "key": "Recorded pictures",
   "files": [
+   "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
    "components/EditorTools.tsx"
   ]
@@ -13176,6 +13332,12 @@
   ]
  },
  {
+  "key": "Sign in as an administrator or editor to see this.",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "Sign in as an administrator to decide on source updates.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -13568,6 +13730,7 @@
   "key": "Source updates",
   "files": [
    "app/[locale]/review/page.tsx",
+   "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/reports/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
@@ -13720,6 +13883,12 @@
   "key": "Stays, without you: proposals and reports you sent (they are an editorial record about fighters, not about you), and edits that were already published. Do not put personal details in their notes.",
   "files": [
    "app/[locale]/privacy/page.tsx"
+  ]
+ },
+ {
+  "key": "Still drawn (rank)",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
@@ -15308,6 +15477,12 @@
   "key": "The three cards are added up, and how they agree gives the result:",
   "files": [
    "app/[locale]/learn/page.tsx"
+  ]
+ },
+ {
+  "key": "The top 25 of each division's rankings: how many have a picture, where each came from, and who is still shown as a drawn portrait.",
+  "files": [
+   "app/[locale]/review/photos/coverage/page.tsx"
   ]
  },
  {
@@ -17056,6 +17231,12 @@
   ]
  },
  {
+  "key": "Where the ranked pictures came from",
+  "files": [
+   "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
   "key": "Where to watch",
   "files": [
    "app/[locale]/previews/[id]/page.tsx"
@@ -17291,7 +17472,8 @@
  {
   "key": "Wikimedia Commons",
   "files": [
-   "app/[locale]/data/page.tsx"
+   "app/[locale]/data/page.tsx",
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
@@ -17467,6 +17649,12 @@
   "key": "with a known head trainer",
   "files": [
    "app/[locale]/trainers/page.tsx"
+  ]
+ },
+ {
+  "key": "With a picture",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {

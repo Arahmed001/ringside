@@ -35,13 +35,23 @@ export function placeOf(location: string | undefined): { venue: string | null; c
   return { venue: rest[0], city: rest.slice(1).join(", "), country };
 }
 
+const TITLES = new WeakMap<Held, Map<string, Boxer[]>>();
+/** Held fighters by their article title (built once per run). */
+function titlesOf(h: Held): Map<string, Boxer[]> {
+  let m = TITLES.get(h);
+  if (!m) { m = new Map(); for (const b of h.boxers) if (b.title) { const t = b.title.replace(/_/g, " "); (m.get(t) ?? m.set(t, []).get(t)!).push(b); } TITLES.set(h, m); }
+  return m;
+}
+
 /** The one held boxer, other than the holder, a row's opponent names; null when none or more than one. Born 16 to 50 years before the fight when we know the year. */
 export function opponentOf(h: Held, holder: Boxer, row: RecordRow, born: Map<number, number | null>): Boxer | null {
   const words = row.opponent.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 1);
   const seen = new Set<Boxer>();
   for (const w of words.slice(-2)) for (const b of h.byWord.get(w) ?? []) seen.add(b);
   const year = Number(row.date.slice(0, 4));
-  const fits = [...seen].filter((b) => b.id !== holder.id && [b.name, ...b.aliases].some((n) => sameName(n, row.opponent)));
+  // round 244: the article the cell links to, when exactly one held fighter has it ("[[Ken Norton|Kenny Norton]]"), names him whatever the text says
+  const linked = row.opponentLink ? (titlesOf(h).get(row.opponentLink) ?? []).filter((b) => b.id !== holder.id) : [];
+  const fits = linked.length === 1 ? linked : [...seen].filter((b) => b.id !== holder.id && [b.name, ...b.aliases].some((n) => sameName(n, row.opponent)));
   if (fits.length !== 1) return null;
   const y = born.get(fits[0].id);
   return y && (year - y < 16 || year - y > 50) ? null : fits[0];
@@ -129,6 +139,8 @@ export const historySource: WatchSource = {
       }
       pool = pool.filter((b) => want.has(b.id));
     }
+    // round 244 (the owner's option 1): every fighter with an article and no fight held: a new Hall of Famer has no rating, so the best-rated-first order never reaches him
+    if (ctx.unrated) pool = pool.filter((b) => !(h.byBoxer.get(b.id) ?? []).some((q) => q.status !== "cancelled"));
     const holders = pool.sort((a, b) => (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0)).slice(0, ctx.limit ?? Infinity);
     const done = new Set<string>();
     try {
@@ -147,14 +159,18 @@ export const historySource: WatchSource = {
           const scope = `history|${row.date}|${red.ext}|${blue.ext}`;
           res.scope.push(scope);
           const told: Told[] = [{ holder, opponent, row, page: mine.page, revision: mine.revision }];
+          let lacking: string | null = null;
           // the opponent's own article, when we hold its title: it must have the fight within a day, told the same way
           if (opponent.title) {
             const theirs = await read(opponent);
             if (theirs?.rows.length) {
               const days = [-1, 0, 1].map((d) => new Date(Date.parse(row.date + "T00:00:00Z") + d * 86400000).toISOString().slice(0, 10));
-              const back = theirs.rows.filter((r) => days.includes(r.date) && [holder.name, ...holder.aliases].some((n) => sameName(n, r.opponent)));
-              if (back.length !== 1) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `${opponent.name}'s article ${back.length ? "has more than one row for that night" : "does not have this fight"}; nothing proposed` }); continue; }
-              told.push({ holder: opponent, opponent: holder, row: back[0], page: theirs.page, revision: theirs.revision });
+              const back = theirs.rows.filter((r) => days.includes(r.date) && ((!!holder.title && r.opponentLink === holder.title.replace(/_/g, " ")) || [holder.name, ...holder.aliases].some((n) => sameName(n, r.opponent))));
+              // round 244 (the owner's option 2): an opponent's article that leaves the fight out (Norton's, of Ali v Norton III) no longer stops it: it is proposed
+              // on the one article (decision C), in the one-article group, saying so; more than one row that night still does
+              if (back.length > 1) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `${opponent.name}'s article has more than one row for that night; nothing proposed` }); continue; }
+              if (back.length === 1) told.push({ holder: opponent, opponent: holder, row: back[0], page: theirs.page, revision: theirs.revision });
+              else lacking = `${opponent.name}'s article does not have this fight`;
             }
           }
           const fights = told.map((t) => fightOf(t.row, t.holder, t.opponent));
@@ -176,12 +192,13 @@ export const historySource: WatchSource = {
           const change: Change = {
             kind: "fight_added",
             targetKey: scope,
-            label: `${holder.name} v ${opponent.name}, ${row.date}${place.city ? ` (${[place.city, place.country].filter(Boolean).join(", ")})` : ""}: ${outcome} by ${row.method}, round ${fight.endRound} of ${fight.rounds} (Wikipedia; no card held that night, a new one is written)`,
+            label: `${holder.name} v ${opponent.name}, ${row.date}${place.city ? ` (${[place.city, place.country].filter(Boolean).join(", ")})` : ""}: ${outcome} by ${row.method}, round ${fight.endRound} of ${fight.rounds} (Wikipedia${lacking ? `, one article only: ${lacking}` : ""}; no card held that night, a new one is written)`,
             old: null,
             new: { method: fight.method, winner: fight.winner?.name ?? null, endRound: fight.endRound, rounds: fight.rounds, division: d.division, card: name },
             evidence: {
               page: told[0].page, revision: told[0].revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(told[0].page)}#Professional_boxing_record`, quote: row.quote,
               corroboration: told.length === 2 ? "both fighters' articles agree" : "single unofficial source",
+              ...(lacking ? { note: lacking } : {}),
               divisionFrom: d.from,
               apply: { eventExternalId: card.externalId, newCard: card, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: d.division },
             },

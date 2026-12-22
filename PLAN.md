@@ -3644,3 +3644,26 @@ copy with Ali, Frazier and Foreman held: 179 rows of Ali's record read, 4 fights
 through the queue as before (§347).
 
 Tests: tests/r243.test.ts (1).
+
+## 371. Round 244: the legends' records, the queue made readable, picture coverage
+
+The owner asked for options 1-5, then 6 (2026-12-22).
+
+1. **`watch -- --source history --unrated`** reads every fighter with a Wikipedia article and no fight held: the Hall of Famers and champions approved from
+   Wikidata, whom the best-rated-first order never reaches (Ali had to be named with `--boxer`, §370).
+2. **One article is enough when the other leaves the fight out** (decision C, §347): a fight the opponent's article does not have (Ali v Norton III) is now
+   proposed on the one article, in the one-article group, its line saying "one article only: Ken Norton's article does not have this fight". Two articles
+   that tell a fight differently (Ali v Archie Moore) still propose nothing. The reader also matches an opponent by the article his cell links to
+   ("[[Ken Norton|Kenny Norton]]"), not only by the name written.
+3. **The legends' opponents** (`watch -- --source boxers --boxer muhammad-ali`, or `--hall-of-fame` for every held Hall of Famer): the fighters a record
+   links to who are in the Wikidata staging table and not held are proposed as new fighters, with "fought Muhammad Ali (their Wikipedia record)". One who
+   is only notable as an opponent goes to a group of his own; a Hall of Famer or champion stays with the Hall of Famers. On a copy, Ali's record gave 35
+   (Archie Moore, Liston, Patterson, Norton, Holmes, Henry Cooper, Chuvalo, Bonavena, Quarry, Shavers, Bugner, Wepner...); 2 had no division known.
+4. **The queue says what approving does**: a line on each group (reigns added, changed or taken off, new fighters, links, fights, coming fights, pictures,
+   corners, field changes), and the sample rows now show what the source says instead of "…" (a changed reign shows the old and new values side by side).
+   The title-reign groups (52 waiting since 15 November) were unreadable before: only "IBF Flyweight" showed.
+5. **Picture coverage** at /review/photos/coverage (administrators and editors): per division and sex, the top 25 ranked with a picture, by source
+   (Commons, promoters, news, recorded by an editor), and the ranked fighters still drawn, by rank. On the local data: 77 of 430 ranked (Commons only; the
+   promoter and news pictures are on the live server).
+
+Tests: tests/r244.test.ts (5); tests/watch-history-r234.test.ts updated for 2.

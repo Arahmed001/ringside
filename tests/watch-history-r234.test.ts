@@ -59,7 +59,7 @@ test("Tyson v Holyfield II: both articles agree, the title note gives the divisi
   assert.equal((await run(d, dir)).changes.length, 0);
 });
 
-test("refused: the opponent's article lacks the fight or tells it differently, the division is unknown, the name fits no held boxer", async () => {
+test("refused: the two articles tell a fight differently (one that lacks it is proposed alone, round 244), the division is unknown, the name fits no held boxer", async () => {
   const d = db();
   d.exec("UPDATE boxers SET wikipedia_title = 'Lennox Lewis' WHERE id = 3");
   const dir = cache({
@@ -70,9 +70,13 @@ test("refused: the opponent's article lacks the fight or tells it differently, t
   });
   // Holyfield's row for 1996 has no answering row in Tyson's article; Lewis's article gives round 7, Tyson's round 8
   const r = await run(d, dir);
-  assert.equal(r.changes.length, 0);
+  // round 244 (the owner's option 2): the 1996 fight Tyson's article leaves out is proposed on Holyfield's article alone, saying so; the 2002 fight the two
+  // articles tell differently is still refused
+  assert.equal(r.changes.length, 1);
+  assert.equal((r.changes[0].evidence as { note?: string; corroboration?: string }).note, "Mike Tyson's article does not have this fight");
+  assert.equal((r.changes[0].evidence as { corroboration?: string }).corroboration, "single unofficial source");
   const why = r.refused.map((x) => x.reason).join(" / ");
-  assert.match(why, /Mike Tyson's article does not have this fight/);
+  assert.doesNotMatch(why, /does not have this fight/);
   assert.match(why, /tell this fight differently/);
 
   // two boxers of differing divisions and no title note: the division is not known

@@ -28,6 +28,10 @@ export interface WatchContext {
   limit?: number;
   /** round 243: read only these fighters' articles (their addresses, e.g. muhammad-ali); the history source uses it. One not found is refused by name. */
   boxers?: string[];
+  /** round 244: the history source reads every fighter with an article and no fight held (the Hall of Famers and champions added from Wikidata); the
+   * boxers source, with `hallOfFame`, proposes the opponents named in every held Hall of Famer's record */
+  unrated?: boolean;
+  hallOfFame?: boolean;
   /** what the vendor's own copy says about a fight (by its `bda-b-…` id), to sort the results proposed into those it agrees with and those it contradicts */
   vendorCheck?: (boutExternalId: string) => { outcome: string | null; status: string | null } | undefined;
 }

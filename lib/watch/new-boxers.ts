@@ -5,6 +5,7 @@ import { canonicalCountry } from "../format";
 import { DIVISIONS, normalizeDivision } from "../divisions";
 import { careerSubject, fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
 import { sameName } from "./fights";
+import { parseRecordTable } from "./results";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -175,21 +176,40 @@ export async function divisionForNew(db: DatabaseSync, x: { qid: string; name?: 
 }
 
 /** Why the staging table's boxer is notable: the Hall of Fame, the world titles on the bodies' lists, or both. */
-function whyNotable(db: DatabaseSync, s: Staged): string[] {
+function whyNotable(db: DatabaseSync, s: Staged, foughtBy?: Map<string, string[]>): string[] {
   const why: string[] = [];
+  const fought = s.enwiki ? foughtBy?.get(s.enwiki) : undefined;
+  if (fought?.length) why.push(`fought ${fought.join(", ")} (their Wikipedia record)`);
   if (s.ibhof_id) why.push("International Boxing Hall of Fame");
   const reigns = db.prepare("SELECT DISTINCT org, division FROM title_reigns WHERE wikidata_id = ? AND boxer_id IS NULL ORDER BY org, division").all(s.qid) as { org: string; division: string }[];
   if (reigns.length) why.push(`world champion: ${reigns.map((r) => `${r.org} ${r.division}`).join(", ")}`);
   return why;
 }
 
-export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; fetchRows?: (q: string) => Promise<Binding[]>; fetch?: FetchOptions } = {}): Promise<WatchResult> {
+/**
+ * Round 244 (the owner's option 3, 2026-12-22): the opponents a held fighter's Wikipedia record links to, by article title, with whose record names them.
+ * Only rows whose opponent cell links an article; the staging table then says whether that article is a boxer's (its Wikidata item), so a link to a
+ * place or a disambiguation page proposes nothing.
+ */
+export async function opponentsInRecords(db: DatabaseSync, legends: { name: string; title: string }[], fetch?: FetchOptions): Promise<{ foughtBy: Map<string, string[]>; unread: string[] }> {
+  const foughtBy = new Map<string, string[]>(), unread: string[] = [];
+  for (const l of legends) {
+    let rows: ReturnType<typeof parseRecordTable> = [];
+    try { rows = parseRecordTable((await fetchPage(l.title.replace(/ /g, "_"), fetch ?? {})).wikitext); } catch { unread.push(l.name); continue; }
+    for (const r of rows) if (r.opponentLink) { const a = foughtBy.get(r.opponentLink) ?? foughtBy.set(r.opponentLink, []).get(r.opponentLink)!; if (!a.includes(l.name)) a.push(l.name); }
+  }
+  return { foughtBy, unread };
+}
+
+export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; fetchRows?: (q: string) => Promise<Binding[]>; fetch?: FetchOptions; foughtBy?: Map<string, string[]> } = {}): Promise<WatchResult> {
   const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
   const hasReigns = !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get();
+  // round 244: with --boxer/--hall-of-fame, only the opponents named in those fighters' records (any staged boxer with that article, notable or not by the rule above)
+  const titles = opts.foughtBy ? JSON.stringify([...opts.foughtBy.keys()]) : null;
   const staged = db.prepare(`SELECT qid, name, birth_date, birth_year, country, height_cm, weight_kg, ibhof_id, enwiki, nickname, death_date FROM wikidata_boxers w
     WHERE matched_boxer_id IS NULL AND name IS NOT NULL AND qid NOT IN (SELECT wikidata_id FROM boxers WHERE wikidata_id IS NOT NULL)
-      AND (ibhof_id IS NOT NULL ${hasReigns ? "OR qid IN (SELECT wikidata_id FROM title_reigns WHERE boxer_id IS NULL AND wikidata_id IS NOT NULL)" : ""})
-    ORDER BY (ibhof_id IS NOT NULL) DESC, birth_year, qid LIMIT ?`).all(opts.limit ?? -1) as unknown as Staged[];
+      AND ${titles ? "enwiki IN (SELECT value FROM json_each(?))" : `(ibhof_id IS NOT NULL ${hasReigns ? "OR qid IN (SELECT wikidata_id FROM title_reigns WHERE boxer_id IS NULL AND wikidata_id IS NOT NULL)" : ""})`}
+    ORDER BY (ibhof_id IS NOT NULL) DESC, birth_year, qid LIMIT ?`).all(...(titles ? [titles] : []), opts.limit ?? -1) as unknown as Staged[];
   res.compared = staged.length;
   // round 236: with each held boxer's first and last fight, so a namesake with no birth year is judged by when they fought
   const held = db.prepare(`SELECT b.name, b.aliases, b.birth_year y, b.external_id ext, b.wikidata_id wq, MIN(e.date) first, MAX(e.date) last FROM boxers b
@@ -213,7 +233,7 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     // round 237: the one namesake we hold, unlinked, born within a year of the Wikidata person: proposed as a link (our fighter is this Hall of Famer or
     // champion), which brings the item's facts, reigns and photo to the profile we have, not a second profile. A weaker match stays refused, for a merge by hand.
     if (twin && twins.length === 1 && !twin.wq && twin.y && s.birth_year && Math.abs(twin.y - s.birth_year) <= 1) {
-      const why = whyNotable(db, s);
+      const why = whyNotable(db, s, opts.foughtBy);
       const apply = { qid: s.qid, ext: twin.ext, name: s.name, birthDate: s.birth_date, birthYear: s.birth_year, wikipediaTitle: s.enwiki, deathDate: s.death_date };
       res.changes.push({
         kind: "boxer_linked", targetKey: `link|${twin.ext}|${s.qid}`,
@@ -228,7 +248,7 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     if (!sx) { res.refused.push({ scope: s.name, reason: "Wikidata does not give the sex as male or female" }); continue; }
     const div = await divisionForNew(db, { qid: s.qid, name: s.name, weightKg: s.weight_kg ?? null, enwiki: s.enwiki }, opts.fetch);
     if (!div) { res.refused.push({ scope: s.name, reason: "no division known (no title reign on the bodies' lists, no weight on Wikidata, none in the article's infobox)" }); continue; }
-    const why = whyNotable(db, s);
+    const why = whyNotable(db, s, opts.foughtBy);
     const fields = { name: s.name, sex: sx, birthDate: s.birth_date, birthYear: s.birth_year, country: country.get(s.qid) ?? null, heightCm: s.height_cm, nickname: s.nickname, wikipediaTitle: s.enwiki, deathDate: s.death_date, ibhofId: s.ibhof_id, weightClass: div.division, divisionFrom: div.from, roles: rolesFromOccupations(occ.get(s.qid) ?? []),
       aliases: [...new Set(alias.get(s.qid) ?? [])].filter((x) => x !== s.name).slice(0, 8) };
     const change: Change = {
@@ -238,7 +258,10 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
       old: null,
       new: fields,
       evidence: {
-        url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why, corroboration: "Wikidata item (the Hall of Fame id or the bodies' champions lists name it)",
+        url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why,
+        // the opponents group only for a fighter whom nothing else makes notable (a Hall of Famer or a champion stays with the Hall of Famers and champions)
+        corroboration: s.enwiki && opts.foughtBy?.get(s.enwiki)?.length && !whyNotable(db, s).length ? "Wikidata item; named as an opponent in a held fighter's Wikipedia record" : "Wikidata item (the Hall of Fame id or the bodies' champions lists name it)",
+        ...(s.enwiki && opts.foughtBy?.get(s.enwiki)?.length ? { foughtBy: opts.foughtBy.get(s.enwiki) } : {}),
         ...(s.enwiki ? { page: s.enwiki.replace(/ /g, "_") } : {}),
         apply: { qid: s.qid, ...fields },
       },
@@ -254,7 +277,26 @@ export const newBoxersSource: WatchSource = {
   kind: "results",
   terms: "Wikidata facts are CC0. Read from the staging table filled by wikidata:import, plus one query of Wikidata's query service per 200 candidates for their sex, with a contact header.",
   enabled: true,
-  run: (ctx: WatchContext) => newBoxerChanges(ctx.main, { limit: ctx.limit, fetch: { ...ctx.fetch, log: ctx.log } }),
+  run: async (ctx: WatchContext) => {
+    const fetch = { ...ctx.fetch, log: ctx.log };
+    if (!ctx.boxers?.length && !ctx.hallOfFame) return newBoxerChanges(ctx.main, { limit: ctx.limit, fetch });
+    // round 244: the opponents in these fighters' records (by address), or in every held Hall of Famer's
+    const all = ctx.main.prepare(`SELECT slug, name, wikipedia_title title, ${ctx.hallOfFame ? "COALESCE(ibhof_id, '') <> ''" : "0"} hof FROM boxers`).all() as { slug: string; name: string; title: string | null; hof: number }[];
+    const refused: WatchResult["refused"] = [];
+    const legends: { name: string; title: string }[] = [];
+    for (const s of ctx.boxers ?? []) {
+      const b = all.find((x) => x.slug === s.trim().replace(/^.*\/boxers\//, "").replace(/\/$/, ""));
+      if (!b) refused.push({ scope: s, reason: "no fighter at that address" });
+      else if (!b.title) refused.push({ scope: s, reason: "no Wikipedia article on record for this fighter" });
+      else legends.push({ name: b.name, title: b.title });
+    }
+    if (ctx.hallOfFame) for (const b of all) if (b.hof && b.title && !legends.some((l) => l.title === b.title)) legends.push({ name: b.name, title: b.title });
+    const { foughtBy, unread } = await opponentsInRecords(ctx.main, legends, fetch);
+    for (const u of unread) refused.push({ scope: u, reason: "the Wikipedia article could not be read" });
+    const r = await newBoxerChanges(ctx.main, { limit: ctx.limit, fetch, foughtBy });
+    r.refused.unshift(...refused);
+    return r;
+  },
   apply: (main, p) => (p.kind === "boxer_linked" ? applyBoxerLink(main, p) : applyNewBoxer(main, p)),
 };
 

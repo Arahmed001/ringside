@@ -19,6 +19,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
   if (kind === "photo_found") return field === "photo.news" ? t("Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)") : t("Fighter pictures from the promoters' own fighter pages");
   if (kind === "fight_scheduled") return field === "scheduled.both" ? t("Coming fights told by both online schedules (Boxing News 24 and BBC Sport)") : field === "scheduled.spelled" ? t("Coming fights where a name is spelled differently from ours: check the fighter") : field === "scheduled.new" ? t("Coming fights with a fighter we hold nothing of: approving makes a profile for them") : t("Coming fights told by one online schedule");
   if (kind === "boxer_linked") return t("Fighters we hold who are Hall of Famers or world champions on Wikidata (the profile is linked, no new fighter)");
+  if (kind === "boxer_added" && field === "boxer_added.opponent") return t("Opponents in our legends' Wikipedia records whom we do not hold (a new fighter is written; then their fights can be read)");
   if (kind === "boxer_added") return t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)");
   if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Fights on nights we hold no card for, told the same way by both fighters' Wikipedia articles (a new card is written)") : t("Fights on nights we hold no card for, from one fighter's Wikipedia article (a new card is written)");
   if (kind === "fight_added" && field === "fight.both_articles") return t("Main events the vendor does not have, told the same way by both fighters' Wikipedia articles");
@@ -38,6 +39,25 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
   const word = table === "boxers" ? t("Fighters") : table === "events" ? t("Cards") : table === "bouts" ? t("Fights") : table === "orgs" ? t("Organisations") : table === "people" ? t("People") : table;
   return `${word}: ${column ?? field}`;
 }
+/** Round 244 (the owner's option 4): what approving the whole group does, in one line, so a big group can be decided without opening it. */
+export function approveNote(t: T, kind: string, field: string, source?: string): string | null {
+  if (kind === "reign_added") return t("Approving adds these reigns to the champions pages and the fighters' honours, as the bodies' Wikipedia lists give them.");
+  if (kind === "reign_changed") return t("Approving changes the stored reign to what the list says now (the columns named); the fighter and the title stay.");
+  if (kind === "reign_removed") return t("Approving takes these reigns off: the list no longer has them (often a reign moved to another page or merged).");
+  if (kind === "boxer_added" && field === "boxer_added.opponent") return t("Approving makes a profile for each (no fights yet); run the fights reader with --boxer or --unrated afterwards to bring their fights.");
+  if (kind === "boxer_added") return t("Approving makes a profile for each, with no fights; the fights reader then brings their fights against fighters we hold.");
+  if (kind === "boxer_linked") return t("Approving links our profile to the Wikidata item: its birth date, Hall of Fame mark, reigns and picture come with it. No new fighter.");
+  if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Approving writes each fight and a card for its night; ratings are worked out again.") : t("Approving writes each fight and a card for its night on one article's word (the line says why only one); ratings are worked out again.");
+  if (kind === "fight_added") return t("Approving adds each fight to the card we hold for that night; ratings are worked out again.");
+  if (kind === "fight_scheduled") return t("Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.");
+  if (kind === "photo_found") return t("Approving puts each picture on the fighter's page with its credit; a fighter who already has a photo keeps it.");
+  if (kind === "team_added" || kind === "team_dated" || kind === "team_ended") return t("Approving adds each to the fighter's corner and team history, with the article or story as its source.");
+  if (kind === "field_change") return t("Approving writes the new value over the one held; the next vendor load does not undo it.");
+  if (kind === "result_change" || kind.startsWith("result_set")) return t("Approving writes each result; ratings are worked out again.");
+  return null;
+}
+const compact = (v: unknown) => (v && typeof v === "object" ? Object.entries(v as Record<string, unknown>).map(([k, x]) => `${k}: ${x === null || x === undefined || x === "" ? "–" : String(x)}`).join("; ").slice(0, 140) || "–" : v === null || v === undefined || v === "" ? "–" : String(v));
+const rest = (label: string) => { const i = label.indexOf(": "); return i < 0 ? "–" : label.slice(i + 2); };
 const show = (v: unknown) => (v === null || v === undefined || v === "" ? "–" : typeof v === "object" ? JSON.stringify(v).slice(0, 80) : String(v));
 const conditionText = (t: T, c: string, amount: number | null) => c === "any" ? t("any change") : c === "fills" ? t("a blank being filled") : t("a change of at most {n}", { n: amount ?? 0 });
 
@@ -122,12 +142,13 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
             {g.kind === "field_change" && <>{t("{a} filled, {b} replaced, {c} cleared", { a: g.fills, b: g.replaces, c: g.clears })}{g.medianDelta !== undefined ? ` · ${t("median change {a}, largest {b}", { a: g.medianDelta, b: g.maxDelta ?? 0 })}` : ""} · </>}
             {t("Oldest waiting since {date}", { date: g.oldestSeen.slice(0, 10) })}
           </p>
+          {approveNote(t, g.kind, g.field, g.source) && <p className="mt-1 text-xs text-ink/80">{approveNote(t, g.kind, g.field, g.source)}</p>}
         </div>
       </div>
       <table className="w-full text-start">
         <caption className="sr-only">{title}</caption>
         <thead><tr className="text-xs uppercase tracking-widest text-muted"><th scope="col" className="py-1 pe-3 text-start font-normal">{t("Detail")}</th><th scope="col" className="py-1 pe-3 text-start font-normal">{t("Held now")}</th><th scope="col" className="py-1 text-start font-normal">{t("Source says")}</th></tr></thead>
-        <tbody>{g.samples.map((s) => <tr key={s.id} className="border-t border-line"><th scope="row" className="py-1 pe-3 text-start font-normal text-muted [overflow-wrap:anywhere]">{s.label.split(": ")[0]}</th><td className="py-1 pe-3 [overflow-wrap:anywhere]">{g.kind === "field_change" ? show(s.old) : g.kind === "result_change" ? show((s.old as Record<string, unknown> | null)?.method ?? "") : "…"}</td><td className="py-1 font-semibold [overflow-wrap:anywhere]">{g.kind === "field_change" ? show(s.new) : g.kind === "result_change" ? show((s.new as Record<string, unknown> | null)?.method ?? "") : "…"}</td></tr>)}</tbody>
+        <tbody>{g.samples.map((s) => <tr key={s.id} className="border-t border-line"><th scope="row" className="py-1 pe-3 text-start font-normal text-muted [overflow-wrap:anywhere]">{s.label.split(": ")[0]}</th><td className="py-1 pe-3 [overflow-wrap:anywhere]">{g.kind === "field_change" ? show(s.old) : g.kind === "result_change" ? show((s.old as Record<string, unknown> | null)?.method ?? "") : g.kind === "reign_changed" ? compact(s.old) : s.old ? compact(s.old) : "–"}</td><td className="py-1 font-semibold [overflow-wrap:anywhere]">{g.kind === "field_change" ? show(s.new) : g.kind === "result_change" ? show((s.new as Record<string, unknown> | null)?.method ?? "") : g.kind === "reign_changed" ? compact(s.new) : rest(s.label)}</td></tr>)}</tbody>
       </table>
       {g.count > g.samples.length && <p className="text-xs text-muted">{t("Showing {n} of {all}.", { n: g.samples.length, all: g.count })}</p>}
       <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
