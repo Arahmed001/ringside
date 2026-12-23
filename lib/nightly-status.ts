@@ -110,7 +110,7 @@ export const MISSED_GRACE_HOURS = 1;
 /** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
 const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota|allowance is used up/i;
 /** Round 232: the update's own words for when the allowance resets ("The allowance resets at 2027-01-05T14:12Z"), from the gateway's header. */
-const ALLOWANCE_RESETS = /allowance resets at (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)/;
+export const ALLOWANCE_RESETS = /allowance resets at (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)/;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {
   if (!s) return null;
   const dead = s.result === "running" && nowMs - Date.parse(s.started) > RUNNING_STALE_HOURS * 3_600_000; // killed with its container, never finished

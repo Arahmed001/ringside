@@ -3667,3 +3667,11 @@ The owner asked for options 1-5, then 6 (2026-12-22).
    promoter and news pictures are on the live server).
 
 Tests: tests/r244.test.ts (5); tests/watch-history-r234.test.ts updated for 2.
+
+**Option 6 (checked 2026-12-23, 06:21 UTC).** The night of 23 December still asked the vendor and failed (03:35 UTC), though health now names the cause
+(`vendor-allowance`) and the backup carried both picture packs. Why it was not skipped: a step keeps 200 characters of its message, and the vendor's quota
+message gives the reset time at its end ("…The allowance resets at …"), so the time was cut off and round 242's wait had nothing to wait for. Fixed: when the
+full message names the reset time and the cut would lose it, the time goes first ("(the allowance resets at 2027-01-03T13:02:00.000Z) Boxing Data API quota
+used up…"). The night after a deploy still asks once (the 23 December status has no time); from the one after, the update is not asked until 3 January.
+
+Tests: tests/r244.test.ts (+1).

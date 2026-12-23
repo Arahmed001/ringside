@@ -92,3 +92,23 @@ test("each big queue group says what approving it does, and a picture's source i
   assert.equal(sourceOf({ photoUrl: "/api/fighter-photo/2.jpg", photoCredit: { source: "News story (not licensed)" } }), "news");
   assert.equal(sourceOf({ photoUrl: "https://x/y.jpg", photoCredit: { source: "By permission" } }), "recorded");
 });
+
+test("the vendor's long quota message keeps its reset time through the cut, so the next night waits instead of asking again", async () => {
+  const { runNightly } = await import("../lib/nightly");
+  const { readStatus, statusPath } = await import("../lib/nightly-status");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "r244n-"));
+  const dbPath = path.join(dir, "ringside.db");
+  const db = new DatabaseSync(dbPath); db.exec("CREATE TABLE boxers (id INT); CREATE TABLE bouts (id INT); CREATE TABLE events (id INT); CREATE TABLE prediction_snapshots (id INT);"); db.close();
+  const said = "Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota for Requests on your current plan, BASIC. Upgrade your plan at https://rapidapi.com/x/api/boxing-data-api. Waiting will not help: check the plan and the key's app in the RapidAPI dashboard. The allowance resets at 2027-01-03T13:02:00.000Z (the gateway's count).";
+  const marker = path.join(dir, "asked.txt");
+  const run = (iso: string, code: string) => runNightly({ env: { DATABASE_PATH: dbPath, ACCOUNTS_DB_PATH: path.join(dir, "accounts.db"), RINGSIDE_LOCK_DIR: dir, BOXING_API_KEY: "k".repeat(40), PATH: process.env.PATH }, settings: {}, log: () => {},
+    updateCommand: { file: process.execPath, args: ["-e", code] }, now: () => new Date(iso), root: process.cwd() });
+  await run("2026-12-23T03:30:00Z", `console.error(${JSON.stringify(said)}); process.exit(2)`);
+  const st = readStatus(statusPath({ DATABASE_PATH: dbPath }))!;
+  const upd = st.steps.find((x) => x.name === "update")!;
+  assert.ok(upd.message.length <= 200);
+  assert.match(upd.message, /^\(the allowance resets at 2027-01-03T13:02:00\.000Z\) Boxing Data API quota used up/);
+  await run("2026-12-24T03:30:00Z", `require("fs").writeFileSync(${JSON.stringify(marker)}, "x")`);
+  assert.ok(!fs.existsSync(marker), "the second night does not ask");
+  assert.equal(readStatus(statusPath({ DATABASE_PATH: dbPath }))!.steps.find((x) => x.name === "update")!.skipped, true);
+});

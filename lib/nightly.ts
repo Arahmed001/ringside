@@ -5,7 +5,7 @@ import path from "node:path";
 import { pingMonitor } from "./nightly-ping";
 import { backupDatabases, pictureFolders, pruneBackups, verifyBackup } from "./backup";
 import {
-  allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
+  ALLOWANCE_RESETS, allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
   type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult,
 } from "./nightly-status";
 import { isDue, parseWatchSources, type WatchPlan } from "./watch/schedule";
@@ -204,7 +204,11 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
   const status: NightlyStatus = { version: 1, started: now().toISOString(), finished: null, result: "running", exitCode: null, exitMeaning: "running", steps: [], next: null };
   const save = () => { try { writeStatus(statusFile, status); } catch (e) { say(`could not write the status file: ${(e as Error).message}`); } };
   const record = (name: StepName, r: Omit<StepResult, "name" | "meaning" | "message"> & { message: string }) => {
-    const step: StepResult = { name, ...r, message: oneLine(redact(r.message, secrets)), meaning: exitMeaning(r.exitCode), ...(r.peakMemoryMb === undefined ? {} : { peakMemoryMb: r.peakMemoryMb }) };
+    // round 244 (option 6): the vendor says when its allowance resets at the end of a long message, and the step keeps 200 characters, so the time was cut off
+    // (2026-12-23: the next night had nothing to wait for and asked again). The reset time goes first, where it survives the cut.
+    const said = redact(r.message, secrets), resets = said.match(ALLOWANCE_RESETS);
+    const kept = resets && !oneLine(said).includes(resets[0]) ? `(the ${resets[0]}) ${said}` : said;
+    const step: StepResult = { name, ...r, message: oneLine(kept), meaning: exitMeaning(r.exitCode), ...(r.peakMemoryMb === undefined ? {} : { peakMemoryMb: r.peakMemoryMb }) };
     status.steps.push(step); save();
     say(`step=${name} ${step.skipped ? "skipped" : step.ok ? "ok" : "FAILED"} exit=${step.exitCode ?? "-"} (${step.meaning}) ${step.seconds}s: ${step.message}`);
   };
