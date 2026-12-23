@@ -126,7 +126,7 @@ test("option 5: the sanctioning bodies' pages: WBA profiles (name in capitals), 
   const pages: Record<string, string> = { "https://www.wbaboxing.com/wba-ranking": "", "https://wbcboxing.com/": `<a href="https://wbcboxing.com/boxeador/naoya-inoue/">`, "https://wbcboxing.com/boxeador/naoya-inoue/": `<img class="boxer-hero__foto" src="https://wbcboxing.com/wp-content/uploads/a.png" alt="Naoya Inoue">` };
   const r = await readBodies(() => {}, async (u) => { if (u in pages) return pages[u]; throw new Error(`${u} answered 403`); });
   assert.deepEqual(r.found.map((f) => f.name), ["Naoya Inoue"]);
-  assert.equal(r.failed.length, 2);
+  assert.equal(r.failed.length, 3, "WBA, its regional pages (round 247) and WBO");
   assert.match(r.failed.join(" "), /WBA: no fighters read/);
 });
 

@@ -560,6 +560,12 @@
   ]
  },
  {
+  "key": "{n} divisions apart",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "{n} draws",
   "plural": "{n} draw",
   "files": [
@@ -1821,6 +1827,12 @@
   ]
  },
  {
+  "key": "{read} fighters in the WBC's ratings, {held} of them on the site; {n} are rated in a division other than the one we give them (a fighter moving between divisions, or our division out of date). The widest gaps come first.",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "{record} · {country}",
   "files": [
    "components/Poster.tsx"
@@ -2932,6 +2944,12 @@
   ]
  },
  {
+  "key": "Agree",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "All {n} fighters",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
@@ -3938,6 +3956,12 @@
   ]
  },
  {
+  "key": "Body",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "Booked fights",
   "files": [
    "app/[locale]/compare/page.tsx"
@@ -4446,6 +4470,19 @@
   ]
  },
  {
+  "key": "Champions check",
+  "files": [
+   "app/[locale]/review/titles/check/page.tsx",
+   "app/[locale]/review/updates/page.tsx"
+  ]
+ },
+ {
+  "key": "Champions check by division",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "Champions in the most divisions",
   "files": [
    "lib/records.ts"
@@ -4523,6 +4560,12 @@
   "files": [
    "components/ReportQueue.tsx",
    "components/ReviewQueue.tsx"
+  ]
+ },
+ {
+  "key": "Checked {when}: {a} divisions agree, {d} differ.",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -5501,6 +5544,7 @@
    "components/PhotoCoverage.tsx",
    "components/RecordsFilter.tsx",
    "components/StyleMap.tsx",
+   "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx",
    "lib/ask/tools.ts"
   ]
@@ -5812,7 +5856,8 @@
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
    "app/[locale]/review/reports/page.tsx",
-   "app/[locale]/review/social/page.tsx"
+   "app/[locale]/review/social/page.tsx",
+   "app/[locale]/review/titles/check/page.tsx"
   ]
  },
  {
@@ -6601,6 +6646,7 @@
    "components/ReportForm.tsx",
    "components/StyleMap.tsx",
    "components/TenureTable.tsx",
+   "components/TitlesCheck.tsx",
    "components/TrainerImpactCard.tsx",
    "lib/ask/tools.ts"
   ]
@@ -8834,6 +8880,7 @@
    "components/ReportQueue.tsx",
    "components/ReviewQueue.tsx",
    "components/SocialQueue.tsx",
+   "components/TitlesCheck.tsx",
    "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
   ]
@@ -9769,6 +9816,7 @@
  {
   "key": "No",
   "files": [
+   "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx"
   ]
  },
@@ -9776,6 +9824,12 @@
   "key": "No cards found.",
   "files": [
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "No check has been run yet. On the server: npm run champions:check",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -9820,6 +9874,12 @@
    "app/[locale]/countries/[slug]/opengraph-image.tsx",
    "app/[locale]/countries/[slug]/page.tsx",
    "app/[locale]/countries/page.tsx"
+  ]
+ },
+ {
+  "key": "No current reign",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -10186,6 +10246,12 @@
   ]
  },
  {
+  "key": "No. {n} at {division}",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "Nobody is on the board yet. Be the first: create an account and call the next card.",
   "files": [
    "app/[locale]/leaderboard/page.tsx"
@@ -10276,7 +10342,8 @@
  {
   "key": "Not allowed.",
   "files": [
-   "components/PhotoCoverage.tsx"
+   "components/PhotoCoverage.tsx",
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -10330,6 +10397,12 @@
   ]
  },
  {
+  "key": "Not known",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "Not licensed: the picture belongs to the site that published it. Approve it only if it shows this fighter alone.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -10345,6 +10418,12 @@
   "key": "Not on the page",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Not read: {list}",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -10941,9 +11020,21 @@
   ]
  },
  {
+  "key": "Our division",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "Our fighter",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Our reigns",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -11306,7 +11397,8 @@
   "key": "Picture coverage",
   "files": [
    "app/[locale]/review/photos/coverage/page.tsx",
-   "app/[locale]/review/photos/page.tsx"
+   "app/[locale]/review/photos/page.tsx",
+   "app/[locale]/review/updates/page.tsx"
   ]
  },
  {
@@ -11905,6 +11997,12 @@
   "key": "rated {winner} beat {loser}",
   "files": [
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "Rated by the WBC in another division",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -13394,7 +13492,8 @@
  {
   "key": "Sign in as an administrator or editor to see this.",
   "files": [
-   "components/PhotoCoverage.tsx"
+   "components/PhotoCoverage.tsx",
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -13560,7 +13659,8 @@
   "files": [
    "app/[locale]/countries/[slug]/page.tsx",
    "app/[locale]/titles/[slug]/page.tsx",
-   "app/[locale]/titles/page.tsx"
+   "app/[locale]/titles/page.tsx",
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -13792,6 +13892,7 @@
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/reports/page.tsx",
+   "app/[locale]/review/titles/check/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
  },
@@ -14158,7 +14259,8 @@
  {
   "key": "Super champion",
   "files": [
-   "app/[locale]/boxers/[slug]/page.tsx"
+   "app/[locale]/boxers/[slug]/page.tsx",
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -14634,6 +14736,12 @@
   "key": "The bodies' own lists",
   "files": [
    "app/[locale]/rankings/[division]/page.tsx"
+  ]
+ },
+ {
+  "key": "The body's page",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -15582,6 +15690,12 @@
   ]
  },
  {
+  "key": "The vendor's request allowance is used up until {when} UTC, so the nightly job does not ask for fights before then. The fight data is {h} hours old; nothing needs doing.",
+  "files": [
+   "components/NightlyWarning.tsx"
+  ]
+ },
+ {
   "key": "The vendor's request allowance is used up; it resets {when} UTC.",
   "files": [
    "components/NightlyWarning.tsx"
@@ -15616,6 +15730,18 @@
   "key": "the words you type into the fighter search, so they can be turned into filters; and a scouting report, built from a fighter’s record",
   "files": [
    "lib/privacy.ts"
+  ]
+ },
+ {
+  "key": "The world champions as the WBA, WBC and WBO name them, against the reigns we hold.",
+  "files": [
+   "app/[locale]/review/titles/check/page.tsx"
+  ]
+ },
+ {
+  "key": "The world champions as the WBA, WBC and WBO pages name them, against the reigns we hold from Wikipedia's lists. A difference is not changed here: either list may be behind. A reign is corrected through the Wikipedia watcher's proposals.",
+  "files": [
+   "app/[locale]/review/titles/check/page.tsx"
   ]
  },
  {
@@ -16059,6 +16185,7 @@
   "key": "Titles",
   "files": [
    "app/[locale]/people/page.tsx",
+   "app/[locale]/review/titles/check/page.tsx",
    "components/TitlesCard.tsx",
    "lib/nav.ts",
    "lib/records.ts"
@@ -16744,6 +16871,7 @@
   "files": [
    "app/[locale]/titles/page.tsx",
    "components/OfficialList.tsx",
+   "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx"
   ]
  },
@@ -16908,6 +17036,12 @@
   ]
  },
  {
+  "key": "Waiting for the vendor's allowance",
+  "files": [
+   "components/NightlyWarning.tsx"
+  ]
+ },
+ {
   "key": "warning",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -16923,6 +17057,12 @@
   "key": "WBA, WBC, IBF, WBO",
   "files": [
    "lib/coverage.ts"
+  ]
+ },
+ {
+  "key": "WBC rating",
+  "files": [
+   "components/TitlesCheck.tsx"
   ]
  },
  {
@@ -17878,6 +18018,12 @@
   ]
  },
  {
+  "key": "World champion",
+  "files": [
+   "components/TitlesCheck.tsx"
+  ]
+ },
+ {
   "key": "World map of boxing by country",
   "files": [
    "app/[locale]/countries/page.tsx"
@@ -17956,6 +18102,7 @@
  {
   "key": "Yes",
   "files": [
+   "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx"
   ]
  },

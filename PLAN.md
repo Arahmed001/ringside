@@ -3733,3 +3733,26 @@ The owner asked for options 1-6, then 7 (2026-12-23).
    picture to its name only by position, in Japanese, and is left for now.
 
 Tests: tests/r246.test.ts; vendor-gate-groups (a field-change group keeps its first rows), operator handbook (two settings).
+
+## 374. Round 247: the champions checked against the bodies, Japanese spellings, whole Golden Boy cards, the WBA's regions, a calm wait, the spot check logged
+
+The owner asked for options 1-6, then 7 (2026-12-24).
+
+1. **The champions checked against the bodies' own pages.** `npm run champions:check` reads the WBA's world champions (Super and World titles; Gold,
+   interim and in-recess left out), the WBC's champions strip and the WBO's champions cards (interim left out, vacant kept), and compares each men's
+   division with the current reigns we hold from Wikipedia's lists. It writes nothing but its report (`champions-check.json` beside the accounts database),
+   shown at `/review/titles/check`, differences first: a body's page has no dates to make a reign from, and either list may be behind. First run on the
+   local data: 50 divisions, 40 agree, 10 differ: some ours (WBO minimumweight Matsumoto, WBC super middleweight Álvarez, WBO super featherweight Foster,
+   WBO middleweight vacant), some the body's page (the WBA still lists Benavidez at light heavyweight). A reign is corrected through the Wikipedia watcher.
+2. **Japanese spellings.** A name matches with its long vowels folded (Ohshima = Oshima, Jyunya = Junya) when the exact name finds no one. The Ohashi gym's
+   boxers are read from the kana reading of each name, kept only when the surname agrees with the code in the boxer's link: 10 read, 9 held, 8 without a
+   picture. Teiken's misses are mostly retired champions or boxers we do not hold, not spellings.
+3. **Every bout of a Golden Boy card**, not only one-bout pages (3 of 80 had read); a corner with Golden Boy's placeholder glove gives nothing.
+4. **The WBA's women's and regional champions** (eight regions): 207 pictured champions, 177 held, 166 without a picture (live trial on the local data).
+   The WBC's ratings (708 rated, 594 held) are added to the check: the fighters it rates in another division than ours, widest gaps first (Sam Noakes,
+   lightweight, held as a light heavyweight; Yoshiki Takei, super bantamweight, held as a flyweight). The WBC's bridgerweights count as cruiser or heavy.
+5. **A calm wait.** While the nights wait for the vendor's allowance, health says `staleReason: "vendor-allowance"` with `staleUntil`, and the
+   administrators' page shows "Waiting for the vendor's allowance" with the reset time instead of the red warning.
+6. **The spot check logged.** A group decision's log entry records the sampled rows the page showed for it, over every draw (`shown`, `shownIds`).
+
+Tests: tests/r247.test.ts (8); r246 (the regional WBA step).

@@ -111,4 +111,8 @@ A person's data is a name, a password hash, their picks, the fighters on their w
 
 **A spot check of big groups (round 246).** A group of more than 50 proposals (not a title-reign group, not a field change) shows a random 20 of them,
 each with a link to the Wikipedia article(s) it was read from ("article 1", "article 2"); "Draw another 20" draws again. Check a few against the
-articles, then decide on the whole group.
+articles, then decide on the whole group. From round 247 the decision's log entry records the sampled rows shown (every draw), as `shown` and `shownIds`.
+
+**Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
+them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
+division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.

@@ -1,3 +1,4 @@
+import { romaKey } from "../names/roma";
 import { groupOf } from "./group-key";
 import { slugify } from "../slug";
 import type { DatabaseSync } from "node:sqlite";
@@ -106,7 +107,13 @@ export function heldBoxer(h: Held, name: string, date: string, byName = nameInde
   for (const w of words.slice(-2)) for (const b of byName.get(w) ?? []) seen.add(b);
   const recent = (b: Boxer) => (h.byBoxer.get(b.id) ?? []).some((x) => x.status !== "cancelled" && Math.abs(Date.parse(x.date) - Date.parse(date)) <= 4 * 365.25 * 86400000);
   const fits = [...seen].filter((b) => [b.name, ...b.aliases].some((n) => sameName(n, name)) && recent(b));
-  return fits.length === 1 ? fits[0] : null;
+  if (fits.length) return fits.length === 1 ? fits[0] : null;
+  // round 247: a Japanese name spelled another way (Kenshin Ohshima / Oshima, Jyunya / Junya): the whole name the same once long vowels are folded
+  const rk = romaKey(name);
+  const near = new Set<Boxer>();
+  for (const w of rk.split(" ").filter((x) => x.length > 1).slice(-2)) for (const b of byName.get(`~${w}`) ?? []) near.add(b);
+  const close = [...near].filter((b) => [b.name, ...b.aliases].some((n) => romaKey(n) === rk) && recent(b));
+  return close.length === 1 ? close[0] : null;
 }
 /** Levenshtein distance, for first names spelled two ways (Vasiliy / Vasyl, Zhanibek / Janibek). */
 export function editDistance(a: string, b: string): number {
@@ -136,7 +143,10 @@ const newName = (n: string, known: Set<string>) => {
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’‘`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 export function nameIndex(h: Held): Map<string, Boxer[]> {
   const m = new Map<string, Boxer[]>();
-  for (const b of h.boxers) for (const n of [b.name, ...b.aliases]) for (const w of fold(n).split(" ").slice(-2)) if (w.length > 1) (m.get(w) ?? m.set(w, []).get(w)!).push(b);
+  for (const b of h.boxers) for (const n of [b.name, ...b.aliases]) {
+    for (const w of fold(n).split(" ").slice(-2)) if (w.length > 1) (m.get(w) ?? m.set(w, []).get(w)!).push(b);
+    for (const w of romaKey(n).split(" ").slice(-2)) if (w.length > 1) (m.get(`~${w}`) ?? m.set(`~${w}`, []).get(`~${w}`)!).push(b); // round 247
+  }
   return m;
 }
 

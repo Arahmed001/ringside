@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { dataAge, latestUpdate } from "@/lib/freshness";
 import { nowMs } from "@/lib/clock";
-import { lastNightly } from "@/lib/nightly-status";
+import { allowanceWaitNow, lastNightly } from "@/lib/nightly-status";
 import { getT } from "@/lib/i18n/server";
 
 /**
@@ -16,6 +16,14 @@ export async function NightlyWarning() {
   const stale = process.env.BOXING_PROVIDER === "licensed" && (!age || age.stale);
   const failed = n && (n.result === "failed" || n.result === "interrupted");
   if (!failed && !stale && !n?.missed) return null;
+  // round 247 (option 5): old data while the nights wait for the vendor's allowance is not a fault: said calmly, with the time it ends
+  const wait = allowanceWaitNow(undefined, nowMs());
+  if (wait && !n?.missed && (!failed || n?.cause === "vendor-allowance")) return (
+    <div role="status" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
+      <div className="font-semibold">{t("Waiting for the vendor's allowance")}</div>
+      <p className="mt-1">{t("The vendor's request allowance is used up until {when} UTC, so the nightly job does not ask for fights before then. The fight data is {h} hours old; nothing needs doing.", { when: wait.slice(0, 16).replace("T", " "), h: age ? Math.round(age.ageHours) : "?" })}</p>
+    </div>
+  );
   const lines = [
     ...(failed ? [n!.failedInARow && n!.failedInARow > 1 ? t("The nightly update has failed {n} nights in a row.", { n: n!.failedInARow }) : t("Last night's update failed.")] : []),
     ...(n?.cause === "vendor-allowance" ? [n.allowanceResetsAt ? t("The vendor's request allowance is used up; it resets {when} UTC.", { when: n.allowanceResetsAt.slice(0, 16).replace("T", " ") }) : t("The vendor's request allowance is used up.")] : []),

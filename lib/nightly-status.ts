@@ -180,3 +180,9 @@ export function allowanceWait(s: NightlyStatus | null, nowMs = Date.now()): stri
   const at = (upd.message ?? "").match(ALLOWANCE_RESETS)?.[1];
   return at && Number.isFinite(Date.parse(at)) && Date.parse(at) > nowMs ? at : null;
 }
+
+/**
+ * Round 247 (the owner's option 5): the reset time when the data is old only because the nights are waiting for the vendor's allowance (as the last status
+ * says, and the time is still ahead); null otherwise. Health and the administrators' warning say "waiting until", not a bare "stale", while it holds.
+ */
+export const allowanceWaitNow = (env?: Record<string, string | undefined>, nowMs = Date.now()): string | null => allowanceWait(readStatus(statusPath(env)), nowMs);

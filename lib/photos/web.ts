@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { readHeld, sameName } from "../watch/fights";
+import { kanaToRomaji, romaKey } from "../names/roma";
 import { heldBoxer, nameIndex } from "../watch/fixtures";
 import { readNewsImage, shrink } from "../news/images";
 import { NEWS_SOURCES } from "../news/sources";
@@ -175,11 +176,27 @@ export const wbaProfiles = (html: string): string[] => [...new Set([...html.matc
 export function parseWbaProfile(html: string, pageUrl: string): Found | null {
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
     const src = m[0].match(/\bsrc="(https:\/\/(?:www\.)?wbaboxing\.com\/photos\/boxers\/[\w.-]+\.(?:jpe?g|png|webp))"/i)?.[1], alt = m[0].match(/\balt="([^"]+)"/)?.[1];
-    if (!src || !alt || !/center-block/.test(m[0]) || /default|no-?photo|avatar|silhouette/i.test(src)) continue;
+    if (!src || !alt || !/center-block/.test(m[0]) || /default|no-?(?:photo|image)|avatar|silhouette/i.test(src)) continue;
     return { name: fromCaps(decode(alt)), imageUrl: src, pageUrl, credit: "World Boxing Association", kind: "body" };
   }
   return null;
 }
+/**
+ * Round 247 (option 4): the WBA's champions pages, the world women's and each region's (Africa, Asia, Europe, Fedelatin, NABA...): a row per champion whose
+ * picture carries the name as its alt text; the "no-image" placeholder is skipped. Read from the rows themselves, so no profile page is asked for.
+ */
+export const WBA_REGIONS = ["world_female", "africa", "asia", "continental_americas", "europe", "fedelatin", "naba", "oceania", "ibero_mediterranean"];
+export const wbaChampionsUrl = (org: string) => `https://www.wbaboxing.com/current-wba-champions?org=${org}`;
+export function parseWbaChampionRows(html: string, pageUrl: string): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<img src="(https:\/\/(?:www\.)?wbaboxing\.com\/photos\/boxers\/[\w.-]+\.(?:jpe?g|png|webp))" alt="([^"]+)" class="img-circle"/gi)) {
+    if (/no-?image|default|avatar/i.test(m[1])) continue;
+    const name = fromCaps(decode(m[2]));
+    if (name && !out.some((f) => f.name === name)) out.push({ name, imageUrl: m[1], pageUrl, credit: "World Boxing Association", kind: "body" });
+  }
+  return out;
+}
+
 /** WBC: the champions its home page links (`/boxeador/<slug>/`, `/boxeadora/<slug>/`); each profile's hero picture carries the name as its alt text. */
 export const wbcProfiles = (html: string): string[] => [...new Set([...html.matchAll(/https:\/\/(?:www\.)?wbcboxing\.com\/(boxeadora?)\/([a-z0-9-]+)\//g)].map((m) => `https://wbcboxing.com/${m[1]}/${m[2]}/`))];
 export function parseWbcProfile(html: string, pageUrl: string): Found | null {
@@ -213,6 +230,11 @@ export async function readBodies(log: (m: string) => void, get: (url: string) =>
     for (const u of wbaProfiles(await get("https://www.wbaboxing.com/wba-ranking"))) { try { const f = parseWbaProfile(await get(u), u); if (f) out.push(f); } catch { /* one page */ } }
     return out;
   });
+  await one("WBA regional and women's champions", async () => {
+    const out: Found[] = [];
+    for (const org of WBA_REGIONS) { try { for (const f of parseWbaChampionRows(await get(wbaChampionsUrl(org)), wbaChampionsUrl(org))) if (!out.some((x) => x.name === f.name)) out.push(f); } catch { /* one region */ } }
+    return out;
+  });
   await one("WBC", async () => {
     const out: Found[] = [];
     for (const u of wbcProfiles(await get("https://wbcboxing.com/"))) { try { const f = parseWbcProfile(await get(u), u); if (f) out.push(f); } catch { /* one page */ } }
@@ -241,15 +263,49 @@ export function parseTeiken(html: string, pageUrl = "https://www.teiken.com/prof
   }
   return out;
 }
-/** Round 246: Golden Boy's event pages (its sitemap), the main event's two fighters, each picture beside the name in its corner. */
+/**
+ * Golden Boy's event pages (its sitemap; round 246): each bout's two corners, the name then its picture. Round 247: the whole card, not only a page with one
+ * bout (older events list every bout the same way); a corner whose picture is Golden Boy's placeholder glove (`fighter-default-crop`) gives nothing.
+ */
 export const goldenBoyEvents = (sitemap: string): string[] => [...new Set([...sitemap.matchAll(/<loc>(https:\/\/www\.goldenboy\.com\/the-event\/[a-z0-9-]+\/)<\/loc>/g)].map((m) => m[1]))];
 export function parseGoldenBoyEvent(html: string, pageUrl: string): Found[] {
   // the name, after the flag in the blue corner; a nickname in quotes is dropped (Oscar "La Migrana" Duarte -> Oscar Duarte)
-  const names = [...html.matchAll(/<h5 class="[^"]*\bbout-fighter-name\b[^"]*">([\s\S]*?)<\/h5>/g)].map((m) => decode(m[1]).replace(/\s*["“][^"”]+["”]\s*/g, " ").replace(/\s+/g, " ").trim());
-  const imgs = [...html.matchAll(/<img src="([^"]+)" class="bout-fighter-img-(red|blue)/g)].map((m) => ({ src: m[1], corner: m[2] }));
-  // the two corners in their order, a name and a picture each; anything else is not read (a card with more bouts drawn another way)
-  if (names.length !== 2 || imgs.length !== 2 || imgs[0].corner !== "red" || imgs[1].corner !== "blue") return [];
-  return names.map((n, i) => ({ name: n, imageUrl: imgs[i].src, pageUrl, credit: "Golden Boy Promotions", kind: "promoter" as const })).filter((f) => f.name && /^https:\/\/www\.goldenboy\.com\//.test(f.imageUrl!));
+  const marks = [
+    ...[...html.matchAll(/<h5 class="[^"]*\bbout-fighter-name\b[^"]*">([\s\S]*?)<\/h5>/g)].map((m) => ({ at: m.index!, name: decode(m[1]).replace(/\s*["“][^"”]+["”]\s*/g, " ").replace(/\s+/g, " ").trim() })),
+    ...[...html.matchAll(/<img src="([^"]+)" class="bout-fighter-img-(red|blue)/g)].map((m) => ({ at: m.index!, src: m[1], corner: m[2] })),
+  ].sort((a, b) => a.at - b.at) as { at: number; name?: string; src?: string; corner?: string }[];
+  // name, picture, name, picture...: red then blue, bout after bout; a page drawn any other way is not guessed at
+  if (!marks.length || marks.length % 4) return [];
+  const out: Found[] = [];
+  for (let i = 0; i < marks.length; i += 2) {
+    const n = marks[i], p = marks[i + 1];
+    if (n.name === undefined || !p.src || p.corner !== (i % 4 ? "blue" : "red")) return [];
+    if (n.name && /^https:\/\/www\.goldenboy\.com\/wp-content\/uploads\//.test(p.src)) out.push({ name: n.name, imageUrl: p.src, pageUrl, credit: "Golden Boy Promotions", kind: "promoter" });
+  }
+  return out;
+}
+
+/**
+ * Round 247 (option 2): the Ohashi gym (Yokohama), its boxers page: a row per boxer with the picture, the name in kanji with its reading in kana
+ * ("石井 武志 (いしい たけし)"), and a link carrying the boxer's code ("code=ishii_t"). The reading is turned into romaji (Takeshi Ishii), and kept only when
+ * the code's surname agrees with it, so a misread name never stands for a fighter.
+ */
+export function parseOhashi(html: string, pageUrl = "https://www.ohashi-gym.com/boxers/"): Found[] {
+  const out: Found[] = [];
+  for (const row of html.split('<table class="gymbox">').slice(1)) {
+    const src = row.match(/<img src="(images\/[a-z0-9_]+\.(?:jpe?g|png))">/)?.[1], code = row.match(/code=([a-z]+)(?:_([a-z]+))?"/), kana = row.match(/<h1>[^<(（]*[(（]\s*([^)）]+?)\s*[)）]\s*<\/h1>/)?.[1];
+    if (!src || !code || !kana) continue;
+    const read = kanaToRomaji(kana);
+    if (!read) continue;
+    const [sur, ...given] = read.split(" ");
+    // the code is the surname, with the first name's initial when two boxers share it (inoue_n, inoue_t)
+    if (!given.length || romaKey(sur) !== romaKey(code[1]) || (code[2] && given[0][0] !== code[2][0])) continue;
+    // written as English pages write Japanese names, without the long vowels (Yuuta -> Yuta, Takerou -> Takero)
+    const cap = (w: string) => { const v = w.replace(/ou(?![aeiou])/g, "o").replace(/uu/g, "u"); /* Inoue keeps its "ou": the u starts "ue" */ return v[0].toUpperCase() + v.slice(1); };
+    const img = abs(src, pageUrl), name = `${given.map(cap).join(" ")} ${cap(sur)}`;
+    if (img && !out.some((f) => f.name === name)) out.push({ name, imageUrl: img, pageUrl, credit: "Ohashi Boxing Gym", kind: "promoter" });
+  }
+  return out;
 }
 
 /** Every promoter picture found, each page on its own (one that fails leaves the others). */
@@ -273,6 +329,7 @@ export async function readPromoters(log: (m: string) => void, get: (url: string)
     for (const u of goldenBoyEvents(await get("https://www.goldenboy.com/the_event-sitemap.xml"))) { try { out.push(...parseGoldenBoyEvent(await get(u), u)); } catch { /* one page */ } }
     return out;
   });
+  await one("Ohashi", async () => parseOhashi(await get("https://www.ohashi-gym.com/boxers/"))); // round 247
   await one("BOXXER", async () => {
     const out: Found[] = [];
     const divisions = boxxerDivisions(await get("https://www.boxxer.com/wp-json/wp/v2/portfolio_category?per_page=100"));

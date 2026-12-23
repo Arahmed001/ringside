@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
@@ -72,7 +72,13 @@ const conditionText = (t: T, c: string, amount: number | null) => c === "any" ? 
 export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { onFocus: (g: GroupView) => void; onChanged: () => void; setMsg: (m: string) => void; busy: boolean; setBusy: (b: boolean) => void }) {
   const t = useT();
   const [data, setData] = useState<Loaded | null>(null);
-  const load = useCallback(() => { void api<Loaded>("/api/review/updates/groups?status=pending", "GET").then((r) => { if (r.ok) setData(r.data); else setMsg(explain(t, r.data.error)); }); }, [t, setMsg]);
+  // round 247 (option 6): every sampled row shown for a group, over every draw, sent with the decision so the log records what was looked at
+  const shown = useRef(new Map<string, Set<number>>());
+  const load = useCallback(() => { void api<Loaded>("/api/review/updates/groups?status=pending", "GET").then((r) => {
+    if (!r.ok) { setMsg(explain(t, r.data.error)); return; }
+    for (const g of r.data.groups) { const s = shown.current.get(g.key) ?? new Set<number>(); for (const x of g.samples) s.add(x.id); shown.current.set(g.key, s); }
+    setData(r.data);
+  }); }, [t, setMsg]);
   useEffect(() => { load(); }, [load]);
 
   async function decide(body: Record<string, unknown>, done: string) {
@@ -91,7 +97,7 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
     <div className="space-y-8">
       {vendorTotal > 0 && <Baseline total={vendorTotal} busy={busy} decide={(note) => decide({ action: "baseline", note, expectCount: vendorTotal }, t("Accepted. What the vendor’s feed said is now what the site shows."))} />}
       {data.groups.length === 0 ? <p className="text-sm text-muted">{t("Nothing is waiting.")}</p> : (
-        <ul className="space-y-4">{data.groups.map((g) => <GroupCard key={g.key} g={g} busy={busy} onFocus={() => onFocus(g)} decide={(decision, note) => decide({ action: "decide", source: g.source, kind: g.kind, field: g.field, decision, note, expectCount: g.count }, decision === "approved" ? t("Approved.") : t("Not accepted. It will not be raised again unless the source says something different."))} reload={load} setMsg={setMsg} />)}</ul>
+        <ul className="space-y-4">{data.groups.map((g) => <GroupCard key={g.key} g={g} busy={busy} onFocus={() => onFocus(g)} decide={(decision, note) => decide({ action: "decide", source: g.source, kind: g.kind, field: g.field, decision, note, expectCount: g.count, shown: [...(shown.current.get(g.key) ?? [])].slice(0, 500) }, decision === "approved" ? t("Approved.") : t("Not accepted. It will not be raised again unless the source says something different."))} reload={load} setMsg={setMsg} />)}</ul>
       )}
       <Rules rules={data.rules} reload={load} setMsg={setMsg} />
     </div>

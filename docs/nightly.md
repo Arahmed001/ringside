@@ -171,3 +171,6 @@ Refused, and counted: a fighter we do not hold (or a name that fits more than on
 
 When a night's update stopped because the vendor's monthly allowance is used up, and the vendor said when it resets, the following nights skip the update
 until that time (recorded as skipped, not failed; the backup and the rest still run). Health gives `cause: "vendor-allowance"` and the reset time.
+From round 247 health also says why the data is old while the nights wait: `data.staleReason: "vendor-allowance"` with `data.staleUntil` (the reset
+time), and the administrators' page shows a quiet "Waiting for the vendor's allowance" note in place of the red warning. Nothing needs doing.
+

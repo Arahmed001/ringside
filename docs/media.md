@@ -86,3 +86,12 @@ sign-in (round 234). Matchroom has no fighter list page (404); Premier Boxing Ch
 - Like a promoter's, a body's picture is labelled with the fighter's name by its own page and goes on without review (the owner's choice for promoters,
   2026-12-22); a fighter with a photo is never changed.
 
+## Round 247: Japanese spellings, Ohashi, whole Golden Boy cards, the WBA's regions
+
+- A name matches a fighter we hold with its long vowels folded when the exact name finds no one (Kenshin Ohshima = Kenshin Oshima; Jyunya = Junya).
+- **Ohashi gym** (Yokohama): its boxers page gives the name in kanji with the reading in kana; the reading is turned into romaji and kept only when the
+  surname agrees with the code in the boxer's link (`code=ishii_t`). About 10 boxers, Naoya and Takuma Inoue among them.
+- **Golden Boy's event pages**: every bout of the card, not only one-bout pages; a corner showing Golden Boy's placeholder glove gives nothing.
+- **The WBA's champions pages for the women and each region** (Africa, Asia, Americas, Europe, Fedelatin, NABA, Oceania, Ibero-Mediterranean): the
+  pictured champions, read from the rows (the "no-image" placeholder is skipped).
+

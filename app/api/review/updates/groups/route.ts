@@ -22,6 +22,7 @@ export async function GET(req: Request) {
 /**
  * {action: "decide", source, kind, field, decision: "approved" | "rejected", note, expectCount}: every waiting proposal of that group. `expectCount` is the number the page showed:
  * if the group has changed since (409 group_changed) nothing is decided, so a proposal that arrived after the page loaded is never approved unseen.
+ * `shown` (round 247): the ids of the sampled rows the page showed for that group, over every draw; the log records them (those in the group) with the decision.
  * {action: "baseline", note, expectCount}: accept everything the vendor's feed has waiting, in one logged step (a note is required).
  */
 export async function POST(req: Request) {
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
   const main = await getDb(), acc = accountsDb();
   const res = b.action === "baseline" ? await acceptEverythingWaiting(user, { note: str(b.note, 600), expectCount }, main, acc)
     : b.action === "decide" && typeof b.source === "string" && typeof b.kind === "string" && typeof b.field === "string" && (b.decision === "approved" || b.decision === "rejected")
-      ? await decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount }, main, acc)
+      ? await decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount, shown: Array.isArray(b.shown) ? b.shown.filter((x): x is number => Number.isInteger(x)).slice(0, 500) : [] }, main, acc)
       : null;
   if (!res) return fail("bad_request");
   if ("error" in res) return fail(res.error, status[res.error]);

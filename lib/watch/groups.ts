@@ -86,7 +86,13 @@ function idsOf(acc: DatabaseSync, source: string, kind: string | null, field: st
 }
 
 /** Decides on every waiting proposal of one group. `expectCount` is how many the administrator was shown: any other number is refused (`group_changed`). */
-export async function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): Promise<GroupResult | { error: GroupError }> {
+/** Round 247 (option 6): the sampled rows the page showed for the group (only ids in it), for the log: how many, and up to 100 of them. */
+export function spotLog(ids: number[], shown: number[] = []): { shown?: number; shownIds?: number[] } {
+  const inGroup = new Set(ids), seen = [...new Set(shown)].filter((id) => inGroup.has(id));
+  return seen.length ? { shown: seen.length, shownIds: seen.slice(0, 100) } : {};
+}
+
+export async function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number; shown?: number[] }, main: DatabaseSync, acc: DatabaseSync): Promise<GroupResult | { error: GroupError }> {
   if (!admin || admin.role !== "admin") return { error: "forbidden" };
   // round 245: each disputed fight is there twice (one version per article): approving both at once would keep whichever came first; reject-all is fine
   if (g.field === "fight.disputed" && g.decision === "approved") return { error: "pick_one" };
@@ -97,7 +103,7 @@ export async function decideGroup(admin: User | null, g: { source: string; kind:
   if ("error" in report) return report;
   const failed: Record<string, number> = {};
   for (const r of report.results) if (!r.ok) failed[r.error ?? "failed"] = (failed[r.error ?? "failed"] ?? 0) + 1;
-  audit(acc, admin.username, g.decision === "approved" ? "update.group_approve" : "update.group_reject", `group:${g.kind}|${g.field}`, JSON.stringify({ source: g.source, count: ids.length, done: report.approved + report.rejected, failed }));
+  audit(acc, admin.username, g.decision === "approved" ? "update.group_approve" : "update.group_reject", `group:${g.kind}|${g.field}`, JSON.stringify({ source: g.source, count: ids.length, done: report.approved + report.rejected, failed, ...spotLog(ids, g.shown) }));
   return { report, failed };
 }
 
