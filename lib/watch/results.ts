@@ -157,6 +157,7 @@ export const resultsSource: WatchSource = {
     const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
     const list = fightersToLook(ctx.main, ctx.limit);
     for (const f of list) {
+      await ctx.pace?.(); // round 246: keep to the run's share of the processor
       let page;
       try { page = await fetchPage(f.title, { ...ctx.fetch, log: ctx.log }); } catch (e) { res.refused.push({ scope: f.name, reason: `could not read the article: ${(e as Error).message}` }); continue; }
       const rows = parseRecordTable(page.wikitext);

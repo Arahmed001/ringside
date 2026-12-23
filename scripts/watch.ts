@@ -8,6 +8,7 @@
  *   npm run watch -- --source history --limit 200 fights between held boxers on nights no card is held for them, from the 200 best-rated boxers' Wikipedia records (round 234; a new card is written on approval)
  *   npm run watch -- --source history --boxer muhammad-ali[,joe-frazier]   the same, from these fighters' records only (by address; round 243)
  *   npm run watch -- --source history --unrated   the same, from every fighter with an article and no fight held (new Hall of Famers; round 244)
+ *   npm run watch -- --source history --unrated --resume [--limit 200]   the same, skipping the fighters an earlier --resume run read; saves as it goes (round 246)
  *   npm run watch -- --source boxers --boxer muhammad-ali | --hall-of-fame   the opponents those fighters' records name whom we do not hold (round 244)
  *   npm run watch -- --source fights --limit 40   named main events the vendor lacks, from the named boxers' Wikipedia records (PLAN §347; proposals only)
  *   npm run watch -- --source news:results       card-results pages of boxing sites -> results for fights held with no result (docs/scraping.md)
@@ -25,7 +26,8 @@
 import path from "node:path";
 import { getDb } from "../lib/db";
 import { accountsDb, accountsPath } from "../lib/accounts/store";
-import { holdLock, lowerPriority } from "../lib/jobs";
+import fs from "node:fs";
+import { cpuPacer, holdLock, lowerPriority } from "../lib/jobs";
 import { CHAMPION_SOURCES } from "../lib/importers/wikipedia-champions";
 import { SOURCES, applyAutomatically, runWatch } from "../lib/watch/run";
 import { listProposals } from "../lib/watch/proposals";
@@ -123,13 +125,27 @@ async function main() {
   }
   if ((arg("boxer") || flag("hall-of-fame")) && !/(^|:)(history|boxers)$/.test(id)) { console.error("--boxer and --hall-of-fame are for --source history or boxers only"); process.exit(2); }
   if (flag("unrated") && !/(^|:)history$/.test(id)) { console.error("--unrated is for --source history only"); process.exit(2); }
+  if (flag("resume") && (!/(^|:)history$/.test(id) || arg("boxer"))) { console.error("--resume is for --source history, without --boxer"); process.exit(2); }
+  // round 246 (option 2): with --resume, the fighters read by earlier runs of this kind are skipped; the list is written beside the accounts database, only
+  // when what was found has been stored, and starts again once every fighter has been read
+  const progressFile = path.join(path.dirname(accountsPath()), `watch-progress-history-${flag("unrated") ? "unrated" : "all"}.json`);
+  const progress = flag("resume") && !flag("dry-run") ? (() => {
+    let done = new Set<number>(); try { done = new Set((JSON.parse(fs.readFileSync(progressFile, "utf8")) as { done: number[] }).done); } catch { /* none yet */ }
+    const flush = () => { const tmp = `${progressFile}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify({ updated: new Date().toISOString(), done: [...done] })); fs.renameSync(tmp, progressFile); };
+    const pending: number[] = [];
+    console.log(`--resume: ${done.size} fighter(s) already read by earlier runs are skipped`);
+    return { done, mark: (n: number) => { pending.push(n); }, reset: () => { done = new Set(); pending.length = 0; flush(); }, flush: () => { for (const n of pending.splice(0)) done.add(n); flush(); } };
+  })() : undefined;
+  // round 246 (option 1): every source run keeps to a share of one processor core between fighters (WATCH_CPU_SHARE; default 0.15)
+  const pacer = cpuPacer();
   const dryRun = flag("dry-run");
   const orgs = arg("org")?.split(",").map((x) => x.trim().toUpperCase());
   const r = await runWatch(id, {
-    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, boxers: arg("boxer")?.split(",").filter(Boolean), unrated: flag("unrated"), hallOfFame: flag("hall-of-fame"), log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
+    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, boxers: arg("boxer")?.split(",").filter(Boolean), unrated: flag("unrated"), hallOfFame: flag("hall-of-fame"), pace: pacer.breathe, progress, log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
     fetch: { refresh: flag("refresh"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) },
   }, acc, { dryRun });
   console.log(`\n${reportLines(r, dryRun).join("\n")}`);
+  if (pacer.restedMs() > 1000) console.log(`rested ${Math.round(pacer.restedMs() / 1000)} s to keep to its share of the processor (WATCH_CPU_SHARE)`);
   if (r.refused.length) process.exitCode = 3;
 }
 main().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

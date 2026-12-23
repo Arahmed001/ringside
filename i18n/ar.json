@@ -3463,5 +3463,12 @@
  "Approving adds each to the fighter's corner and team history, with the article or story as its source.": "الموافقة تضيف كلًا منها إلى سجل الفريق والزاوية للملاكم، مع المقال أو الخبر مصدرًا.",
  "By title:": "حسب اللقب:",
  "Each fight comes twice, as each fighter's article tells it. Review one by one and approve the version you trust; the other is then refused as no longer true.": "كل نزال يظهر مرتين، كما يرويه مقال كل ملاكم. راجعها واحدًا واحدًا ووافق على الرواية التي تثق بها؛ وتُرفض الأخرى عندئذٍ لأنها لم تعد صحيحة.",
- "Fights the two fighters' Wikipedia articles tell differently: each version is here, pick the one to trust": "نزالات يرويها مقالا الملاكمَين في ويكيبيديا بشكل مختلف: كل رواية هنا، اختر التي تثق بها"
+ "Fights the two fighters' Wikipedia articles tell differently: each version is here, pick the one to trust": "نزالات يرويها مقالا الملاكمَين في ويكيبيديا بشكل مختلف: كل رواية هنا، اختر التي تثق بها",
+ "A random {n} of {all}: check them against the articles, then decide on the group.": "{n} عشوائية من {all}: قارنها بالمقالات، ثم قرّر بشأن المجموعة.",
+ "article": "المقال",
+ "article {n}": "المقال {n}",
+ "Draw another {n}": "اسحب {n} أخرى",
+ "Approving puts each picture on the fighter's page, credited to the body that published it (not licensed, as the promoters' pictures).": "الموافقة تضع كل صورة في صفحة الملاكم، منسوبةً إلى الهيئة التي نشرتها (غير مرخّصة، مثل صور المروّجين).",
+ "Fighter pictures from the sanctioning bodies' own pages (WBA, WBC, WBO), labelled with the fighter's name": "صور الملاكمين من صفحات الهيئات المنظِّمة نفسها (WBA وWBC وWBO)، موسومة باسم الملاكم",
+ "Sanctioning bodies' sites": "مواقع الهيئات المنظِّمة"
 }

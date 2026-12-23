@@ -24,7 +24,7 @@ export const PHOTO_FILE = /^[a-f0-9]{16}\.webp$/;
 export const MAX_DOWNLOADS = 400;
 export const photosDir = () => path.join(path.dirname(process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db")), "fighter-photos");
 
-export interface Found { name: string; imageUrl: string | null; newsId?: number; pageUrl: string; credit: string; kind: "promoter" | "news"; headline?: string }
+export interface Found { name: string; imageUrl: string | null; newsId?: number; pageUrl: string; credit: string; /** round 246: "body", a sanctioning body's own page */ kind: "promoter" | "news" | "body"; headline?: string }
 
 const decode = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&#x27;|&rsquo;|&#8217;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim();
 const abs = (u: string, base: string) => { try { return new URL(u.startsWith("//") ? `https:${u}` : u, base).toString(); } catch { return null; } };
@@ -163,6 +163,95 @@ async function fetchBytes(url: string, accept = "text/html"): Promise<Buffer> {
 
 export interface PhotoDeps { fetchText?: (url: string) => Promise<string>; fetchImage?: (url: string) => Promise<Buffer>; dir?: string; today?: string; hasNewsImage?: (id: number) => boolean; readNews?: (id: number) => Buffer | null }
 
+/** Round 246: a name the page writes in capitals ("JAI OPETAIA") in the usual case ("Jai Opetaia"); one already mixed is kept. */
+const fromCaps = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t);
+
+/**
+ * Round 246 (the owner's option 5, 2026-12-23): the sanctioning bodies' own pictures of the fighters they rate, each labelled with the fighter's name by the
+ * page (robots.txt allows these paths; read with the honest User-Agent). The IBF has only a placeholder glove for every champion, so it is not read.
+ * WBA: the ranking page links a profile per rated fighter (`wba-boxer-profile/?id=`), and each profile's picture carries the name as its alt text.
+ */
+export const wbaProfiles = (html: string): string[] => [...new Set([...html.matchAll(/https?:\/\/(?:www\.)?wbaboxing\.com\/wba-boxer-profile\/\?id=(\d+)/g)].map((m) => `https://www.wbaboxing.com/wba-boxer-profile/?id=${m[1]}`))];
+export function parseWbaProfile(html: string, pageUrl: string): Found | null {
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+    const src = m[0].match(/\bsrc="(https:\/\/(?:www\.)?wbaboxing\.com\/photos\/boxers\/[\w.-]+\.(?:jpe?g|png|webp))"/i)?.[1], alt = m[0].match(/\balt="([^"]+)"/)?.[1];
+    if (!src || !alt || !/center-block/.test(m[0]) || /default|no-?photo|avatar|silhouette/i.test(src)) continue;
+    return { name: fromCaps(decode(alt)), imageUrl: src, pageUrl, credit: "World Boxing Association", kind: "body" };
+  }
+  return null;
+}
+/** WBC: the champions its home page links (`/boxeador/<slug>/`, `/boxeadora/<slug>/`); each profile's hero picture carries the name as its alt text. */
+export const wbcProfiles = (html: string): string[] => [...new Set([...html.matchAll(/https:\/\/(?:www\.)?wbcboxing\.com\/(boxeadora?)\/([a-z0-9-]+)\//g)].map((m) => `https://wbcboxing.com/${m[1]}/${m[2]}/`))];
+export function parseWbcProfile(html: string, pageUrl: string): Found | null {
+  const m = html.match(/<img\b[^>]*class="boxer-hero__foto"[^>]*>/);
+  const src = m?.[0].match(/\bsrc="(https:\/\/(?:www\.)?wbcboxing\.com\/wp-content\/uploads\/[^"]+\.(?:jpe?g|png|webp))"/i)?.[1], alt = m?.[0].match(/\balt="([^"]+)"/)?.[1];
+  return src && alt ? { name: decode(alt), imageUrl: src, pageUrl, credit: "World Boxing Council", kind: "body" } : null;
+}
+/**
+ * WBO: the champions pages, a card per champion with the picture and the name in its title (the alt text is not always the name: "Dmitrii Bivol Lt. Heavyweight
+ * Champion"); a vacant title's placeholder is skipped. The files are named by slot ("WBO-Champ-Male-32.png"), so the picture is fetched again each run.
+ */
+export function parseWbo(html: string, pageUrl: string): Found[] {
+  const out: Found[] = [];
+  const cards = html.split(/<div class="champion-image/).slice(1);
+  for (const c of cards) {
+    const src = c.match(/<img\b[^>]*\bsrc="(https:\/\/(?:www\.)?wboboxing\.com\/wp-content\/uploads\/[^"]+\.(?:jpe?g|png|webp))"/i)?.[1];
+    const first = c.match(/<span class='first-name'>([^<]*)<\/span>/)?.[1], last = c.match(/<span class='last-name[^']*'>([^<]*)<\/span>/)?.[1];
+    const name = decode(`${first ?? ""} ${last ?? ""}`);
+    if (!src || /vacant/i.test(src) || !first || !last || /vacant/i.test(name)) continue;
+    out.push({ name: fromCaps(name), imageUrl: src, pageUrl, credit: "World Boxing Organization", kind: "body" });
+  }
+  return out;
+}
+
+/** Round 246: the sanctioning bodies' pictures (option 5), each body on its own (one that fails leaves the others). */
+export async function readBodies(log: (m: string) => void, get: (url: string) => Promise<string>): Promise<{ found: Found[]; failed: string[] }> {
+  const found: Found[] = [], failed: string[] = [];
+  const one = async (label: string, f: () => Promise<Found[]>) => { try { const x = await f(); if (!x.length) throw new Error("no fighters read (the page may have changed shape)"); found.push(...x); log(`${label}: ${x.length} fighters with a picture`); } catch (e) { failed.push(`${label}: ${(e as Error).message}`); log(`${label}: ${(e as Error).message}`); } };
+  await one("WBA", async () => {
+    const out: Found[] = [];
+    for (const u of wbaProfiles(await get("https://www.wbaboxing.com/wba-ranking"))) { try { const f = parseWbaProfile(await get(u), u); if (f) out.push(f); } catch { /* one page */ } }
+    return out;
+  });
+  await one("WBC", async () => {
+    const out: Found[] = [];
+    for (const u of wbcProfiles(await get("https://wbcboxing.com/"))) { try { const f = parseWbcProfile(await get(u), u); if (f) out.push(f); } catch { /* one page */ } }
+    return out;
+  });
+  await one("WBO", async () => [...parseWbo(await get("https://wboboxing.com/male-champions/"), "https://wboboxing.com/male-champions/"), ...parseWbo(await get("https://wboboxing.com/female-champions/"), "https://wboboxing.com/female-champions/")]);
+  return { found, failed };
+}
+
+/**
+ * Round 246 (the owner's option 6): Teiken Promotions (Tokyo), its fighter list: a card per fighter with the picture and the name in English, written
+ * surname first in capitals ("OHBA Masao" -> Masao Ohba). Many of the lighter divisions' fighters are Japanese.
+ */
+export function parseTeiken(html: string, pageUrl = "https://www.teiken.com/profile/index.html"): Found[] {
+  const out: Found[] = [];
+  // a card is a link to the fighter's page, or (a former champion without one) the picture and the name alone
+  for (const m of html.matchAll(/<li>\s*(?:<a href="([a-z0-9_-]*\.html)">\s*)?<figure><img src="([^"]+)"[^>]*><\/figure>\s*<div class="name[^"]*">[\s\S]*?<p class="en">([^<]+)<\/p>/g)) {
+    const en = decode(m[3]).split(/\s+/);
+    const caps = (w: string) => w.length > 1 && w === w.toUpperCase();
+    const sur = en.filter(caps), given = en.filter((w) => !caps(w));
+    // a foreign fighter's name is written as at home ("Jorge Linares") and kept so; one written another way only fails to match a fighter we hold
+    if (!given.length) continue;
+    const name = sur.length ? `${given.join(" ")} ${fromCaps(sur.join(" "))}` : given.join(" ");
+    const img = abs(m[2], pageUrl), page = m[1] && m[1] !== ".html" ? abs(m[1], pageUrl) : pageUrl;
+    if (img && page) out.push({ name, imageUrl: img, pageUrl: page, credit: "Teiken Promotions", kind: "promoter" });
+  }
+  return out;
+}
+/** Round 246: Golden Boy's event pages (its sitemap), the main event's two fighters, each picture beside the name in its corner. */
+export const goldenBoyEvents = (sitemap: string): string[] => [...new Set([...sitemap.matchAll(/<loc>(https:\/\/www\.goldenboy\.com\/the-event\/[a-z0-9-]+\/)<\/loc>/g)].map((m) => m[1]))];
+export function parseGoldenBoyEvent(html: string, pageUrl: string): Found[] {
+  // the name, after the flag in the blue corner; a nickname in quotes is dropped (Oscar "La Migrana" Duarte -> Oscar Duarte)
+  const names = [...html.matchAll(/<h5 class="[^"]*\bbout-fighter-name\b[^"]*">([\s\S]*?)<\/h5>/g)].map((m) => decode(m[1]).replace(/\s*["“][^"”]+["”]\s*/g, " ").replace(/\s+/g, " ").trim());
+  const imgs = [...html.matchAll(/<img src="([^"]+)" class="bout-fighter-img-(red|blue)/g)].map((m) => ({ src: m[1], corner: m[2] }));
+  // the two corners in their order, a name and a picture each; anything else is not read (a card with more bouts drawn another way)
+  if (names.length !== 2 || imgs.length !== 2 || imgs[0].corner !== "red" || imgs[1].corner !== "blue") return [];
+  return names.map((n, i) => ({ name: n, imageUrl: imgs[i].src, pageUrl, credit: "Golden Boy Promotions", kind: "promoter" as const })).filter((f) => f.name && /^https:\/\/www\.goldenboy\.com\//.test(f.imageUrl!));
+}
+
 /** Every promoter picture found, each page on its own (one that fails leaves the others). */
 export async function readPromoters(log: (m: string) => void, get: (url: string) => Promise<string>): Promise<{ found: Found[]; failed: string[] }> {
   const found: Found[] = [], failed: string[] = [];
@@ -177,6 +266,13 @@ export async function readPromoters(log: (m: string) => void, get: (url: string)
   // round 242: three more promoters with a readable list (Probellum and MTK answer 403, Most Valuable Promotions has no list, Zuffa Boxing draws its page with a script)
   await one("Matchroom", async () => parseMatchroom(await get("https://www.matchroomboxing.com/boxers-2/")));
   await one("Salita", async () => parseSalita(await get("https://www.salitapromotions.com/boxers")));
+  // round 246 (option 6): Teiken (Tokyo), and Golden Boy's event pages for the opponents its fighters list does not have
+  await one("Teiken", async () => parseTeiken(await get("https://www.teiken.com/profile/index.html")));
+  await one("Golden Boy events", async () => {
+    const out: Found[] = [];
+    for (const u of goldenBoyEvents(await get("https://www.goldenboy.com/the_event-sitemap.xml"))) { try { out.push(...parseGoldenBoyEvent(await get(u), u)); } catch { /* one page */ } }
+    return out;
+  });
   await one("BOXXER", async () => {
     const out: Found[] = [];
     const divisions = boxxerDivisions(await get("https://www.boxxer.com/wp-json/wp/v2/portfolio_category?per_page=100"));
@@ -202,9 +298,9 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
   const chosen = new Map<number, Found>();
   for (const f of found) {
     const b = heldBoxer(held, f.name, today, idx);
-    if (!b) { refuse(`${f.kind === "news" ? "news" : "promoter"}: not a fighter we hold who fought in the last four years, or a name fitting more than one`); continue; }
+    if (!b) { refuse(`${f.kind === "news" ? "news" : f.kind === "body" ? "sanctioning body" : "promoter"}: not a fighter we hold who fought in the last four years, or a name fitting more than one`); continue; }
     if (photo.get(b.id)) { refuse("the fighter has a photo already"); continue; }
-    if (!chosen.has(b.id) || (chosen.get(b.id)!.kind === "news" && f.kind === "promoter")) chosen.set(b.id, f);
+    if (!chosen.has(b.id) || (chosen.get(b.id)!.kind === "news" && f.kind !== "news")) chosen.set(b.id, f);
   }
   const changes: Change[] = [];
   let downloads = 0;
@@ -232,11 +328,11 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
   return { changes, refused: [...refusedBy].map(([reason, n]) => ({ scope: "photos", reason: `${n}: ${reason}` })) };
 }
 
-export const CREDIT_SOURCE = { promoter: "Promoter's website (not licensed)", news: "News story (not licensed)" } as const;
+export const CREDIT_SOURCE = { promoter: "Promoter's website (not licensed)", news: "News story (not licensed)", body: "Sanctioning body's website (not licensed)" } as const;
 
 /** Puts an approved picture on the fighter, unless they have one by now. */
 export function applyPhoto(main: DatabaseSync, p: { kind: string; evidence: unknown }, dir = photosDir()): ApplyOutcome {
-  const a = ((p.evidence ?? {}) as { apply?: { ext?: string; file?: string; credit?: string; pageUrl?: string; kind?: "promoter" | "news" } }).apply;
+  const a = ((p.evidence ?? {}) as { apply?: { ext?: string; file?: string; credit?: string; pageUrl?: string; kind?: "promoter" | "news" | "body" } }).apply;
   if (p.kind !== "photo_found" || !a?.ext || !a.file || !PHOTO_FILE.test(a.file) || !a.credit || !a.pageUrl || !/^https:\/\//.test(a.pageUrl)) return { ok: false, error: "bad_proposal" };
   const b = main.prepare("SELECT id, COALESCE(photo_url, '') p FROM boxers WHERE external_id = ?").get(a.ext) as { id: number; p: string } | undefined;
   if (!b) return { ok: false, error: "gone" };
@@ -261,13 +357,15 @@ export function replayPhotos(main: DatabaseSync, acc: DatabaseSync, dir = photos
 
 export const webPhotosSource: WatchSource = {
   id: WEB_PHOTOS_SOURCE_ID,
-  label: "Fighter pictures (promoters' fighter pages, news stories' pictures)",
+  label: "Fighter pictures (promoters' and sanctioning bodies' fighter pages, news stories' pictures)",
   kind: "details",
   terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo. Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
   enabled: true,
   async run(ctx: WatchContext & PhotoDeps): Promise<WatchResult> {
     const get = ctx.fetchText ?? (async (u: string) => (await fetchBytes(u)).toString("utf8"));
-    const { found, failed } = await readPromoters(ctx.log, get);
+    const promoters = await readPromoters(ctx.log, get);
+    const bodies = await readBodies(ctx.log, get); // round 246
+    const found = [...promoters.found, ...bodies.found], failed = [...promoters.failed, ...bodies.failed];
     const news = newsCandidates(ctx.main, undefined, ctx.today, ctx.hasNewsImage);
     ctx.log(`news stories naming one fighter, with a picture: ${news.length}`);
     const r = await photoChanges(ctx.main, [...found, ...news], ctx);
@@ -277,5 +375,5 @@ export const webPhotosSource: WatchSource = {
   apply: (main, p) => applyPhoto(main, p),
   // round 241: the promoters' own pictures, labelled with the fighter's name, go on without review (the owner's choice, 2026-12-22); a news story's picture can show
   // someone else, so those still wait for a look
-  autoApply: { when: (p) => p.kind === "photo_found" && (p.evidence as { kind?: string } | null)?.kind === "promoter", note: "a promoter's picture (the owner's choice, 2026-12-22)" },
+  autoApply: { when: (p) => p.kind === "photo_found" && ["promoter", "body"].includes((p.evidence as { kind?: string } | null)?.kind ?? ""), note: "a promoter's or a sanctioning body's picture, labelled with the fighter's name by its own page (the owner's choice, 2026-12-22; the bodies from round 246)" },
 };

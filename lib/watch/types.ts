@@ -32,6 +32,14 @@ export interface WatchContext {
    * boxers source, with `hallOfFame`, proposes the opponents named in every held Hall of Famer's record */
   unrated?: boolean;
   hallOfFame?: boolean;
+  /** round 246 (option 1): called between fighters; rests the run so it keeps to its share of the processor (lib/jobs.ts cpuPacer) */
+  pace?: () => Promise<void>;
+  /** round 246 (option 2): the run so far, every few hundred fighters, stored as proposals at once so a run cut off loses little */
+  checkpoint?: (soFar: WatchResult) => void;
+  /** how many fighters between two checkpoints (default CHECKPOINT_EVERY in history.ts; tests set a small one) */
+  checkpointEvery?: number;
+  /** round 246 (option 2): fighters already read by an earlier run of this kind (skipped with --resume), and how to record one read now */
+  progress?: { done: Set<number>; mark: (id: number) => void; reset: () => void; /** writes the fighters marked since the last save; called after each save of proposals */ flush?: () => void };
   /** what the vendor's own copy says about a fight (by its `bda-b-…` id), to sort the results proposed into those it agrees with and those it contradicts */
   vendorCheck?: (boutExternalId: string) => { outcome: string | null; status: string | null } | undefined;
 }

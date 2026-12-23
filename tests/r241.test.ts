@@ -32,7 +32,7 @@ test("pending promoter pictures are applied by the run and marked approved with 
   const st = acc.prepare("SELECT target_key, status, decided_by, note FROM proposals ORDER BY id").all() as { target_key: string; status: string; decided_by: number | null; note: string | null }[];
   assert.deepEqual(st.map((s) => s.status), ["approved", "pending", "pending"]);
   assert.equal(st[0].decided_by, null);
-  assert.match(st[0].note!, /^applied by the run: a promoter's picture/);
+  assert.match(st[0].note!, /^applied by the run: a promoter's (or a sanctioning body's )?picture/);
   assert.equal((acc.prepare("SELECT action FROM audit").get() as { action: string }).action, "update.auto_approve");
   assert.deepEqual(applyAutomatically(webPhotosSource, main, acc), { applied: 0, refused: 1 }, "nothing twice");
 });

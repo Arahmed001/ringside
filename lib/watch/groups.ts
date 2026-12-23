@@ -15,7 +15,9 @@ export interface GroupView {
   key: string; source: string; kind: string; field: string;
   count: number; fills: number; replaces: number; clears: number;
   numeric: boolean; medianDelta?: number; maxDelta?: number;
-  samples: { id: number; label: string; old: unknown; new: unknown }[];
+  samples: { id: number; label: string; old: unknown; new: unknown; /** round 246: the pages the proposal was read from (both articles when both were) */ links?: string[] }[];
+  /** round 246 (the owner's option 4): the samples are a random draw (a big group), not the first rows */
+  spot?: boolean;
   oldestSeen: string;
   /** round 245 (the owner's option 6): title reigns counted by title ("IBF Flyweight 6, WBA Heavyweight 4"), so a group can be read before it is approved */
   breakdown?: { label: string; count: number }[];
@@ -24,6 +26,16 @@ const SAMPLES = 10;
 /** Round 245: a title-reign group shows every row (the backlog is a few dozen), so it can be approved after reading all of it. */
 const REIGN_SAMPLES = 100;
 const isReign = (kind: string) => kind.startsWith("reign_");
+/** Round 246: a group bigger than this shows SPOT samples drawn at random, a fresh draw on every load, each with links to the pages it was read from. */
+const SPOT_FROM = 50, SPOT = 20;
+const wiki = (page: unknown) => (typeof page === "string" && page ? `https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, "_"))}` : null);
+/** The pages a proposal was read from: its own link, and the other article when there is one (history fights: both articles, or the other version's). */
+function linksOf(evidence: string | null | undefined): string[] {
+  let e: { url?: unknown; alsoPage?: unknown; disputed?: { otherPage?: unknown } } | null = null;
+  try { e = evidence ? JSON.parse(evidence) : null; } catch { return []; }
+  const out = [typeof e?.url === "string" && /^https:\/\//.test(e.url) ? e.url : null, wiki(e?.alsoPage), wiki(e?.disputed?.otherPage)].filter((x): x is string => !!x);
+  return [...new Set(out)];
+}
 const blank = (v: unknown) => v === null || v === undefined || v === "";
 const median = (xs: number[]) => { if (!xs.length) return undefined; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
@@ -34,11 +46,14 @@ function pair(kind: string, old: unknown, now: unknown): { old: unknown; new: un
   return { old: o[col], new: n[col] };
 }
 
-export function proposalGroups(acc: DatabaseSync, status = "pending"): GroupView[] {
+export function proposalGroups(acc: DatabaseSync, status = "pending", random: () => number = Math.random): GroupView[] {
   const rows = acc.prepare("SELECT id, source, kind, target_key, label, old_json, new_json, evidence_json, first_seen FROM proposals WHERE status = ? ORDER BY source, kind, target_key").all(status) as { id: number; source: string; kind: string; target_key: string; label: string; old_json: string | null; new_json: string | null; first_seen: string }[];
   const groups = new Map<string, GroupView & { deltas: number[] }>();
-  for (const r of rows) {
-    const field = groupOf(r.kind, r.target_key, (r as { evidence_json?: string | null }).evidence_json), key = `${r.source}|${r.kind}|${field}`;
+  // round 246: each row's group first, so a big group's samples can be drawn at random from all of it (a reservoir of SPOT)
+  const keyOf = rows.map((r) => { const field = groupOf(r.kind, r.target_key, (r as { evidence_json?: string | null }).evidence_json); return { field, key: `${r.source}|${r.kind}|${field}` }; });
+  const sizes = new Map<string, number>(); for (const k of keyOf) sizes.set(k.key, (sizes.get(k.key) ?? 0) + 1);
+  for (const [i, r] of rows.entries()) {
+    const { field, key } = keyOf[i];
     const g = groups.get(key) ?? (() => { const x: GroupView & { deltas: number[] } = { key, source: r.source, kind: r.kind, field, count: 0, fills: 0, replaces: 0, clears: 0, numeric: false, samples: [], oldestSeen: r.first_seen, deltas: [] }; groups.set(key, x); return x; })();
     g.count++;
     if (r.first_seen < g.oldestSeen) g.oldestSeen = r.first_seen;
@@ -49,7 +64,13 @@ export function proposalGroups(acc: DatabaseSync, status = "pending"): GroupView
       if (typeof old === "number" && typeof now === "number") { g.numeric = true; g.deltas.push(Math.abs(now - old)); }
     }
     if (isReign(r.kind)) { const t = r.label.split(": ")[0]; const b = (g.breakdown ??= []).find((x) => x.label === t); if (b) b.count++; else g.breakdown.push({ label: t, count: 1 }); }
-    if (g.samples.length < (isReign(r.kind) ? REIGN_SAMPLES : SAMPLES)) g.samples.push({ id: r.id, label: r.label, old: r.kind === "field_change" ? old : o, new: r.kind === "field_change" ? now : n });
+    const sample = { id: r.id, label: r.label, old: r.kind === "field_change" ? old : o, new: r.kind === "field_change" ? now : n, links: linksOf((r as { evidence_json?: string | null }).evidence_json) };
+    // a field change group keeps its first rows: its statistics (median, largest change) already describe the whole of it
+    if (!isReign(r.kind) && r.kind !== "field_change" && sizes.get(key)! > SPOT_FROM) {
+      g.spot = true;
+      if (g.samples.length < SPOT) g.samples.push(sample);
+      else { const j = Math.floor(random() * g.count); if (j < SPOT) g.samples[j] = sample; }
+    } else if (g.samples.length < (isReign(r.kind) ? REIGN_SAMPLES : SAMPLES)) g.samples.push(sample);
   }
   for (const g of groups.values()) g.breakdown?.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   return [...groups.values()].map(({ deltas, ...g }) => ({ ...g, ...(deltas.length ? { medianDelta: median(deltas), maxDelta: Math.max(...deltas) } : {}) })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));

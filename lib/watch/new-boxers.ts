@@ -191,9 +191,10 @@ function whyNotable(db: DatabaseSync, s: Staged, foughtBy?: Map<string, string[]
  * Only rows whose opponent cell links an article; the staging table then says whether that article is a boxer's (its Wikidata item), so a link to a
  * place or a disambiguation page proposes nothing.
  */
-export async function opponentsInRecords(db: DatabaseSync, legends: { name: string; title: string; id?: number }[], fetch?: FetchOptions): Promise<{ foughtBy: Map<string, string[]>; unread: string[]; fights: Map<string, FoughtOn[]> }> {
+export async function opponentsInRecords(db: DatabaseSync, legends: { name: string; title: string; id?: number }[], fetch?: FetchOptions, pace?: () => Promise<void>): Promise<{ foughtBy: Map<string, string[]>; unread: string[]; fights: Map<string, FoughtOn[]> }> {
   const foughtBy = new Map<string, string[]>(), unread: string[] = [], fights = new Map<string, FoughtOn[]>();
   for (const l of legends) {
+    await pace?.(); // round 246
     let rows: ReturnType<typeof parseRecordTable> = [];
     try { rows = parseRecordTable((await fetchPage(l.title.replace(/ /g, "_"), fetch ?? {})).wikitext); } catch { unread.push(l.name); continue; }
     for (const r of rows) if (r.opponentLink) {
@@ -320,7 +321,7 @@ export const newBoxersSource: WatchSource = {
       else legends.push({ name: b.name, title: b.title, id: b.id });
     }
     if (ctx.hallOfFame) for (const b of all) if (b.hof && b.title && !legends.some((l) => l.title === b.title)) legends.push({ name: b.name, title: b.title, id: b.id });
-    const { foughtBy, unread, fights } = await opponentsInRecords(ctx.main, legends, fetch);
+    const { foughtBy, unread, fights } = await opponentsInRecords(ctx.main, legends, fetch, ctx.pace);
     for (const u of unread) refused.push({ scope: u, reason: "the Wikipedia article could not be read" });
     const r = await newBoxerChanges(ctx.main, { limit: ctx.limit, fetch, foughtBy, fights });
     r.refused.unshift(...refused);

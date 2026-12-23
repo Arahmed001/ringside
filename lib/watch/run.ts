@@ -24,8 +24,13 @@ export async function runWatch(sourceId: string, ctx: WatchContext, acc: Databas
   if (!src) throw new Error(`No such source: ${sourceId}. Choose from ${SOURCES.map((s) => s.id).join(", ")}.`);
   if (!src.enabled) throw new Error(`${src.id} is switched off until its terms have been read and recorded.`);
   if (!src.run) throw new Error(`${src.id} is not looked at by the watcher: its changes come from the daily update.`);
-  const r = await src.run(ctx);
+  // round 246 (option 2): a source that reports its progress has what it found so far stored as it goes; the counts of new proposals add up across the saves
+  let earlier = 0;
+  const run = o.dryRun ? ctx : { ...ctx, checkpoint: (soFar: WatchResult) => { earlier += reconcile(acc, src.id, soFar.changes, soFar.scope, o.now).added; ctx.progress?.flush?.(); ctx.log?.(`saved so far: ${soFar.changes.length} proposal(s) from what has been read`); } };
+  const r = await src.run(run);
   const proposals = o.dryRun ? null : reconcile(acc, src.id, r.changes, r.retire ? (k: string) => r.scope.some((x) => k.startsWith(x)) || r.retire!(k) : r.scope, o.now);
+  if (proposals) ctx.progress?.flush?.();
+  if (proposals && earlier) { proposals.added += earlier; proposals.unchanged = Math.max(0, proposals.unchanged - earlier); }
   if (!o.dryRun && src.autoApply) {
     const a = applyAutomatically(src, ctx.main, acc, o.now);
     ctx.log?.(`applied by the run (${src.autoApply.note}): ${a.applied}${a.refused ? `; ${a.refused} could not be applied and wait for review` : ""}`);

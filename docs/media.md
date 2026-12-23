@@ -72,3 +72,17 @@ sign-in (round 234). Matchroom has no fighter list page (404); Premier Boxing Ch
   English run left without one. Same licence checks; `data/media/refused-photos.json` applies (6 entries added on review).
 - A news picture is offered only when its file name gives the fighter's surname and no other fighter's (`pictureNames`).
 - The picture folders are in the nightly backup (`pictures-fighter-photos.db`, `pictures-news-images.db`); restore with `npm run backup -- pictures <folder>`.
+
+## Round 246: the sanctioning bodies, Teiken, Golden Boy's events
+
+- **Sanctioning bodies** (credited "Sanctioning body's website (not licensed)", the coverage page counts them apart): the WBA's boxer profiles (every
+  fighter its ranking links, the picture's alt text gives the name in capitals), the WBC's champions (the profiles its home page links), the WBO's champions
+  pages (the name from the card's title: the alt text is not always the name; vacant slots skipped). Robots.txt allows all three. The IBF shows the same
+  placeholder glove for every champion and is not read.
+- **Teiken Promotions** (Tokyo): its fighter list, the English name written surname first in capitals ("OHBA Masao" -> Masao Ohba).
+- **Golden Boy's event pages** (its event sitemap): the main event's two fighters, which brings the opponents its own fighters page does not list.
+- Not read: Probellum (403, a Cloudflare challenge), Wasserman/MF Pro (the address is a parked page), Ohashi (Japanese names only, a picture tied to its
+  name by position on the page), Kadoebi (no site of the gym's own found).
+- Like a promoter's, a body's picture is labelled with the fighter's name by its own page and goes on without review (the owner's choice for promoters,
+  2026-12-22); a fighter with a photo is never changed.
+

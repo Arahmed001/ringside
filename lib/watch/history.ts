@@ -20,6 +20,8 @@ export const HISTORY_SOURCE_ID = "wikipedia:history";
 export const HISTORY_EVENT_PREFIX = `${WIKI_BOUT_PREFIX}event:`;
 /** Only fights at least this old: recent cards are the vendor's to bring (Fury v Joshua, 11 December 2026, came up before the vendor had loaded it). */
 export const MIN_AGE_DAYS = 730;
+/** Round 246: how many fighters' records a run reads between two saves of what it has found. */
+export const CHECKPOINT_EVERY = 150;
 
 type Held = ReturnType<typeof readHeld>;
 type Boxer = Held["boxers"][number];
@@ -141,10 +143,23 @@ export const historySource: WatchSource = {
     }
     // round 244 (the owner's option 1): every fighter with an article and no fight held: a new Hall of Famer has no rating, so the best-rated-first order never reaches him
     if (ctx.unrated) pool = pool.filter((b) => !(h.byBoxer.get(b.id) ?? []).some((q) => q.status !== "cancelled"));
+    // round 246 (option 2): with --resume, the fighters an earlier run read are skipped; once every one has been read, the round starts again
+    if (ctx.progress && pool.length && pool.every((b) => ctx.progress!.done.has(b.id))) { ctx.progress.reset(); ctx.log?.("every fighter has been read since the last start: starting again from the top"); }
+    if (ctx.progress) pool = pool.filter((b) => !ctx.progress!.done.has(b.id));
     const holders = pool.sort((a, b) => (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0)).slice(0, ctx.limit ?? Infinity);
     const done = new Set<string>();
+    let since = 0;
+    const save = () => { if (ctx.checkpoint && res.changes.length) ctx.checkpoint({ ...res, changes: [...res.changes], scope: [...res.scope] }); since = 0; };
+    let last: Boxer | null = null;
     try {
       for (const holder of holders) {
+        // round 246 (options 1-2): rest between fighters, record each one finished, and store what has been found every CHECKPOINT_EVERY fighters (the
+        // fighters recorded as read are written to disk only with a save, so a run cut off never counts one whose proposals were not stored)
+        if (last) ctx.progress?.mark(last.id);
+        last = holder;
+        await ctx.pace?.();
+        if (since >= (ctx.checkpointEvery ?? CHECKPOINT_EVERY)) save();
+        since++;
         const mine = await read(holder);
         if (!mine) continue;
         for (const row of mine.rows) {
@@ -206,6 +221,7 @@ export const historySource: WatchSource = {
                 page: t.page, revision: t.revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(t.page)}#Professional_boxing_record`, quote: t.row.quote,
                 corroboration: disputed ? "the two fighters' articles disagree" : told.length === 2 ? "both fighters' articles agree" : "single unofficial source",
                 ...(lacking ? { note: lacking } : {}),
+                ...(!disputed && told.length === 2 ? { alsoPage: told[1].page } : {}), // round 246: the other article, for the spot check's links
                 ...(disputed ? { disputed: { toldBy: t.holder.name, otherVersion: `${told[1 - i].holder.name}'s article: ${tell(1 - i)}`, otherPage: told[1 - i].page, otherQuote: told[1 - i].row.quote } } : {}),
                 divisionFrom: d.from,
                 apply: { eventExternalId: card.externalId, newCard: card, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: d.division, ...(disputed ? { disputed: true } : {}) },
@@ -215,6 +231,7 @@ export const historySource: WatchSource = {
           }
         }
       }
+      if (last) ctx.progress?.mark(last.id);
     } finally { if (missingFile) { fs.mkdirSync(path.dirname(missingFile), { recursive: true }); fs.writeFileSync(missingFile, JSON.stringify([...missing].sort())); } }
     return res;
   },

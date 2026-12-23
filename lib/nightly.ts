@@ -29,6 +29,13 @@ export const DEFAULT_OFFSITE_TIMEOUT_MIN = 30;
 export const UPDATE_TIMEOUT_MS = 4 * 3_600_000;
 /** one source's look: a few page fetches a second apart, so half an hour is far more than it needs */
 export const WATCH_TIMEOUT_MS = 30 * 60_000;
+/** Round 246: sources whose exit code 3 means single items were refused (a fight whose division is not known), a normal night, not a list refused whole. */
+export const PER_ITEM_REFUSALS = new Set(["history", "boxers", "results", "fights"]);
+/** Round 246: how many fighters' records the nightly history slice reads (WATCH_HISTORY_SLICE, 20-2000; default 200, about 15-25 minutes with the page cache cold). */
+export function historySlice(raw: string | undefined): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 20 && n <= 2000 ? n : 200;
+}
 export const NEWS_TIMEOUT_MS = 15 * 60_000;
 export const ENRICH_TIMEOUT_MS = 3 * 3_600_000;
 /** A lock older than this belongs to a run that died (no run lasts so long); it also covers a pid that a restarted container has given to something else. */
@@ -289,7 +296,10 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
         for (const w of due) {
           const name = w.id.split(":").pop()!;
           if (aborted()) { parts.push(`${name}: stopped`); worst ||= 1; break; }
-          const cmd = o.watchCommand ? o.watchCommand(name) : { file: process.execPath, args: ["--import", "tsx", "scripts/watch.ts", "--source", name, "--cache-dir", path.join(dataDir, "wikipedia-cache")] };
+          // round 246 (the owner's option 3): the history source is read a slice a night (WATCH_HISTORY_SLICE fighters, default 200), going on from where the
+          // last night stopped (--resume) and round again once every fighter with an article has been read; its refusals of single fights are normal
+          const slice = name === "history" ? ["--resume", "--limit", String(historySlice(o.env.WATCH_HISTORY_SLICE ?? process.env.WATCH_HISTORY_SLICE))] : [];
+          const cmd = o.watchCommand ? o.watchCommand(name) : { file: process.execPath, args: ["--import", "tsx", "scripts/watch.ts", "--source", name, ...slice, "--cache-dir", path.join(dataDir, "wikipedia-cache")] };
           const seen: string[] = [];
           const out = await runChild({
             file: cmd.file, args: cmd.args, cwd: root, timeoutMs: o.watchTimeoutMs ?? WATCH_TIMEOUT_MS, signal: o.signal,
@@ -299,7 +309,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           const code = out.spawnError ? 1 : out.timedOut ? 124 : out.code ?? signalNumber(out.signal) ?? 1;
           const summary = [...seen].reverse().find((l) => /^proposals: |^not proposed from /.test(l)) ?? "";
           parts.push(`${name}: ${out.spawnError ? "could not start" : out.timedOut ? "timed out" : code === 0 ? (summary || "looked, nothing to report") : code === 3 ? `a list was refused (${summary || "see the log"})` : `failed (exit ${code}): ${seen[seen.length - 1] ?? "no output"}`}`);
-          if (code !== 0) worst ||= code;
+          if (code !== 0 && !(code === 3 && PER_ITEM_REFUSALS.has(name))) worst ||= code;
         }
         record("watch", { exitCode: worst, ok: worst === 0, message: parts.join("; "), seconds: Math.round((Date.now() - t0) / 100) / 10 });
       }

@@ -3706,3 +3706,30 @@ The owner asked for options 1-6, then 7 (2026-12-23).
    every row, not ten, so each of the three reign groups (changed, added, taken off) can be read whole and approved as one batch.
 
 Tests: tests/r245.test.ts (9); tests/watch-history-r234.test.ts updated for 4.
+
+## 373. Round 246: long runs kind to the site, saved as they go, a nightly slice, a spot check, the bodies' pictures, more promoters
+
+The owner asked for options 1-6, then 7 (2026-12-23).
+
+1. **A long run keeps to a share of the processor.** The second `--unrated` run of 2026-12-23 (started 16:53 UTC) kept the machine's shared CPU busy until
+   Fly throttled it: from 17:21 to 17:41 UTC the site failed its health checks every minute or two (no out-of-memory in the logs) and pages took 5-20 s.
+   `cpuPacer` (lib/jobs.ts) rests a run between fighters so its processor time stays at `WATCH_CPU_SHARE` of one core (default 0.15; 1 turns it off). A run
+   that mostly waits on the network rests little. Paced: the history, boxers (a legend's opponents), results and fights sources. The run says how long it
+   rested at the end.
+2. **Saved as it goes, and `--resume`.** The history source writes what it has found every 150 fighters (the proposals so far, the fighters read), so a
+   run cut off by a deploy or a restart keeps its work. `watch --source history --resume` skips the fighters an earlier run read
+   (`watch-progress-history-{unrated|all}.json` beside the accounts database); when all are read, the round starts again. The final count adds what the
+   checkpoints saved.
+3. **The records a slice a night.** `WATCH_SOURCES=history:nightly` (fly.toml): the nightly job reads `WATCH_HISTORY_SLICE` fighters (default 200) with
+   `--resume`, so the whole list is read in turn without a run that holds the machine for hours. A refusal of single rows (exit 3) from the history,
+   boxers, results or fights sources is a normal night, not a failed watch step. The server had no `WATCH_SOURCES` before: no source was watched nightly.
+4. **A spot check of big groups.** A group of more than 50 proposals (not reigns, not field changes, whose figures describe the whole group already) shows
+   a random 20 rather than its first ten, each with links to the article or both articles it was read from; "Draw another 20" draws again.
+5. **The sanctioning bodies' pictures.** WBA (each profile its ranking links), WBC (the champions its home page links), WBO (its champions pages). IBF shows
+   a placeholder glove for every champion and is left out. Credited "Sanctioning body's website (not licensed)", counted apart on the coverage page, and
+   put on without review like a promoter's (each picture labelled with the fighter's name by its own page).
+6. **More promoters.** Teiken (Tokyo, 80 fighters, the surname written first in capitals) and Golden Boy's event pages (the main event's two corners, for
+   the opponents its fighters page does not list). Probellum answers 403 (a Cloudflare challenge) and Wasserman's address is a parked page; Ohashi ties a
+   picture to its name only by position, in Japanese, and is left for now.
+
+Tests: tests/r246.test.ts; vendor-gate-groups (a field-change group keeps its first rows), operator handbook (two settings).

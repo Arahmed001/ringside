@@ -271,6 +271,7 @@ export const fightsSource: WatchSource = {
         if (!tryable.length || tryable.length > 6) continue;
         const side: Found[] = [];
         for (const b of tryable) {
+          await ctx.pace?.(); // round 246
           // round 229: a boxer with no stored title, whose guessed titles give no record, is looked up with Wikipedia's search: an article whose title is
           // the boxer's name (accents and a "(… boxer)" note aside) is read like a guessed one. SEARCH marks the place in the list.
           const titles = b.title ? titlesFor(b) : [...titlesFor(b), SEARCH];

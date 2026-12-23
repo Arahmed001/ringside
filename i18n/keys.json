@@ -2498,6 +2498,12 @@
   ]
  },
  {
+  "key": "A random {n} of {all}: check them against the articles, then decide on the group.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "a reach",
   "files": [
    "lib/ask/tools.ts"
@@ -3359,6 +3365,12 @@
   ]
  },
  {
+  "key": "Approving puts each picture on the fighter's page, credited to the body that published it (not licensed, as the promoters' pictures).",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Approving takes these reigns off: the list no longer has them (often a reign moved to another page or merged).",
   "files": [
    "components/UpdateGroups.tsx"
@@ -3410,6 +3422,18 @@
   "key": "Archived copy",
   "files": [
    "components/NewsList.tsx"
+  ]
+ },
+ {
+  "key": "article",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "article {n}",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -5610,6 +5634,12 @@
   ]
  },
  {
+  "key": "Draw another {n}",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Draw: {how}",
   "files": [
    "lib/correction-text.ts"
@@ -6626,6 +6656,12 @@
  },
  {
   "key": "Fighter pictures from the promoters' own fighter pages",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Fighter pictures from the sanctioning bodies' own pages (WBA, WBC, WBO), labelled with the fighter's name",
   "files": [
    "components/UpdateGroups.tsx"
   ]
@@ -12751,6 +12787,12 @@
   "key": "Sanctioning bodies",
   "files": [
    "app/[locale]/orgs/page.tsx"
+  ]
+ },
+ {
+  "key": "Sanctioning bodies' sites",
+  "files": [
+   "components/PhotoCoverage.tsx"
   ]
  },
  {
