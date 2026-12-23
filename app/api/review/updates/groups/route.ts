@@ -7,7 +7,7 @@ import { proposalCounts } from "@/lib/watch/proposals";
 import { listRules } from "@/lib/watch/rules";
 import { SOURCES } from "@/lib/watch/run";
 
-const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409 };
+const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409, pick_one: 409 };
 
 /** The waiting changes by group, with counts, statistics and samples, and the standing rules: ADMINS only. ?status=pending (default) | approved | rejected | superseded. */
 export async function GET(req: Request) {

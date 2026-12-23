@@ -5,7 +5,8 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
   // round 235: fights from Wikipedia split by how they are backed, so the ones both fighters' articles tell the same way can be checked and approved together
   if (kind === "fight_added") {
     const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string } | null | undefined;
-    return e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : "fight.one_article";
+    // round 245: the two versions of a fight the fighters' articles tell differently, one of each pair to be picked
+    return e?.corroboration === "the two fighters' articles disagree" ? "fight.disputed" : e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : "fight.one_article";
   }
   // round 238: coming fights from the online schedules, split by whether both schedules tell them
   if (kind === "fight_scheduled") {

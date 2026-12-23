@@ -4246,6 +4246,12 @@
   ]
  },
  {
+  "key": "By title:",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "By weight class",
   "files": [
    "app/[locale]/rankings/page.tsx"
@@ -5664,6 +5670,12 @@
   ]
  },
  {
+  "key": "Each fight comes twice, as each fighter's article tells it. Review one by one and approve the version you trust; the other is then refused as no longer true.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Each fight is scored with the same model and settings as the predictor page, using ratings, records, age and layoff as they stood before the fight.",
   "files": [
    "app/[locale]/accountability/page.tsx"
@@ -6870,6 +6882,12 @@
   "key": "Fights scored",
   "files": [
    "app/[locale]/accountability/page.tsx"
+  ]
+ },
+ {
+  "key": "Fights the two fighters' Wikipedia articles tell differently: each version is here, pick the one to trust",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {

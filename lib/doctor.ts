@@ -38,7 +38,7 @@ export const KNOWN_ENV = [
   "RINGSIDE_NOW", "RINGSIDE_WORLD_SETTLE_MS", "RINGSIDE_OG_CACHE_MB", "RINGSIDE_OG_MAX_AGE", "RINGSIDE_SITEMAP_CACHE_MB", "FORUM_AUTO_HIDE_REPORTS",
 ] as const;
 /** Settings that exist for tests and tooling and are deliberately not in .env.example. */
-export const INTERNAL_ENV = ["I18N_DIR", "REVIEW_OUT", "RINGSIDE_LOCK_DIR", "RINGSIDE_NIGHTLY_UPDATE_ARGS", "RINGSIDE_NO_SEED", "RINGSIDE_MEMO_LOG", "WIKIPEDIA_API_URL", "RESEARCH_DIR", "FIGHT_CORRECTIONS", "FIGHTER_CORRECTIONS", "PLAYWRIGHT_MODULE"] as const;
+export const INTERNAL_ENV = ["I18N_DIR", "REVIEW_OUT", "RINGSIDE_LOCK_DIR", "RINGSIDE_NIGHTLY_UPDATE_ARGS", "RINGSIDE_NO_SEED", "RINGSIDE_NO_SYNC", "RINGSIDE_MEMO_LOG", "WIKIPEDIA_API_URL", "RESEARCH_DIR", "FIGHT_CORRECTIONS", "FIGHTER_CORRECTIONS", "PLAYWRIGHT_MODULE"] as const;
 /** Edit distance, for "did you mean". Cheap, and only ever run on a handful of names. */
 export function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);

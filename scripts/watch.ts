@@ -109,7 +109,11 @@ async function main() {
   }
   const id = arg("source");
   if (!id) throw new Error(`Say which source: --source ${SOURCES.filter((s) => s.run).map((s) => s.id.split(":").pop()).join(" | ")}`);
+  // round 245: a source run reads the data and stores proposals; the community edits, corrections and addresses are the site's to write (lib/db.ts), and a
+  // write it does make (a source that applies by itself) waits up to 30 seconds for the site instead of 5
+  if (!flag("apply-pending")) process.env.RINGSIDE_NO_SYNC = "1";
   const main = await getDb();
+  main.exec("PRAGMA busy_timeout = 30000");
   if (flag("apply-pending")) { // round 241: applies what the source applies by itself among its pending changes, without looking at the source again
     const src = SOURCES.find((s) => s.id === id || s.id.endsWith(`:${id}`));
     if (!src?.autoApply) throw new Error(`${id}: nothing of it is applied without review.`);

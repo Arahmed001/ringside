@@ -16,11 +16,11 @@ function world() {
 
 test("a refused lead picture is taken away by the next Wikipedia run and stays refused", async () => {
   const d = world();
-  const files: Record<string, string> = { "Dick Tiger": "Dick_Tiger_vs_Nino_Benvenuti_1969.jpg", "Joe Louis": "Joe_Louis_by_van_Vechten.jpg" };
+  const files: Record<string, string> = { "Dick Tiger": "Dick_Tiger_ringside_1969.jpg", "Joe Louis": "Joe_Louis_by_van_Vechten.jpg" };
   const lookup = async (titles: string[]) => new Map(titles.map((t) => [t, files[t]]));
   const image = async (f: string) => ({ fileTitle: f, thumbUrl: `https://upload.wikimedia.org/thumb/${f}`, pageUrl: `https://commons.wikimedia.org/wiki/File:${f}`, license: "Public domain", licenseUrl: null, credit: "x" });
   assert.equal((await resolveWikipediaLeads(d, { lookup, image, refused: new Map() })).matched, 2);
-  const refused = new Map([["Dick Tiger vs Nino Benvenuti 1969.jpg", "two boxers"]]);
+  const refused = new Map([["Dick Tiger ringside 1969.jpg", "two boxers"]]);
   const r = await resolveWikipediaLeads(d, { lookup, image, refused });
   assert.deepEqual(r, { checked: 1, matched: 0, noMatch: 1, errors: 0 });
   const photos = d.prepare("SELECT name, photo_url FROM boxers ORDER BY id").all() as { name: string; photo_url: string | null }[];

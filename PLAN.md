@@ -3675,3 +3675,34 @@ full message names the reset time and the cut would lose it, the time goes first
 used up…"). The night after a deploy still asks once (the 23 December status has no time); from the one after, the update is not asked until 3 January.
 
 Tests: tests/r244.test.ts (+1).
+
+## 372. Round 245: the legends' opponents placed, long runs out of the site's way, disputed fights, the ranked pictures, the reign backlog
+
+The owner asked for options 1-6, then 7 (2026-12-23).
+
+1. **An opponent's division from his fight with the legend.** Ali's opponents run (`watch --source boxers --boxer muhammad-ali`, live 2026-12-23) proposed
+   25 and refused Tunney Hunsaker and Jim Robinson: no reign, no Wikidata weight, no infobox division. Now the division of the legend's held fight nearest
+   that date (within three years) is taken, else the legend's division, with the reason on the proposal ("their fight with Muhammad Ali, 1960 (Muhammad
+   Ali's fights then were at Heavyweight)"). Pacquiao's 1998 opponent is a flyweight, not a welterweight.
+2. **A long watch run no longer writes the site's database at its start.** The `--unrated` run of 2026-12-23 opened the database the site serves and
+   replayed the community edits, corrections and addresses into it: it met the site's lock ("community edits not applied: database is locked") and, had it
+   written, the site would have rebuilt its world mid-run. A `--source` run now leaves those to the site (`RINGSIDE_NO_SYNC`), and its own writes wait 30
+   seconds for the site instead of 5. The empty-bodied 503 seen during that run (06:21 UTC) is not explained by this alone: if it comes back, the owner's
+   `fly logs` will say whether the machine ran out of memory (2 GB, shared by the site and the run).
+3. **A run cut off starts where the pages are.** The commands the owner runs (`watch`, `import-champions`) kept their Wikipedia pages in `data/wikipedia-cache`
+   inside the image, which every deploy replaces: each run after a deploy fetched every page again (only the nightly job kept its pages in `/data`). That
+   folder is now a link into the volume (Dockerfile; the entrypoint makes `/data/wikipedia-cache`), shared with the nightly job, so a run cut off by a deploy
+   reads what it had already fetched and gets on at once.
+4. **Disputed fights go to the owner.** Two articles that tell a fight differently (Ali v Archie Moore; Tyson v Lewis in the test: round 7 or 8) no longer
+   drop it: each version is proposed, in its own group ("pick the one to trust"), saying what the other article says. The group has no "Approve all" (the
+   server refuses it too, `pick_one`); approving one version makes the other no longer true. Reject all still works.
+5. **Pictures for the ranked still drawn**: `media:resolve -- --ranked [--top 25]` takes the coverage page's list in rank order (every no. 1 first) and asks
+   Wikidata's image again, then the fighter's own Commons category (P373; a file named for the fighter alone, no other capitalised name: "Benigno Aquino
+   III greets Nonito Donaire" is passed over), then the English and other-language lead pictures. On a copy of the local data: 354 ranked without a
+   picture, 9 found (2 category, 4 English lead, 3 other languages), 161 have no Wikidata item. The free sources are nearly used up for active fighters.
+   The trial also showed the lead-picture runs taking a painting ("Gemälde_Agit_Kabayel") and a photo of two people ("Vergil_Ortiz_Jr_and_Cris_Cyborg"):
+   a lead whose file name says two people or not a photograph is now passed over (one honest photo, "Llover_Windsor_Hotel_and_Casino", is lost to the "and").
+6. **The reign backlog readable in one look**: a title-reign group counts its rows by title ("By title: IBF Flyweight 9 · WBA Heavyweight 5") and shows
+   every row, not ten, so each of the three reign groups (changed, added, taken off) can be read whole and approved as one batch.
+
+Tests: tests/r245.test.ts (9); tests/watch-history-r234.test.ts updated for 4.

@@ -17,8 +17,13 @@ export interface GroupView {
   numeric: boolean; medianDelta?: number; maxDelta?: number;
   samples: { id: number; label: string; old: unknown; new: unknown }[];
   oldestSeen: string;
+  /** round 245 (the owner's option 6): title reigns counted by title ("IBF Flyweight 6, WBA Heavyweight 4"), so a group can be read before it is approved */
+  breakdown?: { label: string; count: number }[];
 }
 const SAMPLES = 10;
+/** Round 245: a title-reign group shows every row (the backlog is a few dozen), so it can be approved after reading all of it. */
+const REIGN_SAMPLES = 100;
+const isReign = (kind: string) => kind.startsWith("reign_");
 const blank = (v: unknown) => v === null || v === undefined || v === "";
 const median = (xs: number[]) => { if (!xs.length) return undefined; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
@@ -43,12 +48,14 @@ export function proposalGroups(acc: DatabaseSync, status = "pending"): GroupView
       if (blank(old) && !blank(now)) g.fills++; else if (!blank(old) && blank(now)) g.clears++; else g.replaces++;
       if (typeof old === "number" && typeof now === "number") { g.numeric = true; g.deltas.push(Math.abs(now - old)); }
     }
-    if (g.samples.length < SAMPLES) g.samples.push({ id: r.id, label: r.label, old: r.kind === "field_change" ? old : o, new: r.kind === "field_change" ? now : n });
+    if (isReign(r.kind)) { const t = r.label.split(": ")[0]; const b = (g.breakdown ??= []).find((x) => x.label === t); if (b) b.count++; else g.breakdown.push({ label: t, count: 1 }); }
+    if (g.samples.length < (isReign(r.kind) ? REIGN_SAMPLES : SAMPLES)) g.samples.push({ id: r.id, label: r.label, old: r.kind === "field_change" ? old : o, new: r.kind === "field_change" ? now : n });
   }
+  for (const g of groups.values()) g.breakdown?.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   return [...groups.values()].map(({ deltas, ...g }) => ({ ...g, ...(deltas.length ? { medianDelta: median(deltas), maxDelta: Math.max(...deltas) } : {}) })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
 }
 
-export type GroupError = DecideError | "group_changed" | "group_empty";
+export type GroupError = DecideError | "group_changed" | "group_empty" | "pick_one";
 export interface GroupResult { report: DecideReport; failed: Record<string, number> }
 const BIG = 100000;
 
@@ -60,6 +67,8 @@ function idsOf(acc: DatabaseSync, source: string, kind: string | null, field: st
 /** Decides on every waiting proposal of one group. `expectCount` is how many the administrator was shown: any other number is refused (`group_changed`). */
 export async function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number }, main: DatabaseSync, acc: DatabaseSync): Promise<GroupResult | { error: GroupError }> {
   if (!admin || admin.role !== "admin") return { error: "forbidden" };
+  // round 245: each disputed fight is there twice (one version per article): approving both at once would keep whichever came first; reject-all is fine
+  if (g.field === "fight.disputed" && g.decision === "approved") return { error: "pick_one" };
   const ids = idsOf(acc, g.source, g.kind, g.field);
   if (!ids.length) return { error: "group_empty" };
   if (ids.length !== g.expectCount) return { error: "group_changed" };

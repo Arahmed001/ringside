@@ -3,6 +3,7 @@
  * npm run media:resolve -- --limit 200
  * npm run media:resolve -- --other-languages   the same from the fighter's article in another language (Spanish, Japanese, German, ...) (round 242)
  * npm run media:resolve -- --wikipedia         instead: the free lead picture of each fighter's own Wikipedia article (round 239)
+ * npm run media:resolve -- --ranked [--top 25]  instead: the ranked fighters still drawn, in rank order: Wikidata's image, their Commons category, their articles' lead pictures (round 245)
  * npm run media:resolve -- --entities          instead: logos, belts and venue photos (--kind belt,org_logo,venue to pick; --limit caps each)
  * npm run media:resolve -- --name "Some Boxer" --year 1990    dry-run lookup, writes nothing
  */
@@ -33,6 +34,20 @@ async function main() {
     if (bad.length) throw new Error(`--kind takes belt, org_logo or venue, not ${bad.join(", ")}.`);
     const e = await resolveEntityMedia(db, { limit: Number(arg("limit") ?? 50), kinds, log: console.log });
     console.log(`\nchecked ${e.checked} · matched ${e.matched} · no match ${e.noMatch} · errors ${e.errors}`);
+    return;
+  }
+  if (process.argv.includes("--ranked")) {
+    // round 245 (the owner's option 5): the coverage page's list (/review/photos/coverage), highest ranks first
+    const top = Number(arg("top") ?? 25);
+    if (!Number.isInteger(top) || top < 1 || top > 50) throw new Error("--top takes a number from 1 to 50.");
+    const { getWorld } = await import("../lib/world");
+    const { photoCoverage } = await import("../lib/photo-coverage");
+    const { rankedPicks, resolveRanked } = await import("../lib/media/ranked");
+    const picks = rankedPicks(db, photoCoverage(await getWorld(), top).rows);
+    console.log(`${picks.length} ranked fighter(s) in the top ${top} of their division with no picture`);
+    const r = await resolveRanked(db, picks, { log: console.log });
+    console.log(`\nranked: checked ${r.checked} · found ${r.matched} (${Object.entries(r.byStep).map(([k, v]) => `${v} ${k}`).join(", ")}) · still drawn ${r.left.length} · errors ${r.errors}`);
+    if (r.left.length) console.log(`still drawn: ${r.left.slice(0, 40).join("; ")}${r.left.length > 40 ? ` and ${r.left.length - 40} more` : ""}`);
     return;
   }
   if (process.argv.includes("--other-languages")) {

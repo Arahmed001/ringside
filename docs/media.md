@@ -55,6 +55,11 @@ The owner asked for pictures for as many fighters as possible from the web, and 
 | News picture | The picture of a story the news job saved, when the headline names one fighter we hold (of any era) and no fight | the same | **Not licensed**: "News story (not licensed)". A story's picture can show someone else: its own group on the approval page; check the face |
 | Wikipedia lead picture | The free picture leading the fighter's own English Wikipedia article (`pilicense=free`), through the same licence and size rules as every Commons file | `npm run media:resolve -- --wikipedia` (writes at once, as the Wikidata headshots) | Free licence, credited as Commons |
 
+**Round 245.** `npm run media:resolve -- --ranked [--top 25]` works through the ranked fighters still drawn (the list on `/review/photos/coverage`), every
+division's no. 1 first: Wikidata's image again, then the fighter's own Commons category (a file named for the fighter alone), then the English and
+other-language lead pictures. A lead picture whose file name says two people ("X and Y", "X vs Y") or not a photograph (a painting, a statue, a stamp) is
+passed over by every lead run.
+
 Only fighters with no photo get one, and a fighter's photo is never replaced by these. The promoters' and news pictures are saved on this server, shrunk to 480 px WebP and
 named by their content hash, in `fighter-photos/` beside the database, and served at `/api/fighter-photo/<hash>.webp`: a visitor's browser asks no one else for them.
 `watch --replay` puts the approved ones back after a reload. Instagram, Facebook and X are not read: their robots.txt refuses every crawler and their profiles sit behind

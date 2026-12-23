@@ -170,3 +170,26 @@ export async function findHeadshot(s: Subject): Promise<Outcome> {
 
 /** Headshot for a Wikidata entity we are ALREADY linked to (by BoxRec ID or name + birth year), so no name search or birth-year check is needed. */
 export const headshotByEntity = (qid: string): Promise<Outcome> => mediaByEntity(qid, "P18", "boxer has no image on Wikidata");
+
+/**
+ * Round 245 (the owner's option 5, 2026-12-23): a picture from the fighter's own Commons category (Wikidata's P373 on the item we are linked to), for one whose
+ * item has no image (P18). Many active fighters have a category of fight photos and none chosen as the item's image. Only a file whose name gives the fighter's
+ * surname and no word saying two people (`pictureNames`), under a free licence (`imageFor`), up to `tries` files.
+ */
+export async function headshotFromCategory(qid: string, name: string, named: (file: string, name: string) => boolean, tries = 6): Promise<Outcome> {
+  const ents = await api<{ entities?: Record<string, Entity> }>(WIKIDATA, { action: "wbgetentities", ids: qid, props: "claims", languages: "en" });
+  const e = ents.entities?.[qid];
+  if (!e) return { status: "no_match", reason: "entity not found" };
+  const cat = claimValues(e, "P373").find((v): v is string => typeof v === "string");
+  if (!cat) return { status: "no_match", reason: "no Commons category on Wikidata" };
+  const r = await api<{ query?: { categorymembers?: { title: string }[] } }>(COMMONS, { action: "query", list: "categorymembers", cmtitle: `Category:${cat}`, cmtype: "file", cmlimit: "100" });
+  const files = (r.query?.categorymembers ?? []).map((m) => m.title.replace(/^File:/, "")).filter((f) => /\.(jpe?g|png|webp)$/i.test(f) && named(f, name));
+  if (!files.length) return { status: "no_match", reason: `no file named for the fighter alone in Category:${cat}` };
+  let lastReject = "no usable image";
+  for (const f of files.slice(0, tries)) {
+    const img = await imageFor(f);
+    if ("reject" in img) { lastReject = img.reject; continue; }
+    return { status: "matched", match: { wikidataId: qid, confidence: "high", ...img } };
+  }
+  return { status: "no_match", reason: `Category:${cat}: ${lastReject}` };
+}

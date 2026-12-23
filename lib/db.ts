@@ -199,6 +199,10 @@ const g = globalThis as unknown as { __ringsideDb?: DatabaseSync; __ringsideRead
 
 /** Replays approved community edits (accounts database) into this database. Never lets a problem with the accounts file stop the site opening. */
 function syncCommunity(db: DatabaseSync) {
+  // round 245: a command that only reads the data and stores proposals (watch --source) leaves this to the site. On 2026-12-23 a long watch run on the server
+  // started by writing these into the database the site was serving: it met the site's lock ("community edits not applied: database is locked") and, had it
+  // written, would have made the site rebuild its whole world mid-run
+  if (process.env.RINGSIDE_NO_SYNC === "1") return;
   try { applyContributions(db); } catch (e) { console.error("community edits not applied:", (e as Error).message); }
   // accepted corrections to the vendor's values (a fresh or restored database has not had them applied); a corrected result changes ratings
   try { if (applyCorrections(db).boutsChanged) recomputeRatings(db); } catch (e) { console.error("corrections not applied:", (e as Error).message); }

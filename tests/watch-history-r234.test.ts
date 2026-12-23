@@ -59,7 +59,7 @@ test("Tyson v Holyfield II: both articles agree, the title note gives the divisi
   assert.equal((await run(d, dir)).changes.length, 0);
 });
 
-test("refused: the two articles tell a fight differently (one that lacks it is proposed alone, round 244), the division is unknown, the name fits no held boxer", async () => {
+test("two articles that differ give two versions (round 245), one that lacks it is proposed alone (round 244); refused: the division is unknown, the name fits no held boxer", async () => {
   const d = db();
   d.exec("UPDATE boxers SET wikipedia_title = 'Lennox Lewis' WHERE id = 3");
   const dir = cache({
@@ -72,12 +72,15 @@ test("refused: the two articles tell a fight differently (one that lacks it is p
   const r = await run(d, dir);
   // round 244 (the owner's option 2): the 1996 fight Tyson's article leaves out is proposed on Holyfield's article alone, saying so; the 2002 fight the two
   // articles tell differently is still refused
-  assert.equal(r.changes.length, 1);
-  assert.equal((r.changes[0].evidence as { note?: string; corroboration?: string }).note, "Mike Tyson's article does not have this fight");
-  assert.equal((r.changes[0].evidence as { corroboration?: string }).corroboration, "single unofficial source");
+  // round 245 (the owner's option 4): the 2002 fight the two articles tell differently is proposed twice, once as each article tells it, for a pick
+  const one = r.changes.filter((c) => (c.evidence as { corroboration?: string }).corroboration === "single unofficial source");
+  assert.equal(one.length, 1);
+  assert.equal((one[0].evidence as { note?: string }).note, "Mike Tyson's article does not have this fight");
+  const two = r.changes.filter((c) => (c.evidence as { corroboration?: string }).corroboration === "the two fighters' articles disagree");
+  assert.deepEqual(two.map((c) => (c.new as { endRound: number }).endRound).sort(), [7, 8]);
+  assert.equal(r.changes.length, 3);
   const why = r.refused.map((x) => x.reason).join(" / ");
-  assert.doesNotMatch(why, /does not have this fight/);
-  assert.match(why, /tell this fight differently/);
+  assert.doesNotMatch(why, /does not have this fight|tell this fight differently/);
 
   // two boxers of differing divisions and no title note: the division is not known
   const d2 = db();

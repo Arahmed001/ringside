@@ -176,10 +176,14 @@ export const historySource: WatchSource = {
           const fights = told.map((t) => fightOf(t.row, t.holder, t.opponent));
           if (fights.some((f) => !f)) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: "an article's row does not give the rounds exactly" }); continue; }
           const sig = fights.map((f) => JSON.stringify([f!.winner?.id ?? null, f!.method, f!.endRound, f!.rounds]));
-          if (sig.length === 2 && sig[0] !== sig[1]) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: "the two fighters' articles tell this fight differently; nothing proposed" }); continue; }
-          const fight = fights[0]!;
-          const twin = shiftedTwin(h, holder, opponent, row.date, fight.winner?.id ?? null);
-          if (twin) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `the vendor holds this fight on ${twin.date} (same two boxers, same outcome, within ${SHIFT_DAYS} days): the same fight under another date; nothing proposed` }); continue; }
+          // round 245 (the owner's option 4): two articles that tell the fight differently (Ali v Archie Moore) no longer drop it: each version is proposed, in a
+          // group of its own, for the administrator to pick the one to trust; approving one makes the other no longer true (applyHistory)
+          const disputed = sig.length === 2 && sig[0] !== sig[1];
+          const versions = disputed ? [0, 1] : [0];
+          if (fights.some((f) => shiftedTwin(h, holder, opponent, row.date, f!.winner?.id ?? null))) {
+            const twin = fights.map((f) => shiftedTwin(h, holder, opponent, row.date, f!.winner?.id ?? null)).find(Boolean)!;
+            res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `the vendor holds this fight on ${twin.date} (same two boxers, same outcome, within ${SHIFT_DAYS} days): the same fight under another date; nothing proposed` }); continue;
+          }
           const none = (x: { id: number }) => !(h.byBoxer.get(x.id) ?? []).some((q) => !(q.x ?? "").startsWith(WIKI_BOUT_PREFIX));
           const div = divisionFor(row, { wc: meta.get(holder.id)?.wc ?? null, noFights: none(holder) }, { wc: meta.get(opponent.id)?.wc ?? null, noFights: none(opponent) }, () => divisionOf(h, holder, opponent, row.date));
           const noted = told.map((t) => noteDivision(t.row)).find((x) => x && x !== "none");
@@ -188,22 +192,27 @@ export const historySource: WatchSource = {
           const place = placeOf(told.map((t) => t.row.location).find(Boolean));
           const name = `${red.name} vs. ${blue.name}`;
           const card = { externalId: `${HISTORY_EVENT_PREFIX}${row.date}:${red.ext}:${blue.ext}`, name, date: row.date, ...place };
-          const outcome = fight.winner ? `${fight.winner.name} won` : row.result === "nc" ? "no contest" : "draw";
-          const change: Change = {
-            kind: "fight_added",
-            targetKey: scope,
-            label: `${holder.name} v ${opponent.name}, ${row.date}${place.city ? ` (${[place.city, place.country].filter(Boolean).join(", ")})` : ""}: ${outcome} by ${row.method}, round ${fight.endRound} of ${fight.rounds} (Wikipedia${lacking ? `, one article only: ${lacking}` : ""}; no card held that night, a new one is written)`,
-            old: null,
-            new: { method: fight.method, winner: fight.winner?.name ?? null, endRound: fight.endRound, rounds: fight.rounds, division: d.division, card: name },
-            evidence: {
-              page: told[0].page, revision: told[0].revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(told[0].page)}#Professional_boxing_record`, quote: row.quote,
-              corroboration: told.length === 2 ? "both fighters' articles agree" : "single unofficial source",
-              ...(lacking ? { note: lacking } : {}),
-              divisionFrom: d.from,
-              apply: { eventExternalId: card.externalId, newCard: card, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: d.division },
-            },
-          };
-          res.changes.push(change);
+          const tell = (i: number) => { const f = fights[i]!, r = told[i].row; return `${f.winner ? `${f.winner.name} won` : r.result === "nc" ? "no contest" : "draw"} by ${r.method}, round ${f.endRound} of ${f.rounds}`; };
+          for (const i of versions) {
+            const fight = fights[i]!, t = told[i];
+            const by = disputed ? `${t.holder.name}'s article` : "";
+            const change: Change = {
+              kind: "fight_added",
+              targetKey: disputed ? `${scope}|told-by|${t.holder.ext}` : scope,
+              label: `${holder.name} v ${opponent.name}, ${row.date}${place.city ? ` (${[place.city, place.country].filter(Boolean).join(", ")})` : ""}: ${tell(i)} (${disputed ? `as ${by} tells it; ${told[1 - i].holder.name}'s article says ${tell(1 - i)}; approve one of the two` : `Wikipedia${lacking ? `, one article only: ${lacking}` : ""}`}; no card held that night, a new one is written)`,
+              old: null,
+              new: { method: fight.method, winner: fight.winner?.name ?? null, endRound: fight.endRound, rounds: fight.rounds, division: d.division, card: name },
+              evidence: {
+                page: t.page, revision: t.revision, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(t.page)}#Professional_boxing_record`, quote: t.row.quote,
+                corroboration: disputed ? "the two fighters' articles disagree" : told.length === 2 ? "both fighters' articles agree" : "single unofficial source",
+                ...(lacking ? { note: lacking } : {}),
+                ...(disputed ? { disputed: { toldBy: t.holder.name, otherVersion: `${told[1 - i].holder.name}'s article: ${tell(1 - i)}`, otherPage: told[1 - i].page, otherQuote: told[1 - i].row.quote } } : {}),
+                divisionFrom: d.from,
+                apply: { eventExternalId: card.externalId, newCard: card, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method: fight.method, endRound: fight.endRound, rounds: fight.rounds, weightClass: d.division, ...(disputed ? { disputed: true } : {}) },
+              },
+            };
+            res.changes.push(change);
+          }
         }
       }
     } finally { if (missingFile) { fs.mkdirSync(path.dirname(missingFile), { recursive: true }); fs.writeFileSync(missingFile, JSON.stringify([...missing].sort())); } }
@@ -225,6 +234,12 @@ export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: s
   if (ra && ba && main.prepare(`SELECT 1 x FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.external_id, '') NOT LIKE ? AND COALESCE(v.status, '') <> 'cancelled'
       AND ((v.red_id = ? AND v.blue_id = ?) OR (v.red_id = ? AND v.blue_id = ?)) AND ABS(julianday(e.date) - julianday(?)) <= ? AND COALESCE(v.winner_id, 0) = ?`)
     .get(`${WIKI_BOUT_PREFIX}%`, ra, ba, ba, ra, c.date, SHIFT_DAYS, wa ?? 0)) return { ok: false, error: "stale" };
+  // round 245: one of two versions of a disputed fight: once a version is written on its card, the other is no longer true
+  if ((p.evidence as { apply?: { disputed?: boolean } }).apply?.disputed && ra && ba) {
+    const on = main.prepare(`SELECT COALESCE(b.winner_id, 0) w, b.method m, b.end_round r FROM bouts b JOIN events e ON e.id = b.event_id WHERE e.external_id = ? AND ((b.red_id = ? AND b.blue_id = ?) OR (b.red_id = ? AND b.blue_id = ?))`).get(c.externalId, ra, ba, ba, ra) as { w: number; m: string | null; r: number | null } | undefined;
+    const ap2 = (p.evidence as { apply: { method?: string; endRound?: number } }).apply;
+    if (on) return on.w === (wa ?? 0) && on.m === (ap2.method ?? null) && on.r === (ap2.endRound ?? null) ? { ok: true, changed: false } : { ok: false, error: "stale" };
+  }
   const had = !!main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(c.externalId);
   if (!had) main.prepare("INSERT INTO events (external_id, name, date, venue, city, country) VALUES (?,?,?,?,?,?)").run(c.externalId, c.name, c.date, c.venue ?? null, c.city ?? null, c.country ?? null);
   const out = applyFight(main, p);

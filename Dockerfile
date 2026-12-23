@@ -32,6 +32,9 @@ COPY --from=build --chown=node:node /app/scripts ./scripts
 COPY --from=build --chown=node:node /app/tsconfig.json ./
 # the fitted model (npm run model:fit) is read and written at data/model-fit.json: point it into the volume so a redeploy keeps it
 RUN rm -f data/model-fit.json && ln -s /data/model-fit.json data/model-fit.json
+# round 245: the Wikipedia pages the watch and import commands keep (data/wikipedia-cache) live in the volume too, so a run started after a deploy reads the
+# pages it already fetched instead of fetching them all again (the nightly job already used /data/wikipedia-cache; the commands run by hand did not)
+RUN rm -rf data/wikipedia-cache && ln -s /data/wikipedia-cache data/wikipedia-cache
 USER node
 VOLUME /data
 EXPOSE 3000

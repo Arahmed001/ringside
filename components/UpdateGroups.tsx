@@ -21,6 +21,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
   if (kind === "boxer_linked") return t("Fighters we hold who are Hall of Famers or world champions on Wikidata (the profile is linked, no new fighter)");
   if (kind === "boxer_added" && field === "boxer_added.opponent") return t("Opponents in our legends' Wikipedia records whom we do not hold (a new fighter is written; then their fights can be read)");
   if (kind === "boxer_added") return t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)");
+  if (kind === "fight_added" && field === "fight.disputed") return t("Fights the two fighters' Wikipedia articles tell differently: each version is here, pick the one to trust");
   if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Fights on nights we hold no card for, told the same way by both fighters' Wikipedia articles (a new card is written)") : t("Fights on nights we hold no card for, from one fighter's Wikipedia article (a new card is written)");
   if (kind === "fight_added" && field === "fight.both_articles") return t("Main events the vendor does not have, told the same way by both fighters' Wikipedia articles");
   if (kind === "fight_added") return t("Main events the vendor does not have, from Wikipedia records");
@@ -47,6 +48,7 @@ export function approveNote(t: T, kind: string, field: string, source?: string):
   if (kind === "boxer_added" && field === "boxer_added.opponent") return t("Approving makes a profile for each (no fights yet); run the fights reader with --boxer or --unrated afterwards to bring their fights.");
   if (kind === "boxer_added") return t("Approving makes a profile for each, with no fights; the fights reader then brings their fights against fighters we hold.");
   if (kind === "boxer_linked") return t("Approving links our profile to the Wikidata item: its birth date, Hall of Fame mark, reigns and picture come with it. No new fighter.");
+  if (kind === "fight_added" && field === "fight.disputed") return t("Each fight comes twice, as each fighter's article tells it. Review one by one and approve the version you trust; the other is then refused as no longer true.");
   if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Approving writes each fight and a card for its night; ratings are worked out again.") : t("Approving writes each fight and a card for its night on one article's word (the line says why only one); ratings are worked out again.");
   if (kind === "fight_added") return t("Approving adds each fight to the card we hold for that night; ratings are worked out again.");
   if (kind === "fight_scheduled") return t("Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.");
@@ -143,6 +145,7 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
             {t("Oldest waiting since {date}", { date: g.oldestSeen.slice(0, 10) })}
           </p>
           {approveNote(t, g.kind, g.field, g.source) && <p className="mt-1 text-xs text-ink/80">{approveNote(t, g.kind, g.field, g.source)}</p>}
+          {g.breakdown?.length ? <p className="mt-1 text-xs text-muted">{t("By title:")} {g.breakdown.map((b) => `${b.label} ${b.count}`).join(" · ")}</p> : null}
         </div>
       </div>
       <table className="w-full text-start">
@@ -161,7 +164,8 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
           </>
         ) : (
           <>
-            <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => setAsk("approve")}>{t("Approve all {n}", { n: g.count })}</button>
+            {/* round 245: two versions of each disputed fight: never all at once */}
+            {g.field !== "fight.disputed" && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => setAsk("approve")}>{t("Approve all {n}", { n: g.count })}</button>}
             <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => setAsk("reject")}>{t("Reject all {n}", { n: g.count })}</button>
             <button className={btn} disabled={busy} onClick={onFocus}>{t("Review one by one")}</button>
             {canRule && <button className={btn} disabled={busy} onClick={() => setRule(!rule)} aria-expanded={rule}>{t("Always accept changes like this")}</button>}
