@@ -266,3 +266,8 @@ disqualification, a unanimous or majority decision held without scores), then th
 and newest first. A pair two of whose guessed titles Wikipedia does not have is not guessed again (the count of dropped guesses is in the summary and
 on the tab). The check also proposes referees for fights held without one (source `wikipedia:referee`) and lists those whose article names another.
 
+## Another fight's box (round 258)
+
+The check leaves any fight article whose summary box names two other fighters (an undercard title redirected to the main event's article) and any box
+result naming another winner, and lists corrections already made from such a box ("RECHECK" lines; saved as `recheck` in rtd-check.json and shown
+first on the Retirement rounds tab).

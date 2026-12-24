@@ -14,7 +14,10 @@ import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } fro
  */
 export const SCORES_SOURCE_ID = "wikipedia:scores";
 const SCORE = /\b(\d{2,3})\s*[–\-−]\s*(\d{2,3})\b/g;
+const UNOFFICIAL = /\b(?:unofficial\w*|media|press|ringside|reporters?|observers|writers?|HBO|Showtime|ESPN|Sky Sports|DAZN|BBC|Lederman|Sweet Science|CompuBox|scored it|had it)\b/i;
 
+/** Round 258: without accents ("Munguía" is Munguia). */
+const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 
 /** The three scores a sentence gives, each as [winner's, loser's], when they fit a decision over `rounds` rounds with `method`; else null. */
@@ -31,6 +34,8 @@ export function scoresIn(sentence: string, rounds: number, method: "UD" | "MD"):
   if (new Set(all.filter(([a, b]) => a !== b).map(([a, b]) => a > b)).size > 1) return null;
   // another of their fights told in the same sentence (the first fight's draw, the rematch)
   if (/\b(?:draw|rematch|first (?:fight|bout|meeting)|previous|earlier)\b/i.test(sentence)) return null;
+  // round 258 (the owner's option 4): the press's or a broadcaster's own cards (Ward v Kovalev was read from "Harold Lederman, HBO Sports: 116–111")
+  if (UNOFFICIAL.test(sentence)) return null;
   if (/\bsplit\b/i.test(sentence) || (method === "UD" && /\bmajority\b/i.test(sentence)) || (method === "MD" && /\bunanimous\b/i.test(sentence))) return null;
   return won;
 }
@@ -56,9 +61,14 @@ export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
     let hit: { won: [number, number][]; sentence: string; article: string } | null = null;
     for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
       const w = text(file);
-      if (!w || !aboutThisFight(w, b.date)) continue;
+      if (!w || !aboutThisFight(w, b.date, b.red, b.blue)) continue;
       for (const s of sentencesOf(w)) {
-        if (!names.some((n) => s.includes(n)) && !/judge|scorecard/i.test(s)) continue;
+        // round 258 (option 4): the sentence names one of the two (an undercard's "in favour of Burnett" and "The judges scorecards read …" were read)
+        const plain = fold(s);
+        if (!names.some((n) => plain.includes(fold(n)))) continue;
+        // a winner named who is neither of them: another fight's cards
+        const favour = /\b(?:in favou?r of|for|to)\s+(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*)/u.exec(s)?.[1];
+        if (favour && !names.some((n) => fold(favour).includes(fold(n)))) continue;
         if ((s.match(/\b(?:19|20)\d\d\b/g) ?? []).some((y) => y !== b.date.slice(0, 4))) continue; // a sentence about another year's fight
         const won = scoresIn(s, b.rounds, b.method);
         if (won) { hit = { won, sentence: s, article }; break; }

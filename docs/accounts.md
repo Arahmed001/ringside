@@ -204,6 +204,14 @@ ratings. A **Referee** section lists held fights whose article names another ref
 by name, for a fight held without one (an article naming two gives none). Approving adds the referee to the fight, and to the people the site knows if
 it did not (a new address when the name's is taken); approved ones are put back after a load. A single source: read the quote first.
 
+**Round 258: another fight's box.** An undercard fight with no article of its own has its title sent to the main event's article, so the checks read
+the main event's summary box as this fight's (production listed Tucker v Douglas from "Tyson wins via 6th-round TKO"). Every reader of the fight
+articles now leaves a page whose box names two other fighters, and a result line whose winner is neither fighter. **Corrections to look at again**, at
+the top of the tab (and counted first in the notice), lists corrections already made from a box's "result:" line that look like this: correct those
+fights again from their page after checking a second source. Disqualification sentences that warn, ask for or tell another fight are no longer read;
+the judges' scores reader leaves the press's and an undercard's cards; the scores that differ are listed only (the held cards are usually right);
+Winchester, Paradise and Las Vegas, and New York City and New York, count as one place.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

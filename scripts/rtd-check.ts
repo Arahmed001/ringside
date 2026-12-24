@@ -21,6 +21,7 @@ import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
 const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
@@ -71,7 +72,12 @@ const left: { linked: number; dropped?: number } = { linked: 0 };
 const leftAll = fightArticlesToFetch(db, cacheDir, new Set<string>((() => { try { return JSON.parse(fs.readFileSync(path.join(cacheDir, "_missing-fight-articles.json"), "utf8")) as string[]; } catch { return []; } })()), Number.MAX_SAFE_INTEGER, left);
 const articles = { cached: fightIndex(cacheDir).size, linkedLeft: left.linked, guessedLeft: leftAll.length - left.linked, dropped: left.dropped ?? 0 };
 console.log(`fight articles cached: ${articles.cached}; still to fetch: ${articles.linkedLeft} linked, ${articles.guessedLeft} guessed (open questions first); ${articles.dropped} guesses dropped (the pair missed twice).`);
-const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles };
+// round 258 (option 2): corrections already made from a box that was another fight's
+const accForRecheck = accountsDbIfAny();
+const recheck = accForRecheck ? boxCorrectionsToRecheck(db, accForRecheck, cacheDir) : [];
+for (const x of recheck) console.log(`  RECHECK correction #${x.id} on #${x.boutId} ${x.red} v ${x.blue} (${x.date}): ${x.field} -> ${x.value}; ${x.why}\n    "${x.quote.slice(0, 200)}"`);
+console.log(`corrections made from a summary box: ${recheck.length} to look at again (another fight's box).`);
+const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles, recheck };
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
@@ -86,7 +92,8 @@ for (const f of dq.differ.slice(0, 20)) console.log(`  DQ #${f.boutId} ${f.date}
 const bx = st.box!;
 for (const f of bx.differ.slice(0, 20)) console.log(`  BOX #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 // round 256 (options 2-4): titles and place from the boxes, and the held judges' scores the articles give otherwise: listed on the same tab
-const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const, set: { scores: f.says } })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
+// round 258 (option 4): the scores that differ carry no correction: the held cards are the vendor's, and most differences were misreadings
+const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
 const listed = { ...st, scores: asPart(sc.agree, sc.differ), referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);

@@ -3980,3 +3980,27 @@ this round lets an administrator put it right.
    (`wikipedia:<slug>`, a free address); put back after a load (`replayReferees`). A different held referee is listed. Locally few: 2 of 120 boxes name a
    referee and 10 articles link one in a sentence (1 proposed: Usyk v Fury, Mark Nelson); the vendor sends no officials for most fights.
 6. Tests: tests/r257.test.ts (5); r249's and r256's text checks and box fixtures follow the changes. Docs: accounts.md, nightly.md. Arabic for 13.
+
+## 386. Round 258: another fight's box, corrections to look at again, disqualification words, the press's scores, one place
+
+From production's check of 24 December (round 256's code, 792 fight articles): many rows came from the main event's article read for an undercard fight
+whose title redirects to it. The owner's yes to the five fixes (6, reading tonight's finds, follows in the morning).
+
+1. **Another fight's box** (`boxNamesOthers` in `lib/fight-infobox.ts`, where `boxField` and `boxIsThisFight` now live): `aboutThisFight` takes the
+   two names and refuses a page whose box names two other fighters, for every reader (retirements, KO or TKO, disqualifications, winner and round,
+   titles and place, scores, referees); `boxResult` gives nothing for a result line whose winner is neither fighter ("Tyson wins …" for Jackson v
+   Taylor), compared without accents.
+2. **Corrections to look at again** (`lib/correction-audit.ts`): accepted corrections whose quote is a box's "result:" line and that name another
+   winner, or cite an article whose cached box is another fight's; printed (RECHECK), saved in rtd-check.json (`recheck`), shown first on the tab and
+   counted first in the notice. Nothing is changed.
+3. **Disqualification words** (`DQ_NOT_THIS`): warned, would be, sought, appeal, later, regained, rematch, first fight, earlier, initially, brother …:
+   Norris v Leonard, Pacquiao v Velázquez, Hopkins v Dawson, Jones v Griffin II and Muangsurin are no longer read.
+4. **Scores**: the press's and broadcasters' cards are refused (Ward v Kovalev), a sentence must name one of the two (accents folded: Munguía), and a
+   winner named who is neither (Joshua v Parker read "in favour of Burnett") rules the sentence out. The scores that differ are listed only.
+5. **One place** (`samePlace`): two-way groups (Las Vegas, Paradise, Winchester …; New York, New York City, the boroughs), the city's first part, and a
+   venue the box gives as a place after its own venue (Saint-Tropez); London's districts, Nürnberg, Macau, Sochi. A box's venue says nothing of the city
+   (Brook v Jennings stays listed).
+   Rehearsal on the real database with 691 fight articles fetched locally, round 257's code against this round's: winner and round 7 → 0 (all seven
+   were another fight's box: Jones, Mayweather, Brook, Smith Jr., Spence, Joshua); disqualifications 1 → 0; KO or TKO 128 → 124; scores that differ
+   7 → 4; places 21 → 10.
+6. Tests: tests/r258.test.ts (5); r252's notice check follows. Docs: accounts.md, nightly.md. Arabic for 6.

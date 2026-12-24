@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxDate, boxResult } from "./fight-infobox";
+import { boxDate, boxNamesOthers, boxResult } from "./fight-infobox";
 import { plain } from "./importers/wikipedia-champions";
 
 /**
@@ -95,7 +95,7 @@ export function dateFits(sentence: string, boutDate: string, pairInYear = 1): bo
 export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
-export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number; /** round 257: guesses no longer asked for (the pair missed twice) */ dropped?: number } }
+export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number; /** round 257: guesses no longer asked for (the pair missed twice) */ dropped?: number }; /** round 258 (option 2): corrections made from another fight's box (lib/correction-audit.ts) */ recheck?: import("./correction-audit").RecheckRow[] }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 export const cacheFile = (dir: string, title: string) => path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
@@ -135,7 +135,7 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
     const fightFiles = fightArticleFiles(cacheDir, b.red, b.blue, b.nth); // round 255: by the pair of surnames too
     for (const { file, article } of fightFiles) {
       const page = read(file);
-      if (!page || !aboutThisFight(page.text, b.date)) continue;
+      if (!page || !aboutThisFight(page.text, b.date, b.red, b.blue)) continue;
       const box = boxResult(page.text, b.red, b.blue);
       if (box?.method === "RTD" && box.round) { found = { round: box.round, sentence: `result: ${box.line}`, article, origin: "box" }; break; }
     }
@@ -155,7 +155,7 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
     }
     if (!found) for (const { file, article } of fightFiles) {
       const page = read(file);
-      if (!page || !aboutThisFight(page.text, b.date)) continue;
+      if (!page || !aboutThisFight(page.text, b.date, b.red, b.blue)) continue;
       for (const s of page.sentences) { if (!s.includes(rs) && !s.includes(bs)) continue; const f = finishedRound(s); if (f) { found = { round: f.round, sentence: s, article, origin: "fight" }; break; } }
       if (found) break;
     }
@@ -216,7 +216,9 @@ export function fightArticleFiles(cacheDir: string, red: string, blue: string, n
  * "Froch vs. Kessler" for their 2013 rematch: the box's own date has to fit (dateFits: within 10 days, or the month); an article with no dated box is
  * read only when it names the year, as before.
  */
-export function aboutThisFight(wikitext: string, boutDate: string): boolean {
+export function aboutThisFight(wikitext: string, boutDate: string, red?: string, blue?: string): boolean {
+  // round 258 (option 1): a page whose box names two other fighters is another fight's (an undercard title redirected to the main event's article)
+  if (red && blue && boxNamesOthers(wikitext, red, blue)) return false;
   const d = boxDate(wikitext);
   if (d && /\d{4}/.test(d)) return dateFits(d.replace(/(\d{1,2})(?:st|nd|rd|th)\b/g, "$1"), boutDate, 2) && d.includes(boutDate.slice(0, 4));
   return wikitext.includes(boutDate.slice(0, 4));

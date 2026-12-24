@@ -63,7 +63,7 @@ export function readReferees(main: DatabaseSync, cacheDir: string): RefereeRun {
     let hit: { ref: NonNullable<ReturnType<typeof refereeIn>>; article: string } | null = null;
     for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
       const w = text(file);
-      if (!w || !aboutThisFight(w, b.date)) continue;
+      if (!w || !aboutThisFight(w, b.date, b.red, b.blue)) continue;
       const ref = refereeIn(w);
       if (ref) { hit = { ref, article }; break; }
     }

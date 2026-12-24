@@ -48,6 +48,10 @@ export function boxResult(wikitext: string, red: string, blue: string): BoxResul
     const before = line.slice(0, wins.index);
     const named = (s: string) => (s.includes(rs) && !s.includes(bs) ? "red" : s.includes(bs) && !s.includes(rs) ? "blue" : null);
     winner = named(before);
+    // round 258 (option 1): "Tyson wins via 1st-round disqualification" in the box read for Jackson v Taylor: a winner named who is neither fighter means
+    // the line is another fight's, so nothing is read from it (compared without accents: "Alvarez wins" for Álvarez)
+    const f = (x: string) => foldName(x);
+    if (!winner && /\p{Lu}/u.test(before) && !f(before).includes(f(rs)) && !f(before).includes(f(bs))) return null;
   }
   if (!method && round === null) return null;
   return { method, round: method === "UD" || method === "SD" || method === "MD" ? null : round, winner, line };
@@ -60,4 +64,36 @@ export function boxDate(wikitext: string): string | null {
   const m = /\n\s*\|\s*(?:fight[ _]date|date)\s*=\s*([^\n]*)/i.exec(wikitext.slice(start, start + 8000));
   const v = m?.[1].replace(/<ref[^>]*\/>|<ref[^>]*>.*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^|}]*\|([^}]*)\}\}/g, (_, x: string) => x.split("|").filter((p) => !/=/.test(p)).join(" ")).trim();
   return v ? v : null;
+}
+
+/** Round 258: names compared without accents or case ("Álvarez" = "alvarez", "Łukasz" = "lukasz"). */
+const foldName = (s: string | null | undefined) => (s ?? "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+
+/** Round 256: a field of the article's summary box, as plain text. */
+export function boxField(w: string, k: string): string {
+  const start = w.search(/\{\{\s*Infobox boxing match/i);
+  if (start < 0) return "";
+  const m = new RegExp(`\\n\\s*\\|\\s*${k}\\s*=\\s*([^\\n]*)`, "i").exec(w.slice(start, start + 8000));
+  if (!m) return "";
+  // round 257: a box written on one line runs on into the next field ("… lightweight titles|location=Madison Square Garden"): cut there
+  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
+}
+/** Round 257: the box is about this fight: its two fighters are the two held (a redirect from an undercard fight to the main event's article is not). */
+export function boxIsThisFight(w: string, red: string, blue: string): boolean {
+  const one = foldName(boxField(w, "fighter1")), two = foldName(boxField(w, "fighter2"));
+  if (!one || !two) return false;
+  const r = foldName(surname(red)), b = foldName(surname(blue));
+  const has = (x: string, n: string) => ` ${x} `.includes(` ${n} `);
+  return (has(one, r) && has(two, b)) || (has(one, b) && has(two, r));
+}
+/**
+ * Round 258 (the owner's option 1): the box names two fighters and they are not this fight's. An undercard fight with no article of its own has its title
+ * redirected to the main event's (Tucker v Douglas read "Tyson wins via 6th-round TKO"), so every reader of a fight article leaves such a page alone. A box
+ * without both fighters' names is not judged here.
+ */
+export function boxNamesOthers(w: string, red: string, blue: string): boolean {
+  if (!/\{\{\s*Infobox boxing match/i.test(w)) return false;
+  const one = foldName(boxField(w, "fighter1")), two = foldName(boxField(w, "fighter2"));
+  if (!one || !two) return false;
+  return !boxIsThisFight(w, red, blue);
 }

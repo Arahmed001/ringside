@@ -71,7 +71,7 @@ export function RetirementCheck() {
   const listRows = (key: "titles" | "place" | "scores" | "referee", rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${key}:${f.boutId}`, f, held: f.held, says: f.says, body: listBody(f, key === "referee" ? "titles" : key), link: f.set ? listLink(f) : `/bouts/${f.boutId}`, button: t("Open the correction form, filled in") }));
   const settable = (rows: StopFinding[] | undefined) => (rows ?? []).filter((f) => !!f.set);
   const all = [...rtdRows(keep(r.differ)), ...methodRows("stop", keep(data.stoppage?.differ ?? [])), ...methodRows("dq", keep(data.stoppage?.dq?.differ ?? [])), ...methodRows("box", data.stoppage?.box?.differ ?? []),
-    ...listRows("titles", settable(data.stoppage?.titles?.differ)), ...listRows("place", settable(data.stoppage?.place?.differ)), ...listRows("scores", settable(data.stoppage?.scores?.differ))];
+    ...listRows("titles", settable(data.stoppage?.titles?.differ)), ...listRows("place", settable(data.stoppage?.place?.differ))];  // round 258: the scores that differ are listed only
   const chosen = all.filter((x) => ticked.has(x.key) && !done[x.key]?.startsWith("✓"));
 
   const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -135,7 +135,7 @@ export function RetirementCheck() {
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
       <p className="text-sm text-muted">{intro}</p>
-      {part.differ.length ? table(listRows(key, part.differ), t("{title}: listed", { title }), true, part.differ.every((f) => !!f.set)) : <p className="text-sm text-muted">{none}</p>}
+      {part.differ.length ? table(listRows(key, part.differ), t("{title}: listed", { title }), true, key !== "scores" && part.differ.every((f) => !!f.set)) : <p className="text-sm text-muted">{none}</p>}
       {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(listRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
     </section>
   );
@@ -151,6 +151,27 @@ export function RetirementCheck() {
         <button type="button" disabled={busy || !chosen.length} onClick={() => void correctTicked()} className="rounded-xl border border-gold/60 bg-panel2 px-3 py-1.5 font-semibold disabled:opacity-50">{busy ? t("Correcting…") : t("Correct the ticked fights")}</button>
         <span className="text-xs text-muted">{t("Each ticked fight is corrected as its row says, citing its own article and sentence (cut to 300 characters around the name). Read the sentences first: the check reads words.")}</span>
       </div>}
+      {r.recheck && r.recheck.length > 0 && <section className="space-y-2 rounded-xl border border-gold/50 p-4">
+        <h2 className="font-display text-2xl font-bold uppercase">{t("Corrections to look at again")}</h2>
+        <p className="text-sm text-muted">{t("These corrections were made from a fight article's summary box that seems to be another fight's: an undercard fight with no article of its own is sent to the main event's. Open each fight, check a second source and correct it again where it is wrong.")}</p>
+        <ScrollRegion label={t("Corrections to look at again")}>
+          <table className="w-full text-sm">
+            <caption className="sr-only">{t("Corrections to look at again")}</caption>
+            <thead><tr className="text-xs uppercase tracking-widest text-muted">
+              <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
+              <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Corrected to")}</th>
+              <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Why it is listed")}</th>
+            </tr></thead>
+            <tbody>{r.recheck.map((x) => (
+              <tr key={x.id} className="border-t border-line align-top">
+                <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${x.boutId}#correct`} className="font-semibold underline decoration-dotted">{t.name(x.red)} v {t.name(x.blue)}</Link><div className="text-xs text-muted">{x.date} · #{x.id}</div></th>
+                <td className="py-2 pe-3 whitespace-nowrap" dir="ltr">{x.field}: {x.value}</td>
+                <td className="py-2 pe-3"><span lang="en" dir="ltr">{x.why}</span><blockquote className="mt-1 border-s-2 border-gold/50 ps-3 text-ink/90">“{x.quote}”</blockquote>{x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline decoration-dotted">{x.article}</a>}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </ScrollRegion>
+      </section>}
       <section className="space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Differ")}</h2>
         {keep(r.differ).length ? <>
@@ -178,7 +199,7 @@ export function RetirementCheck() {
         t("Where the summary box says the fight took place, against the card: {w} fights read, {a} agree, {d} listed. A card is listed when it has no place, or its city is nowhere in the box (Las Vegas and Paradise, where the Strip's casinos stand, count as one). Ticking a row puts the box's venue, city and country on the whole card.", { w: data.stoppage.place.withText, a: data.stoppage.place.agree, d: data.stoppage.place.differ.length }),
         t("None: every card's city is in its fight article's box."))}
       {data.stoppage?.scores && listSection(data.stoppage.scores, "scores", t("Judges' scores"),
-        t("Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). Ticking a row puts the article's scores in, the red corner's first.", { w: data.stoppage.scores.withText, a: data.stoppage.scores.agree, d: data.stoppage.scores.differ.length }),
+        t("Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). The held scores are the vendor's official cards and are usually right: most differences have been the article's other cards (the press's, an undercard's). Listed only; correct a fight from its form after checking a second source.", { w: data.stoppage.scores.withText, a: data.stoppage.scores.agree, d: data.stoppage.scores.differ.length }),
         t("None: every set of scores held is the article's."))}
       {data.stoppage?.referee && listSection(data.stoppage.referee, "referee", t("Referee"),
         t("The referee the fight's own article names, against the one held: {w} compared, {a} agree, {d} differ. Fights held without a referee are proposed in the approval queue instead (Updates, referees). A different referee is listed only: look at the article.", { w: data.stoppage.referee.withText, a: data.stoppage.referee.agree, d: data.stoppage.referee.differ.length }),

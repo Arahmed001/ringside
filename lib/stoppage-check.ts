@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxResult } from "./fight-infobox";
+import { boxField, boxIsThisFight, boxResult } from "./fight-infobox";
+/** Round 258: moved to lib/fight-infobox.ts (every reader of the fight articles uses them); kept here for the earlier rounds' callers. */
+export { boxField, boxIsThisFight };
 import { countryCode } from "./format";
 import { placeOf } from "./place";
 import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, sentencesOf, type Origin } from "./rtd-check";
@@ -22,6 +24,12 @@ const TKO = /\b(?:referee (?:stopped|halted|waved off|waved it off|called off|ca
 const DQ = /\b(?:disqualifi\w+|DQ(?:'d|ed)?)\b/g;
 /** a disqualification sentence about something else: amateurs, a trial, doping, a disqualification undone */
 const DQ_ELSEWHERE = /\b(?:amateur|Olympic|Games|trials?|doping|drug|nandrolone|suspen\w+|banned|licen[cs]e|rescind\w*|overturn\w*|reversed|changed to|no contest|should have been)\b/i;
+/**
+ * Round 258 (the owner's option 3): a disqualification the sentence does not say ended this fight: a warning or a threat ("warned Norris … that he would be
+ * disqualified"), a change asked for ("Hopkins later decided to seek a change … to a disqualification"), another fight told beside it ("Velázquez later on
+ * fought Pacquiao's brother … and won via disqualification"; Muangsurin "regained it four months later"; the rematch article retelling the first fight).
+ */
+const DQ_NOT_THIS = /\b(?:warn\w*|would be|could be|might be|threat\w*|seek\w*|sought|ask\w* for|appeal\w*|protest\w*|later|regain\w*|rematch|first (?:fight|bout|meeting)|previous\w*|earlier|initially|brother|nearly|almost)\b/i;
 /** words that make what follows something that nearly happened, or might have, within this many characters before the phrase */
 const HEDGE = /\b(?:verge of|brink of|nearly|almost|close to|came close|from being|would have|could have|might have|threaten\w*|avoid\w*|escap\w*|surviv\w*|risk\w*|warn\w*|appeal\w*|overturn\w*|disput\w*)\b[^.;]{0,40}$/i;
 /** how near (in characters) the words must be to the opponent's name */
@@ -56,7 +64,7 @@ export function methodNear(raw: string, name: string, kinds: [RegExp, Kind][]): 
 /** KO or TKO only (round 253's reading). */
 export const stoppageNear = (sentence: string, name: string) => methodNear(sentence, name, [[KO, "KO"], [TKO, "TKO"]]) as { method: "KO" | "TKO"; phrase: string } | null;
 /** Round 254: a disqualification beside the name. */
-export const dqNear = (sentence: string, name: string) => (DQ_ELSEWHERE.test(sentence) ? null : methodNear(sentence, name, [[DQ, "DQ"]]));
+export const dqNear = (sentence: string, name: string) => (DQ_ELSEWHERE.test(sentence) || DQ_NOT_THIS.test(sentence) ? null : methodNear(sentence, name, [[DQ, "DQ"]]));
 
 export interface StopFinding {
   boutId: number; date: string; red: string; blue: string; held: string; says: string; sentence: string; article: string; url: string; origin: Origin;
@@ -74,27 +82,30 @@ export function bodiesOf(text: string | null | undefined): string[] {
   for (const m of (text ?? "").matchAll(/\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/g)) out.add(m[1] === "Ring" ? "The Ring" : m[1]);
   return [...out].sort();
 }
-/** Round 256: a field of the article's summary box, as plain text. */
-export function boxField(w: string, k: string): string {
-  const start = w.search(/\{\{\s*Infobox boxing match/i);
-  if (start < 0) return "";
-  const m = new RegExp(`\\n\\s*\\|\\s*${k}\\s*=\\s*([^\\n]*)`, "i").exec(w.slice(start, start + 8000));
-  if (!m) return "";
-  // round 257: a box written on one line runs on into the next field ("… lightweight titles|location=Madison Square Garden"): cut there
-  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
-}
-/** Round 257: the box is about this fight: its two fighters are the two held (a redirect from an undercard fight to the main event's article is not). */
-export function boxIsThisFight(w: string, red: string, blue: string): boolean {
-  const one = foldPlace(boxField(w, "fighter1")), two = foldPlace(boxField(w, "fighter2"));
-  if (!one || !two) return false;
-  const r = foldPlace(surname(red)), b = foldPlace(surname(blue));
-  const has = (x: string, n: string) => ` ${x} `.includes(` ${n} `);
-  return (has(one, r) && has(two, b)) || (has(one, b) && has(two, r));
-}
 /** Round 257: the last part of a place, when it is a country the site would keep (a state or a county is not: "Paradise, Nevada"). */
 const isCountry = (x: string | null) => !!x && (!!countryCode(x) || /^(England|Scotland|Wales|Northern Ireland)$/i.test(x));
 /** Round 256: a city as the site keeps it and the names Wikipedia gives the same place (the Strip's casinos stand in Paradise, Nevada). */
-const SAME_PLACE: Record<string, string[]> = { "las vegas": ["paradise", "winchester"], "the bronx": ["new york"], bronx: ["new york"], brooklyn: ["new york"], manhattan: ["new york"], "west ham": ["newham"] };
+/**
+ * Round 258 (the owner's option 5): groups of names for one place, each way round. Production listed the site's Winchester against the box's Las Vegas and
+ * Paradise, and New York City against "New York, New York".
+ */
+const SAME_PLACES: string[][] = [
+  ["las vegas", "paradise", "winchester", "enterprise", "spring valley"],
+  ["new york", "new york city", "manhattan", "brooklyn", "bronx", "the bronx", "queens", "staten island"],
+  ["london", "west ham", "newham", "greenwich", "millwall", "docklands", "dockland", "wembley", "stratford", "kensington", "bethnal green", "york hall"],
+  ["nuremberg", "nurnberg"], ["cologne", "koln"], ["munich", "munchen"], ["macao", "macau", "cotai"], ["sochi", "adler"],
+];
+/** Round 258: whether the site's city, or its venue, is in the box's location. */
+export function samePlace(city: string | null | undefined, venue: string | null | undefined, location: string): boolean {
+  const where = ` ${foldPlace(location)} `, v = foldPlace(venue);
+  const inWhere = (x: string) => !!x && where.includes(` ${x} `);
+  // a city kept with more after it ("Bronx, New York City, New York"): the whole, and its first part
+  for (const c of new Set([foldPlace(city), foldPlace((city ?? "").split(",")[0])])) if (c && (inWhere(c) || SAME_PLACES.some((g) => g.includes(c) && g.some(inWhere)))) return true;
+  // a place name the site keeps as the venue ("Saint-Tropez", with the department as the city): counted where the box gives it as a place, after its own
+  // venue; a venue the box names as its venue says nothing of the city (LG Arena stands in Solihull, the card says Birmingham)
+  const places = location.split(",").slice(1).map((x) => foldPlace(x));
+  return !!v && places.includes(v);
+}
 const foldPlace = (s: string | null | undefined) => (s ?? "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
 /**
  * Round 255 (the owner's option 4): what the summary box says the site has wrong besides the method: the winner, or the round a stoppage ended in.
@@ -126,7 +137,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
   for (const b of bouts) {
     const year = b.date.slice(0, 4);
     const fightPages: { title: string; text: string; sentences: string[] }[] = [];
-    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date)) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
+    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date, b.red, b.blue)) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
     const sources: { title: string; sentences: string[]; names: string[]; origin: Origin; any: boolean }[] = [];
     for (const [t, opp] of [[b.rt, b.blue], [b.ut, b.red]] as const) { if (!t) continue; const p = read(cacheFile(cacheDir, t)); if (p) sources.push({ title: t, sentences: p.sentences, names: [surname(opp)], origin: "fighter", any: false }); }
     for (const p of fightPages) sources.push({ title: p.title, sentences: p.sentences, names: [surname(b.red), surname(b.blue)], origin: "fight", any: true });
@@ -197,8 +208,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         const fix = { venue: p.venue ?? "", city: (p.city ?? "").split(",")[0].trim(), country: isCountry(p.country) ? p.country! : b.country ?? "" };
         const f = { ...finding(b, show(fix.venue, fix.city, fix.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country), set: fix };
         // a box often ends with a state, not a country ("Paradise, Nevada"): listed only when the site has no place, or its city is nowhere in the box's
-        const city = foldPlace(b.city), where = foldPlace(loc);
-        const known = !!city && (where.includes(city) || (SAME_PLACE[city] ?? []).some((x) => where.includes(x)));
+        const known = samePlace(b.city, b.venue, loc);
         if ((!b.city && !b.venue) || (!!b.city && !known)) place.differ.push(f); else { place.agree++; place.agreed.push(f); }
       }
     }

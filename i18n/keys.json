@@ -523,6 +523,12 @@
   ]
  },
  {
+  "key": "{n} corrections already made may have read another fight's summary box: look at them first.",
+  "files": [
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
   "key": "{n} countries",
   "plural": "{n} country",
   "files": [
@@ -5300,6 +5306,12 @@
   ]
  },
  {
+  "key": "Corrected to",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Corrected. The fight's page shows it within a few minutes.",
   "files": [
    "components/FightCorrection.tsx"
@@ -5335,6 +5347,12 @@
   "key": "Corrections moved (they stand over the vendor's)",
   "files": [
    "components/HandoverList.tsx"
+  ]
+ },
+ {
+  "key": "Corrections to look at again",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16778,6 +16796,12 @@
   ]
  },
  {
+  "key": "These corrections were made from a fight article's summary box that seems to be another fight's: an undercard fight with no article of its own is sent to the main event's. Open each fight, check a second source and correct it again where it is wrong.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "These fights are already on the site exactly as the rows say; rejecting them changes nothing on the site",
   "files": [
    "components/UpdateGroups.tsx"
@@ -17542,7 +17566,7 @@
   ]
  },
  {
-  "key": "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). Ticking a row puts the article's scores in, the red corner's first.",
+  "key": "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). The held scores are the vendor's official cards and are usually right: most differences have been the article's other cards (the press's, an undercard's). Listed only; correct a fight from its form after checking a second source.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -18624,6 +18648,12 @@
   "key": "Why (shown on the fight's page)",
   "files": [
    "components/FightCorrection.tsx"
+  ]
+ },
+ {
+  "key": "Why it is listed",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
