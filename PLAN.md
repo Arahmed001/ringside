@@ -3805,3 +3805,28 @@ owner asked for an admin path.
 The owner moved the Fly machine to performance-1x (one dedicated CPU, 2 GB) at 02:23 UTC on 2026-12-24. The next deploy (v138, round 249, 03:19) applied
 `fly.toml`'s `[[vm]]` block, still `shared`, 2 CPUs, 2 GB, and put it back on shared-cpu-2x; that night's 03:30 update then ran on a throttled CPU and
 pages took 27-30 s. `fly.toml` now says `performance`, 1 CPU, 2 GB, with a note that it must match `fly scale vm`. docs/fly-deploy.md says the same.
+
+## 378. Round 250: the deploy keeps the machine size, recent results, the corrections tab, the checked rows, retirement rounds, the size on the health page
+
+After round 249 the owner asked for options 1-6, then 7 (2026-12-24).
+
+1. **The deploy will not resize the machine.** `scripts/fly-size-check.mjs` (plain Node, no dependencies) compares fly.toml's `[[vm]]` block with
+   `flyctl scale show --json` and with fly.toml's own `[env]` size; the deploy workflow runs it before `flyctl deploy` and stops on a difference, saying what
+   differs. Checked against the live machine: today's fly.toml passes, round 249's ("shared", 2 CPUs) is refused.
+2. **Recent results while the vendor is out.** The results source takes `--recent N` (fights held in the last N days, read from fresh pages); the nightly job
+   runs it for 14 days and 60 fighters (`RECENT_RESULTS`), and `WATCH_SOURCES` is now `history:nightly,results:nightly`. Proposals only, as before. A dry
+   run on the local copy found 3 results from 2 fighters. Visitors see `DataLagNotice` on the home and Data pages while licensed data is stale: why, and
+   the day the supplier's next update is due.
+3. **The administrators' corrections tab** on `/review/reports` (`reportQueue` kind `admin`, admins only; retired ones too; Keep or Retire). An admin's
+   correction is settled only by an admin.
+4. **The queue's checked part.** `proposals.checked_note/at/by` (migrated forward); `markChecked` and `POST /api/review/updates/checked`; a checked row
+   stays waiting in `<group>.checked`, shown last; approve-all stays refused for disputed fights. The Wikipedia fight groups get a one-line summary (held
+   card or new card, decade). After the deploy, with the owner's word given in option 4: the 28 disputed rows the agents found no source for are marked.
+5. **Retirement rounds.** `lib/rtd-check.ts` and `npm run rtd:check`: the RTDs whose round the fighters' article prose counts differently, the round not
+   answered taken as the round before it; a list only. On the local copy: Kubo v Cermeño 2017 held RTD 11, Kubo's article says Cermeño retired after the
+   tenth.
+6. **The machine size on the health page.** `lib/machine-size.ts`: `/api/health` gives `machine: {cpus, memoryMb, expected, matches}` (Fly's
+   `FLY_VM_MEMORY_MB`, the CPUs Node sees, and `MACHINE_CPUS` / `MACHINE_MEMORY_MB` set in fly.toml's `[env]`); the updates page warns on a mismatch.
+   Whether a CPU is shared cannot be seen from inside; the steal time (round 248) shows a shared CPU held back.
+7. Tests: tests/r250.test.ts (8). Docs: nightly.md, fly-deploy.md, accounts.md, operator-handbook.md (MACHINE_CPUS, MACHINE_MEMORY_MB), .env.example.
+   Arabic for the new phrases.

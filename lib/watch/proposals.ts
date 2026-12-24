@@ -51,12 +51,12 @@ export function reconcile(acc: DatabaseSync, source: string, changes: Change[], 
   return r;
 }
 
-export interface ProposalRow { id: number; source: string; kind: string; targetKey: string; label: string; old: unknown; new: unknown; evidence: unknown; status: string; firstSeen: string; lastSeen: string; decidedBy: string | null; decidedAt: string | null; note: string | null }
+export interface ProposalRow { id: number; source: string; kind: string; targetKey: string; label: string; old: unknown; new: unknown; evidence: unknown; status: string; firstSeen: string; lastSeen: string; decidedBy: string | null; decidedAt: string | null; note: string | null; /** round 250: checked by an administrator and found unsourced (still waiting) */ checked?: { note: string; at: string | null; by: string | null } | null }
 export function listProposals(acc: DatabaseSync, o: { status?: string; source?: string; limit?: number } = {}): ProposalRow[] {
   const rows = acc.prepare(`SELECT p.*, u.username decided_name FROM proposals p LEFT JOIN users u ON u.id = p.decided_by WHERE p.status = ? ${o.source ? "AND p.source = ?" : ""} ORDER BY p.source, p.kind, p.target_key LIMIT ?`)
     .all(...(o.source ? [o.status ?? "pending", o.source, o.limit ?? 500] : [o.status ?? "pending", o.limit ?? 500])) as Record<string, string | number | null>[];
   const j = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : null);
-  return rows.map((r) => ({ id: r.id as number, source: r.source as string, kind: r.kind as string, targetKey: r.target_key as string, label: r.label as string, old: j(r.old_json), new: j(r.new_json), evidence: j(r.evidence_json), status: r.status as string, firstSeen: r.first_seen as string, lastSeen: r.last_seen as string, decidedBy: (r.decided_name as string | null) ?? null, decidedAt: (r.decided_at as string | null) ?? null, note: (r.note as string | null) ?? null }));
+  return rows.map((r) => ({ id: r.id as number, source: r.source as string, kind: r.kind as string, targetKey: r.target_key as string, label: r.label as string, old: j(r.old_json), new: j(r.new_json), evidence: j(r.evidence_json), status: r.status as string, firstSeen: r.first_seen as string, lastSeen: r.last_seen as string, decidedBy: (r.decided_name as string | null) ?? null, decidedAt: (r.decided_at as string | null) ?? null, note: (r.note as string | null) ?? null, checked: r.checked_note ? { note: r.checked_note as string, at: (r.checked_at as string | null) ?? null, by: (r.checked_by as string | null) ?? null } : null }));
 }
 
 /** Counts per status, for the tabs. */

@@ -7,7 +7,7 @@ import { explain } from "@/lib/account-text";
 import { fieldLabel, namesOf, statusLabel, valueText } from "@/lib/correction-text";
 import type { ReportView } from "@/lib/accounts/corrections";
 
-type Tab = "error" | "flagged" | "owner" | "about_me";
+type Tab = "error" | "flagged" | "owner" | "about_me" | "admin";
 type Status = "open" | "accepted" | "rejected" | "noted";
 
 /**
@@ -56,9 +56,9 @@ export function ReportQueue() {
     load(tab, status);
   }
 
-  const tabs: [Tab, string][] = [["error", t("Corrections")], ["flagged", t("Look again")], ["owner", t("Fighters’ own changes")], ...(me.role === "admin" ? [["about_me", t("About me")] as [Tab, string]] : [])];
+  const tabs: [Tab, string][] = [["error", t("Corrections")], ["flagged", t("Look again")], ["owner", t("Fighters’ own changes")], ...(me.role === "admin" ? [["admin", t("Administrators’ corrections")] as [Tab, string], ["about_me", t("About me")] as [Tab, string]] : [])];
   const statuses: [Status, string][] = [["open", t("Waiting")], ["accepted", t("Accepted")], ["rejected", t("Not accepted")], ["noted", t("Noted")]];
-  const empty = tab === "flagged" ? t("Nothing needs a second look.") : tab === "owner" ? t("No fighter has changed their own details yet.") : status === "open" ? t("Nothing is waiting.") : t("Nothing here yet.");
+  const empty = tab === "flagged" ? t("Nothing needs a second look.") : tab === "owner" ? t("No fighter has changed their own details yet.") : tab === "admin" ? t("No administrator has corrected a fight yet.") : status === "open" ? t("Nothing is waiting.") : t("Nothing here yet.");
   return (
     <div className="space-y-5">
       <div role="tablist" aria-label={t("Reports")} className="flex flex-wrap gap-2">
@@ -95,10 +95,11 @@ function Item({ r, tab, busy, check, act, runCheck }: { r: ReportView; tab: Tab;
           <div className="font-display text-2xl font-bold">
             {r.kind === "about_me" ? t("About me") : fieldLabel(t, r.field)}{" "}
             {r.byOwner && <span className="chip align-middle">{t("By the fighter")}</span>}
+            {r.byAdmin && <span className="chip align-middle">{r.state === "retired" ? t("Retired") : r.state === "vendor_changed" ? t("The feed has changed since") : t("In force")}</span>}
           </div>
           <div className="text-muted">{r.targetType === "boxer" && r.targetSlug ? <Link href={`/boxers/${r.targetSlug}`} className="underline decoration-dotted hover:text-ink">{r.targetName}</Link> : r.targetType === "bout" && r.targetName ? <span>{r.targetName}</span> : r.targetName}</div>
         </div>
-        <div className="text-end text-xs text-muted"><div>{t("Reported by {name}", { name: r.reporter ?? t("a deleted account") })}</div><div>{r.createdAt.slice(0, 10)}</div></div>
+        <div className="text-end text-xs text-muted"><div>{r.byAdmin ? t("Corrected by {name}", { name: r.reporter ?? t("a deleted account") }) : t("Reported by {name}", { name: r.reporter ?? t("a deleted account") })}</div><div>{r.createdAt.slice(0, 10)}</div></div>
       </div>
 
       {correction && (
@@ -106,13 +107,13 @@ function Item({ r, tab, busy, check, act, runCheck }: { r: ReportView; tab: Tab;
           <dt className="text-muted">{t("The site showed")}</dt><dd>{val(r.shown)}</dd>
           <dt className="text-muted">{t("Should be")}</dt><dd className="font-semibold">{val(r.proposed)}</dd>
           {r.current !== null && r.current !== r.shown && <><dt className="text-muted">{t("Shows now")}</dt><dd>{val(r.current)}</dd></>}
-          {tab === "flagged" && <><dt className="text-muted">{t("The feed gave")}</dt><dd>{val(r.originalValue)}</dd><dt className="text-muted">{t("The feed now says")}</dt><dd className="text-gold">{val(r.vendorValue)}</dd></>}
+          {(tab === "flagged" || (tab === "admin" && r.state === "vendor_changed")) && <><dt className="text-muted">{t("The feed gave")}</dt><dd>{val(r.originalValue)}</dd><dt className="text-muted">{t("The feed now says")}</dt><dd className="text-gold">{val(r.vendorValue)}</dd></>}
         </dl>
       )}
 
       {r.quote && <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{r.quote}”</blockquote>}
       {r.sourceUrl && <p>{/^https?:\/\//.test(r.sourceUrl) ? <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all underline decoration-dotted hover:text-gold">{r.sourceUrl}</a> : <span className="break-all">{r.sourceUrl}</span>}</p>}
-      {r.note && <p className="whitespace-pre-line text-muted">{t("Reporter’s note: {note}", { note: r.note })}</p>}
+      {r.note && <p className="whitespace-pre-line text-muted">{r.byAdmin ? t("Reason: {note}", { note: r.note }) : t("Reporter’s note: {note}", { note: r.note })}</p>}
       {r.contact && <p className="text-muted">{t("Contact left: {contact}", { contact: r.contact })}</p>}
       {r.kind === "about_me" && open && <p className="text-xs text-muted">{t("To link this account to the fighter, once you have checked who they are, use the owner command on the server (see the accounts guide).")}</p>}
 
@@ -130,14 +131,15 @@ function Item({ r, tab, busy, check, act, runCheck }: { r: ReportView; tab: Tab;
           {correction && !ownerSource && <button className={btn} disabled={busy} onClick={() => act(r.id, { decision: "noted", note }, t("Noted. The data is unchanged."))}>{t("Note it")}</button>}
           <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => act(r.id, { decision: "rejected", note }, t("Rejected."))}>{t("Reject")}</button>
         </div>
-      ) : tab === "flagged" || tab === "owner" ? (
+      ) : tab === "flagged" || tab === "owner" || (tab === "admin" && r.state !== "retired") ? (
         <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
           <div className="min-w-[12rem] flex-1">
             <label htmlFor={`rn-${r.id}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed)")}</label>
             <input id={`rn-${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" />
           </div>
-          {tab === "flagged" && <button className={btn} disabled={busy} onClick={() => act(r.id, { action: "keep", note }, t("Kept."))}>{t("Keep the correction")}</button>}
+          {(tab === "flagged" || (tab === "admin" && r.state === "vendor_changed")) && <button className={btn} disabled={busy} onClick={() => act(r.id, { action: "keep", note }, t("Kept."))}>{t("Keep the correction")}</button>}
           <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => act(r.id, { action: "retire", note }, t("Undone: the feed’s value is back."))}>{tab === "owner" ? t("Undo it") : t("Retire it")}</button>
+          {tab === "admin" && <span className="text-xs text-muted">{t("Retiring puts the feed’s value back; to change it, correct the fight again on its page.")}</span>}
         </div>
       ) : (
         <p className="border-t border-line pt-3 text-xs text-muted">{statusLabel(t, r.status, r.state)} · {t("Decided by {name} on {date}", { name: r.reviewedBy ?? "?", date: (r.reviewedAt ?? "").slice(0, 10) })}{r.reviewNote ? ` · ${r.reviewNote}` : ""}</p>

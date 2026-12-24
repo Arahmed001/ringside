@@ -1,0 +1,23 @@
+/**
+ * npm run rtd:check [-- --cache-dir DIR]   corner retirements whose round the fighters' Wikipedia articles count differently (round 250, option 5)
+ *
+ * Reads the articles from the page cache only (no network: the nightly history and results runs keep it filled), prints the fights where the round just
+ * finished, as the article's prose tells it, differs from the round held, and saves the list beside the accounts database (rtd-check.json). It changes
+ * nothing: correct a fight from its page ("Correct this fight") where the source is good.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { accountsPath } from "../lib/accounts/store";
+import { checkRetirements } from "../lib/rtd-check";
+
+const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
+const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
+const db = new DatabaseSync(dbPath, { readOnly: true });
+const cacheDir = path.resolve(arg("cache-dir") ?? path.join(path.dirname(dbPath), "wikipedia-cache"));
+if (!fs.existsSync(cacheDir)) { console.error(`no page cache at ${cacheDir} (give --cache-dir)`); process.exit(2); }
+const r = checkRetirements(db, cacheDir);
+for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
+const file = path.join(path.dirname(accountsPath()), "rtd-check.json");
+fs.writeFileSync(file, JSON.stringify(r, null, 1));
+console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in an article's prose; ${r.agree} agree, ${r.differ.length} differ. Saved to ${file}. Nothing was changed.`);

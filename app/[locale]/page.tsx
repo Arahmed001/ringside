@@ -1,3 +1,4 @@
+import { DataLagNotice } from "@/components/DataLagNotice";
 import { headers } from "next/headers";
 import Link from "@/components/L";
 import { getWorld } from "@/lib/world";
@@ -75,6 +76,7 @@ export default async function Home() {
         potentialAction: { "@type": "SearchAction", target: `${abs(localePath(t.locale, "/boxers"))}?q={search_term_string}`, "query-input": "required name=search_term_string" },
       }} />
       <JsonLd data={{ "@type": "Organization", name: "Ringside", url: abs("/") }} />
+      <DataLagNotice />
       {/* Hero: the next fight is the page (direction A) */}
       {next && p ? (
         <section className="rise grid items-end gap-10 md:grid-cols-[minmax(0,15rem)_1fr] lg:grid-cols-[minmax(0,27rem)_1fr]">

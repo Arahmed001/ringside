@@ -7,6 +7,8 @@ name: Deploy to Fly
 #  - a change to Markdown and docs/ only is not deployed (nothing the site runs has changed);
 #  - it does not deploy while the nightly update is running (a deploy restarts the machine and interrupts it): the run says so and is skipped, and the next push
 #    (or "Run workflow" on this page) deploys;
+#  - it does not deploy over a machine size different from fly.toml's [[vm]] block (a deploy applies that block, so it would resize the machine): the run
+#    fails and says what differs (round 250; PLAN 377);
 #  - one deploy at a time, in order, never cancelled half way;
 #  - without the FLY_API_TOKEN secret it does nothing (setup: docs/fly-deploy.md, "Deploy on every push").
 # The image is built on Fly's own builder (--remote-only), so no GitHub minutes are spent on it.
@@ -59,6 +61,9 @@ jobs:
           if [ "$result" = "running" ]; then echo "::warning::the nightly update is running: not deployed. Run this workflow again when it has finished."; echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - uses: superfly/flyctl-actions/setup-flyctl@1.5
         if: steps.nightly.outputs.go == 'true'
+      - name: The machine size matches fly.toml?
+        if: steps.nightly.outputs.go == 'true'
+        run: flyctl scale show --json -a "$FLY_APP" | node scripts/fly-size-check.mjs fly.toml
       - name: Deploy
         if: steps.nightly.outputs.go == 'true'
         run: flyctl deploy --ha=false --remote-only -a "$FLY_APP"

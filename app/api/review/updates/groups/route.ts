@@ -7,6 +7,7 @@ import { proposalCounts } from "@/lib/watch/proposals";
 import { listRules } from "@/lib/watch/rules";
 import { cleanupState } from "@/lib/watch/decide";
 import { cpuShortage } from "@/lib/cpu-steal";
+import { machineSizeIfHosted } from "@/lib/machine-size";
 import { SOURCES } from "@/lib/watch/run";
 
 const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409, pick_one: 409 };
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
   if (!["pending", "approved", "rejected", "superseded"].includes(st)) return fail("bad_request");
   const acc = accountsDb();
   // round 248: `cpu` when the machine is short of processor time, and `cleaning` while the bookkeeping after an approval is still to run: why a page may be slow just now
-  return json({ groups: proposalGroups(acc, st), counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy });
+  return json({ groups: proposalGroups(acc, st), counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
 }
 
 /**

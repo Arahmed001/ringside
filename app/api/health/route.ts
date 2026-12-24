@@ -1,4 +1,5 @@
 import { cpuShortage } from "@/lib/cpu-steal";
+import { machineSizeIfHosted } from "@/lib/machine-size";
 import { NextResponse } from "next/server";
 import { getWorld } from "@/lib/world";
 import { getDb } from "@/lib/db";
@@ -33,6 +34,8 @@ import { waitingSummary } from "@/lib/watch/waiting";
  *
  * `cpu` (round 248) appears on Linux once the machine has been watched for a quarter minute: `stealPct`, the share of the last quarter minute the host held the machine
  * back (Fly's shared CPUs past their allowance), and `short` from 30%. It never makes the answer a 503: a slow machine is a reason to wait, not to restart it.
+ * `machine` (round 250): `cpus`, `memoryMb` (Fly's FLY_VM_MEMORY_MB), `expected` (MACHINE_CPUS, MACHINE_MEMORY_MB, what fly.toml's [[vm]] block says) and
+ * `matches` (null when nothing is expected); only on a host that sets a size (Fly), as `cpu` only on Linux. Never a 503 either.
  */
 export async function GET(req?: Request) {
   const strict = req ? new URL(req.url).searchParams.get("strict") === "1" : false;
@@ -45,14 +48,15 @@ export async function GET(req?: Request) {
     const nightly = lastNightly(undefined, nowMs());
     const waiting = waitingSummary(accountsDbIfAny(), nowMs());
     const cpu = cpuShortage();
+    const machine = machineSizeIfHosted(); // round 250: the CPUs and memory it runs with, and whether they are what fly.toml asked for
     // round 247: old data because the nights wait for the vendor's allowance says so, with the reset time
     const wait = daily && (!age || age.stale) ? allowanceWaitNow(undefined, nowMs()) : null;
     const data = { updatedAt: last?.at ?? null, ageHours: age?.ageHours ?? null, stale: daily ? (age ? age.stale : true) : null, ...(wait ? { staleReason: "vendor-allowance", staleUntil: wait } : {}), ...(nightly ? { nightly } : {}), ...(waiting.waiting ? { updatesWaiting: waiting.waiting } : {}), ...(waiting.overdue ? { updatesOverdueDays: waiting.ageDays } : {}) };
     // `?strict=1` is for an uptime monitor that only reads the status code: 503 when a licensed feed is stale or the last nightly job failed. The default answer is unchanged (a stale feed is
     // a reason to look at the cron, not to restart the container, so a load balancer must not use this form).
     const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? `the last nightly job loaded nothing: the vendor's request allowance is used up${nightly.allowanceResetsAt ? ` until ${nightly.allowanceResetsAt}` : ""}` : "the last nightly job failed"] : []), ...(nightly?.missed ? [`the nightly job due ${nightly.missed.due} has not started`] : [])] : [];
-    if (reasons.length) return NextResponse.json({ status: "degraded", reasons, fighters: w.boxers.length, bouts: w.bouts.length, data, ...(cpu ? { cpu } : {}) }, { status: 503, headers });
-    return NextResponse.json({ status: "ok", fighters: w.boxers.length, bouts: w.bouts.length, data, ...(cpu ? { cpu } : {}) }, { headers });
+    if (reasons.length) return NextResponse.json({ status: "degraded", reasons, fighters: w.boxers.length, bouts: w.bouts.length, data, ...(cpu ? { cpu } : {}), ...(machine ? { machine } : {}) }, { status: 503, headers });
+    return NextResponse.json({ status: "ok", fighters: w.boxers.length, bouts: w.bouts.length, data, ...(cpu ? { cpu } : {}), ...(machine ? { machine } : {}) }, { headers });
   } catch (e) {
     console.error("[ringside] health check failed:", e instanceof Error ? e.message : e);
     return NextResponse.json({ status: "unavailable" }, { status: 503, headers });

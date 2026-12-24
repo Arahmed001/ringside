@@ -86,12 +86,12 @@ test("option 3: the nightly history slice is 200 by default, and its single refu
   });
   const w = readStatusFile(v).steps.find((s) => s.name === "watch")!;
   assert.equal(w.ok, true, w.message);
-  assert.match(fs.readFileSync("fly.toml", "utf8"), /^\s*WATCH_SOURCES = "history:nightly"/m);
+  assert.match(fs.readFileSync("fly.toml", "utf8"), /^\s*WATCH_SOURCES = "history:nightly(?:,results:nightly)?"/m);
 });
 
 test("option 4: a big group shows a random 20 with the articles' links, a fresh draw each time; a small one its first rows", () => {
   const acc = new DatabaseSync(":memory:");
-  acc.exec("CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT)");
+  acc.exec("CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT, checked_note TEXT)");
   const add = acc.prepare("INSERT INTO proposals (source, kind, target_key, label, old_json, new_json, evidence_json, first_seen, status) VALUES ('wikipedia:history','fight_added',?,?,NULL,'{}',?,'2026-12-23','pending')");
   for (let i = 0; i < 120; i++) add.run(`history|${i}`, `A${i} v B${i}, 2000-01-01: A${i} won`, JSON.stringify({ corroboration: "both fighters' articles agree", url: `https://en.wikipedia.org/wiki/A${i}#Professional_boxing_record`, alsoPage: `B ${i}` }));
   for (let i = 0; i < 5; i++) add.run(`history|one|${i}`, `C${i} v D${i}, 2000-01-01: C${i} won`, JSON.stringify({ corroboration: "single unofficial source", url: `https://en.wikipedia.org/wiki/C${i}` }));

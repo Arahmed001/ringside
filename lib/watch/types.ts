@@ -26,6 +26,8 @@ export interface WatchContext {
   floodShare?: number;
   /** at most this many fighters' articles are read (the results source; a pilot reads a few dozen) */
   limit?: number;
+  /** round 250: the results source looks only at fights held in the last this many days (the nightly job: last two weeks, with fresh pages) */
+  recentDays?: number;
   /** round 243: read only these fighters' articles (their addresses, e.g. muhammad-ali); the history source uses it. One not found is refused by name. */
   boxers?: string[];
   /** round 244: the history source reads every fighter with an article and no fight held (the Hall of Famers and champions added from Wikidata); the

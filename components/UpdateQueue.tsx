@@ -6,7 +6,7 @@ import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
 import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { ProposalRow } from "@/lib/watch/proposals";
-import { groupOf } from "@/lib/watch/group-key";
+import { groupKeyOf } from "@/lib/watch/group-key";
 import { UpdateGroups, fieldTitle } from "@/components/UpdateGroups";
 import type { GroupView } from "@/lib/watch/groups";
 
@@ -59,9 +59,19 @@ export function UpdateQueue() {
     load(status);
   }
 
+  // round 250 (option 4): checked and found unsourced: it stays waiting, in its group's checked part; null unmarks
+  async function check(id: number, note: string | null) {
+    setBusy(true); setMsg("");
+    const r = await api<{ changed: number }>("/api/review/updates/checked", "POST", note === null ? { ids: [id], undo: true } : { ids: [id], note });
+    setBusy(false);
+    if (!r.ok) { setMsg(serverBusy(r) ? t("The server is busy. Trying again in a moment…") : explain(t, r.data.error)); return; }
+    setMsg(note === null ? t("Back among the ones to decide.") : t("Marked as checked: it waits in the group's checked part."));
+    load(status);
+  }
+
   const tabs: [Status, string][] = [["pending", t("Waiting")], ["approved", t("Approved")], ["rejected", t("Not accepted")], ["superseded", t("No longer true")]];
   const allItems = data?.items ?? [];
-  const items = focus ? allItems.filter((i) => `${i.source}|${i.kind}|${groupOf(i.kind, i.targetKey, i.evidence)}` === focus.key) : allItems;
+  const items = focus ? allItems.filter((i) => `${i.source}|${i.kind}|${groupKeyOf(i.kind, i.targetKey, i.evidence, i.checked?.note)}` === focus.key) : allItems;
   const groups = [...new Set(items.map((i) => `${i.source}|${i.kind}`))].map((g) => ({ g, rows: items.filter((i) => `${i.source}|${i.kind}` === g) }));
   return (
     <div className="space-y-5">
@@ -82,7 +92,7 @@ export function UpdateQueue() {
         <div className="space-y-8">
           {groups.map(({ g, rows }) => {
             const src = data.sources.find((s) => s.id === rows[0].source);
-            return <Group key={g} rows={rows} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} />;
+            return <Group key={g} rows={rows} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} check={check} />;
           })}
         </div>
       )}
@@ -123,7 +133,7 @@ function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof us
 
 const kindTitle = (t: ReturnType<typeof useT>, kind: string) => kind === "fight_added" ? t("Main events the vendor does not have, from Wikipedia records") : kind === "field_change" ? t("Changes to details we hold") : kind === "result_change" ? t("Results") : kind === "result_set" ? t("Wikipedia results the vendor's outcome agrees with") : kind === "result_set_alone" ? t("Wikipedia results with no vendor outcome to compare") : kind === "result_set_conflict" ? t("Wikipedia results the vendor's outcome contradicts") : kind === "team_added" ? t("Trainers, managers, gyms and promoters named in Wikipedia articles") : kind === "team_dated" ? t("Trainers a news story says a fighter started with") : kind === "team_ended" ? t("Trainers a news story says a fighter split with") : kind === "list_change" ? t("Official ranking lists") : kind === "reign_added" ? t("New title reigns") : kind === "reign_removed" ? t("Title reigns no longer on the page") : kind === "reign_changed" ? t("Changed title reigns") : kind;
 
-function Group({ rows, source, max, pending, busy, decide }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void }) {
+function Group({ rows, source, max, pending, busy, decide, check }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void }) {
   const t = useT();
   const [confirm, setConfirm] = useState(false);
   const shown = rows.slice(0, max);
@@ -142,7 +152,7 @@ function Group({ rows, source, max, pending, busy, decide }: { rows: ProposalRow
           </div>
         ) : <button className="rounded-xl border border-line bg-panel2 px-4 py-2 text-sm hover:border-white/30 disabled:opacity-60" disabled={busy} onClick={() => setConfirm(true)}>{rows.length > max ? t("Approve the first {n}", { n: max }) : t("Approve all {n}", { n: rows.length })}</button>)}
       </div>
-      <ul className="space-y-4">{rows.map((r) => <Item key={r.id} r={r} pending={pending} busy={busy} decide={decide} />)}</ul>
+      <ul className="space-y-4">{rows.map((r) => <Item key={r.id} r={r} pending={pending} busy={busy} decide={decide} check={check} />)}</ul>
     </section>
   );
 }
@@ -161,7 +171,7 @@ function fieldLabel(t: ReturnType<typeof useT>, k: string): string {
   }
 }
 
-function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void }) {
+function Item({ r, pending, busy, decide, check }: { r: ProposalRow; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void }) {
   const t = useT();
   const [note, setNote] = useState("");
   const ev = (r.evidence ?? {}) as { url?: string; site?: string; sources?: { site: string; url: string }[]; page?: string; revision?: string; seen?: string; held?: string; quote?: string; divisionFrom?: string; corroboration?: string; notes?: string; vendor?: { outcome?: string | null } };
@@ -236,14 +246,17 @@ function Item({ r, pending, busy, decide }: { r: ProposalRow; pending: boolean; 
       {r.kind === "fight_added" && ((ev as { apply?: { titles?: { name: string; title: string }[] } }).apply?.titles ?? []).map((x) => <p key={x.title} className="text-xs text-muted">{t("Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.", { title: x.title.replace(/_/g, " "), name: t.name(x.name) })}</p>)}
       {r.kind.startsWith("result_set") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span>{ev.corroboration && <> · {t("Single unofficial source: a result is the commission's or the sanctioning body's to state, so approve it only if you can check it.")}</>}{ev.notes && <> · <span dir="ltr" lang="en">{ev.notes}</span></>}{ev.vendor?.outcome && <> · {t("The vendor's own copy says: {outcome}", { outcome: ev.vendor.outcome })}</>}</p>}
       <p className="text-xs text-muted">{t("First seen {date}", { date: r.firstSeen.slice(0, 10) })}{r.lastSeen !== r.firstSeen ? ` · ${t("last seen {date}", { date: r.lastSeen.slice(0, 10) })}` : ""}</p>
+      {r.checked && <p className="rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">{t("Checked by {name} on {date}: {note}", { name: r.checked.by ?? "?", date: (r.checked.at ?? "").slice(0, 10), note: r.checked.note })}</p>}
       {pending ? (
         <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
           <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => decide([r.id], "approved", note, t("Approved."))}>{t("Approve")}</button>
           <div className="min-w-[12rem] flex-1">
-            <label htmlFor={`un-${r.id}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed to reject)")}</label>
+            <label htmlFor={`un-${r.id}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed to reject or to mark checked)")}</label>
             <input id={`un-${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" />
           </div>
           <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => decide([r.id], "rejected", note, t("Not accepted. It will not be raised again unless the source says something different."))}>{t("Reject")}</button>
+          {r.checked ? <button className={btn} disabled={busy} onClick={() => check(r.id, null)}>{t("Back to deciding")}</button>
+            : <button className={btn} disabled={busy} onClick={() => check(r.id, note)} title={t("It stays waiting, in its group's checked part; the note says what was looked at")}>{t("Checked: no source")}</button>}
         </div>
       ) : r.decidedAt ? (
         <p className="border-t border-line pt-3 text-xs text-muted">{t("Decided by {name} on {date}", { name: r.decidedBy ?? "?", date: r.decidedAt.slice(0, 10) })}{r.note ? ` · ${r.note}` : ""}</p>

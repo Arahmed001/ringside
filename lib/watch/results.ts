@@ -102,10 +102,14 @@ const dayShift = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:0
 interface Bout { id: number; extId: string; redExt: string; blueExt: string; date: string; rounds: number; red_id: number; blue_id: number; redName: string; blueName: string; card: string }
 const OPEN = "(b.method IS NULL OR b.method = '') AND b.winner_id IS NULL AND b.status IS NOT 'cancelled'";
 
-/** Fighters with a Wikipedia article and a past fight we hold with no result, most recent card first. */
-export function fightersToLook(main: DatabaseSync, limit?: number): { id: number; name: string; title: string }[] {
+/**
+ * Fighters with a Wikipedia article and a past fight we hold with no result, most recent card first. `recentDays` (round 250): only fights held in the last that
+ * many days, so the nightly job can fill in last week's results while the vendor's allowance is used up.
+ */
+export function fightersToLook(main: DatabaseSync, limit?: number, recentDays?: number): { id: number; name: string; title: string }[] {
+  const since = recentDays && recentDays > 0 ? ` AND e.date >= date('now', '-${Math.floor(recentDays)} days')` : "";
   const sql = `SELECT x.id, x.name, x.wikipedia_title title FROM boxers x
-    WHERE x.wikipedia_title IS NOT NULL AND x.wikipedia_title <> '' AND EXISTS (SELECT 1 FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = x.id OR b.blue_id = x.id) AND ${OPEN} AND e.date < date('now'))
+    WHERE x.wikipedia_title IS NOT NULL AND x.wikipedia_title <> '' AND EXISTS (SELECT 1 FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = x.id OR b.blue_id = x.id) AND ${OPEN} AND e.date < date('now')${since})
     ORDER BY (SELECT MAX(e.date) FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = x.id OR b.blue_id = x.id) AND ${OPEN}) DESC, x.id${limit ? ` LIMIT ${Math.floor(limit)}` : ""}`;
   return main.prepare(sql).all() as { id: number; name: string; title: string }[];
 }
@@ -155,7 +159,7 @@ export const resultsSource: WatchSource = {
   enabled: true,
   async run(ctx: WatchContext): Promise<WatchResult> {
     const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
-    const list = fightersToLook(ctx.main, ctx.limit);
+    const list = fightersToLook(ctx.main, ctx.limit, ctx.recentDays);
     for (const f of list) {
       await ctx.pace?.(); // round 246: keep to the run's share of the processor
       let page;

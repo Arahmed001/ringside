@@ -1,3 +1,4 @@
+import { DataLagNotice } from "@/components/DataLagNotice";
 import { ScrollRegion } from "@/components/ScrollRegion";
 import { coverage } from "@/lib/coverage";
 import { loadFit } from "@/lib/model-fit";
@@ -62,6 +63,7 @@ export default async function DataPage() {
         <p className="mt-2 max-w-2xl text-muted">{t("What is in the database, where each kind of fact comes from, how complete it is, and how well the prediction model does on fights it has never seen.")}</p>
       </div>
 
+      <DataLagNotice />
       <div className={`card p-4 text-sm ${demo ? "!border-gold/40" : ""}`}>
         {demo ? t.rich("<b>Demo mode.</b> Every fighter, trainer, judge and result here is fictional and simulated. Real data arrives through a licensed provider; nothing is scraped.", { b: (c) => <b className="text-gold">{c}</b> }) : t.rich("<b>Live provider.</b> Data comes from the configured licensed feed.", { b: (c) => <b className="text-win">{c}</b> })}
       </div>

@@ -124,6 +124,19 @@ own, and the count it sends with a group decision still refuses a group that cha
 30% of the time or more, read from steal time in `/proc/stat`) the page says so, and `/api/health` carries `cpu: {stealPct, short}`. Scripts and the CLI
 keep the old order (bookkeeping before the call returns).
 
+**Administrators' corrections and checked rows (round 250).** `/review/reports` has an **Administrators' corrections** tab, for admins only: every
+fight an admin corrected from its page, newest first, with the source, the words quoted, the reason, and whether it is in force, retired, or under a feed
+that has changed since (Keep or Retire then; retiring puts the feed's value back). Only an admin can keep or retire an admin's correction. On
+`/review/updates`, a waiting row an admin has checked and found no trustworthy source for can be marked **Checked: no source** with a note (the reason
+field): it stays waiting but moves to its group's checked part, shown last ("Checked, no trustworthy source found: …"), and **Back to deciding** puts it
+back (`POST /api/review/updates/checked`, audit `update.checked` / `update.unchecked`). A disputed fight is never approved in bulk, checked or not. The
+Wikipedia fight groups now say in a line how many go on a card we hold and how many write a new card, and by decade.
+
+**Retirement rounds (round 250).** `npm run rtd:check` (on the server: `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run rtd:check'"`)
+reads the fighters' Wikipedia articles from the page cache (no network) and lists the corner retirements whose round the prose counts differently from the
+round held: a fighter who did not come out for round N retired after round N-1, the round just finished (the rule chosen on 24 December). It saves the list
+as `rtd-check.json` beside the accounts database and changes nothing; correct a fight from its page where the source is good.
+
 **Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
 them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
 division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.

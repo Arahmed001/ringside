@@ -35,6 +35,12 @@ Do one step, check the "You should see", then go to the next.
 
 **What it will not do:** deploy a red `main`; deploy a change to Markdown and `docs/` only; deploy while the nightly update is running (it says so in the run and stops; **Run workflow** on the Actions page deploys later); run two deploys at once. Without the secret it does nothing. To switch it off, delete the secret or the workflow file.
 
+**The machine size (round 250).** Before deploying, the workflow compares fly.toml's `[[vm]]` block with the live machine (`flyctl scale show --json`,
+read-only; `scripts/fly-size-check.mjs`) and refuses when they differ: a deploy applies that block, so it would resize the machine, as the round 249 deploy
+did on 24 December (performance-1x back to shared-cpu-2x). It also refuses when fly.toml's `[env]` `MACHINE_CPUS` / `MACHINE_MEMORY_MB` (what
+`/api/health` compares the machine with) disagree with the block. To change the size: `fly scale vm …` first, then change both places in fly.toml to match
+and push. `/api/health` shows `machine: {cpus, memoryMb, expected, matches}`, and the updates page warns when they do not match.
+
 **Undo a bad deploy:** deploy the earlier commit again (`fly deploy --ha=false -a ringsidedb` from that commit, or revert on `main` and push). The disk is not rolled back.
 
 ## No pushes to main during the nightly window (round 237)

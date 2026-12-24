@@ -90,7 +90,7 @@ test("option 4: the disputed group cannot be approved all at once (reject-all st
 
 test("option 6: a title-reign group counts its rows by title and shows all of them", () => {
   const acc = new DatabaseSync(":memory:");
-  acc.exec(`CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT)`);
+  acc.exec(`CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT, checked_note TEXT)`);
   const add = acc.prepare("INSERT INTO proposals (source, kind, target_key, label, old_json, new_json, evidence_json, first_seen, status) VALUES ('wikipedia:champions','reign_changed',?,?,'{\"end\":null}','{\"end\":\"2020-01-01\"}','{}','2026-11-15','pending')");
   for (let i = 0; i < 14; i++) add.run(`reign|IBF|${i}`, `${i < 9 ? "IBF Flyweight" : "WBA Heavyweight"}: Someone ${i}, from 2019-01-01: end`);
   const g = proposalGroups(acc).find((x) => x.kind === "reign_changed")!;

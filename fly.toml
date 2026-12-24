@@ -15,12 +15,18 @@ primary_region = "fra"
   # the site must read the visitor's address from the header only Fly sets (see docs/fly-deploy.md, step 9)
   CLIENT_IP_HEADER = "Fly-Client-IP"
   MALLOC_ARENA_MAX = "2"
+  # Round 250: the size the [[vm]] block below says, so /api/health and the updates page can say when the machine is not that size (a `fly scale` since).
+  # Change these with the [[vm]] block.
+  MACHINE_CPUS = "1"
+  MACHINE_MEMORY_MB = "2048"
   # Nightly update + verified backup inside the same container (docs/nightly.md).
   # Turn on only after the vendor key is stored as a secret and the data has loaded once. UTC time.
   # NIGHTLY_SCHEDULE = "03:30"
   # Round 246 (the owner's option 3, 2026-12-23): the nightly job reads 200 fighters' Wikipedia records a night (the history source, going on from where it
   # stopped), so the long runs that slowed the site in the daytime are no longer needed; what it finds waits at /review/updates. docs/nightly.md section 2b.
-  WATCH_SOURCES = "history:nightly"
+  # Round 250 (option 2): and the last two weeks' results from the fighters' Wikipedia records (fresh pages, at most 60 a night), for the queue as well,
+  # so results reach the site while the vendor's allowance is used up.
+  WATCH_SOURCES = "history:nightly,results:nightly"
 
 [http_service]
   internal_port = 3000

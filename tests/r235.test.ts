@@ -66,10 +66,10 @@ test("the approval page splits added fights into those both fighters' articles t
   assert.equal(groupOf("result_change", "r|1"), "result", "other kinds unchanged");
   const { proposalGroups } = await import("../lib/watch/groups");
   const acc = new DatabaseSync(":memory:");
-  acc.exec(`CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT);
-    INSERT INTO proposals VALUES (1,'wikipedia:history','fight_added','history|a','A',NULL,'{}','{"corroboration":"both fighters'' articles agree"}','2026-12-22','pending'),
-      (2,'wikipedia:history','fight_added','history|b','B',NULL,'{}','{"corroboration":"single unofficial source"}','2026-12-22','pending'),
-      (3,'wikipedia:history','fight_added','history|c','C',NULL,'{}','{"corroboration":"both fighters'' articles agree"}','2026-12-22','pending');`);
+  acc.exec(`CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, evidence_json TEXT, first_seen TEXT, status TEXT, checked_note TEXT);
+    INSERT INTO proposals VALUES (1,'wikipedia:history','fight_added','history|a','A',NULL,'{}','{"corroboration":"both fighters'' articles agree"}','2026-12-22','pending',NULL),
+      (2,'wikipedia:history','fight_added','history|b','B',NULL,'{}','{"corroboration":"single unofficial source"}','2026-12-22','pending',NULL),
+      (3,'wikipedia:history','fight_added','history|c','C',NULL,'{}','{"corroboration":"both fighters'' articles agree"}','2026-12-22','pending',NULL);`);
   const g = proposalGroups(acc).map((x) => [x.field, x.count]);
   assert.deepEqual(g, [["fight.both_articles", 2], ["fight.one_article", 1]]);
 });

@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { audit } from "../accounts/store";
 import type { User } from "../accounts/users";
 import { decideInChunks, type After, type DecideError, type DecideReport } from "./decide";
-import { groupOf } from "./group-key";
+import { baseField, groupKeyOf, isChecked } from "./group-key";
 import { VENDOR_SOURCE_ID } from "./vendor-gate";
 
 /**
@@ -47,10 +47,11 @@ function pair(kind: string, old: unknown, now: unknown): { old: unknown; new: un
 }
 
 export function proposalGroups(acc: DatabaseSync, status = "pending", random: () => number = Math.random): GroupView[] {
-  const rows = acc.prepare("SELECT id, source, kind, target_key, label, old_json, new_json, evidence_json, first_seen FROM proposals WHERE status = ? ORDER BY source, kind, target_key").all(status) as { id: number; source: string; kind: string; target_key: string; label: string; old_json: string | null; new_json: string | null; first_seen: string }[];
+  const rows = acc.prepare("SELECT id, source, kind, target_key, label, old_json, new_json, evidence_json, first_seen, checked_note FROM proposals WHERE status = ? ORDER BY source, kind, target_key").all(status) as { id: number; source: string; kind: string; target_key: string; label: string; old_json: string | null; new_json: string | null; first_seen: string }[];
   const groups = new Map<string, GroupView & { deltas: number[] }>();
   // round 246: each row's group first, so a big group's samples can be drawn at random from all of it (a reservoir of SPOT)
-  const keyOf = rows.map((r) => { const field = groupOf(r.kind, r.target_key, (r as { evidence_json?: string | null }).evidence_json); return { field, key: `${r.source}|${r.kind}|${field}` }; });
+  // round 250: a proposal checked and found unsourced sits in its group's checked part
+  const keyOf = rows.map((r) => { const field = groupKeyOf(r.kind, r.target_key, (r as { evidence_json?: string | null }).evidence_json, (r as { checked_note?: string | null }).checked_note); return { field, key: `${r.source}|${r.kind}|${field}` }; });
   const sizes = new Map<string, number>(); for (const k of keyOf) sizes.set(k.key, (sizes.get(k.key) ?? 0) + 1);
   for (const [i, r] of rows.entries()) {
     const { field, key } = keyOf[i];
@@ -63,6 +64,12 @@ export function proposalGroups(acc: DatabaseSync, status = "pending", random: ()
       if (blank(old) && !blank(now)) g.fills++; else if (!blank(old) && blank(now)) g.clears++; else g.replaces++;
       if (typeof old === "number" && typeof now === "number") { g.numeric = true; g.deltas.push(Math.abs(now - old)); }
     }
+    // round 250 (option 4): a group of fights from Wikipedia says, before any is opened, whether each goes on a card we hold or writes a new one, and when
+    if (r.kind === "fight_added") {
+      const cardNote = r.label.includes("a new one is written") ? "new card" : "held card";
+      const decade = /, (\d{3})\d-\d\d-\d\d/.exec(r.label)?.[1];
+      for (const label of [cardNote, ...(decade ? [`${decade}0s`] : [])]) { const b = (g.breakdown ??= []).find((x) => x.label === label); if (b) b.count++; else g.breakdown.push({ label, count: 1 }); }
+    }
     if (isReign(r.kind)) { const t = r.label.split(": ")[0]; const b = (g.breakdown ??= []).find((x) => x.label === t); if (b) b.count++; else g.breakdown.push({ label: t, count: 1 }); }
     const sample = { id: r.id, label: r.label, old: r.kind === "field_change" ? old : o, new: r.kind === "field_change" ? now : n, links: linksOf((r as { evidence_json?: string | null }).evidence_json) };
     // a field change group keeps its first rows: its statistics (median, largest change) already describe the whole of it
@@ -73,7 +80,7 @@ export function proposalGroups(acc: DatabaseSync, status = "pending", random: ()
     } else if (g.samples.length < (isReign(r.kind) ? REIGN_SAMPLES : SAMPLES)) g.samples.push(sample);
   }
   for (const g of groups.values()) g.breakdown?.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  return [...groups.values()].map(({ deltas, ...g }) => ({ ...g, ...(deltas.length ? { medianDelta: median(deltas), maxDelta: Math.max(...deltas) } : {}) })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+  return [...groups.values()].map(({ deltas, ...g }) => ({ ...g, ...(deltas.length ? { medianDelta: median(deltas), maxDelta: Math.max(...deltas) } : {}) })).sort((a, b) => Number(isChecked(a.field)) - Number(isChecked(b.field)) || b.count - a.count || a.key.localeCompare(b.key)); // round 250: the checked parts last
 }
 
 export type GroupError = DecideError | "group_changed" | "group_empty" | "pick_one";
@@ -81,8 +88,8 @@ export interface GroupResult { report: DecideReport; failed: Record<string, numb
 const BIG = 100000;
 
 function idsOf(acc: DatabaseSync, source: string, kind: string | null, field: string | null): number[] {
-  const rows = acc.prepare("SELECT id, kind, target_key, evidence_json FROM proposals WHERE status = 'pending' AND source = ? ORDER BY id").all(source) as { id: number; kind: string; target_key: string; evidence_json: string | null }[];
-  return rows.filter((r) => (kind === null || r.kind === kind) && (field === null || groupOf(r.kind, r.target_key, r.evidence_json) === field)).map((r) => r.id);
+  const rows = acc.prepare("SELECT id, kind, target_key, evidence_json, checked_note FROM proposals WHERE status = 'pending' AND source = ? ORDER BY id").all(source) as { id: number; kind: string; target_key: string; evidence_json: string | null; checked_note: string | null }[];
+  return rows.filter((r) => (kind === null || r.kind === kind) && (field === null || groupKeyOf(r.kind, r.target_key, r.evidence_json, r.checked_note) === field)).map((r) => r.id);
 }
 
 /** Decides on every waiting proposal of one group. `expectCount` is how many the administrator was shown: any other number is refused (`group_changed`). */
@@ -95,7 +102,7 @@ export function spotLog(ids: number[], shown: number[] = []): { shown?: number; 
 export async function decideGroup(admin: User | null, g: { source: string; kind: string; field: string; decision: "approved" | "rejected"; note: string; expectCount: number; shown?: number[] }, main: DatabaseSync, acc: DatabaseSync, after: After = "now"): Promise<GroupResult | { error: GroupError }> {
   if (!admin || admin.role !== "admin") return { error: "forbidden" };
   // round 245: each disputed fight is there twice (one version per article): approving both at once would keep whichever came first; reject-all is fine
-  if (g.field === "fight.disputed" && g.decision === "approved") return { error: "pick_one" };
+  if (baseField(g.field) === "fight.disputed" && g.decision === "approved") return { error: "pick_one" };
   const ids = idsOf(acc, g.source, g.kind, g.field);
   if (!ids.length) return { error: "group_empty" };
   if (ids.length !== g.expectCount) return { error: "group_changed" };

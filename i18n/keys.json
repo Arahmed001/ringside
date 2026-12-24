@@ -2863,6 +2863,12 @@
   ]
  },
  {
+  "key": "Administrators’ corrections",
+  "files": [
+   "components/ReportQueue.tsx"
+  ]
+ },
+ {
   "key": "After {date}",
   "files": [
    "components/WatchDigest.tsx"
@@ -3680,6 +3686,18 @@
   "key": "B",
   "files": [
    "app/[locale]/compare/page.tsx"
+  ]
+ },
+ {
+  "key": "Back among the ones to decide.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Back to deciding",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -4576,6 +4594,12 @@
   ]
  },
  {
+  "key": "Checked by {name} on {date}: {note}",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Checked by code: the page could not be read (blocked, gone or not text).",
   "files": [
    "components/ReportQueue.tsx",
@@ -4594,6 +4618,18 @@
   "files": [
    "components/ReportQueue.tsx",
    "components/ReviewQueue.tsx"
+  ]
+ },
+ {
+  "key": "Checked, no trustworthy source found: {group}",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Checked: no source",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -5042,6 +5078,12 @@
   "key": "Corrected",
   "files": [
    "components/CorrectionNotes.tsx"
+  ]
+ },
+ {
+  "key": "Corrected by {name}",
+  "files": [
+   "components/ReportQueue.tsx"
   ]
  },
  {
@@ -5797,6 +5839,12 @@
   "key": "Each judge scores every round with the 10-point must system: the fighter who won the round gets 10 points and the other gets 9 or fewer. A knockdown usually costs the fighter who went down an extra point, and the referee can take a point for a foul. A round that is exactly level is scored {level}, which is rare.",
   "files": [
    "app/[locale]/learn/page.tsx"
+  ]
+ },
+ {
+  "key": "Each of these was checked and nothing trustworthy settled it; each row's note says what was looked at. They wait here, out of the way, until a source turns up: approve or reject one by one, or put one back among the ones to decide.",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -8089,6 +8137,18 @@
   ]
  },
  {
+  "key": "In force",
+  "files": [
+   "components/ReportQueue.tsx"
+  ]
+ },
+ {
+  "key": "In short:",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "In the news",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -8186,6 +8246,12 @@
   "key": "It said",
   "files": [
    "app/[locale]/accountability/page.tsx"
+  ]
+ },
+ {
+  "key": "It stays waiting, in its group's checked part; the note says what was looked at",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -9191,6 +9257,12 @@
   ]
  },
  {
+  "key": "Marked as checked: it waits in the group's checked part.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Marked as handled.",
   "files": [
    "components/ReportQueue.tsx"
@@ -9660,6 +9732,12 @@
   ]
  },
  {
+  "key": "new cards written",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "New champion: {name}, {belt}.",
   "files": [
    "lib/night.ts"
@@ -9851,6 +9929,12 @@
   "files": [
    "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "No administrator has corrected a fight yet.",
+  "files": [
+   "components/ReportQueue.tsx"
   ]
  },
  {
@@ -10509,11 +10593,16 @@
   ]
  },
  {
+  "key": "Note (needed to reject or to mark checked)",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Note (needed to reject)",
   "files": [
    "components/ReviewQueue.tsx",
-   "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -10784,6 +10873,12 @@
   "key": "Olympedia ID (Wikidata)",
   "files": [
    "lib/coverage.ts"
+  ]
+ },
+ {
+  "key": "on cards we hold",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -12225,6 +12320,12 @@
   ]
  },
  {
+  "key": "Reason: {note}",
+  "files": [
+   "components/ReportQueue.tsx"
+  ]
+ },
+ {
   "key": "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. What the results cannot show (a champion stripped, or a belt vacated by retirement) is not guessed; a dormant belt is marked as such.",
   "files": [
    "app/[locale]/titles/page.tsx"
@@ -12662,6 +12763,12 @@
   ]
  },
  {
+  "key": "Results after {since} are still coming in: our data supplier's next update is due {when}. Until then, recent results are added from public records once an editor has checked them.",
+  "files": [
+   "components/DataLagNotice.tsx"
+  ]
+ },
+ {
   "key": "Results here are as of the last data update, not a live scoreboard. When a card is on, this page checks for new results every minute.",
   "files": [
    "app/[locale]/tonight/page.tsx"
@@ -12697,6 +12804,7 @@
    "app/[locale]/boxers/[slug]/page.tsx",
    "app/[locale]/boxers/page.tsx",
    "app/embed/[locale]/fighter/[slug]/page.tsx",
+   "components/ReportQueue.tsx",
    "components/WatchlistPage.tsx",
    "lib/ai.ts",
    "lib/fighter-card.ts"
@@ -12706,6 +12814,12 @@
   "key": "Retired after round {r}",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Retiring puts the feed’s value back; to change it, correct the fight again on its page.",
+  "files": [
+   "components/ReportQueue.tsx"
   ]
  },
  {
@@ -14987,6 +15101,12 @@
   ]
  },
  {
+  "key": "The feed has changed since",
+  "files": [
+   "components/ReportQueue.tsx"
+  ]
+ },
+ {
   "key": "The feed now says",
   "files": [
    "components/ReportQueue.tsx"
@@ -15014,6 +15134,12 @@
   "key": "The fight data was last updated {h} hours ago.",
   "files": [
    "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "The fight data was last updated on {since}; newer results are on their way.",
+  "files": [
+   "components/DataLagNotice.tsx"
   ]
  },
  {
@@ -15632,6 +15758,12 @@
   "files": [
    "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The server is not the size it was set to: it has {cpus} CPU(s) and {mem} MB, where fly.toml says {ecpus} CPU(s) and {emem} MB. Someone has scaled it since; the next deploy will refuse until fly.toml and the machine agree.",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {

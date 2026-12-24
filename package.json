@@ -9,6 +9,7 @@
     "lint": "eslint",
     "media:resolve": "tsx scripts/resolve-media.ts",
     "champions:check": "tsx scripts/champions-check.ts",
+    "rtd:check": "tsx scripts/rtd-check.ts",
     "social:import": "tsx scripts/import-social.ts",
     "wikidata:import": "tsx scripts/import-wikidata.ts",
     "champions:import": "tsx scripts/import-champions.ts",

@@ -320,6 +320,8 @@ export interface ReportView {
   originalValue: string | null; vendorValue: string | null;
   /** a correction the fighter made about themself (applied at once) */
   byOwner: boolean;
+  /** round 249: a correction an administrator made from a source (applied at once); `note` is the reason */
+  byAdmin: boolean;
   /** for a correction not yet decided: is the cited page published by the verified owner of this kind of fact? (null for a report that is not a correction) */
   sourceFromOwner: boolean | null;
 }
@@ -343,6 +345,7 @@ function view(r: Record<string, unknown>, main: DatabaseSync, forReviewer: boole
     reviewNote: (r.review_note as string | null) ?? null, sourceCheck: forReviewer ? ((r.source_check as string | null) ?? null) : null, sourceCheckedAt: forReviewer ? ((r.source_checked_at as string | null) ?? null) : null,
     originalValue: forReviewer ? ((r.original_value as string | null) ?? null) : null, vendorValue: forReviewer ? ((r.vendor_value as string | null) ?? null) : null,
     byOwner: r.by_owner === 1,
+    byAdmin: r.by_admin === 1,
     sourceFromOwner: forReviewer && r.kind === "error" && isApplicable(field) ? sourceFromOwner(t, ext, (r.source_url as string | null) ?? null, acc, hosts) : null,
   };
 }
@@ -351,7 +354,7 @@ function view(r: Record<string, unknown>, main: DatabaseSync, forReviewer: boole
 export const myReports = (userId: number, main: DatabaseSync, acc: DatabaseSync = accountsDb()): ReportView[] =>
   (acc.prepare(`${SELECT} WHERE r.user_id = ? ORDER BY r.id DESC LIMIT 200`).all(userId) as Record<string, unknown>[]).map((r) => view(r, main, false, acc, []));
 
-export type QueueKind = "error" | "about_me" | "flagged" | "owner";
+export type QueueKind = "error" | "about_me" | "flagged" | "owner" | "admin";
 /**
  * The queue for a reviewer. Editors see error reports; only admins see about-me requests (they can raise privacy questions and carry contact details).
  * `flagged` is the accepted corrections whose vendor value has changed again since they were made; `owner` is what fighters changed about themselves (applied at once,
@@ -359,12 +362,12 @@ export type QueueKind = "error" | "about_me" | "flagged" | "owner";
  */
 export function reportQueue(viewer: User, main: DatabaseSync, o: { status?: string; kind?: QueueKind; hosts?: string[] } = {}, acc: DatabaseSync = accountsDb()): ReportView[] {
   if (viewer.role !== "editor" && viewer.role !== "admin") return [];
-  const kind: QueueKind = (["error", "about_me", "flagged", "owner"] as const).find((k) => k === o.kind) ?? "error"; // whitelisted: it is part of the query below
-  if (kind === "about_me" && viewer.role !== "admin") return [];
+  const kind: QueueKind = (["error", "about_me", "flagged", "owner", "admin"] as const).find((k) => k === o.kind) ?? "error"; // whitelisted: it is part of the query below
+  if ((kind === "about_me" || kind === "admin") && viewer.role !== "admin") return [];
   const status = ["open", "accepted", "rejected", "withdrawn", "noted"].includes(o.status ?? "") ? o.status! : "open";
   const hosts = o.hosts ?? officialHostList();
-  const where = kind === "flagged" ? "r.status = 'accepted' AND r.state = 'vendor_changed'" : kind === "owner" ? "r.status = 'accepted' AND r.by_owner = 1" : `r.status = '${status}' AND r.kind = '${kind}'`;
-  return (acc.prepare(`${SELECT} WHERE ${where} ORDER BY r.id ${(status === "open" && kind !== "owner") || kind === "flagged" ? "ASC" : "DESC"} LIMIT 200`).all() as Record<string, unknown>[]).map((r) => view(r, main, true, acc, hosts));
+  const where = kind === "flagged" ? "r.status = 'accepted' AND r.state = 'vendor_changed'" : kind === "owner" ? "r.status = 'accepted' AND r.by_owner = 1" : kind === "admin" ? "r.status = 'accepted' AND r.by_admin = 1" /* round 250: every administrator's correction, retired ones too */ : `r.status = '${status}' AND r.kind = '${kind}'`;
+  return (acc.prepare(`${SELECT} WHERE ${where} ORDER BY r.id ${(status === "open" && kind !== "owner" && kind !== "admin") || kind === "flagged" ? "ASC" : "DESC"} LIMIT 200`).all() as Record<string, unknown>[]).map((r) => view(r, main, true, acc, hosts));
 }
 
 export const withdrawReport = (user: User, id: number, acc: DatabaseSync = accountsDb()): boolean =>
@@ -410,6 +413,7 @@ export function settleFlagged(reviewer: User, id: number, action: "keep" | "reti
   const c = acc.prepare("SELECT * FROM reports WHERE id = ?").get(id) as Record<string, unknown> | undefined;
   if (!c) return { ok: false, error: "not_found" };
   if (c.status !== "accepted" || (c.state !== "vendor_changed" && c.state !== "active") || !isApplicable(c.field as string | null)) return { ok: false, error: "not_a_correction" };
+  if (c.by_admin === 1 && reviewer.role !== "admin") return { ok: false, error: "forbidden" }; // round 250: an administrator's correction is settled by an administrator
   const n = clean(note).slice(0, 500);
   if (n.length < 5) return { ok: false, error: "note_required" };
   const t = c.target_type as TargetType, ext = c.target_ext as string, field = c.field as string;

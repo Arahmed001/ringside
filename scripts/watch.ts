@@ -3,6 +3,7 @@
  *
  *   npm run watch -- --source champions            read the Wikipedia lists (cached), compare with the reigns held, store the differences
  *   npm run watch -- --source champions --dry-run  show the differences and store nothing
+ *   npm run watch -- --source results --recent 14 --limit 60   the same for fights held in the last 14 days only, reading fresh pages (round 250; nightly)
  *   npm run watch -- --source results --limit 40  read the Wikipedia records of 40 fighters with past fights held without a result, propose the results found
  *   npm run watch -- --source boxers --limit 100   Hall of Famers and world champions we do not hold, from the Wikidata staging table (round 235; a new fighter is written on approval)
  *   npm run watch -- --source history --limit 200 fights between held boxers on nights no card is held for them, from the 200 best-rated boxers' Wikipedia records (round 234; a new card is written on approval)
@@ -124,6 +125,7 @@ async function main() {
     return;
   }
   if ((arg("boxer") || flag("hall-of-fame")) && !/(^|:)(history|boxers)$/.test(id)) { console.error("--boxer and --hall-of-fame are for --source history or boxers only"); process.exit(2); }
+  if (arg("recent") && (!/(^|:)results$/.test(id) || !/^\d{1,3}$/.test(arg("recent")!) || Number(arg("recent")) < 1)) { console.error("--recent N (days, 1-999) is for --source results only"); process.exit(2); }
   if (flag("unrated") && !/(^|:)history$/.test(id)) { console.error("--unrated is for --source history only"); process.exit(2); }
   if (flag("resume") && (!/(^|:)history$/.test(id) || arg("boxer"))) { console.error("--resume is for --source history, without --boxer"); process.exit(2); }
   // round 246 (option 2): with --resume, the fighters read by earlier runs of this kind are skipped; the list is written beside the accounts database, only
@@ -141,8 +143,9 @@ async function main() {
   const dryRun = flag("dry-run");
   const orgs = arg("org")?.split(",").map((x) => x.trim().toUpperCase());
   const r = await runWatch(id, {
-    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, boxers: arg("boxer")?.split(",").filter(Boolean), unrated: flag("unrated"), hallOfFame: flag("hall-of-fame"), pace: pacer.breathe, progress, log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
-    fetch: { refresh: flag("refresh"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) },
+    main, vendorCheck: readVendorOutcomes(arg("vendor-cache") ?? defaultCacheDir()), limit: arg("limit") ? Number(arg("limit")) : undefined, recentDays: arg("recent") ? Number(arg("recent")) : undefined, boxers: arg("boxer")?.split(",").filter(Boolean), unrated: flag("unrated"), hallOfFame: flag("hall-of-fame"), pace: pacer.breathe, progress, log: (m) => console.log(m), championSources: CHAMPION_SOURCES.filter((x) => !orgs || orgs.includes(x.org)),
+    // round 250: with --recent the pages are read fresh: last week's results are only in a fresh copy of the article
+    fetch: { refresh: flag("refresh") || !!arg("recent"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) },
   }, acc, { dryRun });
   console.log(`\n${reportLines(r, dryRun).join("\n")}`);
   if (pacer.restedMs() > 1000) console.log(`rested ${Math.round(pacer.restedMs() / 1000)} s to keep to its share of the processor (WATCH_CPU_SHARE)`);

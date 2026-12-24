@@ -89,6 +89,16 @@ shared CPUs a run that spends the allowance slows the whole machine and the site
 The owner's own runs save as they go (every 150 fighters) and `watch --source history --resume` (with `--unrated` or not) skips the fighters an earlier run
 already read, so a run cut off by a deploy loses at most 150 fighters' work.
 
+### 2c-recent. Last fortnight's results while the vendor is out (round 250)
+
+`WATCH_SOURCES=history:nightly,results:nightly` (fly.toml from round 250) also runs the results source each night on the fights held in the last 14 days
+that have no result (`watch --source results --recent 14 --limit 60`: at most 60 fighters' articles, read fresh, not from the cache, since a result a few days
+old is only in today's copy). What it finds waits at `/review/updates` as "single unofficial source", like every result from Wikipedia: nothing reaches a page
+until an administrator approves it, and a fight the vendor fills in meanwhile makes its proposal stale. It matters most while the vendor's allowance is used
+up (December 2026: until 3 January), when nothing else brings last week's results in. Visitors see a quiet line on the home and Data pages while the data
+is stale, saying the supplier's next update is due on that day and that recent results are added from public records once checked
+(`components/DataLagNotice.tsx`).
+
 ### 2d. Enrichment from Wikidata and Commons
 
 With `NIGHTLY_ENRICH=weekly` (Sundays, UTC) or `nightly` the job runs `vendor:enrich --yes` after everything else: the same resumable steps you run by hand (Wikidata staging, linking and Arabic names, honours, champions' reigns, venues, their addresses and places from OpenStreetMap, headshots (1,000 fighters a run since round 234, those linked to Wikidata first), the fighters' social media accounts (round 234), belt and venue pictures), which skip what is done, so a week with few new fighters is quick. It needs `WIKIMEDIA_CONTACT` (sent to Wikimedia with every request) and gives up after 3 hours (it resumes next time). It only fills what is blank or new from those sources; the reigns step proposes rather than overwrites once reigns are held (2b). A failure is a warning in the status, never a failed night. Turn it on: `fly secrets set -a <app> NIGHTLY_ENRICH=weekly WIKIMEDIA_CONTACT=<your address>`. It runs whether or not the vendor update succeeded, so photos still arrive on a night the vendor's allowance is used up; since round 234 `/api/health` shows its exit code (and the news step's) under `nightly.steps`, so you can see from outside that it ran.

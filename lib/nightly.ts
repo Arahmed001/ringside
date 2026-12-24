@@ -31,6 +31,9 @@ export const UPDATE_TIMEOUT_MS = 4 * 3_600_000;
 export const WATCH_TIMEOUT_MS = 30 * 60_000;
 /** Round 246: sources whose exit code 3 means single items were refused (a fight whose division is not known), a normal night, not a list refused whole. */
 export const PER_ITEM_REFUSALS = new Set(["history", "boxers", "results", "fights"]);
+/** Round 250: the nightly results run: fights held in the last `days` days with no result, at most `fighters` articles (fresh pages, about 1.5 s each). */
+export const RECENT_RESULTS = { days: 14, fighters: 60 } as const;
+
 /** Round 246: how many fighters' records the nightly history slice reads (WATCH_HISTORY_SLICE, 20-2000; default 200, about 15-25 minutes with the page cache cold). */
 export function historySlice(raw: string | undefined): number {
   const n = Number(raw);
@@ -298,7 +301,10 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           if (aborted()) { parts.push(`${name}: stopped`); worst ||= 1; break; }
           // round 246 (the owner's option 3): the history source is read a slice a night (WATCH_HISTORY_SLICE fighters, default 200), going on from where the
           // last night stopped (--resume) and round again once every fighter with an article has been read; its refusals of single fights are normal
-          const slice = name === "history" ? ["--resume", "--limit", String(historySlice(o.env.WATCH_HISTORY_SLICE ?? process.env.WATCH_HISTORY_SLICE))] : [];
+          // round 250 (option 2): the results source reads only the fighters with a fight held in the last two weeks and no result, from fresh pages, so last
+          // week's results reach the queue while the vendor's allowance is used up (RECENT_RESULTS)
+          const slice = name === "history" ? ["--resume", "--limit", String(historySlice(o.env.WATCH_HISTORY_SLICE ?? process.env.WATCH_HISTORY_SLICE))]
+            : name === "results" ? ["--recent", String(RECENT_RESULTS.days), "--limit", String(RECENT_RESULTS.fighters)] : [];
           const cmd = o.watchCommand ? o.watchCommand(name) : { file: process.execPath, args: ["--import", "tsx", "scripts/watch.ts", "--source", name, ...slice, "--cache-dir", path.join(dataDir, "wikipedia-cache")] };
           const seen: string[] = [];
           const out = await runChild({

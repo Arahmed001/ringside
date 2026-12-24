@@ -1,4 +1,5 @@
 "use client";
+import { baseField, isChecked } from "@/lib/watch/group-key";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
@@ -8,10 +9,15 @@ import type { GroupView } from "@/lib/watch/groups";
 import type { Rule } from "@/lib/watch/rules";
 
 type T = ReturnType<typeof useT>;
-interface Loaded { groups: GroupView[]; rules: Rule[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean }
+interface Loaded { groups: GroupView[]; rules: Rule[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
+/** Round 250: the words for a fight group's summary ("new card", "held card", a decade). */
+const breakdownLabel = (t: T, label: string): string => (label === "new card" ? t("new cards written") : label === "held card" ? t("on cards we hold") : label);
+
 export function fieldTitle(t: T, kind: string, field: string, source?: string): string {
+  // round 250 (option 4): the part of a group an administrator checked and found no trustworthy source for
+  if (isChecked(field)) return t("Checked, no trustworthy source found: {group}", { group: fieldTitle(t, kind, baseField(field), source) });
   if (source === "news:results") {
     if (kind === "result_set") return t("News-site results the vendor's outcome agrees with");
     if (kind === "result_set_alone") return t("News-site results with no vendor outcome to compare");
@@ -44,6 +50,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
 }
 /** Round 244 (the owner's option 4): what approving the whole group does, in one line, so a big group can be decided without opening it. */
 export function approveNote(t: T, kind: string, field: string, source?: string): string | null {
+  if (isChecked(field)) return t("Each of these was checked and nothing trustworthy settled it; each row's note says what was looked at. They wait here, out of the way, until a source turns up: approve or reject one by one, or put one back among the ones to decide.");
   if (kind === "reign_added") return t("Approving adds these reigns to the champions pages and the fighters' honours, as the bodies' Wikipedia lists give them.");
   if (kind === "reign_changed") return t("Approving changes the stored reign to what the list says now (the columns named); the fighter and the title stay.");
   if (kind === "reign_removed") return t("Approving takes these reigns off: the list no longer has them (often a reign moved to another page or merged).");
@@ -108,6 +115,7 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
   const vendorTotal = data.groups.filter((g) => g.source.startsWith("vendor:")).reduce((n, g) => n + g.count, 0);
   return (
     <div className="space-y-8">
+      {data.machine?.matches === false && <p role="status" className="rounded-lg border border-gold/40 bg-panel2 p-3 text-sm text-muted">{t("The server is not the size it was set to: it has {cpus} CPU(s) and {mem} MB, where fly.toml says {ecpus} CPU(s) and {emem} MB. Someone has scaled it since; the next deploy will refuse until fly.toml and the machine agree.", { cpus: data.machine.cpus, mem: data.machine.memoryMb ?? "?", ecpus: data.machine.expected.cpus ?? "?", emem: data.machine.expected.memoryMb ?? "?" })}</p>}
       {(data.cpu?.short || data.cleaning) && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.cpu?.short ? t("The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.", { pct: data.cpu.stealPct }) : ""}{data.cpu?.short && data.cleaning ? " " : ""}{data.cleaning ? t("The last approval is still being tidied up (ratings and corrections); the pages show it within a few minutes.") : ""}</p>}
       {vendorTotal > 0 && <Baseline total={vendorTotal} busy={busy} decide={(note) => decide({ action: "baseline", note, expectCount: vendorTotal }, t("Accepted. What the vendor’s feed said is now what the site shows."))} />}
       {data.groups.length === 0 ? <p className="text-sm text-muted">{t("Nothing is waiting.")}</p> : (
@@ -167,7 +175,7 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
             {t("Oldest waiting since {date}", { date: g.oldestSeen.slice(0, 10) })}
           </p>
           {approveNote(t, g.kind, g.field, g.source) && <p className="mt-1 text-xs text-ink/80">{approveNote(t, g.kind, g.field, g.source)}</p>}
-          {g.breakdown?.length ? <p className="mt-1 text-xs text-muted">{t("By title:")} {g.breakdown.map((b) => `${b.label} ${b.count}`).join(" · ")}</p> : null}
+          {g.breakdown?.length ? <p className="mt-1 text-xs text-muted">{g.kind === "fight_added" ? t("In short:") : t("By title:")} {g.breakdown.map((b) => `${g.kind === "fight_added" ? breakdownLabel(t, b.label) : b.label} ${b.count}`).join(" · ")}</p> : null}
         </div>
       </div>
       <table className="w-full text-start">
@@ -189,7 +197,7 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
         ) : (
           <>
             {/* round 245: two versions of each disputed fight: never all at once */}
-            {g.field !== "fight.disputed" && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => setAsk("approve")}>{t("Approve all {n}", { n: g.count })}</button>}
+            {baseField(g.field) !== "fight.disputed" && !isChecked(g.field) && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => setAsk("approve")}>{t("Approve all {n}", { n: g.count })}</button>}
             <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => setAsk("reject")}>{t("Reject all {n}", { n: g.count })}</button>
             <button className={btn} disabled={busy} onClick={onFocus}>{t("Review one by one")}</button>
             {canRule && <button className={btn} disabled={busy} onClick={() => setRule(!rule)} aria-expanded={rule}>{t("Always accept changes like this")}</button>}

@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS proposals (
   last_seen TEXT NOT NULL,
   decided_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   decided_at TEXT,
-  note TEXT
+  note TEXT,
+  checked_note TEXT, checked_at TEXT, checked_by TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proposal_pending ON proposals(source, target_key) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_proposal_status ON proposals(status, source);

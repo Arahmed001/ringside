@@ -29,3 +29,11 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
   if (kind === "list_change") return "lists";
   return kind;
 }
+
+/** Round 250 (option 4): a waiting proposal an administrator checked and found no trustworthy source for sits in its group's checked part (lib/watch/checked.ts). */
+export const CHECKED = ".checked";
+/** The group a proposal is shown in: its own group, or that group's checked part. */
+export const groupKeyOf = (kind: string, targetKey: string, evidence: unknown, checkedNote: string | null | undefined): string =>
+  groupOf(kind, targetKey, evidence) + (checkedNote ? CHECKED : "");
+export const isChecked = (field: string): boolean => field.endsWith(CHECKED);
+export const baseField = (field: string): string => (isChecked(field) ? field.slice(0, -CHECKED.length) : field);

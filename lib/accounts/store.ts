@@ -159,6 +159,9 @@ export function accountsDb(): DatabaseSync {
   // round 249: a fight corrected by an administrator from a source (lib/accounts/corrections.ts, adminCorrectBout)
   const rcols = (db.prepare("PRAGMA table_info(reports)").all() as { name: string }[]).map((c) => c.name);
   if (!rcols.includes("by_admin")) db.exec("ALTER TABLE reports ADD COLUMN by_admin INTEGER NOT NULL DEFAULT 0");
+  // round 250: a waiting proposal checked and found unsourced (lib/watch/checked.ts)
+  const pcols = (db.prepare("PRAGMA table_info(proposals)").all() as { name: string }[]).map((c) => c.name);
+  for (const c of ["checked_note", "checked_at", "checked_by"]) if (!pcols.includes(c)) db.exec(`ALTER TABLE proposals ADD COLUMN ${c} TEXT`);
   migrateForumPosts(db);
   try { fs.chmodSync(file, 0o600); } catch { /* not supported on every filesystem */ }
   g.__accountsDb = { file, db };
