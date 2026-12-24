@@ -62,7 +62,7 @@ test("the retirement check keeps what agrees as well as what differs, saves besi
   // the data route is for administrators and editors only; the page is not indexed; the notice shows a count, not the fights
   assert.match(src("app/api/review/retirements/route.ts"), /isRole\(user, "admin", "editor"\)/);
   assert.match(src("app/[locale]/review/retirements/page.tsx"), /noindex: true/);
-  assert.match(src("components/RetirementNotice.tsx"), /rd === 0 && kd === 0\)\) return null/); // round 253: KO or TKO counted too
+  assert.match(src("components/RetirementNotice.tsx"), /rd === 0 && kd === 0(?: && ld === 0)?\)\) return null/); // round 253: KO or TKO counted too
   assert.doesNotMatch(src("components/RetirementNotice.tsx"), /\.red|\.blue|sentence/);
   assert.match(src("app/[locale]/review/updates/page.tsx"), /<RetirementNotice \/>/);
   assert.match(src("components/RetirementCheck.tsx"), /<caption className="sr-only">/);

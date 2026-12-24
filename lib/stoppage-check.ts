@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { boxResult } from "./fight-infobox";
+import { placeOf } from "./place";
 import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, sentencesOf, type Origin } from "./rtd-check";
 
 /**
@@ -60,7 +61,25 @@ export interface StopFinding { boutId: number; date: string; red: string; blue: 
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
 const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
-export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart }
+export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart }
+
+/** Round 256 (option 2): the bodies a title text names ("WBC, WBO and The Ring lightweight titles" -> The Ring, WBC, WBO), sorted. */
+export function bodiesOf(text: string | null | undefined): string[] {
+  const out = new Set<string>();
+  for (const m of (text ?? "").matchAll(/\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/g)) out.add(m[1] === "Ring" ? "The Ring" : m[1]);
+  return [...out].sort();
+}
+/** Round 256: a field of the article's summary box, as plain text. */
+export function boxField(w: string, k: string): string {
+  const start = w.search(/\{\{\s*Infobox boxing match/i);
+  if (start < 0) return "";
+  const m = new RegExp(`\\n\\s*\\|\\s*${k}\\s*=\\s*([^\\n]*)`, "i").exec(w.slice(start, start + 8000));
+  if (!m) return "";
+  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s+/g, " ").trim();
+}
+/** Round 256: a city as the site keeps it and the names Wikipedia gives the same place (the Strip's casinos stand in Paradise, Nevada). */
+const SAME_PLACE: Record<string, string[]> = { "las vegas": ["paradise", "winchester"], "the bronx": ["new york"], bronx: ["new york"], brooklyn: ["new york"], manhattan: ["new york"], "west ham": ["newham"] };
+const foldPlace = (s: string | null | undefined) => (s ?? "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
 /**
  * Round 255 (the owner's option 4): what the summary box says the site has wrong besides the method: the winner, or the round a stoppage ended in.
  * `fix` is what a correction sends (the winner as red/blue, the round); held and says are shown as "Corrales, round 10".
@@ -72,17 +91,19 @@ const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id 
 const empty = (): MethodPart => ({ checked: 0, withText: 0, agree: 0, differ: [], agreed: [], bySource: { fighter: 0, fight: 0, list: 0, box: 0 } });
 
 export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport {
+  const has = (table: string, col: string) => (main.prepare(`SELECT name FROM pragma_table_info('${table}')`).all() as { name: string }[]).some((c) => c.name === col);
   const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth, ${SAMEYEAR} pairs,
-      CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side, b.end_round round
+      CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side, b.end_round round,
+      ${has("bouts", "title") ? "b.title" : "NULL"} title, ${has("events", "venue") ? "e.venue" : "NULL"} venue, ${has("events", "city") ? "e.city" : "NULL"} city, ${has("events", "country") ? "e.country" : "NULL"} country
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE b.method IS NOT NULL AND COALESCE(b.status, '') <> 'cancelled' AND (r.wikipedia_title IS NOT NULL OR u.wikipedia_title IS NOT NULL OR b.method IN ('KO', 'TKO', 'DQ'))
-    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number; pairs: number; side: "red" | "blue" | null; round: number | null }[];
+    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number; pairs: number; side: "red" | "blue" | null; round: number | null; title: string | null; venue: string | null; city: string | null; country: string | null }[];
   const pages = new Map<string, { sentences: string[]; text: string } | null>();
   const read = (file: string) => {
     if (!pages.has(file)) { try { const w = (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; pages.set(file, { sentences: sentencesOf(w), text: w }); } catch { pages.set(file, null); } }
     return pages.get(file)!;
   };
-  const stop = empty(), dq = empty(), boxPart = empty();
+  const stop = empty(), dq = empty(), boxPart = empty(), titles = empty(), place = empty();
   const finding = (b: (typeof bouts)[number], says: string, sentence: string, article: string, origin: Origin): StopFinding =>
     ({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, held: b.held, says, sentence: sentence.slice(0, 400), article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`, origin });
   const add = (part: MethodPart, f: StopFinding) => { part.withText++; part.bySource[f.origin]++; if (f.says === f.held) { part.agree++; part.agreed.push(f); } else part.differ.push(f); };
@@ -137,8 +158,34 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         if (winnerDiffers || roundDiffers) boxPart.differ.push(f); else { boxPart.agree++; boxPart.agreed.push(f); }
       }
     }
+    // round 256 (options 2 and 4): the titles on the line and the place, from the summary box of an article about this fight. Listed for the
+    // administrator to look at (the correction form takes neither); bodies are compared only where the box names one, a place only where the
+    // site has none or gives another country (a venue's spelling is not compared)
+    const boxed = fightPages.find((p) => /\{\{\s*Infobox boxing match/i.test(p.text));
+    if (boxed) {
+      const art = boxed.title.replace(/ /g, "_");
+      const said = boxField(boxed.text, "titles"), want = bodiesOf(said);
+      if (want.length) {
+        titles.checked++; titles.withText++; titles.bySource.box++;
+        const have = bodiesOf(b.title);
+        const f = { ...finding(b, want.join(", "), `titles: ${said}`, art, "box"), held: have.length ? have.join(", ") : b.title || "—" };
+        // the site keeps one body per fight where the box lists every belt on the line: listed only when the site has none, or one the box does not name
+        if (have.length && have.every((x) => want.includes(x))) { titles.agree++; titles.agreed.push(f); } else titles.differ.push(f);
+      }
+      const loc = boxField(boxed.text, "location");
+      if (loc) {
+        const p = placeOf(loc);
+        place.checked++; place.withText++; place.bySource.box++;
+        const show = (...xs: (string | null)[]) => xs.filter(Boolean).join(", ") || "—";
+        const f = { ...finding(b, show(p.venue, p.city, p.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country) };
+        // a box often ends with a state, not a country ("Paradise, Nevada"): listed only when the site has no place, or its city is nowhere in the box's
+        const city = foldPlace(b.city), where = foldPlace(loc);
+        const known = !!city && (where.includes(city) || (SAME_PLACE[city] ?? []).some((x) => where.includes(x)));
+        if ((!b.city && !b.venue) || (!!b.city && !known)) place.differ.push(f); else { place.agree++; place.agreed.push(f); }
+      }
+    }
   }
-  return { ...stop, dq, box: boxPart };
+  return { ...stop, dq, box: boxPart, titles, place };
 }
 
 export const stoppagePath = (accounts: string) => path.join(path.dirname(accounts), "stoppage-check.json");

@@ -797,6 +797,12 @@
   ]
  },
  {
+  "key": "{n} more are listed for a look: titles, places or judges' scores the fight articles give otherwise.",
+  "files": [
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
   "key": "{n} more graded picks and you are ranked",
   "plural": "{n} more graded pick and you are ranked",
   "files": [
@@ -2001,6 +2007,12 @@
  },
  {
   "key": "{title}: differ",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "{title}: listed",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -3548,6 +3560,12 @@
  },
  {
   "key": "Approving writes the new value over the one held; the next vendor load does not undo it.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving writes the three scores on the fight's page where it has none; the vendor's own, when they come, are kept over them.",
   "files": [
    "components/UpdateGroups.tsx"
   ]
@@ -6758,6 +6776,18 @@
   ]
  },
  {
+  "key": "Fight articles held: {n}; {l} linked ones still to fetch.",
+  "files": [
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
+  "key": "Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Fight articles' summary boxes: {n}.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -7315,6 +7345,12 @@
   "files": [
    "app/[locale]/page.tsx",
    "app/[locale]/upset-watch/page.tsx"
+  ]
+ },
+ {
+  "key": "Fights we do not hold, from the fight's own Wikipedia article, matching a fighter's record (a new card is written)",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -8632,9 +8668,27 @@
   ]
  },
  {
+  "key": "Judges' scores",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Judges’ scores",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Judges' scores (red's first)",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Judges' scores from the fights' own Wikipedia articles, for unanimous and majority decisions we hold without them",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -10794,6 +10848,12 @@
   ]
  },
  {
+  "key": "None: every card's city is in its fight article's box.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: every disqualification described agrees with the site.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -10812,7 +10872,19 @@
   ]
  },
  {
+  "key": "None: every set of scores held is the article's.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: every summary box agrees with the site's winner and round.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "None: every title the site holds is one the box names.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -14324,6 +14396,12 @@
   ]
  },
  {
+  "key": "Single unofficial source: the fight's own Wikipedia article. Check the scores are this fight's before approving.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Site fee",
   "files": [
    "components/Money.tsx"
@@ -15341,6 +15419,12 @@
   ]
  },
  {
+  "key": "The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. The correction form does not take titles: change them in the fight corrections.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The best fight of {year} is {fight} (fight score {score}).",
   "files": [
    "lib/ask/tools.ts"
@@ -15662,6 +15746,12 @@
   "key": "The fight's own article",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The fight's own Wikipedia article, and a fighter's record table agreeing on the winner and round (the scheduled rounds come from the record). The fight is added on a new card and counted in both records once approved.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -16990,6 +17080,12 @@
   ]
  },
  {
+  "key": "Titles on the line",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "TKO",
   "files": [
    "app/[locale]/analytics/page.tsx",
@@ -17385,6 +17481,12 @@
   ]
  },
  {
+  "key": "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores).",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Unanimous decision",
   "files": [
    "lib/i18n/dynamic-keys.ts"
@@ -17691,6 +17793,12 @@
    "components/UpdateQueue.tsx",
    "components/VenueTable.tsx",
    "components/ui.tsx"
+  ]
+ },
+ {
+  "key": "Venue and city",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -18250,6 +18358,12 @@
   "key": "Where the ranked pictures came from",
   "files": [
    "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
+  "key": "Where the summary box says the fight took place, against the card: {w} fights read, {a} agree, {d} listed. A card is listed when it has no place, or its city is nowhere in the box (Las Vegas and Paradise, where the Strip's casinos stand, count as one).",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

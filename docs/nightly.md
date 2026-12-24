@@ -251,3 +251,11 @@ articles the cached fighter articles link to, for fights the site holds (they ex
 corner retirements, title fights and fights between two fighters with articles, newest first. Titles Wikipedia does not have are remembered as before.
 The step's message adds `boxes read/differ`.
 
+## Fights, titles, scores and places from the fight articles (round 256)
+
+After the linked articles for fights the site holds, the Monday fetch takes those linked for two fighters it holds whose fight it does not. The check
+then proposes those fights (into the Wikipedia-records queue, after a fighter's record agrees) and the judges' scores of unanimous and majority
+decisions held without them (source `wikipedia:scores`; approved scores are put back after a load from scratch). Titles, places and held scores that
+the boxes give otherwise are listed on the Retirement rounds tab, with how many fight articles are held and still to fetch. Nothing is written to the
+site's data without an administrator's approval.
+

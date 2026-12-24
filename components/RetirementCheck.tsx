@@ -74,12 +74,13 @@ export function RetirementCheck() {
     setBusy(false);
   };
 
-  const table = (rows: Row[], caption: string, differ: boolean) => (
+  // round 256: `tick` false for the listed parts (titles, place, scores): the correction form takes none of them, so a row only links to the fight
+  const table = (rows: Row[], caption: string, differ: boolean, tick = differ) => (
     <ScrollRegion label={caption}>
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead><tr className="text-xs uppercase tracking-widest text-muted">
-          {differ && <th scope="col" className="py-1 pe-2 text-start font-normal"><span className="sr-only">{t("Tick to correct")}</span></th>}
+          {tick && <th scope="col" className="py-1 pe-2 text-start font-normal"><span className="sr-only">{t("Tick to correct")}</span></th>}
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("On the site")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The words give")}</th>
@@ -87,14 +88,14 @@ export function RetirementCheck() {
         </tr></thead>
         <tbody>{rows.map(({ key, f, held, says, link, button }) => (
           <tr key={key} className="border-t border-line align-top">
-            {differ && <td className="py-2 pe-2"><input type="checkbox" checked={ticked.has(key)} disabled={busy || !!done[key]?.startsWith("✓")} onChange={() => toggle(key)} aria-label={t("Tick {fight} to correct", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` })} /></td>}
+            {tick && <td className="py-2 pe-2"><input type="checkbox" checked={ticked.has(key)} disabled={busy || !!done[key]?.startsWith("✓")} onChange={() => toggle(key)} aria-label={t("Tick {fight} to correct", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` })} /></td>}
             <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${f.boutId}`} className="font-semibold underline decoration-dotted">{t.name(f.red)} v {t.name(f.blue)}</Link><div className="text-xs text-muted">{f.date}</div></th>
             <td className="py-2 pe-3 whitespace-nowrap">{held}</td>
             <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
               <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>
-              {differ && (done[key]
+              {tick && (done[key]
                 ? <p role="status" className="mt-2 text-xs">{done[key]}</p>
                 : <Link href={link} className="mt-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{button}</Link>)}
             </td>
@@ -118,10 +119,21 @@ export function RetirementCheck() {
     );
   };
 
+  const listRows = (key: string, rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${key}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: `/bouts/${f.boutId}`, button: "" }));
+  const listSection = (part: MethodPart, key: string, title: string, intro: string, none: string) => (
+    <section className="space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
+      <p className="text-sm text-muted">{intro}</p>
+      {part.differ.length ? table(listRows(key, part.differ), t("{title}: listed", { title }), true, false) : <p className="text-sm text-muted">{none}</p>}
+      {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(listRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
+    </section>
+  );
+
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
+      {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}</p>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyBox} onChange={(e) => setOnlyBox(e.target.checked)} />{t("Only what the fight articles' summary boxes say (the firmest source)")}</label>
       {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">
         <span>{t("{n} ticked", { n: chosen.length })}</span>
@@ -148,6 +160,15 @@ export function RetirementCheck() {
       {data.stoppage?.box && methodSection(data.stoppage.box, "box", t("Winner and round"),
         t("What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.", { w: data.stoppage.box.withText, a: data.stoppage.box.agree, d: data.stoppage.box.differ.length }),
         t("None: every summary box agrees with the site's winner and round."))}
+      {data.stoppage?.titles && listSection(data.stoppage.titles, "titles", t("Titles on the line"),
+        t("The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. The correction form does not take titles: change them in the fight corrections.", { w: data.stoppage.titles.withText, a: data.stoppage.titles.agree, d: data.stoppage.titles.differ.length }),
+        t("None: every title the site holds is one the box names."))}
+      {data.stoppage?.place && listSection(data.stoppage.place, "place", t("Venue and city"),
+        t("Where the summary box says the fight took place, against the card: {w} fights read, {a} agree, {d} listed. A card is listed when it has no place, or its city is nowhere in the box (Las Vegas and Paradise, where the Strip's casinos stand, count as one).", { w: data.stoppage.place.withText, a: data.stoppage.place.agree, d: data.stoppage.place.differ.length }),
+        t("None: every card's city is in its fight article's box."))}
+      {data.stoppage?.scores && listSection(data.stoppage.scores, "scores", t("Judges' scores"),
+        t("Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores).", { w: data.stoppage.scores.withText, a: data.stoppage.scores.agree, d: data.stoppage.scores.differ.length }),
+        t("None: every set of scores held is the article's."))}
     </div>
   );
 }

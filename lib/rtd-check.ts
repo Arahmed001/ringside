@@ -95,7 +95,7 @@ export function dateFits(sentence: string, boutDate: string, pairInYear = 1): bo
 export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
-export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number } }
+export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number } }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 export const cacheFile = (dir: string, title: string) => path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
@@ -241,7 +241,8 @@ export function linkedFightTitles(cacheDir: string): string[] {
  * only the retirements', so the summary boxes gave nothing for KO or TKO and disqualifications. Titles Wikipedia does not have are skipped (`missing`).
  */
 export const FETCH_MAX = 500;
-export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>, max = FETCH_MAX): string[] {
+/** `counts.linked`, when given, is set to how many of the titles come from links (round 256: the progress line). */
+export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>, max = FETCH_MAX, counts?: { linked: number }): string[] {
   const out = new Set<string>();
   const add = (t: string) => { if (out.size >= max) return false; if (!missing.has(t)) out.add(t); return true; };
   // the fights the site holds, by key (the nth fight between the pair counted in date order); an old database without bouts.title has no title fights
@@ -259,7 +260,12 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
   }
   const have = fightIndex(cacheDir);
   // first the titles the cached articles link to, for fights the site holds (they exist; a guess mostly does not)
-  for (const t of linkedFightTitles(cacheDir)) { const k = titleKey(t); if (k && keys.has(k) && !have.has(k) && !fs.existsSync(cacheFile(cacheDir, t))) if (!add(t)) return [...out]; }
+  const linked = linkedFightTitles(cacheDir);
+  for (const t of linked) { const k = titleKey(t); if (k && keys.has(k) && !have.has(k) && !fs.existsSync(cacheFile(cacheDir, t))) if (!add(t)) { if (counts) counts.linked = out.size; return [...out]; } }
+  // round 256 (option 1): then those between two fighters the site holds, for a fight it does not (Pryor v Argüello): they may be proposed
+  const surnames = new Set((main.prepare("SELECT name FROM boxers").all() as { name: string }[]).map((b) => fightKey(b.name, b.name, 0).split("|")[0]));
+  for (const t of linked) { const k = titleKey(t); if (!k || keys.has(k) || have.has(k) || fs.existsSync(cacheFile(cacheDir, t))) continue; const [x, y] = k.split("|"); if (surnames.has(x) && surnames.has(y)) if (!add(t)) { if (counts) counts.linked = out.size; return [...out]; } }
+  if (counts) counts.linked = out.size;
   // then the guessed titles: the corner retirements', title fights', and fights between two fighters with articles, newest first
   ranked.sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date));
   for (const r of ranked) {

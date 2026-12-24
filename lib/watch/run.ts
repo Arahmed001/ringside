@@ -5,6 +5,7 @@ import { newsTeamSource } from "./news-team";
 import { resultsSource } from "./results";
 import { fightsSource } from "./fights";
 import { historySource } from "./history";
+import { scoresSource } from "./fight-scores";
 import { newBoxersSource } from "./new-boxers";
 import { fixturesSource } from "./fixtures";
 import { webPhotosSource } from "../photos/web";
@@ -14,7 +15,7 @@ import { reconcile, type ReconcileReport } from "./proposals";
 import type { ApplyOutcome, WatchContext, WatchResult, WatchSource } from "./types";
 import { audit } from "../accounts/store";
 
-/** Every source the watcher knows. A new source is added here disabled, with its terms written down, and enabled once someone has read them. */export const SOURCES: WatchSource[] = [championsSource, resultsSource, fightsSource, historySource, newBoxersSource, newsResultsSource, teamSource, newsTeamSource, vendorSource, fixturesSource, webPhotosSource];
+/** Every source the watcher knows. A new source is added here disabled, with its terms written down, and enabled once someone has read them. */export const SOURCES: WatchSource[] = [championsSource, resultsSource, fightsSource, historySource, newBoxersSource, newsResultsSource, teamSource, newsTeamSource, vendorSource, fixturesSource, webPhotosSource, scoresSource];
 
 export interface WatchReport { source: string; compared: number; changes: number; refused: WatchResult["refused"]; proposals: ReconcileReport | null }
 

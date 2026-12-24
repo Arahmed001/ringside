@@ -180,6 +180,18 @@ date fits the fight (the 2010 Froch v Kessler article is not their 2013 rematch)
 round a KO, TKO or disqualification ended in, against the site, with tick-and-correct (the winner as a result correction). Each section says where its
 answers came from, and "Only what the fight articles' summary boxes say" shows those rows alone.
 
+**Round 256 on the same tab.** Three listed sections, for a look (the correction form takes none of them): **Titles on the line** (the belts the box
+says were at stake against the one body the site holds; a fight is listed when it holds none or one the box does not name), **Venue and city** (listed
+when the card has no place or its city is nowhere in the box; Las Vegas and Paradise count as one) and **Judges' scores** (unanimous and majority
+decisions whose article gives three scores, against those held, whichever way round). A line says how many fight articles are held and how many linked
+and guessed titles are still to fetch; the notice on the updates page counts the listed rows too.
+
+**Round 256 in the approval queue.** Two new groups. *Fights we do not hold, from the fight's own Wikipedia article*: the article's box and a fighter's
+record row agree on the winner and round (the record gives the scheduled rounds); approving writes the fight and a card for its night, as the
+Wikipedia-records group does. *Judges' scores from the fights' own Wikipedia articles*: three scores for a unanimous or majority decision held without
+any; approving writes them on the fight's page (red's first), and the vendor's own, when they come, are kept over them. Both are single sources: read the
+quote first.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

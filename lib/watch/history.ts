@@ -26,16 +26,8 @@ export const CHECKPOINT_EVERY = 150;
 type Held = ReturnType<typeof readHeld>;
 type Boxer = Held["boxers"][number];
 
-const COUNTRY: Record<string, string> = { US: "United States", "U.S.": "United States", USA: "United States", "United States of America": "United States", UK: "United Kingdom", "U.K.": "United Kingdom" };
-/** A location cell read into venue, city and country: "Las Vegas Hilton, Winchester, Nevada, US" -> Las Vegas Hilton / Winchester, Nevada / United States. */
-export function placeOf(location: string | undefined): { venue: string | null; city: string | null; country: string | null } {
-  const parts = (location ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (!parts.length) return { venue: null, city: null, country: null };
-  const country = parts.length > 1 ? COUNTRY[parts.at(-1)!] ?? parts.at(-1)! : null;
-  const rest = parts.length > 1 ? parts.slice(0, -1) : parts;
-  if (rest.length === 1) return { venue: null, city: rest[0], country };
-  return { venue: rest[0], city: rest.slice(1).join(", "), country };
-}
+export { placeOf } from "../place"; // round 256: moved, so the method check can read a place without the watcher
+import { placeOf } from "../place";
 
 const TITLES = new WeakMap<Held, Map<string, Boxer[]>>();
 /** Held fighters by their article title (built once per run). */
@@ -60,7 +52,7 @@ export function opponentOf(h: Held, holder: Boxer, row: RecordRow, born: Map<num
 }
 
 /** Why no card may be written for this fight: either boxer already fights within a day, or the two meet within three days, on a card held. */
-function busy(h: Held, a: Boxer, b: Boxer, date: string): string | null {
+export function busy(h: Held, a: Boxer, b: Boxer, date: string): string | null {
   const around = (x: Boxer, days: number) => (h.byBoxer.get(x.id) ?? []).filter((q) => q.status !== "cancelled" && Math.abs(Date.parse(q.date) - Date.parse(date)) <= days * 86400000);
   if (around(a, 3).some((q) => q.r === b.id || q.u === b.id)) return "the two already meet on a card held within three days";
   if (around(a, 1).length || around(b, 1).length) return "one of them already has a fight held that night";

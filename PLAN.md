@@ -3936,3 +3936,25 @@ described, all agree (the 69 corrections hold); retirements 20, all agree; disqu
 5. **Sources**: each section counts its answers by source; a filter shows the summary boxes' rows only.
 6. Tests: tests/r255.test.ts (5); round 251's and 254's fixtures follow (no `title` column; the box dates). Docs: accounts.md, nightly.md. Arabic for 7.
 
+
+## 384. Round 256: fights we do not hold, titles, judges' scores, venue and city, fetching progress
+
+The owner's options 1-5 of round 255's list (6, reading tonight's finds, follows in the morning). Uses what the fight articles hold besides the result.
+
+1. **Fights we do not hold** (`lib/watch/fight-articles.ts`): a fight article between two fighters the site holds, on a night it holds nothing for
+   them, gives the date, winner and round; a fighter's record row for that night gives the scheduled rounds and must agree on the winner and round.
+   Proposed in the Wikipedia-records queue (`wikipedia:history`, §347 A-C: same approval, card and replay), group "fight.fight_article", under the
+   records reader's own key, so never proposed twice; nothing of the last two years. The Monday fetch now takes, after the linked articles for fights
+   held, those linked for pairs held whose fight is not. Locally 15 fetched: 3 proposed (Hopkins v Taylor I, Klitschko v Williams, Pérez v Agbeko II);
+   the rest held already, or a fighter not held under that article.
+2. **Titles on the line** (`StopReport.titles`, `bodiesOf`): the box's bodies against the site's one; listed when the site holds none or one the box
+   does not name (locally 92 read, 28 listed; Berto v Forbes held WBC, the box WBA). Listed only: the correction form takes no titles.
+3. **Judges' scores** (`lib/watch/fight-scores.ts`, source `wikipedia:scores`): unanimous and majority decisions; a sentence with exactly three scores
+   that fit the scheduled rounds (17-20 points a round), all one way (a majority: one even), no other fight's words (draw, rematch, split, another year).
+   Held without scores: proposed, red's first; approved ones put back after a load (`replayScores`), and an update keeps them (`COALESCE`). Held with
+   scores: compared whichever way round (the vendor's are not always red's first). Locally 11 proposed, 19 compared, 3 differ.
+4. **Venue and city** (`StopReport.place`; `placeOf` moved to `lib/place.ts`): listed when the card has no place or its city is nowhere in the box's
+   (Las Vegas = Paradise, the Bronx = New York, ł = l). Locally 104 read, 6 listed (Birmingham v Solihull, Kreuzburg v Kreuzberg …).
+5. **Progress**: the report keeps the fight articles held and the linked and guessed titles still to fetch (locally 125; 736 linked, 6,328 guessed);
+   shown on the Retirement rounds page and in its notice, which now also counts the listed rows.
+6. Tests: tests/r256.test.ts (5). Docs: accounts.md, nightly.md. Arabic for 19.

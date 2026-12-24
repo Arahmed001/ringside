@@ -6,7 +6,7 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
   if (kind === "fight_added") {
     const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string } | null | undefined;
     // round 245: the two versions of a fight the fighters' articles tell differently, one of each pair to be picked
-    return e?.corroboration === "the two fighters' articles disagree" ? "fight.disputed" : e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : "fight.one_article";
+    return e?.corroboration === "the two fighters' articles disagree" ? "fight.disputed" : e?.corroboration === "both fighters' articles agree" ? "fight.both_articles" : e?.corroboration === "the fight's own article and a fighter's record agree" ? "fight.fight_article" : "fight.one_article"; // round 256: the fight-article group
   }
   // round 238: coming fights from the online schedules, split by whether both schedules tell them
   if (kind === "fight_scheduled") {

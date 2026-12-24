@@ -14,8 +14,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { accountsPath } from "../lib/accounts/store";
-import { FETCH_MAX, checkRetirements, fightArticlesToFetch, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
+import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store";
+import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
+import { proposeScores, readScores } from "../lib/watch/fight-scores";
+import { FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
 
@@ -45,7 +47,24 @@ if (process.argv.includes("--fetch")) {
   fetched = { found: got, missing: missing.size };
   console.log(`${got} fight articles found; ${missing.size} titles Wikipedia does not have (remembered).`);
 }
-const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}) };
+// round 256 (option 3): judges' scores of decisions held without them, into the queue (an administrator approves); the held ones compared
+const sc = readScores(db, cacheDir);
+const scStored = proposeScores(accountsDb(), sc);
+for (const f of sc.missing.slice(0, 20)) console.log(`  SCORES #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.says}`);
+for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}`);
+console.log(`judges' scores: ${sc.missing.length} found for decisions held without them (${scStored.added} new in the queue); ${sc.agree.length + sc.differ.length} held compared, ${sc.differ.length} differ.`);
+// round 256 (option 1): fights the site does not hold, from their own article and a fighter's record, into the Wikipedia-records queue (an administrator approves)
+const fa = fightArticleChanges(db, accountsDbIfAny(), cacheDir);
+const faStored = fa.changes.length || fa.scope.length ? proposeFightArticles(accountsDb(), fa) : null;
+for (const c of fa.changes.slice(0, 20)) console.log(`  NEW ${c.label}`);
+for (const x of fa.refused.slice(0, 10)) console.log(`  not proposed: ${x.fight}: ${x.reason}`);
+console.log(`fight articles: ${fa.read} read; ${fa.changes.length} fights we do not hold proposed${faStored ? ` (${faStored.added} new, ${faStored.unchanged + faStored.updated} already waiting)` : ""}; ${fa.refused.length} not proposed.`);
+// round 256 (option 5): how far the fetching has got: fight articles cached, and linked and guessed titles still to fetch
+const left = { linked: 0 };
+const leftAll = fightArticlesToFetch(db, cacheDir, new Set<string>((() => { try { return JSON.parse(fs.readFileSync(path.join(cacheDir, "_missing-fight-articles.json"), "utf8")) as string[]; } catch { return []; } })()), Number.MAX_SAFE_INTEGER, left);
+const articles = { cached: fightIndex(cacheDir).size, linkedLeft: left.linked, guessedLeft: leftAll.length - left.linked };
+console.log(`fight articles cached: ${articles.cached}; still to fetch: ${articles.linkedLeft} linked, ${articles.guessedLeft} guessed.`);
+const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles };
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
@@ -59,6 +78,12 @@ for (const f of dq.differ.slice(0, 20)) console.log(`  DQ #${f.boutId} ${f.date}
 // round 255 (option 4): the summary boxes' winner and round
 const bx = st.box!;
 for (const f of bx.differ.slice(0, 20)) console.log(`  BOX #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
-fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(st, null, 1));
+// round 256 (options 2-4): titles and place from the boxes, and the held judges' scores the articles give otherwise: listed on the same tab
+const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
+const listed = { ...st, scores: asPart(sc.agree, sc.differ) };
+for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);
+console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${st.titles!.differ.length} differ. Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ.`);
 })();
