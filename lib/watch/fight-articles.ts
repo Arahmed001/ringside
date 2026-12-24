@@ -33,7 +33,10 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
   const byTitle = new Map(h.boxers.filter((b) => b.title).map((b) => [b.title!.replace(/_/g, " ").toLowerCase(), b]));
   const meta = new Map((main.prepare("SELECT id, weight_class wc FROM boxers").all() as { id: number; wc: string | null }[]).map((r) => [r.id, r.wc]));
   const cutoff = new Date(now.getTime() - MIN_AGE_DAYS * 86400000).toISOString().slice(0, 10);
-  const proposed = acc ? acc.prepare("SELECT status FROM proposals WHERE source = ? AND target_key LIKE ? AND status <> 'superseded' LIMIT 1") : null;
+  // round 259 (option 5): this reader's own waiting proposals are read again (so one the stricter readers no longer give is withdrawn); the records
+  // reader's, and anything decided, are left alone
+  const proposed = acc ? acc.prepare(`SELECT status FROM proposals WHERE source = ? AND target_key LIKE ? AND status <> 'superseded'
+    AND NOT (status = 'pending' AND json_extract(evidence_json, '$.corroboration') = ?) LIMIT 1`) : null;
   const records = new Map<string, RecordRow[] | null>();
   const recordOf = (title: string) => {
     if (!records.has(title)) { try { records.set(title, parseRecordTable((JSON.parse(fs.readFileSync(cacheFile(cacheDir, title), "utf8")) as { wikitext: string }).wikitext)); } catch { records.set(title, null); } }
@@ -53,7 +56,7 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
     if (busy(h, a, b, date)) continue; // held already (or a card for one of them that night: another source's business)
     const [red, blue] = a.ext < b.ext ? [a, b] : [b, a];
     const key = `history|${date}|${red.ext}|${blue.ext}`;
-    if (proposed?.get(HISTORY_SOURCE_ID, key)) continue; // the records reader has it already (waiting, approved or rejected)
+    if (proposed?.get(HISTORY_SOURCE_ID, key, FIGHT_ARTICLE_CORROBORATION)) continue; // the records reader has it already (waiting, approved or rejected)
     const box = boxResult(w, a.name, b.name);
     if (!box) { out.refused.push({ fight: name, reason: "the summary box gives no result" }); continue; }
     // the scheduled distance, from a fighter's record row for that night
@@ -77,7 +80,11 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
     const cardName = `${red.name} vs. ${blue.name}`;
     const card = { externalId: `${HISTORY_EVENT_PREFIX}${date}:${red.ext}:${blue.ext}`, name: cardName, date, ...place };
     // the box's method when it names one (it is the article's own statement), else the record's
-    const method = box.method && ["KO", "TKO", "RTD", "DQ", "UD", "SD", "MD"].includes(box.method) ? box.method : fight.method;
+    const boxSays = box.method && ["KO", "TKO", "RTD", "DQ", "UD", "SD", "MD"].includes(box.method) ? box.method : fight.method;
+    // round 259 (the owner's option 2): a decision before the scheduled distance is a technical decision (Holyfield v Rahman: the cards read after the
+    // 8th of 12, the box saying "split"); a draw so, a technical draw
+    const early = fight.endRound !== null && fight.endRound < fight.rounds;
+    const method = early && ["UD", "SD", "MD", "TD"].includes(boxSays) ? "TD" : early && ["D", "DRAW", "TDRAW"].includes(boxSays) ? "TDRAW" : boxSays;
     out.scope.push(key);
     out.changes.push({
       kind: "fight_added",
@@ -95,8 +102,12 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
   return out;
 }
 
+/** Round 259: the keys of this reader's waiting proposals (told apart from the records reader's by their corroboration). */
+export const ownPending = (acc: DatabaseSync): string[] =>
+  (acc.prepare("SELECT target_key k FROM proposals WHERE source = ? AND status = 'pending' AND json_extract(evidence_json, '$.corroboration') = ?").all(HISTORY_SOURCE_ID, FIGHT_ARTICLE_CORROBORATION) as { k: string }[]).map((r) => r.k);
 /** Stores the run's fights in the Wikipedia-records queue; only its own keys are looked at, so nothing the records reader proposed is touched. */
 export function proposeFightArticles(acc: DatabaseSync, run: FightArticleRun) {
-  const mine = new Set(run.scope);
+  // round 259 (option 5): this reader's waiting proposals are in scope too, so one it no longer gives is withdrawn (superseded)
+  const mine = new Set([...run.scope, ...ownPending(acc)]);
   return reconcile(acc, HISTORY_SOURCE_ID, run.changes, (key) => mine.has(key));
 }

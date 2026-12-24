@@ -42,8 +42,8 @@ test("1. an undercard fight is not read from the main event's box, whichever rea
   const s = checkStoppages(db, dir);
   assert.equal(s.box!.differ.length + s.box!.agreed.length, 0, "no winner-and-round row from Tyson's box");
   assert.equal(s.differ.length + s.agreed.length, 0, "no KO or TKO row either");
-  for (const f of ["lib/watch/fight-scores.ts", "lib/watch/fight-referee.ts", "lib/stoppage-check.ts"]) assert.match(src(f), /aboutThisFight\((?:w|p\.text), b\.date, b\.red, b\.blue\)/, f);
-  assert.equal((src("lib/rtd-check.ts").match(/aboutThisFight\(page\.text, b\.date, b\.red, b\.blue\)/g) ?? []).length, 2);
+  for (const f of ["lib/watch/fight-scores.ts", "lib/watch/fight-referee.ts", "lib/stoppage-check.ts"]) assert.match(src(f), /aboutThisFight\((?:w|p\.text), b\.date, b\.red, b\.blue[,)]/, f);
+  assert.equal((src("lib/rtd-check.ts").match(/aboutThisFight\(page\.text, b\.date, b\.red, b\.blue[,)]/g) ?? []).length, 2);
 });
 
 test("2. corrections already made from another fight's box are listed to look at again", async () => {

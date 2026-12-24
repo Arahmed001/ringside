@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { aboutThisFight, fightArticleFiles } from "../rtd-check";
+import { ringNamesOf } from "../fight-infobox";
 import { slugify } from "../slug";
 import { reconcile } from "./proposals";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -63,7 +64,7 @@ export function readReferees(main: DatabaseSync, cacheDir: string): RefereeRun {
     let hit: { ref: NonNullable<ReturnType<typeof refereeIn>>; article: string } | null = null;
     for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
       const w = text(file);
-      if (!w || !aboutThisFight(w, b.date, b.red, b.blue)) continue;
+      if (!w || !aboutThisFight(w, b.date, b.red, b.blue, ringNamesOf(main))) continue;
       const ref = refereeIn(w);
       if (ref) { hit = { ref, article }; break; }
     }

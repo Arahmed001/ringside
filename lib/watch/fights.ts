@@ -40,10 +40,12 @@ export function fightOf(row: RecordRow, holder: Boxer, opponent: Boxer): { winne
   // round 223: a stoppage whose scheduled distance the row does not give is refused, not read as "ended in the last round"
   const rounds = !decision && row.scheduledShown === false ? null : row.scheduled ?? (decision ? null : row.round);
   if (!rounds) return null;
-  const endRound = decision ? rounds : row.round;
+  // round 259 (the owner's option 2): a decision the row says came before the scheduled distance ("8 (12)": a cut, the cards read early) is a technical one
+  const early = decision && !!row.round && !!row.scheduled && row.round < row.scheduled;
+  const endRound = decision && !early ? rounds : row.round;
   if (!endRound || endRound > rounds) return null;
   const winner = row.result === "win" ? holder : row.result === "loss" ? opponent : null;
-  return { winner, method: row.method, endRound, rounds };
+  return { winner, method: early ? (row.method === "DRAW" ? "TDRAW" : "TD") : row.method, endRound, rounds };
 }
 
 export function readHeld(main: DatabaseSync) {

@@ -32,6 +32,12 @@ export const listBody = (f: StopFinding, key: "titles" | "place" | "scores"): Co
   reason: key === "scores" ? "From the Retirement rounds check: the fight's own article gives these judges' scores." : key === "titles" ? "From the Retirement rounds check: the fight article's summary box gives the titles on the line." : "From the Retirement rounds check: the fight article's summary box gives where the fight took place.",
 });
 /** The fight's form, filled in with the row's values and its source. */
+/** Round 259 (the owner's option 3): the body a summary box's titles name first, for filtering the titles list; "" when it names none we know. */
+const BODIES: [RegExp, string][] = [[/\bthe ring\b|\bring magazine\b/i, "The Ring"], [/\bWBC\b|world boxing council/i, "WBC"], [/\bWBA\b|world boxing association/i, "WBA"], [/\bIBF\b|international boxing federation/i, "IBF"], [/\bWBO\b|world boxing organi[sz]ation/i, "WBO"], [/\bIBO\b|international boxing organi[sz]ation/i, "IBO"], [/\bNBA\b|national boxing association/i, "NBA"], [/\bNYSAC\b|new york state athletic/i, "NYSAC"], [/\blineal\b/i, "Lineal"]];
+export const TITLE_BODIES = BODIES.map(([, b]) => b);
+export const titleBody = (says: string): string => { let best = "", at = Infinity; for (const [re, b] of BODIES) { const m = re.exec(says); if (m && m.index < at) { at = m.index; best = b; } } return best; };
+/** Round 259: the fight's era for the titles filter: up to 1919 together, then by decade. */
+export const titleEra = (date: string): string => { const y = Number(date.slice(0, 4)); return y < 1920 ? "–1919" : `${Math.floor(y / 10) * 10}s`; };
 export const listLink = (f: StopFinding) => `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", ...f.set, src: f.url, quote: f.sentence.slice(0, 300) }).toString()}#correct`;
 export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "box"): CorrectBody => ({
   boutId: f.boutId,
@@ -56,6 +62,8 @@ export function RetirementCheck() {
   const [done, setDone] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [onlyBox, setOnlyBox] = useState(false); // round 255 (option 5): the summary boxes' rows only
+  const [body, setBody] = useState(""); // round 259 (option 3): the titles list by body and era
+  const [era, setEra] = useState("");
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
@@ -131,20 +139,36 @@ export function RetirementCheck() {
   };
 
   // round 257 (options 1-3): a listed row is ticked and corrected like the others, or opens the fight's form filled in with it
-  const listSection = (part: MethodPart, key: "titles" | "place" | "scores" | "referee", title: string, intro: string, none: string) => (
+  const listSection = (part: MethodPart, key: "titles" | "place" | "scores" | "referee", title: string, intro: string, none: string) => {
+    // round 259 (the owner's option 3): the titles list narrowed by the body the box names first and by era, and the rows shown ticked at once
+    const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era)) : part.differ;
+    const canTick = key !== "scores" && part.differ.every((f) => !!f.set);
+    const shownKeys = shown.filter((f) => !!f.set && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    return (
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
       <p className="text-sm text-muted">{intro}</p>
-      {part.differ.length ? table(listRows(key, part.differ), t("{title}: listed", { title }), true, key !== "scores" && part.differ.every((f) => !!f.set)) : <p className="text-sm text-muted">{none}</p>}
+      {key === "titles" && part.differ.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">{t("Body named first")}<select value={body} onChange={(e) => setBody(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
+          <option value="">{t("All")}</option>{TITLE_BODIES.map((b) => <option key={b} value={b}>{b}</option>)}<option value="none">{t("None of these")}</option></select></label>
+        <label className="flex items-center gap-2">{t("Era")}<select value={era} onChange={(e) => setEra(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
+          <option value="">{t("All")}</option>{[...new Set(part.differ.map((f) => titleEra(f.date)))].sort().map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+        <span className="text-muted">{t("{n} of {m} shown", { n: shown.length, m: part.differ.length })}</span>
+        {canTick && <button type="button" disabled={busy || !shownKeys.length} onClick={() => setTicked((cur) => new Set([...cur, ...shownKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Tick the {n} shown", { n: shownKeys.length })}</button>}
+        {canTick && <button type="button" disabled={busy || !shownKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !shownKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>}
+      </div>}
+      {part.differ.length ? (shown.length ? table(listRows(key, shown), t("{title}: listed", { title }), true, canTick) : <p className="text-sm text-muted">{t("None in this body and era.")}</p>) : <p className="text-sm text-muted">{none}</p>}
       {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(listRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
     </section>
-  );
+    );
+  };
 
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
       {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}</p>}
+      {r.withdrawn && <p className="text-xs text-muted">{t("Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.", { f: r.withdrawn.fights, s: r.withdrawn.scores, r: r.withdrawn.referees })}</p>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyBox} onChange={(e) => setOnlyBox(e.target.checked)} />{t("Only what the fight articles' summary boxes say (the firmest source)")}</label>
       {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">
         <span>{t("{n} ticked", { n: chosen.length })}</span>

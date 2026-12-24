@@ -63,7 +63,7 @@ for (const f of rf.differ.slice(0, 20)) console.log(`  REFEREE DIFFERS #${f.bout
 console.log(`referees: ${rf.missing.length} found for fights held without one (${rfStored.added} new in the queue); ${rf.agree.length + rf.differ.length} held compared, ${rf.differ.length} differ.`);
 // round 256 (option 1): fights the site does not hold, from their own article and a fighter's record, into the Wikipedia-records queue (an administrator approves)
 const fa = fightArticleChanges(db, accountsDbIfAny(), cacheDir);
-const faStored = fa.changes.length || fa.scope.length ? proposeFightArticles(accountsDb(), fa) : null;
+const faStored = proposeFightArticles(accountsDb(), fa); // round 259: always, so waiting ones it no longer gives are withdrawn
 for (const c of fa.changes.slice(0, 20)) console.log(`  NEW ${c.label}`);
 for (const x of fa.refused.slice(0, 10)) console.log(`  not proposed: ${x.fight}: ${x.reason}`);
 console.log(`fight articles: ${fa.read} read; ${fa.changes.length} fights we do not hold proposed${faStored ? ` (${faStored.added} new, ${faStored.unchanged + faStored.updated} already waiting)` : ""}; ${fa.refused.length} not proposed.`);
@@ -77,7 +77,10 @@ const accForRecheck = accountsDbIfAny();
 const recheck = accForRecheck ? boxCorrectionsToRecheck(db, accForRecheck, cacheDir) : [];
 for (const x of recheck) console.log(`  RECHECK correction #${x.id} on #${x.boutId} ${x.red} v ${x.blue} (${x.date}): ${x.field} -> ${x.value}; ${x.why}\n    "${x.quote.slice(0, 200)}"`);
 console.log(`corrections made from a summary box: ${recheck.length} to look at again (another fight's box).`);
-const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles, recheck };
+// round 259 (option 5): what the stricter readers withdrew from the queue
+const withdrawn = { fights: faStored.superseded, scores: scStored.superseded, referees: rfStored.superseded };
+console.log(`withdrawn from the queue (the readers no longer give them): ${withdrawn.fights} fights, ${withdrawn.scores} judges' scores, ${withdrawn.referees} referees.`);
+const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles, recheck, withdrawn };
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));

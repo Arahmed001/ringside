@@ -79,21 +79,51 @@ export function boxField(w: string, k: string): string {
   return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
 }
 /** Round 257: the box is about this fight: its two fighters are the two held (a redirect from an undercard fight to the main event's article is not). */
-export function boxIsThisFight(w: string, red: string, blue: string): boolean {
+export function boxIsThisFight(w: string, red: string, blue: string, ringNames?: Set<string>): boolean {
   const one = foldName(boxField(w, "fighter1")), two = foldName(boxField(w, "fighter2"));
   if (!one || !two) return false;
   const r = foldName(surname(red)), b = foldName(surname(blue));
   const has = (x: string, n: string) => ` ${x} `.includes(` ${n} `);
-  return (has(one, r) && has(two, b)) || (has(one, b) && has(two, r));
+  // round 259 (the owner's option 1): the surname, and the first names where both give some ("KSI vs Jake Paul" is not KSI v Logan Paul)
+  const is = (box: string, name: string, sur: string) => has(box, sur) && givenFits(box, foldName(name), sur, ringNames);
+  return (is(one, red, r) && is(two, blue, b)) || (is(one, blue, b) && is(two, red, r));
+}
+const SUFFIX = new Set(["jr", "sr", "ii", "iii", "iv"]);
+/**
+ * Round 259: whether the first names of a box's fighter and the site's fit: either gives none, or one word of each is the same, an initial of the other,
+ * or begins the same three letters (Vasiliy and Vasyl Lomachenko, "Sugar Ray Leonard" and Ray Leonard); Jake and Logan Paul do not.
+ */
+export function givenFits(box: string, name: string, sur: string, ringNames?: Set<string>): boolean {
+  const given = (x: string) => x.split(" ").filter((w) => w && w !== sur && !SUFFIX.has(w) && !sur.split(" ").includes(w));
+  // a ring name the site keeps as the first name (Canelo Álvarez, whom the boxes call Saúl) says nothing of the box's
+  const a = given(box), c = given(name).filter((w) => !ringNames?.has(w));
+  if (!a.length || !c.length) return true;
+  return a.some((x) => c.some((y) => x === y || (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y)) || (x.length >= 3 && y.length >= 3 && x.slice(0, 3) === y.slice(0, 3))));
 }
 /**
  * Round 258 (the owner's option 1): the box names two fighters and they are not this fight's. An undercard fight with no article of its own has its title
  * redirected to the main event's (Tucker v Douglas read "Tyson wins via 6th-round TKO"), so every reader of a fight article leaves such a page alone. A box
  * without both fighters' names is not judged here.
  */
-export function boxNamesOthers(w: string, red: string, blue: string): boolean {
+export function boxNamesOthers(w: string, red: string, blue: string, ringNames?: Set<string>): boolean {
   if (!/\{\{\s*Infobox boxing match/i.test(w)) return false;
   const one = foldName(boxField(w, "fighter1")), two = foldName(boxField(w, "fighter2"));
   if (!one || !two) return false;
-  return !boxIsThisFight(w, red, blue);
+  return !boxIsThisFight(w, red, blue, ringNames);
+}
+
+/** Round 259: the nicknames the site keeps as a fighter's first name ("Canelo" of Canelo Álvarez), folded; read once per database. */
+const ringCache = new WeakMap<object, Set<string>>();
+export function ringNamesOf(main: { prepare(sql: string): { all(): unknown[] } }): Set<string> {
+  let s = ringCache.get(main);
+  if (s) return s;
+  s = new Set<string>();
+  try {
+    for (const r of main.prepare("SELECT name, nickname FROM boxers WHERE nickname IS NOT NULL AND nickname <> ''").all() as { name: string; nickname: string }[]) {
+      const n = foldName(r.nickname);
+      if (n && !n.includes(" ") && foldName(r.name).startsWith(n + " ")) s.add(n);
+    }
+  } catch { /* a database without nicknames */ }
+  ringCache.set(main, s);
+  return s;
 }

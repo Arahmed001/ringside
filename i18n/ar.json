@@ -3669,5 +3669,15 @@
  "Corrections to look at again": "تصحيحات تجب مراجعتها",
  "These corrections were made from a fight article's summary box that seems to be another fight's: an undercard fight with no article of its own is sent to the main event's. Open each fight, check a second source and correct it again where it is wrong.": "أُجريت هذه التصحيحات من صندوق ملخص مقالة نزال يبدو أنه لنزال آخر: فالنزال التمهيدي الذي ليست له مقالة خاصة يُحوَّل إلى مقالة النزال الرئيسي. افتح كل نزال، وتحقق من مصدر ثانٍ، وصحّحه من جديد حيث يكون خاطئًا.",
  "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). The held scores are the vendor's official cards and are usually right: most differences have been the article's other cards (the press's, an undercard's). Listed only; correct a fight from its form after checking a second source.": "قرارات الإجماع والأغلبية التي تذكر مقالة نزالها البطاقات الثلاث، مقارنة بالبطاقات المسجلة: قورن {w}، يتفق {a}، ويختلف {d} (أيًا كان الملاكم الذي تأتي نقاطه أولًا). أما القرارات المسجلة بلا بطاقات فتُقترح في قائمة الموافقة بدلًا من ذلك (التحديثات، بطاقات الحكام). البطاقات المسجلة هي البطاقات الرسمية لدى المزوّد وهي صحيحة عادةً: فمعظم الاختلافات كانت بطاقات أخرى في المقالة (للصحافة أو لنزال تمهيدي). مدرجة فقط؛ صحّح النزال من نموذجه بعد التحقق من مصدر ثانٍ.",
- "Why it is listed": "سبب إدراجه"
+ "Why it is listed": "سبب إدراجه",
+ "{n} of {m} shown": "المعروض {n} من {m}",
+ "All": "الكل",
+ "Body named first": "الهيئة المذكورة أولًا",
+ "Era": "الحقبة",
+ "None in this body and era.": "لا شيء في هذه الهيئة وهذه الحقبة.",
+ "None of these": "لا شيء من هذه",
+ "The last check withdrew {f} fights, {s} judges' scores and {r} referees from the queue: the stricter readers no longer give them.": "سحب الفحص الأخير من قائمة الانتظار {f} نزالًا و{s} من بطاقات الحكام و{r} من حكام الحلبة: لم تعد القراءة الأدق تعطيها.",
+ "Tick the {n} shown": "تحديد المعروض ({n})",
+ "Untick them": "إلغاء تحديدها",
+ "Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.": "سحبها هذا الفحص من قائمة الموافقة لأن القراءة لم تعد تعطيها: {f} نزالًا، {s} من بطاقات الحكام، {r} من حكام الحلبة."
 }

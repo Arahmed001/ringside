@@ -4004,3 +4004,21 @@ whose title redirects to it. The owner's yes to the five fixes (6, reading tonig
    were another fight's box: Jones, Mayweather, Brook, Smith Jr., Spence, Joshua); disqualifications 1 → 0; KO or TKO 128 → 124; scores that differ
    7 → 4; places 21 → 10.
 6. Tests: tests/r258.test.ts (5); r252's notice check follows. Docs: accounts.md, nightly.md. Arabic for 6.
+
+## 387. Round 259: one surname, early decisions, the titles by body and era, referees' pages, withdrawn proposals
+
+The owner's options 1-5 after round 258 (option 6, reading the night's finds, after 03:30 UTC).
+1. **One surname** (`givenFits`, lib/fight-infobox.ts): a box's fighter must fit by first name too where both give one, so "KSI vs Jake Paul" is not
+   KSI v Logan Paul; a spelling sharing three letters (Vasiliy, Vasyl), an initial, a suffix (Jr.) or a ring name the site keeps as the first name
+   (`ringNamesOf`: a one-word nickname that begins the held name, Canelo) still fits. Threaded through `aboutThisFight` and the titles box. On the
+   local cache the box reads are unchanged (titles 278, winner and round 308) but for the KSI row.
+2. **Early decisions** (`fightOf`, lib/watch/fights.ts; fight-articles.ts): a decision whose record row ends before the scheduled distance is TD
+   (TDRAW for a draw), the end round kept; the fight-article reader turns the box's UD/SD/MD so. Holyfield v Rahman 2002 and Pascal v Dawson now TD.
+3. **Titles by body and era** (components/RetirementCheck.tsx): `titleBody` (the body the box names first), `titleEra` (to 1919, then decades), two
+   filters, "Tick the N shown" and "Untick them".
+4. **Referees' pages**: a person added by `applyReferee` gets the referee role and the fight on their page from the officials table (tested through the
+   world); nothing new needed in the page.
+5. **Withdrawn proposals**: `ownPending` puts the fight-article reader's own waiting proposals in scope and no longer skips them, so one it no longer
+   gives is superseded; `proposeFightArticles` runs every time; `withdrawn` {fights, scores, referees} printed, saved, and shown on the tab and in the
+   notice. The records reader's proposals are left alone. Local rehearsal: the 69 waiting are re-read (none withdrawn).
+6. Tests: tests/r259.test.ts (5); r258's source checks take the added argument. Docs: accounts.md, nightly.md. Arabic for 10.

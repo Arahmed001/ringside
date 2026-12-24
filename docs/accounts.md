@@ -212,6 +212,15 @@ fights again from their page after checking a second source. Disqualification se
 the judges' scores reader leaves the press's and an undercard's cards; the scores that differ are listed only (the held cards are usually right);
 Winchester, Paradise and Las Vegas, and New York City and New York, count as one place.
 
+**Round 259: one surname, early decisions, the titles by body and era, withdrawn proposals.** The box must name this fight's fighters by first name too
+where both give one ("KSI vs Jake Paul" is not KSI v Logan Paul); a spelling (Vasiliy, Vasyl), an initial or a ring name the site keeps as the first name
+(Canelo, whom boxes call Saúl) still fits. A decision before the scheduled distance ("8 (12)" in a record, a cut ending it) is proposed as a technical
+decision (TD; a draw so, TDRAW), not the box's "split" (Holyfield v Rahman 2002). On the Retirement rounds tab the titles list can be narrowed by the
+body the box names first (The Ring, WBC, WBA, IBF, WBO, IBO, NBA, NYSAC, lineal) and by decade, and the rows shown ticked at once ("Tick the N shown"):
+read a few sentences of the group first. Each check run re-reads the waiting fights it proposed from fight articles and withdraws those the stricter
+readers no longer give (marked superseded, so they leave the queue), with the judges' scores and referees as before; the tab and the notice say how
+many. A referee added from a fight's article has a person page like any other, listing the fights they refereed.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

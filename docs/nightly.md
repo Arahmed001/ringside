@@ -271,3 +271,9 @@ on the tab). The check also proposes referees for fights held without one (sourc
 The check leaves any fight article whose summary box names two other fighters (an undercard title redirected to the main event's article) and any box
 result naming another winner, and lists corrections already made from such a box ("RECHECK" lines; saved as `recheck` in rtd-check.json and shown
 first on the Retirement rounds tab).
+
+## Withdrawn proposals, early decisions (round 259)
+
+Each check re-reads the waiting fights it proposed from fight articles (not the records reader's) and withdraws those it no longer gives; the summary
+line "withdrawn from the queue" gives the fights, judges' scores and referees withdrawn, saved as `withdrawn` in rtd-check.json. A decision the record
+row says ended before the scheduled distance is proposed as TD (TDRAW for a draw) by both the records reader and the fight-article reader.

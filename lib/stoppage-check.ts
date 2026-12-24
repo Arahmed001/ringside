@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxField, boxIsThisFight, boxResult } from "./fight-infobox";
+import { boxField, boxIsThisFight, boxResult, ringNamesOf } from "./fight-infobox";
 /** Round 258: moved to lib/fight-infobox.ts (every reader of the fight articles uses them); kept here for the earlier rounds' callers. */
 export { boxField, boxIsThisFight };
 import { countryCode } from "./format";
@@ -137,7 +137,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
   for (const b of bouts) {
     const year = b.date.slice(0, 4);
     const fightPages: { title: string; text: string; sentences: string[] }[] = [];
-    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date, b.red, b.blue)) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
+    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date, b.red, b.blue, ringNamesOf(main))) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
     const sources: { title: string; sentences: string[]; names: string[]; origin: Origin; any: boolean }[] = [];
     for (const [t, opp] of [[b.rt, b.blue], [b.ut, b.red]] as const) { if (!t) continue; const p = read(cacheFile(cacheDir, t)); if (p) sources.push({ title: t, sentences: p.sentences, names: [surname(opp)], origin: "fighter", any: false }); }
     for (const p of fightPages) sources.push({ title: p.title, sentences: p.sentences, names: [surname(b.red), surname(b.blue)], origin: "fight", any: true });
@@ -188,7 +188,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
     // round 256 (options 2 and 4): the titles on the line and the place, from the summary box of an article about this fight; round 257 (options
     // 1-2): each listed row carries what a correction sends. Bodies are compared only where the box names one, a place only where the site has none
     // or its city is nowhere in the box's (a venue's spelling is not compared)
-    const boxed = fightPages.find((p) => /\{\{\s*Infobox boxing match/i.test(p.text) && boxIsThisFight(p.text, b.red, b.blue));
+    const boxed = fightPages.find((p) => /\{\{\s*Infobox boxing match/i.test(p.text) && boxIsThisFight(p.text, b.red, b.blue, ringNamesOf(main)));
     if (boxed) {
       const art = boxed.title.replace(/ /g, "_");
       const said = boxField(boxed.text, "titles"), want = bodiesOf(said);

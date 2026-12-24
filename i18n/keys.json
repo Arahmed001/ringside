@@ -836,6 +836,12 @@
   ]
  },
  {
+  "key": "{n} of {m} shown",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{n} of {of} fights",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -3078,6 +3084,12 @@
   ]
  },
  {
+  "key": "All",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "All {n} fighters",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
@@ -4135,6 +4147,12 @@
   "key": "Body",
   "files": [
    "components/TitlesCheck.tsx"
+  ]
+ },
+ {
+  "key": "Body named first",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -6376,6 +6394,12 @@
   "key": "Enter the start date as year-month-day.",
   "files": [
    "lib/account-text.ts"
+  ]
+ },
+ {
+  "key": "Era",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -10862,6 +10886,12 @@
   ]
  },
  {
+  "key": "None in this body and era.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None of her wins are held.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -10871,6 +10901,12 @@
   "key": "None of his wins are held.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "None of these",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15989,6 +16025,12 @@
   ]
  },
  {
+  "key": "The last check withdrew {f} fights, {s} judges' scores and {r} referees from the queue: the stricter readers no longer give them.",
+  "files": [
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
   "key": "The latest card was {event} on {date}, headlined by {fight}.",
   "files": [
    "lib/ask/tools.ts"
@@ -17046,6 +17088,12 @@
   ]
  },
  {
+  "key": "Tick the {n} shown",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Tick the box to confirm you have the right to send this picture.",
   "files": [
    "components/PhotoSubmit.tsx"
@@ -17720,6 +17768,12 @@
   "key": "Unsupervised · PCA projection",
   "files": [
    "app/[locale]/map/page.tsx"
+  ]
+ },
+ {
+  "key": "Untick them",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -18943,6 +18997,12 @@
   "key": "withdrawn by the author; the words are kept for editors for a while",
   "files": [
    "components/ForumQueue.tsx"
+  ]
+ },
+ {
+  "key": "Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

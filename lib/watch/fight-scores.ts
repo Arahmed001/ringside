@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { aboutThisFight, fightArticleFiles, sentencesOf } from "../rtd-check";
+import { ringNamesOf } from "../fight-infobox";
 import { reconcile } from "./proposals";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -61,7 +62,7 @@ export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
     let hit: { won: [number, number][]; sentence: string; article: string } | null = null;
     for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
       const w = text(file);
-      if (!w || !aboutThisFight(w, b.date, b.red, b.blue)) continue;
+      if (!w || !aboutThisFight(w, b.date, b.red, b.blue, ringNamesOf(main))) continue;
       for (const s of sentencesOf(w)) {
         // round 258 (option 4): the sentence names one of the two (an undercard's "in favour of Burnett" and "The judges scorecards read …" were read)
         const plain = fold(s);
