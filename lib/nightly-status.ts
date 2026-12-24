@@ -11,11 +11,12 @@ export const STATUS_FILE = "nightly-status.json";
 export const RUNNING_STALE_HOURS = 6;
 
 /** The settings the job and its scheduler read. Listed here (not scattered) so the doctor, the docs and the drift test agree; they are all optional. */
-export type NightlyEnv = Record<"NIGHTLY_SCHEDULE" | "NIGHTLY_KEEP" | "NIGHTLY_OFFSITE_CMD" | "NIGHTLY_OFFSITE_TIMEOUT_MIN" | "NIGHTLY_JITTER_MIN" | "NIGHTLY_NODE_OPTIONS" | "RINGSIDE_NIGHTLY_UPDATE_ARGS" | "WATCH_SOURCES" | "NEWS_REFRESH" | "NIGHTLY_ENRICH" | "NIGHTLY_PING_URL", string | undefined>;
+export type NightlyEnv = Record<"NIGHTLY_SCHEDULE" | "NIGHTLY_KEEP" | "NIGHTLY_OFFSITE_CMD" | "NIGHTLY_OFFSITE_TIMEOUT_MIN" | "NIGHTLY_JITTER_MIN" | "NIGHTLY_NODE_OPTIONS" | "RINGSIDE_NIGHTLY_UPDATE_ARGS" | "WATCH_SOURCES" | "NEWS_REFRESH" | "NIGHTLY_ENRICH" | "NIGHTLY_PING_URL" | "NIGHTLY_UPDATE_FIGHTERS", string | undefined>;
 export const nightlyEnv = (): NightlyEnv => ({
   NIGHTLY_SCHEDULE: process.env.NIGHTLY_SCHEDULE, NIGHTLY_KEEP: process.env.NIGHTLY_KEEP, NIGHTLY_OFFSITE_CMD: process.env.NIGHTLY_OFFSITE_CMD,
   NIGHTLY_OFFSITE_TIMEOUT_MIN: process.env.NIGHTLY_OFFSITE_TIMEOUT_MIN, NIGHTLY_JITTER_MIN: process.env.NIGHTLY_JITTER_MIN, NIGHTLY_NODE_OPTIONS: process.env.NIGHTLY_NODE_OPTIONS,
   RINGSIDE_NIGHTLY_UPDATE_ARGS: process.env.RINGSIDE_NIGHTLY_UPDATE_ARGS, WATCH_SOURCES: process.env.WATCH_SOURCES, NEWS_REFRESH: process.env.NEWS_REFRESH, NIGHTLY_ENRICH: process.env.NIGHTLY_ENRICH, NIGHTLY_PING_URL: process.env.NIGHTLY_PING_URL,
+  NIGHTLY_UPDATE_FIGHTERS: process.env.NIGHTLY_UPDATE_FIGHTERS,
 });
 
 /**
@@ -45,7 +46,14 @@ export interface StepResult {
   seconds: number;
   /** the update's largest resident memory seen while it ran, in MB (Linux only) */
   peakMemoryMb?: number;
+  /** round 253 (option 3): the update step: the vendor plan's allowance as the gateway last told it (`at`: when it was seen); a night that did not ask the
+   * vendor carries the last one on */
+  allowance?: VendorAllowance;
 }
+export interface VendorAllowance { remaining: number; limit: number; resetsAt: string | null; at: string }
+/** Below this share of the plan left, the administrators' page says so (calmly; nothing has failed). */
+export const ALLOWANCE_LOW_SHARE = 0.1;
+export const ALLOWANCE_LINE = /^vendor allowance: (\d+) of (\d+) requests left(?: \(resets at (\S+)\))?/;
 export type NightlyResult = "running" | "ok" | "warning" | "failed" | "interrupted";
 export interface NightlyStatus {
   version: 1;
@@ -102,6 +110,8 @@ export interface PublicNightly {
   missed?: { due: string; hoursLate: number };
   /** round 237: how many of the latest finished runs failed one after another (0 when the last one did not), from the history file; absent without one */
   failedInARow?: number;
+  /** round 253 (option 3): the vendor plan's allowance as the last update saw it: how many requests are left of the plan's limit, and when that was */
+  vendorAllowance?: VendorAllowance;
   /** round 237: the last nights, newest first (at most HISTORY_KEEP): when each started and how it ended */
   recent?: { startedAt: string; result: NightlyResult; update: number | null }[];
 }
@@ -125,7 +135,9 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
   const next = text(s.next);
   const late = next && s.result !== "running" ? (nowMs - Date.parse(next)) / 3_600_000 : 0;
   const missed = late > MISSED_GRACE_HOURS ? { missed: { due: next!, hoursLate: Math.round(late * 10) / 10 } } : {};
-  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next, ...cause, ...missed };
+  const al = upd?.allowance;
+  const allowance = al && Number.isFinite(al.remaining) && Number.isFinite(al.limit) && al.limit > 0 ? { vendorAllowance: { remaining: al.remaining, limit: al.limit, resetsAt: al.resetsAt ?? null, at: al.at } } : {};
+  return { result: dead ? "interrupted" : s.result, startedAt: s.started, finishedAt: text(s.finished), exitCode: typeof s.exitCode === "number" ? s.exitCode : null, steps, next, ...cause, ...missed, ...allowance };
 }
 
 /**

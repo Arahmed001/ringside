@@ -5,8 +5,8 @@ import path from "node:path";
 import { pingMonitor } from "./nightly-ping";
 import { backupDatabases, pictureFolders, pruneBackups, verifyBackup } from "./backup";
 import {
-  ALLOWANCE_RESETS, allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
-  type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult,
+  ALLOWANCE_LINE, ALLOWANCE_RESETS, allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
+  type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult, type VendorAllowance,
 } from "./nightly-status";
 import { isDue, parseWatchSources, type WatchPlan } from "./watch/schedule";
 
@@ -27,6 +27,8 @@ export const DEFAULT_CHILD_NODE_OPTIONS = "--max-old-space-size=768";
 export const DEFAULT_MALLOC_ARENA_MAX = "2";
 export const DEFAULT_OFFSITE_TIMEOUT_MIN = 30;
 export const UPDATE_TIMEOUT_MS = 4 * 3_600_000;
+/** Round 253: fighters a night's update fetches at most (1,000 at the 400-an-hour pace is about two and a half hours, inside the 4-hour limit). */
+export const DEFAULT_UPDATE_FIGHTERS = 1000;
 /** one source's look: a few page fetches a second apart, so half an hour is far more than it needs */
 export const WATCH_TIMEOUT_MS = 30 * 60_000;
 /** Round 246: sources whose exit code 3 means single items were refused (a fight whose division is not known), a normal night, not a list refused whole. */
@@ -61,6 +63,15 @@ export function configFromEnv(s: Partial<NightlyEnv>): NightlyConfig {
     const n = Number(s.NIGHTLY_OFFSITE_TIMEOUT_MIN);
     if (n > 0 && n <= 24 * 60) min = n; else warnings.push(`NIGHTLY_OFFSITE_TIMEOUT_MIN="${s.NIGHTLY_OFFSITE_TIMEOUT_MIN}" is not a number of minutes above 0: using ${DEFAULT_OFFSITE_TIMEOUT_MIN}.`);
   }
+  // round 253 (the owner's option 2): at most this many fighters a night (a catch-up after the allowance ran out goes over several nights, the oldest
+  // results first); 0 = no limit. An --fighters-per-night in RINGSIDE_NIGHTLY_UPDATE_ARGS wins.
+  let perNight = DEFAULT_UPDATE_FIGHTERS;
+  if (s.NIGHTLY_UPDATE_FIGHTERS !== undefined && s.NIGHTLY_UPDATE_FIGHTERS.trim() !== "") {
+    const n = Number(s.NIGHTLY_UPDATE_FIGHTERS);
+    if (Number.isInteger(n) && n >= 0) perNight = n; else warnings.push(`NIGHTLY_UPDATE_FIGHTERS="${s.NIGHTLY_UPDATE_FIGHTERS}" is not a whole number (0 for no limit): using ${DEFAULT_UPDATE_FIGHTERS}.`);
+  }
+  const ownArgs = (s.RINGSIDE_NIGHTLY_UPDATE_ARGS ?? "").split(/\s+/).filter(Boolean);
+  const updateArgs = perNight > 0 && !ownArgs.includes("--fighters-per-night") ? [...ownArgs, "--fighters-per-night", String(perNight)] : ownArgs;
   const schedule = parseSchedule(s.NIGHTLY_SCHEDULE);
   if (s.NIGHTLY_SCHEDULE?.trim() && !schedule) warnings.push(`NIGHTLY_SCHEDULE="${s.NIGHTLY_SCHEDULE}" is not HH:MM (UTC, 24 hours): the scheduler stays off.`);
   const watch = parseWatchSources(s.WATCH_SOURCES);
@@ -72,7 +83,7 @@ export function configFromEnv(s: Partial<NightlyEnv>): NightlyConfig {
   return {
     keep, offsiteCmd: s.NIGHTLY_OFFSITE_CMD?.trim() || null, offsiteTimeoutMs: Math.round(min * 60_000),
     childNodeOptions: s.NIGHTLY_NODE_OPTIONS?.trim() || DEFAULT_CHILD_NODE_OPTIONS, schedule,
-    updateArgs: (s.RINGSIDE_NIGHTLY_UPDATE_ARGS ?? "").split(/\s+/).filter(Boolean), watch, news, enrich, pingUrl: s.NIGHTLY_PING_URL?.trim() || null, warnings,
+    updateArgs, watch, news, enrich, pingUrl: s.NIGHTLY_PING_URL?.trim() || null, warnings,
   };
 }
 
@@ -207,7 +218,10 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
   const dbPath = o.env.DATABASE_PATH?.trim() || path.join(root, "data", "ringside.db");
   const dataDir = path.dirname(dbPath);
   const statusFile = statusPath({ DATABASE_PATH: dbPath });
-  const allowanceUntil = allowanceWait(readStatus(statusFile), now().getTime()); // round 242: read before this run writes its own status
+  const before = readStatus(statusFile); // round 242: read before this run writes its own status
+  const allowanceUntil = allowanceWait(before, now().getTime());
+  // round 253 (option 3): the allowance the last update saw, carried on by a night that does not ask the vendor
+  const allowanceBefore = before?.steps.find((st) => st.name === "update")?.allowance;
   const lockDir = o.lockDir ?? o.env.RINGSIDE_LOCK_DIR ?? os.tmpdir();
   for (const w of cfg.warnings) say(`warning: ${w}`);
 
@@ -262,7 +276,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
     if (aborted()) record("update", { exitCode: null, ok: false, skipped: true, message: "stopped before the update began", seconds: 0 });
     else if (allowanceUntil) {
       // round 242: the vendor said its allowance is used up and when it resets: not asked again before then; the other steps run as every night
-      record("update", { exitCode: null, ok: true, skipped: true, message: `not asked: the vendor's request allowance is used up until ${allowanceUntil.slice(0, 16).replace("T", " ")} UTC (the allowance resets at ${allowanceUntil}); the site keeps its data`, seconds: 0 });
+      record("update", { ...(allowanceBefore ? { allowance: allowanceBefore } : {}), exitCode: null, ok: true, skipped: true, message: `not asked: the vendor's request allowance is used up until ${allowanceUntil.slice(0, 16).replace("T", " ")} UTC (the allowance resets at ${allowanceUntil}); the site keeps its data`, seconds: 0 });
     } else {
       const t0 = Date.now();
       const key = o.env.BOXING_API_KEY?.trim();
@@ -273,10 +287,11 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
         const cmd = o.updateCommand ?? { file: process.execPath, args: ["--import", "tsx", "scripts/vendor-backfill.ts", "--update", "--cache-dir", path.join(dataDir, "vendor-cache"), "--no-backup", ...cfg.updateArgs] };
         say(`update: ${path.basename(cmd.file)} ${cmd.args.join(" ")} (node options: ${cfg.childNodeOptions}, MALLOC_ARENA_MAX ${o.env.MALLOC_ARENA_MAX ?? DEFAULT_MALLOC_ARENA_MAX})`);
         let heldLine = ""; // the update prints it before its last 30 lines, which are all the child's tail keeps
+        let seenAllowance: VendorAllowance | undefined;
         const out = await runChild({
           file: cmd.file, args: cmd.args, cwd: root, timeoutMs: o.updateTimeoutMs ?? UPDATE_TIMEOUT_MS, signal: o.signal, sampleMs: o.sampleMs,
           env: { ...o.env, NODE_OPTIONS: cfg.childNodeOptions, MALLOC_ARENA_MAX: o.env.MALLOC_ARENA_MAX ?? DEFAULT_MALLOC_ARENA_MAX },
-          onLine: (l) => { if (l.trim()) { say(`  | ${l}`); if (/\bchange\(s\) held for an administrator \(/.test(l)) heldLine = l; } },
+          onLine: (l) => { if (l.trim()) { say(`  | ${l}`); if (/\bchange\(s\) held for an administrator \(/.test(l)) heldLine = l; const m = ALLOWANCE_LINE.exec(l.trim()); if (m) seenAllowance = { remaining: Number(m[1]), limit: Number(m[2]), resetsAt: m[3] ?? null, at: now().toISOString() }; } },
         });
         updateCode = out.spawnError ? 1 : out.timedOut ? 1 : out.code ?? signalNumber(out.signal) ?? 1;
         const lines = out.tail.map((l) => l.trim()).filter(Boolean);
@@ -287,7 +302,8 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           : out.timedOut ? `stopped: still running after ${Math.round((o.updateTimeoutMs ?? UPDATE_TIMEOUT_MS) / 60_000)} minutes`
           : updateCode === 0 ? `applied${loaded ? `: ${loaded}` : ""}${held ? `; ${held} change(s) held for approval` : ""}${skipped ? `; ${skipped}` : ""}`
           : lines[lines.length - 1] ?? "no output";
-        record("update", { exitCode: updateCode, ok: updateCode === 0, message, seconds: Math.round((Date.now() - t0) / 100) / 10, peakMemoryMb: out.peakMb });
+        const allowance = seenAllowance ?? allowanceBefore;
+        record("update", { exitCode: updateCode, ok: updateCode === 0, message, seconds: Math.round((Date.now() - t0) / 100) / 10, peakMemoryMb: out.peakMb, ...(allowance ? { allowance } : {}) });
         if (out.peakMb !== undefined) say(`update peak memory about ${out.peakMb} MB (its own process, beside the site)`);
       }
     }
@@ -332,7 +348,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
             short: (l: string) => { const m = /(\d+) checked rows looked at again; (\d+) settled(?:.*?; (\d+) where the sources disagree)?/.exec(l); return m ? `${m[1]} looked at, ${m[2]} settled${m[3] ? `, ${m[3]} disagree` : ""}` : oneLine(l, 120); } },
           { label: "retirements", cmd: o.rtdCommand ? (now().getUTCDay() === 1 ? o.rtdCommand() : null) : monday ? { file: process.execPath, args: ["--import", "tsx", "scripts/rtd-check.ts", "--fetch", "--cache-dir", path.join(dataDir, "wikipedia-cache")] } : null, summary: /corner retirements with a round/, fallback: "checked",
             // the step keeps 200 characters, so the counts only (the tab has the rest)
-            short: (l: string) => { const m = /(\d+) corner retirements.*?(\d+) described.*?(\d+) agree, (\d+) differ/.exec(l); return m ? `${m[2]} of ${m[1]} described, ${m[4]} differ` : oneLine(l, 120); } },
+            short: (l: string) => { const m = /(\d+) corner retirements.*?(\d+) described.*?(\d+) agree, (\d+) differ/.exec(l); const k = /KO or TKO: (\d+) of \d+ described, \d+ agree, (\d+) differ/.exec(l); return m ? `${m[2]} of ${m[1]} described, ${m[4]} differ${k ? `; KO or TKO ${k[1]} described, ${k[2]} differ` : ""}` : oneLine(l, 120); } },
         ];
         for (const w of weekly) {
           if (!w.cmd || aborted()) continue;

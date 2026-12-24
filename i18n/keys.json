@@ -398,6 +398,18 @@
   ]
  },
  {
+  "key": "{left} of the plan's {limit} requests were left on {when} UTC; the allowance resets {reset} UTC. Updates stop when it is used up, and start again by themselves once it resets; a bigger plan is the only way round it.",
+  "files": [
+   "components/VendorAllowanceNotice.tsx"
+  ]
+ },
+ {
+  "key": "{left} of the plan's {limit} requests were left on {when} UTC. Updates stop when it is used up, and start again by themselves once it resets; a bigger plan is the only way round it.",
+  "files": [
+   "components/VendorAllowanceNotice.tsx"
+  ]
+ },
+ {
   "key": "{list}, all-time: {blurb}",
   "files": [
    "app/[locale]/all-time/[list]/page.tsx"
@@ -657,6 +669,12 @@
    "app/[locale]/on-this-day/page.tsx",
    "app/[locale]/trainers/page.tsx",
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "{n} fights are held as KO or TKO where the words say the other.",
+  "files": [
+   "components/RetirementNotice.tsx"
   ]
  },
  {
@@ -2396,6 +2414,12 @@
   ]
  },
  {
+  "key": "A fight added from Wikipedia is removed once the vendor's data brings the same fight, so it is not shown twice. A correction made on the Wikipedia copy moves to the vendor's copy. This lists every hand-over, and where the vendor tells the fight differently from the version approved from Wikipedia: the vendor's version is the one shown, so read both and correct the fight if the vendor's is wrong.",
+  "files": [
+   "app/[locale]/review/handover/page.tsx"
+  ]
+ },
+ {
   "key": "A fight stopped early by an accident, usually a cut from a clash of heads, goes to the scorecards once enough rounds have been fought (usually four, depending on the commission). A technical draw is the same with level cards.",
   "files": [
    "app/[locale]/learn/page.tsx"
@@ -2429,6 +2453,12 @@
   "key": "A fighter card",
   "files": [
    "components/EmbedBuilder.tsx"
+  ]
+ },
+ {
+  "key": "A fighter counted out lost by KO; one the referee or the doctor stopped lost by TKO. Of {n} knockouts with an article, {w} are described in words next to the opponent's name: {a} agree, {d} differ. Most differences are fights the vendor's data calls KO that the articles say the referee stopped.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -3006,6 +3036,12 @@
   ]
  },
  {
+  "key": "Agree ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "All {n} fighters",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
@@ -3381,6 +3417,12 @@
   "key": "Approved and recorded.",
   "files": [
    "components/PhotoQueue.tsx"
+  ]
+ },
+ {
+  "key": "Approved from Wikipedia",
+  "files": [
+   "components/HandoverList.tsx"
   ]
  },
  {
@@ -5166,6 +5208,12 @@
   ]
  },
  {
+  "key": "Correct this fight to {m}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Correct this fight to RTD {n}",
   "files": [
    "components/RetirementCheck.tsx"
@@ -5219,6 +5267,12 @@
   "key": "Corrections and trainer/manager history with sources",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Corrections moved (they stand over the vendor's)",
+  "files": [
+   "components/HandoverList.tsx"
   ]
  },
  {
@@ -5668,6 +5722,12 @@
   ]
  },
  {
+  "key": "differs in: {list}",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "Discussion",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx",
@@ -6041,6 +6101,7 @@
   "files": [
    "app/[locale]/data/page.tsx",
    "app/[locale]/review/forum/page.tsx",
+   "app/[locale]/review/handover/page.tsx",
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
@@ -6635,6 +6696,7 @@
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
    "app/[locale]/fight-of-the-year/page.tsx",
+   "components/HandoverList.tsx",
    "components/ReportForm.tsx",
    "components/RetirementCheck.tsx",
    "lib/ask/tools.ts"
@@ -7110,6 +7172,12 @@
   ]
  },
  {
+  "key": "Fights added from Wikipedia that the vendor's data now holds, and where the two differ.",
+  "files": [
+   "app/[locale]/review/handover/page.tsx"
+  ]
+ },
+ {
   "key": "Fights by year: {list}",
   "files": [
    "components/OutcomesByYear.tsx"
@@ -7167,6 +7235,12 @@
   "key": "Fights the two fighters' Wikipedia articles tell differently: each version is here, pick the one to trust",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Fights the vendor tells differently",
+  "files": [
+   "components/HandoverNotice.tsx"
   ]
  },
  {
@@ -7705,6 +7779,32 @@
   "files": [
    "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Hand-overs where the two agree",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
+  "key": "Hand-overs where the vendor tells the fight differently",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
+  "key": "handed over {when}",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
+  "key": "Handed over to the vendor",
+  "files": [
+   "app/[locale]/review/handover/page.tsx",
+   "app/[locale]/review/updates/page.tsx",
+   "components/HandoverNotice.tsx"
   ]
  },
  {
@@ -8272,6 +8372,12 @@
   ]
  },
  {
+  "key": "In the last 14 days the vendor's data brought {n} fights added from Wikipedia with a different result, method or round. The vendor's version is shown; nothing else changed.",
+  "files": [
+   "components/HandoverNotice.tsx"
+  ]
+ },
+ {
   "key": "In the news",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -8589,6 +8695,24 @@
   "files": [
    "app/[locale]/analytics/page.tsx",
    "lib/i18n/dynamic-keys.ts"
+  ]
+ },
+ {
+  "key": "KO or TKO",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "KO or TKO: agree",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "KO or TKO: differ",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -9119,6 +9243,7 @@
    "components/AccountPanel.tsx",
    "components/ContributeForm.tsx",
    "components/ForumQueue.tsx",
+   "components/HandoverList.tsx",
    "components/PhotoCoverage.tsx",
    "components/PhotoQueue.tsx",
    "components/PhotoSubmit.tsx",
@@ -9522,6 +9647,7 @@
  {
   "key": "Method",
   "files": [
+   "components/HandoverList.tsx",
    "components/UpdateQueue.tsx",
    "lib/ask/tools.ts"
   ]
@@ -10506,6 +10632,12 @@
   ]
  },
  {
+  "key": "No winner",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "No winner (draw or no contest)",
   "files": [
    "components/UpdateQueue.tsx"
@@ -10576,6 +10708,12 @@
   ]
  },
  {
+  "key": "None",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "None of her wins are held.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -10601,9 +10739,21 @@
   ]
  },
  {
+  "key": "None: every knockout described in words agrees with the site.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: every retirement described in words agrees with the site.",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "None: the vendor tells every handed-over fight as it was approved.",
+  "files": [
+   "components/HandoverList.tsx"
   ]
  },
  {
@@ -10626,6 +10776,7 @@
  {
   "key": "Not allowed.",
   "files": [
+   "components/HandoverList.tsx",
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
@@ -10824,6 +10975,12 @@
   "key": "Nothing graded yet.",
   "files": [
    "components/PickStanding.tsx"
+  ]
+ },
+ {
+  "key": "Nothing has been handed over yet. It happens after a vendor update that brings a fight added from Wikipedia.",
+  "files": [
+   "components/HandoverList.tsx"
   ]
  },
  {
@@ -12940,6 +13097,7 @@
    "app/[locale]/fight-of-the-year/page.tsx",
    "app/[locale]/weights/page.tsx",
    "components/FighterPrintSheet.tsx",
+   "components/HandoverList.tsx",
    "components/UpdateQueue.tsx",
    "lib/ask/tools.ts",
    "lib/correction-text.ts"
@@ -13023,6 +13181,7 @@
  {
   "key": "Retirement rounds",
   "files": [
+   "app/[locale]/review/handover/page.tsx",
    "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/updates/page.tsx",
    "components/RetirementNotice.tsx"
@@ -13197,6 +13356,7 @@
   "key": "Round it ended",
   "files": [
    "components/FightCorrection.tsx",
+   "components/HandoverList.tsx",
    "lib/correction-text.ts"
   ]
  },
@@ -13391,6 +13551,7 @@
   "key": "Scheduled rounds",
   "files": [
    "components/FightCorrection.tsx",
+   "components/HandoverList.tsx",
    "components/UpdateQueue.tsx",
    "lib/correction-text.ts"
   ]
@@ -13879,6 +14040,7 @@
  {
   "key": "Sign in as an administrator or editor to see this.",
   "files": [
+   "components/HandoverList.tsx",
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
@@ -14289,6 +14451,7 @@
  {
   "key": "Source updates",
   "files": [
+   "app/[locale]/review/handover/page.tsx",
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/reports/page.tsx",
@@ -15996,6 +16159,12 @@
   ]
  },
  {
+  "key": "The same",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "The same text posted by two different accounts within a day is refused for the second one, unless it is very short.",
   "files": [
    "app/[locale]/forum/rules/page.tsx"
@@ -16180,9 +16349,21 @@
   ]
  },
  {
+  "key": "The vendor's",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "The vendor's allowance is back",
   "files": [
    "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "The vendor's allowance is running low",
+  "files": [
+   "components/VendorAllowanceNotice.tsx"
   ]
  },
  {
@@ -16776,6 +16957,12 @@
   "key": "Today’s fight card in fight order, with win chances, your picks and the results as they come in.",
   "files": [
    "app/[locale]/tonight/page.tsx"
+  ]
+ },
+ {
+  "key": "Told differently",
+  "files": [
+   "components/HandoverList.tsx"
   ]
  },
  {
@@ -18237,6 +18424,12 @@
   ]
  },
  {
+  "key": "Wikipedia: {date}",
+  "files": [
+   "components/HandoverList.tsx"
+  ]
+ },
+ {
   "key": "Win chance",
   "files": [
    "components/TonightBoard.tsx",
@@ -18290,6 +18483,7 @@
   "key": "Winner",
   "files": [
    "components/Awards.tsx",
+   "components/HandoverList.tsx",
    "components/UpdateQueue.tsx"
   ]
  },

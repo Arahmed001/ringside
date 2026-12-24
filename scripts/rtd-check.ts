@@ -1,5 +1,6 @@
 /**
- * npm run rtd:check [-- --cache-dir DIR] [--fetch]   corner retirements whose round Wikipedia's prose counts differently (round 250, option 5; round 251, option 4)
+ * npm run rtd:check [-- --cache-dir DIR] [--fetch]   corner retirements whose round Wikipedia's prose counts differently (round 250, option 5; round 251, option 4),
+ *                                                    and from round 253 KO or TKO as the words tell it (stoppage-check.json beside it)
  *
  * --fetch (round 251): first fetches each retirement's own fight article ("A vs. B", either way round) into the page cache, one request a second; titles
  * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache) and not asked for again. Needs WIKIMEDIA_CONTACT.
@@ -14,6 +15,7 @@ import { DatabaseSync } from "node:sqlite";
 import { accountsPath } from "../lib/accounts/store";
 import { checkRetirements, fightArticlesToFetch, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
+import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
 const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
@@ -41,5 +43,10 @@ const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}) }
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
-console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. Saved to ${file}. Nothing was changed.`);
+// round 253 (the owner's option 4): KO or TKO, from the same articles; its own file, shown on the same tab
+const st = { at: r.at, ...checkStoppages(db, cacheDir) };
+for (const f of st.differ.slice(0, 40)) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
+if (st.differ.length > 40) console.log(`  … and ${st.differ.length - 40} more (all on the Retirement rounds tab)`);
+fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(st, null, 1));
+console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Saved to ${file}. Nothing was changed.`);
 })();

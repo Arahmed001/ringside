@@ -35,7 +35,7 @@ import { listProposals } from "../lib/watch/proposals";
 import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
-import { dropWikiDuplicates, replayHistory, wikiDuplicates } from "../lib/watch/history";
+import { replayHistory, wikiDuplicates } from "../lib/watch/history";
 import { replayFixtures } from "../lib/watch/fixtures";
 import { replayPhotos } from "../lib/photos/web";
 import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
@@ -80,9 +80,10 @@ async function main() {
     const list = wikiDuplicates(m);
     for (const d of list) console.log(`  ${d.fight}: Wikipedia ${d.wikiDate}, vendor ${d.vendorDate}`);
     if (!flag("remove")) { console.log(`${list.length} fight(s) shown twice; nothing removed (add --remove to take the Wikipedia copies away)`); return; }
-    const n = dropWikiDuplicates(m);
-    if (n) recomputeRatings(m);
-    console.log(n ? `${n} Wikipedia copies removed; ratings recomputed` : "nothing to remove");
+    // round 253: by hand too, corrections move to the vendor's copy and differences are kept for /review/handover
+    const h = (await import("../lib/watch/handover")).handOver(m, acc);
+    if (h.length) recomputeRatings(m);
+    console.log(h.length ? `${h.length} Wikipedia copies removed (${h.filter((x) => x.differs.length).length} told differently by the vendor, ${h.reduce((n, x) => n + x.carried.length, 0)} correction(s) moved); ratings recomputed` : "nothing to remove");
     return;
   }
   if (flag("replay")) {

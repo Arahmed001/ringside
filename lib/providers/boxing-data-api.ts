@@ -1,4 +1,4 @@
-import { chooseByMode, previewModes, previewSelection, rankByRecency, selectionSizes, type ModePreview, type SelectionMode, type SelectionPreview } from "../vendor-selection";
+import { catchupOrder, chooseByMode, previewModes, previewSelection, rankByRecency, selectionSizes, type ModePreview, type SelectionMode, type SelectionPreview } from "../vendor-selection";
 import type { DataProvider, ProviderBoxer, ProviderBout, ProviderEvent, ProviderOfficialRanking, ProviderOrg, RankingBody } from "./index";
 import { realText } from "../placeholder";
 import { dropUnchanged } from "../vendor-unchanged";
@@ -683,8 +683,18 @@ export interface BackfillPlan {
 const MAX_CAREER_COUNT = 1000;
 /** A fighter's career record as the vendor states it (wins, losses, draws): the only independent figure in the feed to check the loaded fights against. */
 export interface CareerRecord { wins: number; losses: number; draws: number }
+/** Round 253 (the owner's option 3): what RapidAPI's gateway said on the last answer about the plan's allowance (its x-ratelimit-requests-* headers). */
+export interface AllowanceSeen { remaining: number; limit: number; resetsAt: string | null }
+export function allowanceOf(headers: Headers, nowMs: number): AllowanceSeen | null {
+  const n = (h: string) => { const raw = headers.get(h); return raw !== null && /^\s*\d+\s*$/.test(raw) ? Number(raw) : NaN; };
+  const remaining = n("x-ratelimit-requests-remaining"), limit = n("x-ratelimit-requests-limit");
+  return Number.isFinite(remaining) && Number.isFinite(limit) && limit > 0 ? { remaining, limit, resetsAt: quotaResetsAt(headers, nowMs) } : null;
+}
+
 export interface BoxingDataApiProvider extends DataProvider {
   notes(): Notes; requests(): number; cacheHits(): number;
+  /** round 253: the allowance as the gateway last told it (null when no answer carried it, or every answer came from the cache) */
+  allowance(): AllowanceSeen | null;
   /** Bytes downloaded from the vendor so far (answers served from the cache are not counted): the plan's bandwidth is metered. */
   bytes(): number;
   /** Career records the vendor gave, by our fighter id (`bda-f-...`), for fighters that came with all three numbers. */
@@ -756,6 +766,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
   const careers = new Map<string, CareerRecord>();
   /** set by the first rate-limit refusal of a run that was given no `perHour`: the run paces itself from then on (see AUTO_PER_HOUR) */
   let autoPerHour: number | undefined;
+  let lastAllowance: AllowanceSeen | null = null;
 
   /** The vendor's own reason for a refusal ("not subscribed", "invalid key", "endpoint not on your plan"), with the key scrubbed out. */
   async function explain(res: Response): Promise<string> {
@@ -815,6 +826,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
         if (attempt + 1 < attempts) { log(`network error on ${p} (${why}); retrying`); await sleep(backoff(attempt)); continue; }
         throw new Error(`Boxing Data API unreachable on ${p}: ${why}`);
       }
+      { const seen = allowanceOf(res.headers, Date.now()); if (seen) lastAllowance = seen; } // round 253: kept for the night's status
       if (res.status === 429) {
         const said = await explain(res);
         const after = Number(res.headers.get("retry-after"));
@@ -1000,10 +1012,14 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
   async function chooseFighters() {
     const { events, bouts, ids } = await fightsOnce();
     const dateOf = new Map([...events.values()].map((e) => [e.externalId, e.date]));
-    const ranked = rankByRecency(bouts, dateOf); // external ids
+    let ranked = rankByRecency(bouts, dateOf); // external ids
+    // round 253: a catch-up takes the oldest results first (the next night starts from the newest card loaded, so a newer one loaded first would leave the
+    // older days behind), then the coming fights; whole groups, so no fight is loaded without both its fighters
+    if (o.selectMode === "catchup") ranked = catchupOrder(bouts, dateOf, ranked, todayIso());
     const n = o.maxFighters && o.maxFighters > 0 ? Math.min(o.maxFighters, ranked.length) : ranked.length;
     const cut = fighterId("").length;
-    const pick = chooseByMode(bouts, ranked, n, o.maxFighters && o.maxFighters > 0 ? o.selectMode ?? "recent" : "recent");
+    const mode = o.maxFighters && o.maxFighters > 0 ? o.selectMode ?? "recent" : "recent";
+    const pick = chooseByMode(bouts, ranked, n, mode === "catchup" ? "groups" : mode);
     const inPick = new Set(pick.chosen);
     return { ranked, chosen: pick.chosen.map((x) => x.slice(cut)), left: new Set(ranked.filter((x) => !inPick.has(x))), total: ids.size, pick };
   }
@@ -1019,13 +1035,17 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
       log(`--cached-only: ${have.length} of ${chosen.length} chosen fighters are in the cache; the other ${out.size} are left for a later run (their fights are not loaded)`);
       chosen = have; left = new Set([...left, ...out]);
     }
-    if (left.size) log(`taking the ${chosen.length} most recently active of ${total} fighters; the other ${left.size} are left for a later run (their fights are not loaded)`);
+    if (left.size) log(o.selectMode === "catchup" ? `catch-up: taking ${chosen.length} of ${total} fighters tonight, the oldest results first; the other ${left.size} are left for the next night (their fights are not loaded yet)`
+      : `taking the ${chosen.length} most recently active of ${total} fighters; the other ${left.size} are left for a later run (their fights are not loaded)`);
     const rows: Loose[] = [];
     let n = 0, cachedFighters = 0;
     const started = Date.now();
     // what is not in the cache yet is what costs requests: say so before spending them, and what pace they will be sent at
     const toFetch = o.cacheDir && !o.refresh ? chosen.filter((id) => !fs.existsSync(cacheFile(`/v2/fighters/${id}`, {}))).length : chosen.length;
-    if (toFetch > 300 && !(o.perHour && o.perHour > 0)) log(`${toFetch} fighters are not in the cache and no --per-hour was given: a plan with an hourly limit (Mega: 500) refuses a burst. Use --per-hour 400 to pace the run from the start; without it the first refusal makes the run slow itself to 400 an hour.`);
+    // round 253 (the owner's option 2): a big update paces itself from the start, under the plan's hourly limit, instead of bursting until refused: on 23
+    // December a burst spent the allowance and slowed the machine until the site failed its health checks
+    if (toFetch > 300 && !(o.perHour && o.perHour > 0) && o.heldUntil !== undefined) { autoPerHour = AUTO_PER_HOUR; log(`${toFetch} fighters to fetch: an update this big paces itself at ${AUTO_PER_HOUR} requests an hour from the start (about ${Math.ceil((toFetch * 60) / AUTO_PER_HOUR)} minutes); --per-hour N sets another pace`); }
+    else if (toFetch > 300 && !(o.perHour && o.perHour > 0)) log(`${toFetch} fighters are not in the cache and no --per-hour was given: a plan with an hourly limit (Mega: 500) refuses a burst. Use --per-hour 400 to pace the run from the start; without it the first refusal makes the run slow itself to 400 an hour.`);
     else if (toFetch > 0) log(`${toFetch} fighters to fetch${o.perHour ? `, about ${Math.ceil((toFetch * 60) / o.perHour)} minute(s) at ${o.perHour} an hour` : ""}`);
     let windowAt = started, windowFetched = 0;
     for (const id of chosen) {
@@ -1112,7 +1132,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
       return TITLE_BODIES.filter((b) => used.has(b.ext)).map((b) => ({ externalId: b.ext, name: b.name, kind: b.ext === "bda-o-ring" ? "magazine" as const : "sanctioning_body" as const }));
     },
     fetchBoxers: async () => (await once()).boxers, fetchEvents: async () => (await once()).events, fetchBouts: async () => (await once()).bouts,
-    notes: () => ({ ...notes }), requests: () => used, cacheHits: () => hits, bytes: () => downloaded, vendorRecords: () => new Map(careers),
+    notes: () => ({ ...notes }), requests: () => used, cacheHits: () => hits, allowance: () => lastAllowance, bytes: () => downloaded, vendorRecords: () => new Map(careers),
     async plan() {
       const { events, bouts, ids } = await fightsOnce();
       const { ranked, chosen } = await chooseFighters();

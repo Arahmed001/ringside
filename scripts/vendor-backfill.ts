@@ -67,6 +67,11 @@ async function main() {
   const fightersText = arg("fighters");
   const maxFighters = fightersText === undefined ? undefined : Number(fightersText);
   if (maxFighters !== undefined && !(Number.isInteger(maxFighters) && maxFighters > 0)) throw new Error(`--fighters must be a whole number above 0, not "${fightersText}".`);
+  // round 253 (the owner's option 2): a long catch-up (after the vendor's allowance ran out) is split over nights: at most N fighters a night, the oldest
+  // results first, in whole groups (every fight loaded has both its fighters); the rest wait for the next night, which starts from the newest loaded card
+  const perNightText = arg("fighters-per-night");
+  const perNight = perNightText === undefined ? undefined : Number(perNightText);
+  if (perNight !== undefined && !(Number.isInteger(perNight) && perNight > 0)) throw new Error(`--fighters-per-night must be a whole number above 0, not "${perNightText}".`);
   const completeOnly = flag("complete-only"), dropConflicts = flag("drop-conflicts");
   const keepDisputed = flag("keep-disputed");
   if (keepDisputed && (dropConflicts || flag("allow-conflicts") || completeOnly || update)) throw new Error("--keep-disputed keeps the fighters whose records contradict the feed and marks them: not with --drop-conflicts (which leaves them out), --allow-conflicts (which loads them unmarked), --complete-only or --update.");
@@ -75,9 +80,10 @@ async function main() {
   if (withOpponents && wholeGroups) throw new Error("--with-opponents and --whole-groups are two ways to choose the fighters: use one.");
   if ((withOpponents || wholeGroups) && maxFighters === undefined) throw new Error("--with-opponents and --whole-groups choose from the first --fighters N: give --fighters N too (without it every fighter is taken anyway).");
   if (update && (maxFighters !== undefined || completeOnly)) throw new Error("--fighters and --complete-only are for the first load, not for --update (an update fetches the fighters of the recent fights, all of them).");
+  if (perNight !== undefined && !update) throw new Error("--fighters-per-night is for --update (a catch-up split over nights); a first load chooses with --fighters N.");
   const base: BoxingDataApiOptions = {
     key, baseUrl: process.env.BOXING_API_URL || undefined, purpose: plan && !planCaches ? "evaluation" : "ingest", // a plan with no --cache-dir reads the list in memory and keeps nothing
-    retries: Number(arg("retries") ?? 4), gapMs, perHour, maxFighters, selectMode: wholeGroups ? "groups" : withOpponents ? "opponents" : "recent", patienceMs: Math.max(0, Number(arg("patience-min") ?? 90)) * 60_000, maxRequests: Number(arg("max-requests") ?? 100_000), log, since: arg("since"), offsetLimit: arg("offset-limit") ? Number(arg("offset-limit")) : undefined,
+    retries: Number(arg("retries") ?? 4), gapMs, perHour, maxFighters: perNight ?? maxFighters, selectMode: perNight ? "catchup" : wholeGroups ? "groups" : withOpponents ? "opponents" : "recent", patienceMs: Math.max(0, Number(arg("patience-min") ?? 90)) * 60_000, maxRequests: Number(arg("max-requests") ?? 100_000), log, since: arg("since"), offsetLimit: arg("offset-limit") ? Number(arg("offset-limit")) : undefined,
     ...(plan && !planCaches ? {} : { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "vendor-cache", "boxing-data-api")) }),
     // a daily update must see today's results (not yesterday's cached pages) and fresh career records for the fighters who just fought (a cached record predates the fight, and the audit would call it a contradiction)
     refresh: flag("refresh") || update,
@@ -245,6 +251,8 @@ async function main() {
     for (const line of describeReconciliation(rec)) console.log(line);
   }
   console.log("\nRatings were recomputed. A running app notices the change by itself: its next request rebuilds the world (no restart).");
+  // round 253 (option 3): the plan's allowance as the gateway last told it; the nightly job keeps it for the health page and the administrators' page
+  { const a = provider.allowance(); if (a) console.log(`vendor allowance: ${a.remaining} of ${a.limit} requests left${a.resetsAt ? ` (resets at ${a.resetsAt})` : ""}`); }
   if (update) { const line = skippedSummary(provider.notes()); if (line) console.log(line); } // last, so `tail -n 3` of the log finds it
 }
 main().catch((e) => { console.error(`\n${e instanceof Error ? e.message : e}`); process.exit(exitCodeFor(e)); });

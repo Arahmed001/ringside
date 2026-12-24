@@ -3880,3 +3880,25 @@ check's misreading.
    allowance is not something the code can see.
 6. Tests: tests/r252.test.ts (6); round 251's nightly assertions follow the new wording. Docs: nightly.md, accounts.md. Arabic for the new phrases.
 
+## 381. Round 253: the hand-over, a catch-up over nights, the allowance left, KO or TKO
+
+The owner's options 1-4 of round 252's list (6, reading tonight's finds, follows in the morning).
+
+1. **The hand-over** (`lib/watch/handover.ts`). When the vendor's data brings a fight that was added from Wikipedia, the Wikipedia copy is still
+   removed, but first: accepted corrections on it move to the vendor's copy (corners swapped when the vendor has them the other way round; audited
+   `correction.handed_over`), corrections are applied again, and the two versions are compared (result, method, round, scheduled rounds; what a moved
+   correction covers is not a difference). Kept in `handover.json` (500), shown at `/review/handover`, counted on /review/updates for 14 days.
+   Runs after each load (`lib/ingest.ts`) and with `watch -- --doubles --remove`. Rehearsed on a copy: a TKO correction moved over a corner-swapped KO.
+2. **A catch-up over nights.** `vendor:backfill --update --fighters-per-night N` takes the fighters with the oldest results first (`catchupOrder`;
+   coming fights last), whole fights only, and says how many fights wait; the nightly job passes `NIGHTLY_UPDATE_FIGHTERS` (default 1,000, `0` off).
+   An update of more than 300 fighters paces itself at 400 an hour from the start. Found: `localeCompare` puts "~" before digits, so the order uses a
+   plain comparison.
+3. **The allowance left.** The provider keeps the gateway's `x-ratelimit-requests-remaining`/`-limit`; the update prints them, the nightly status keeps
+   them (carried over a night that did not ask), `/api/health` shows `data.nightly.vendorAllowance`, and /review/updates warns under 10%.
+4. **KO or TKO** (`lib/stoppage-check.ts`). The retirement check's run also reads "counted out" / "failed to beat the count" (KO) against "the referee
+   stopped" / "technical knockout" (TKO) beside the opponent's name; brackets, captions and words that belong to another name are skipped, and a tie
+   reads nothing. Saved as `stoppage-check.json`, shown on /review/retirements, counted in its notice and in the Monday summary. Local data: 201 of
+   5,065 described, 109 agree, 92 differ, all held KO where the words say the referee stopped it (the vendor's data calls 84% of 2025's stoppages KO).
+5. Tests: tests/r253.test.ts (4); round 252's notice assertion follows. Docs: accounts.md, nightly.md, operator-handbook §7, .env.example. Arabic for the
+   30 new phrases.
+

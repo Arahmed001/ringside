@@ -78,11 +78,27 @@ export function selectionSizes(total: number): number[] {
  *    (through fights that count in a record), so nobody in it has a fight outside it: every record in it can be right. A group bigger than what is left is skipped
  *    and counted, so the largest group (in a connected league there is often one huge one) is never taken by accident.
  */
-export type SelectionMode = "recent" | "opponents" | "groups";
+/** round 253: "catchup" is "groups" over a ranking the caller has put oldest results first (an update split over nights) */
+export type SelectionMode = "recent" | "opponents" | "groups" | "catchup";
 
 export interface ChosenSet { chosen: string[]; groupsTaken: number; groupsSkipped: number; largestGroup: number }
 
 const counts = (b: Fight) => b.status !== "cancelled" && !!(b.winnerExternalId || b.method === "DRAW");
+
+/**
+ * Round 253 (the owner's option 2): the ranking for a catch-up split over nights: fighters by their oldest result in the window first (the next night starts
+ * from the newest card loaded, so a newer one loaded first would leave the older days behind), then those with only coming fights, soonest first.
+ */
+export function catchupOrder(bouts: Fight[], dateOf: Map<string, string>, ranked: string[], today: string): string[] {
+  const first = new Map<string, string>();
+  for (const b of bouts) {
+    const d = dateOf.get(b.eventExternalId) ?? "9999";
+    const k = d <= today ? d : `~${d}`; // "~" sorts after every digit: coming fights after all results
+    for (const x of [b.redExternalId, b.blueExternalId]) if (!first.has(x) || k < first.get(x)!) first.set(x, k);
+  }
+  const key = (x: string) => first.get(x) ?? "~~";
+  return [...ranked].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)); // not localeCompare: it puts "~" before the digits
+}
 
 export function chooseByMode(bouts: Fight[], ranked: string[], n: number, mode: SelectionMode): ChosenSet {
   const first = ranked.slice(0, n);

@@ -214,7 +214,12 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   // fighters the supplier gave no country, whose Wikidata person names one
   try { for (const f of countriesFromWikidata(db)) console.log(`[fighter-places] ${f.name}: ${f.country} (Wikidata ${f.qid})`); } catch (e) { console.error("fighter countries not filled:", (e as Error).message); }
   // round 234: a fight added from Wikipedia that the vendor has now brought itself is taken away, so it is not shown twice
-  try { const { dropWikiDuplicates } = await import("./watch/history"); const n = dropWikiDuplicates(db); if (n) console.log(`[wikipedia] ${n} fight(s) added from Wikipedia are now in the vendor's data: removed`); } catch (e) { console.error("Wikipedia duplicates not checked:", (e as Error).message); }
+  // round 253 (option 1): handed over: a correction on the Wikipedia copy moves to the vendor's, and where the two differ is listed (/review/handover)
+  try {
+    const { handOver } = await import("./watch/handover"); const { accountsDbIfAny } = await import("./accounts/store");
+    const h = handOver(db, accountsDbIfAny());
+    if (h.length) console.log(`[wikipedia] ${h.length} fight(s) added from Wikipedia are now in the vendor's data: removed; ${h.filter((x) => x.differs.length).length} told differently by the vendor, ${h.reduce((n, x) => n + x.carried.length, 0)} correction(s) moved to the vendor's copy`);
+  } catch (e) { console.error("Wikipedia duplicates not checked:", (e as Error).message); }
   // round 238: a coming fight from the online schedules that the vendor now has, or whose date is three days gone, is taken away
   try { const { dropOnlineFixtures } = await import("./watch/fixtures"); const r = dropOnlineFixtures(db); if (r.vendor || r.past) console.log(`[fixtures] coming fights from the online schedules removed: ${r.vendor} now the vendor's, ${r.past} past their date`); } catch (e) { console.error("online fixtures not tidied:", (e as Error).message); }
   // round 235: a fighter added from Wikidata whom the vendor now seems to hold too is reported for a merge decision (never merged here)

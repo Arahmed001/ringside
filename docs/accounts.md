@@ -156,6 +156,20 @@ the corner retirements whose round the words of a Wikipedia article give differe
 agree. **Correct this fight to RTD N** opens the fight's correction form filled in with that round and the article; read the sentence first, since the
 check reads words. When the last check found a difference, /review/updates says so at the top (the count only).
 
+**KO or TKO (round 253).** The same run (`rtd:check`, by hand or on Mondays) also reads every KO and TKO with an article: a fighter "counted out" (or who
+"failed to beat the count") lost by KO; one "the referee stopped", "stopped by the referee", or who lost by a "technical knockout", by TKO. Only words
+within a few words of the opponent's name, in a sentence giving the year, count; records in brackets, picture captions and words that belong to another
+name ("a TKO over Jones") are not read. The result is saved as `stoppage-check.json` and shown under **KO or TKO** on /review/retirements, with
+"Correct this fight to KO/TKO". On the local data (24 December): 201 of 5,065 described, 109 agree, 92 differ, all of them fights the vendor calls KO that
+the articles say the referee stopped.
+
+**Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
+fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
+round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`
+(administrators and editors) lists every hand-over (`handover.json` beside the accounts database, the last 500): where the vendor tells the fight
+differently, with both versions, and where they agree. The vendor's version is the one shown, so a difference is worth reading; /review/updates says how
+many in the last 14 days. It runs after every load and with `npm run watch -- --doubles --remove`.
+
 **Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
 them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
 division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.

@@ -221,3 +221,17 @@ the clock moved on showed why: with a Wikipedia card on 2 January and an online 
 December instead of 5 December, the 14 days' overlap gone (and a night that ran late would have missed days). Between the reset and that night, visitors
 read "our data supplier's update resumes on …" instead of the plain "last updated" line.
 
+## A long catch-up, the allowance left, KO or TKO (round 253)
+
+- **Over several nights.** The update fetches at most `NIGHTLY_UPDATE_FIGHTERS` fighters a night (default 1,000; `0` = no limit; an
+  `--fighters-per-night` in `RINGSIDE_NIGHTLY_UPDATE_ARGS` wins). Past the limit it takes the fighters with the oldest results first, whole fights only,
+  and leaves the rest ("N fight(s) left for the next night"): the next night starts from the newest card loaded, so the older days are never skipped. Any
+  update of more than 300 fighters paces itself at 400 requests an hour from the start: 1,000 fighters take about two and a half hours, inside the
+  four-hour limit. By hand: `npm run vendor:backfill -- --update --fighters-per-night 500`.
+- **The allowance left.** RapidAPI's gateway says on every answer how many requests are left of the plan (`x-ratelimit-requests-remaining` and
+  `-limit`). The update's last lines say "vendor allowance: R of L requests left (resets at …)"; the nightly job keeps it in the status file (a night that
+  did not ask carries the last one on), `/api/health` shows it as `data.nightly.vendorAllowance {remaining, limit, resetsAt, at}`, and the administrators'
+  page says "The vendor's allowance is running low" under a tenth. Nothing stops because of it: the allowance itself does.
+- **KO or TKO.** The Monday retirement check also compares each KO and TKO with the articles' words (accounts.md); the step's message adds
+  `KO or TKO W described, D differ`.
+

@@ -27,6 +27,8 @@ import { waitingSummary } from "@/lib/watch/waiting";
  * the vendor's request allowance: nothing to mend, the update starts again by itself after that time. Once that time has passed and before a night has run
  * (round 251), `data.allowanceRenewedAt` says so, with `data.backlogLoadsAt`, the next nightly job, which loads the fights missed meanwhile.
  *
+ * `data.nightly.vendorAllowance` (round 253) is the vendor plan's allowance as the last update saw it: `remaining` of `limit` requests, `resetsAt` when the
+ * gateway said, `at` when it was seen (a night that did not ask the vendor carries the last one on).
  * `data.nightly` appears only when the optional in-container nightly job (docs/nightly.md) has run on this volume: its result, the times, each step's exit code and the
  * next scheduled start. No message, no path, no setting: those stay in the status file and the container log. It does not touch `stale`: that still comes from the
  * database alone, so a job that reports "ok" cannot hide old data, and a failed job only adds a reason.
