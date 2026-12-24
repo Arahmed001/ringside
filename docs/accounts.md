@@ -163,6 +163,14 @@ name ("a TKO over Jones") are not read. The result is saved as `stoppage-check.j
 "Correct this fight to KO/TKO". On the local data (24 December): 201 of 5,065 described, 109 agree, 92 differ, all of them fights the vendor calls KO that
 the articles say the referee stopped.
 
+**Round 254 on the same tab.** The fight article's summary box ("result = Corrales wins via 10th round TKO") is read first, before any sentence: it is
+the article's own statement of how the fight ended. Hedged phrases ("was on the verge of losing by TKO", "nearly stopped", "seconds from being
+disqualified") and the leftovers of a succession box after a sentence are not read (production's Graziano v Zale and Choi v Peñalosa).
+**Disqualifications**: "was disqualified", "won by disqualification", "DQ'd" beside the opponent's name, or a box that says one, against the method
+held; sentences about amateurs, trials, doping or a disqualification later undone are left out. **Tick and correct**: each row that differs has a tick
+box; "Correct the ticked fights" asks once, then sends one correction per row (as the row says, citing its own article), and shows what each answered.
+The quote is the whole sentence when it fits the form's 300 characters, otherwise the clause around the opponent's name, so none is refused as too long.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

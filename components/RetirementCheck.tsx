@@ -4,111 +4,135 @@ import Link from "@/components/L";
 import { ScrollRegion } from "@/components/ScrollRegion";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
-import type { RtdFinding, RtdReport } from "@/lib/rtd-check";
-import type { StopFinding, StopReport } from "@/lib/stoppage-check";
+import { quoteFor } from "@/lib/quote";
+import type { Origin, RtdFinding, RtdReport } from "@/lib/rtd-check";
+import type { MethodPart, StopFinding, StopReport } from "@/lib/stoppage-check";
+
+const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
+const quoteOf = (f: { sentence: string; red: string; blue: string }) => quoteFor(f.sentence, [surname(f.blue), surname(f.red)]);
 
 /** The fight's correction form, filled in with the round the article's words give and the article as the source (round 251's `?correct=1`). */
 export const rtdCorrectLink = (f: RtdFinding) => {
-  const q = new URLSearchParams({ correct: "1", method: "RTD", endRound: String(f.says), src: f.url, quote: f.sentence.slice(0, 300) });
+  const q = new URLSearchParams({ correct: "1", method: "RTD", endRound: String(f.says), src: f.url, quote: quoteOf(f) });
   return `/bouts/${f.boutId}?${q.toString()}#correct`;
 };
 
 /** Round 253 (the owner's option 4): the same form, filled in with the method the words give. */
 export const stopCorrectLink = (f: StopFinding) => {
-  const q = new URLSearchParams({ correct: "1", method: f.says, src: f.url, quote: f.sentence.slice(0, 300) });
+  const q = new URLSearchParams({ correct: "1", method: f.says, src: f.url, quote: quoteOf(f) });
   return `/bouts/${f.boutId}?${q.toString()}#correct`;
 };
+
+/** Round 254 (the owner's option 2): what one ticked row sends to the administrators' correction (POST /api/review/correct). */
+export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method") => ({
+  boutId: f.boutId,
+  ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : { method: (f as StopFinding).says }),
+  sourceUrl: f.url,
+  quote: quoteOf(f),
+  reason: f.origin === "box"
+    ? "From the Retirement rounds check: the fight article's summary box gives this result."
+    : "From the Retirement rounds check: the article's words, beside the opponent's name, give this result.",
+});
+
+interface Row { key: string; f: RtdFinding | StopFinding; held: string; says: string; body: ReturnType<typeof bulkBody>; link: string; button: string }
 
 /** Round 252 (the owner's option 2): the last retirement-round check, the differences first, each with a link to correct the fight. */
 export function RetirementCheck() {
   const t = useT();
   const [data, setData] = useState<{ report: RtdReport | null; stoppage?: StopReport | null } | null>(null);
   const [err, setErr] = useState("");
+  // round 254: ticked rows, and what each correction answered
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [done, setDone] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
   const r = data.report;
   if (!r) return <p className="text-muted">{t("No check has been run yet. It runs with the nightly job on Mondays; on the server: npm run rtd:check -- --fetch")}</p>;
-  const origin = (o: RtdFinding["origin"]) => (o === "fight" ? t("The fight's own article") : o === "list" ? t("A title-history list") : t("A fighter's article"));
-  const table = (rows: RtdFinding[], caption: string, differ: boolean) => (
+  const origin = (o: Origin) => (o === "box" ? t("The fight article's summary box") : o === "fight" ? t("The fight's own article") : o === "list" ? t("A title-history list") : t("A fighter's article"));
+
+  const rtdRows = (rows: RtdFinding[]): Row[] => rows.map((f) => ({ key: `rtd:${f.boutId}`, f, held: t("RTD {n}", { n: f.held }), says: t("RTD {n}", { n: f.says }), body: bulkBody(f, "rtd"), link: rtdCorrectLink(f), button: t("Correct this fight to RTD {n}", { n: f.says }) }));
+  const methodRows = (part: string, rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${part}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to {m}", { m: f.says }) }));
+  const all = [...rtdRows(r.differ), ...methodRows("stop", data.stoppage?.differ ?? []), ...methodRows("dq", data.stoppage?.dq?.differ ?? [])];
+  const chosen = all.filter((x) => ticked.has(x.key) && !done[x.key]?.startsWith("✓"));
+
+  const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const correctTicked = async () => {
+    if (!chosen.length || !window.confirm(t("Correct {n} fights as the ticked rows say? Each cites its own article; read the sentences first.", { n: chosen.length }))) return;
+    setBusy(true);
+    for (const x of chosen) { // one at a time: each is its own accepted correction, audited
+      const res = await api<{ error?: string }>("/api/review/correct", "POST", x.body);
+      setDone((d) => ({ ...d, [x.key]: res.ok ? "✓ " + t("Corrected") : t("Not corrected: {why}", { why: String(res.data?.error ?? res.status) }) }));
+    }
+    setBusy(false);
+  };
+
+  const table = (rows: Row[], caption: string, differ: boolean) => (
     <ScrollRegion label={caption}>
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead><tr className="text-xs uppercase tracking-widest text-muted">
+          {differ && <th scope="col" className="py-1 pe-2 text-start font-normal"><span className="sr-only">{t("Tick to correct")}</span></th>}
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("On the site")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The words give")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("What the article says")}</th>
         </tr></thead>
-        <tbody>{rows.map((f) => (
-          <tr key={f.boutId} className="border-t border-line align-top">
+        <tbody>{rows.map(({ key, f, held, says, link, button }) => (
+          <tr key={key} className="border-t border-line align-top">
+            {differ && <td className="py-2 pe-2"><input type="checkbox" checked={ticked.has(key)} disabled={busy || !!done[key]?.startsWith("✓")} onChange={() => toggle(key)} aria-label={t("Tick {fight} to correct", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` })} /></td>}
             <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${f.boutId}`} className="font-semibold underline decoration-dotted">{t.name(f.red)} v {t.name(f.blue)}</Link><div className="text-xs text-muted">{f.date}</div></th>
-            <td className="py-2 pe-3 whitespace-nowrap">{t("RTD {n}", { n: f.held })}</td>
-            <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{t("RTD {n}", { n: f.says })}</td>
+            <td className="py-2 pe-3 whitespace-nowrap">{held}</td>
+            <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
               <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>
-              {differ && <Link href={rtdCorrectLink(f)} className="mt-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{t("Correct this fight to RTD {n}", { n: f.says })}</Link>}
+              {differ && (done[key]
+                ? <p role="status" className="mt-2 text-xs">{done[key]}</p>
+                : <Link href={link} className="mt-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{button}</Link>)}
             </td>
           </tr>
         ))}</tbody>
       </table>
     </ScrollRegion>
   );
+
+  const methodSection = (part: MethodPart, key: string, title: string, intro: string, none: string) => (
+    <section className="space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
+      <p className="text-sm text-muted">{intro}</p>
+      {part.differ.length ? table(methodRows(key, part.differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
+      {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(methodRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
+    </section>
+  );
+
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
-      <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
+      <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
+      {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">
+        <span>{t("{n} ticked", { n: chosen.length })}</span>
+        <button type="button" disabled={busy || !chosen.length} onClick={() => void correctTicked()} className="rounded-xl border border-gold/60 bg-panel2 px-3 py-1.5 font-semibold disabled:opacity-50">{busy ? t("Correcting…") : t("Correct the ticked fights")}</button>
+        <span className="text-xs text-muted">{t("Each ticked fight is corrected as its row says, citing its own article and sentence (cut to 300 characters around the name). Read the sentences first: the check reads words.")}</span>
+      </div>}
       <section className="space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Differ")}</h2>
         {r.differ.length ? <>
           <p className="text-sm text-muted">{t("Read the sentence before correcting: the check reads words, and can misread a sentence that names more than one round.")}</p>
-          {table(r.differ, t("Retirement rounds that differ"), true)}
+          {table(rtdRows(r.differ), t("Retirement rounds that differ"), true)}
         </> : <p className="text-sm text-muted">{t("None: every retirement described in words agrees with the site.")}</p>}
       </section>
       {r.agreed && r.agreed.length > 0 && <section className="space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Agree")}</h2>
-        {table(r.agreed, t("Retirement rounds that agree"), false)}
+        {table(rtdRows(r.agreed), t("Retirement rounds that agree"), false)}
       </section>}
-      {data.stoppage && <StoppageSection s={data.stoppage} origin={origin} />}
+      {data.stoppage && methodSection(data.stoppage, "stop", t("KO or TKO"),
+        t("A fighter counted out lost by KO; one the referee or the doctor stopped lost by TKO. Of {n} knockouts with an article, {w} are described in words next to the opponent's name: {a} agree, {d} differ. Most differences are fights the vendor's data calls KO that the articles say the referee stopped.", { n: data.stoppage.checked, w: data.stoppage.withText, a: data.stoppage.agree, d: data.stoppage.differ.length }),
+        t("None: every knockout described in words agrees with the site."))}
+      {data.stoppage?.dq && methodSection(data.stoppage.dq, "dq", t("Disqualifications"),
+        t("Fights the articles say ended in a disqualification, beside the opponent's name or in the fight article's summary box, against how the site holds them: {w} described, {a} agree, {d} differ. Sentences about amateurs, trials, doping or a disqualification later undone are not read.", { w: data.stoppage.dq.withText, a: data.stoppage.dq.agree, d: data.stoppage.dq.differ.length }),
+        t("None: every disqualification described agrees with the site."))}
     </div>
-  );
-}
-
-/** Round 253 (the owner's option 4): KO or TKO as the words tell it. The vendor's data often says KO where the articles say the referee stopped it. */
-function StoppageSection({ s, origin }: { s: StopReport; origin: (o: StopFinding["origin"]) => string }) {
-  const t = useT();
-  const table = (rows: StopFinding[], caption: string, differ: boolean) => (
-    <ScrollRegion label={caption}>
-      <table className="w-full text-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead><tr className="text-xs uppercase tracking-widest text-muted">
-          <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
-          <th scope="col" className="py-1 pe-3 text-start font-normal">{t("On the site")}</th>
-          <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The words give")}</th>
-          <th scope="col" className="py-1 pe-3 text-start font-normal">{t("What the article says")}</th>
-        </tr></thead>
-        <tbody>{rows.map((f) => (
-          <tr key={f.boutId} className="border-t border-line align-top">
-            <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${f.boutId}`} className="font-semibold underline decoration-dotted">{t.name(f.red)} v {t.name(f.blue)}</Link><div className="text-xs text-muted">{f.date}</div></th>
-            <td className="py-2 pe-3 whitespace-nowrap">{f.held}</td>
-            <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{f.says}</td>
-            <td className="py-2 pe-3">
-              <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
-              <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>
-              {differ && <Link href={stopCorrectLink(f)} className="mt-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{t("Correct this fight to {m}", { m: f.says })}</Link>}
-            </td>
-          </tr>
-        ))}</tbody>
-      </table>
-    </ScrollRegion>
-  );
-  return (
-    <section className="space-y-3 border-t border-line pt-6">
-      <h2 className="font-display text-3xl font-bold uppercase">{t("KO or TKO")}</h2>
-      <p className="text-sm text-muted">{t("A fighter counted out lost by KO; one the referee or the doctor stopped lost by TKO. Of {n} knockouts with an article, {w} are described in words next to the opponent's name: {a} agree, {d} differ. Most differences are fights the vendor's data calls KO that the articles say the referee stopped.", { n: s.checked, w: s.withText, a: s.agree, d: s.differ.length })}</p>
-      {s.differ.length ? table(s.differ, t("KO or TKO: differ"), true) : <p className="text-sm text-muted">{t("None: every knockout described in words agrees with the site.")}</p>}
-      {s.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: s.agreed.length })}</summary><div className="mt-2">{table(s.agreed, t("KO or TKO: agree"), false)}</div></details>}
-    </section>
   );
 }

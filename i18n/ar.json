@@ -3608,5 +3608,21 @@
  "The vendor's": "نسخة المورّد",
  "The vendor's allowance is running low": "رصيد المورّد يقترب من النفاد",
  "Told differently": "مروية بشكل مختلف",
- "Wikipedia: {date}": "ويكيبيديا: {date}"
+ "Wikipedia: {date}": "ويكيبيديا: {date}",
+ "{n} fights are held with another method than the articles give (KO or TKO, or a disqualification).": "{n} نزالات مسجلة بطريقة غير التي تذكرها المقالات (ضربة قاضية أو قاضية فنية، أو استبعاد).",
+ "{n} ticked": "{n} محدد",
+ "{title}: agree": "{title}: متفقة",
+ "{title}: differ": "{title}: مختلفة",
+ "Correct {n} fights as the ticked rows say? Each cites its own article; read the sentences first.": "تصحيح {n} نزالات كما تذكر الصفوف المحددة؟ كل تصحيح يستشهد بمقالته؛ اقرأ الجمل أولًا.",
+ "Correct the ticked fights": "صحّح النزالات المحددة",
+ "Correcting…": "جارٍ التصحيح…",
+ "Disqualifications": "الاستبعاد",
+ "Each ticked fight is corrected as its row says, citing its own article and sentence (cut to 300 characters around the name). Read the sentences first: the check reads words.": "يُصحَّح كل نزال محدد كما يذكر صفه، مستشهدًا بمقالته وجملته (مقتطعة إلى 300 حرف حول الاسم). اقرأ الجمل أولًا: الفحص يقرأ الكلمات.",
+ "Fight articles' summary boxes: {n}.": "صناديق ملخص مقالات النزالات: {n}.",
+ "Fights the articles say ended in a disqualification, beside the opponent's name or in the fight article's summary box, against how the site holds them: {w} described, {a} agree, {d} differ. Sentences about amateurs, trials, doping or a disqualification later undone are not read.": "نزالات تقول المقالات إنها انتهت بالاستبعاد، بجوار اسم الخصم أو في صندوق ملخص مقالة النزال، مقارنةً بما يسجله الموقع: {w} موصوفة، {a} متفقة، {d} مختلفة. لا تُقرأ الجمل المتعلقة بالهواة أو التصفيات أو المنشطات أو استبعاد أُلغي لاحقًا.",
+ "None: every disqualification described agrees with the site.": "لا شيء: كل استبعاد موصوف يتفق مع الموقع.",
+ "Not corrected: {why}": "لم يُصحَّح: {why}",
+ "The fight article's summary box": "صندوق ملخص مقالة النزال",
+ "Tick {fight} to correct": "حدد {fight} لتصحيحه",
+ "Tick to correct": "حدد للتصحيح"
 }

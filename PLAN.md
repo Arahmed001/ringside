@@ -3902,3 +3902,21 @@ The owner's options 1-4 of round 252's list (6, reading tonight's finds, follows
 5. Tests: tests/r253.test.ts (4); round 252's notice assertion follows. Docs: accounts.md, nightly.md, operator-handbook §7, .env.example. Arabic for the
    30 new phrases.
 
+## 382. Round 254: the two misreadings, tick and correct, disqualifications, the summary box, the catch-up rehearsal
+
+The owner's options 1-5 of round 253's list (6, reading tonight's finds, follows in the morning). On 24 December production's check found 71 KO/TKO
+differences; the owner had 69 corrected to TKO (9 first refused: quotes over 300 characters), Graziano v Zale and Choi v Peñalosa left as KO.
+
+1. **The misreadings.** A hedge before the words ("on the verge of", "nearly", "from being", "avoided", "survived" …) is not read; `sentencesOf` cuts
+   a template's leftovers ("* . before=Dodie Boy Peñalosa|. title=…") off the sentence. Both production sentences are tests.
+2. **Tick and correct.** /review/retirements: a tick box per differing row (retirement rounds, KO or TKO, disqualifications), one confirm, then one
+   `POST /api/review/correct` per row with its own article; each row shows what it answered. `lib/quote.ts` fits the quote (the clause around the name,
+   an exact piece of the sentence), used by the single links too.
+3. **Disqualifications** (`dqNear`, `StopReport.dq`): beside the opponent's name or in the box, against the held method; amateurs, trials, doping and
+   undone ones skipped. Locally 3 described, all agree (the doping sentence about the Fury cousins was the one misreading, now skipped).
+4. **The summary box** (`lib/fight-infobox.ts`): the `result` line of `{{Infobox boxing match}}` read for method, round and winner; first for KO or TKO,
+   DQ and the retirement round (origin "box"). Production keeps the fight articles in its cache; the local cache has none.
+5. **The rehearsal.** Simulated nights over last December's fights (88 locally): oldest-first never left a fight behind, at 40 or 20 fighters a night.
+   Safeguard added anyway: `catchup.json` holds the oldest fight left, and `updateSince` never starts after it.
+6. Tests: tests/r254.test.ts (5). Docs: accounts.md, nightly.md. Arabic for the 16 new phrases.
+

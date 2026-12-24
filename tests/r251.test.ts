@@ -204,7 +204,7 @@ test("the retirement check also reads the fight's own article (a rematch's too) 
   fs.writeFileSync(path.join(cache, "List_of_WBC_world_champions.json"), JSON.stringify({ wikitext: "In February 1974 Carlos Monzón defended against José Nápoles, who retired after the sixth round in Paris." }));
   const rep = checkRetirements(db, cache);
   assert.equal(rep.checked, 2); assert.equal(rep.withText, 2);
-  assert.deepEqual(rep.bySource, { fighter: 0, fight: 1, list: 1 });
+  assert.deepEqual(rep.bySource, { fighter: 0, fight: 1, list: 1, box: 0 }); // round 254: the summary box counted too
   assert.equal(rep.agree, 1, "No Más: RTD 8, the round just finished");
   assert.deepEqual(rep.differ.map((d) => [d.boutId, d.held, d.says, d.origin]), [[3, 7, 6, "list"]]);
   assert.deepEqual(fightArticlesToFetch(db, cache, new Set(["Carlos Monzón vs. José Nápoles"])), ["José Nápoles vs. Carlos Monzón"], "titles already cached or known missing are not asked for");

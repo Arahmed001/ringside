@@ -35,7 +35,7 @@ import { loadFeed } from "../lib/feed";
 import type { DataProvider } from "../lib/providers";
 import { countBySeverity, groupIssues, sanitizeFeed } from "../lib/validate";
 import { todayIso } from "../lib/clock";
-import { CheckRefusedError, acquireBackfillLock, describeNothingToUpdate, describePlan, exitCodeFor, skippedSummary, lagDays, foreignFighters, releaseBackfillLock, updateSince } from "../lib/vendor-backfill";
+import { CheckRefusedError, acquireBackfillLock, describeNothingToUpdate, describePlan, exitCodeFor, skippedSummary, lagDays, foreignFighters, releaseBackfillLock, updateSince, catchupPath, writeCatchup } from "../lib/vendor-backfill";
 import { coherentCore, describeConflictReport, disputedCsv, dropConflicted, describeReconciliation, explainConflicts, reconcileDb, reconcileFeed, recordGate, restrictFeed } from "../lib/vendor-verify";
 
 /** how many days the vendor's career totals may trail a result before a surplus counts as a contradiction: one setting for the daily update audit, a longer one for a load */
@@ -45,6 +45,9 @@ const arg = (k: string) => { const i = argv.indexOf(`--${k}`); return i > -1 ? a
 const flag = (k: string) => argv.includes(`--${k}`);
 const stamp = () => new Date().toISOString().slice(11, 19);
 const log = (m: string) => console.log(`${stamp()}  ${m}`);
+
+/** round 254: the database file (the same rule as lib/db.ts), for the catch-up record beside it */
+const mainDbFile = () => process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
 
 async function main() {
   const cachedOnly = flag("cached-only");
@@ -96,7 +99,7 @@ async function main() {
     const f = foreignFighters(db);
     if (f.foreign > 0 && !flag("into-existing")) throw new Error(`This database already holds ${f.foreign} fighter(s) that did not come from this feed${f.example ? ` (for example ${f.example})` : ""}. Loading real fighters next to them would mix the two. Point DATABASE_PATH at a new file, or pass --into-existing if you mean it.`);
     if (update) {
-      const since = updateSince(db, todayIso());
+      const since = updateSince(db, todayIso(), 14, catchupPath(mainDbFile())); // round 254: never past a fight a catch-up left for tonight
       if (!since) throw new Error(describeNothingToUpdate(db, todayIso()));
       base.since = arg("since") ?? since;
       if (!arg("since")) base.heldUntil = (db.prepare("SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'").get(todayIso()) as { d: string | null }).d ?? undefined;
@@ -253,6 +256,7 @@ async function main() {
   console.log("\nRatings were recomputed. A running app notices the change by itself: its next request rebuilds the world (no restart).");
   // round 253 (option 3): the plan's allowance as the gateway last told it; the nightly job keeps it for the health page and the administrators' page
   { const a = provider.allowance(); if (a) console.log(`vendor allowance: ${a.remaining} of ${a.limit} requests left${a.resetsAt ? ` (resets at ${a.resetsAt})` : ""}`); }
+  if (update && db) { const left = provider.notes().boutsOutsideSelection; writeCatchup(catchupPath(mainDbFile()), provider.oldestLeft(), left); if (left > 0 && provider.oldestLeft()) console.log(`catch-up: the next night starts no later than ${provider.oldestLeft()} (the oldest fight left)`); }
   if (update) { const line = skippedSummary(provider.notes()); if (line) console.log(line); } // last, so `tail -n 3` of the log finds it
 }
 main().catch((e) => { console.error(`\n${e instanceof Error ? e.message : e}`); process.exit(exitCodeFor(e)); });

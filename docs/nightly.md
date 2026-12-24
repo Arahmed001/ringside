@@ -235,3 +235,12 @@ read "our data supplier's update resumes on …" instead of the plain "last upda
 - **KO or TKO.** The Monday retirement check also compares each KO and TKO with the articles' words (accounts.md); the step's message adds
   `KO or TKO W described, D differ`.
 
+## A catch-up never starts past a fight it left (round 254)
+
+A night that stops at `NIGHTLY_UPDATE_FIGHTERS` writes `catchup.json` beside the database: the date of the oldest past fight it left, and how many. The
+next night starts from the newest card loaded less 14 days, or from that date when it is earlier, so a group of fighters reaching late into the window
+cannot move the start past fights still waiting; a night that leaves nothing removes the file. The update says "catch-up: the next night starts no later
+than …". Rehearsed on the local data's December 2024 fights moved a year on (88 fights): at 40 fighters a night the backlog cleared in four nights, at
+20 in eight, oldest days first, no fight left behind; the record is the safeguard for the case the rehearsal did not meet. The Monday retirement check's
+message adds `DQ described/differ`.
+

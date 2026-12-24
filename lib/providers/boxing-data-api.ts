@@ -695,6 +695,8 @@ export interface BoxingDataApiProvider extends DataProvider {
   notes(): Notes; requests(): number; cacheHits(): number;
   /** round 253: the allowance as the gateway last told it (null when no answer carried it, or every answer came from the cache) */
   allowance(): AllowanceSeen | null;
+  /** round 254: the date of the oldest past fight a catch-up left for the next night (null when none was left) */
+  oldestLeft(): string | null;
   /** Bytes downloaded from the vendor so far (answers served from the cache are not counted): the plan's bandwidth is metered. */
   bytes(): number;
   /** Career records the vendor gave, by our fighter id (`bda-f-...`), for fighters that came with all three numbers. */
@@ -767,6 +769,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
   /** set by the first rate-limit refusal of a run that was given no `perHour`: the run paces itself from then on (see AUTO_PER_HOUR) */
   let autoPerHour: number | undefined;
   let lastAllowance: AllowanceSeen | null = null;
+  let oldestLeft: string | null = null;
 
   /** The vendor's own reason for a refusal ("not subscribed", "invalid key", "endpoint not on your plan"), with the key scrubbed out. */
   async function explain(res: Response): Promise<string> {
@@ -1077,7 +1080,14 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
     const have = new Set(rows.map((r) => r.externalId));
     const keep = bouts.filter((b) => {
       const ok = have.has(b.redExternalId) && have.has(b.blueExternalId);
-      if (!ok) { if (left.has(b.redExternalId) || left.has(b.blueExternalId)) notes.boutsOutsideSelection++; else notes.boutsDroppedUnknownFighter++; }
+      if (!ok) {
+        if (left.has(b.redExternalId) || left.has(b.blueExternalId)) {
+          notes.boutsOutsideSelection++;
+          // round 254 (option 5): the oldest result left for the next night, so the next night starts no later than it
+          const d = events.get(b.eventExternalId)?.date;
+          if (d && d <= todayIso() && (!oldestLeft || d < oldestLeft)) oldestLeft = d;
+        } else notes.boutsDroppedUnknownFighter++;
+      }
       return ok;
     });
     const eventDates = new Map([...events.values()].map((e) => [e.externalId, e.date]));
@@ -1132,7 +1142,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
       return TITLE_BODIES.filter((b) => used.has(b.ext)).map((b) => ({ externalId: b.ext, name: b.name, kind: b.ext === "bda-o-ring" ? "magazine" as const : "sanctioning_body" as const }));
     },
     fetchBoxers: async () => (await once()).boxers, fetchEvents: async () => (await once()).events, fetchBouts: async () => (await once()).bouts,
-    notes: () => ({ ...notes }), requests: () => used, cacheHits: () => hits, allowance: () => lastAllowance, bytes: () => downloaded, vendorRecords: () => new Map(careers),
+    notes: () => ({ ...notes }), requests: () => used, cacheHits: () => hits, allowance: () => lastAllowance, oldestLeft: () => oldestLeft, bytes: () => downloaded, vendorRecords: () => new Map(careers),
     async plan() {
       const { events, bouts, ids } = await fightsOnce();
       const { ranked, chosen } = await chooseFighters();

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { boxResult } from "./fight-infobox";
 import { plain } from "./importers/wikipedia-champions";
 
 /**
@@ -56,14 +57,20 @@ export function finishedRound(sentence: string): { round: number; phrase: string
 }
 
 /** An article's text as sentences (prose only: tables, templates and references dropped). */
+/**
+ * Round 254 (the owner's option 1): what is left of a template after the text ("* . before=Dodie Boy Peñalosa|. title=IBF Flyweight Champion|…", a
+ * succession box) is cut off: a name in it is not part of the sentence (production read Choi v Peñalosa from a sentence about another fight).
+ */
+export const cutTemplate = (s: string) => s.replace(/\s*(?:[*.|]\s*)*\b[a-z_]{2,20}\s*=[\s\S]*$/, "").trim();
+
 export function sentencesOf(wikitext: string): string[] {
   // headings and line ends end a sentence too ("== Professional career ==" is not part of the first sentence after it)
   const prose = wikitext.split("\n").filter((l) => !/^\s*[|!{]/.test(l) && !/^\s*\|\}/.test(l) && !/^\s*\}\}/.test(l)).map((l) => l.replace(/^\s*=+[^=]+=+\s*$/, "")).join(". ");
-  return plain(prose).replace(/(\.\s*){2,}/g, ". ").split(/(?<=[.!?])\s+(?=[A-Z"“])/).map((s) => s.trim()).filter((s) => s.length > 20 && s.length < 700);
+  return plain(prose).replace(/(\.\s*){2,}/g, ". ").split(/(?<=[.!?])\s+(?=[A-Z"“])/).map((s) => cutTemplate(s.trim())).filter((s) => s.length > 20 && s.length < 700);
 }
 
 /** Round 251 (the owner's option 4): where the words came from: a fighter's article, the fight's own article, or a title-history list. */
-export type Origin = "fighter" | "fight" | "list";
+export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
 export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number } }
@@ -96,11 +103,18 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
   };
   let lists: string[] | null = null;
   const listFiles = () => (lists ??= (() => { try { return fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json") && isList(f)).map((f) => path.join(cacheDir, f)); } catch { return []; } })());
-  const out: RtdReport = { at: now.toISOString(), checked: bouts.length, withText: 0, agree: 0, differ: [], agreed: [], bySource: { fighter: 0, fight: 0, list: 0 } };
+  const out: RtdReport = { at: now.toISOString(), checked: bouts.length, withText: 0, agree: 0, differ: [], agreed: [], bySource: { fighter: 0, fight: 0, list: 0, box: 0 } };
   for (const b of bouts) {
     const year = b.date.slice(0, 4), rs = surname(b.red), bs = surname(b.blue);
     let found: { round: number; sentence: string; article: string; origin: Origin } | null = null;
-    for (const [title, opponent] of [[b.rt, b.blue], [b.ut, b.red]] as const) {
+    // round 254 (option 4): the fight article's summary box first, when it says the corner retired the fighter and the round
+    for (const title of fightTitles(b.red, b.blue, b.nth)) {
+      const page = read(cacheFile(cacheDir, title));
+      if (!page || !page.text.includes(year)) continue;
+      const box = boxResult(page.text, b.red, b.blue);
+      if (box?.method === "RTD" && box.round) { found = { round: box.round, sentence: `result: ${box.line}`, article: title.replace(/ /g, "_"), origin: "box" }; break; }
+    }
+    if (!found) for (const [title, opponent] of [[b.rt, b.blue], [b.ut, b.red]] as const) {
       if (!title) continue;
       const page = read(cacheFile(cacheDir, title));
       if (!page) continue;

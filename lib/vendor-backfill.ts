@@ -27,14 +27,30 @@ export function foreignFighters(db: DatabaseSync): { total: number; fromFeed: nu
  * Where a daily update starts: the date of the latest card that has already happened, less an overlap, so a result that arrived late or a
  * card the last run caught before it finished is picked up. Null when nothing has happened yet (there is nothing to update: backfill first).
  */
-export function updateSince(db: DatabaseSync, today: string, overlapDays = 14): string | null {
+/**
+ * Round 254 (the owner's option 5): a catch-up split over nights leaves fights for the next night; the next night starts from the newest card loaded less
+ * the overlap, which a group of fighters reaching late into the window could move past the oldest fight left. The update records that fight's date beside
+ * the database and the next start is never later than it; an update that leaves nothing removes the file.
+ */
+export const catchupPath = (dbFile: string) => path.join(path.dirname(dbFile), "catchup.json");
+export function readCatchup(file: string): { since: string; left: number; at: string } | null {
+  try { const c = JSON.parse(fs.readFileSync(file, "utf8")) as { since: string; left: number; at: string }; return /^\d{4}-\d\d-\d\d$/.test(c.since) ? c : null; } catch { return null; }
+}
+export function writeCatchup(file: string, oldestLeft: string | null, left: number, now = new Date()): void {
+  if (!oldestLeft || left <= 0) { fs.rmSync(file, { force: true }); return; }
+  fs.writeFileSync(file, JSON.stringify({ since: oldestLeft, left, at: now.toISOString() }, null, 1));
+}
+
+export function updateSince(db: DatabaseSync, today: string, overlapDays = 14, catchupFile?: string): string | null {
   // round 252 (found rehearsing 3 January): only the vendor's own cards count. Cards the Wikipedia queue and the online fixtures add (from 19 December, while
   // the allowance was used up) would move the start past the first days the vendor was not asked about, if the first night after the reset ran late
   const hasExt = (db.prepare("SELECT COUNT(*) n FROM pragma_table_info('events') WHERE name = 'external_id'").get() as { n: number }).n > 0;
   const notWatch = hasExt ? " AND COALESCE(external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(external_id, '') NOT LIKE 'online:%'" : "";
   const row = db.prepare(`SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'${notWatch}`).get(today) as { d: string | null };
   if (!row.d) return null;
-  return new Date(Date.parse(row.d) - overlapDays * 86400000).toISOString().slice(0, 10);
+  const since = new Date(Date.parse(row.d) - overlapDays * 86400000).toISOString().slice(0, 10);
+  const left = catchupFile ? readCatchup(catchupFile) : null;
+  return left && left.since < since ? left.since : since;
 }
 
 /** Why an update has no starting date: the newest card the database holds (cancelled ones do not count) against today. An empty database, or a clock that is behind. */

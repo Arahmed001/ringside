@@ -11,13 +11,13 @@ import { getT } from "@/lib/i18n/server";
 export async function RetirementNotice() {
   const r = loadRtdReport(rtdCheckPath(accountsPath()));
   const k = loadStopReport(stoppagePath(accountsPath())); // round 253: KO or TKO
-  const rd = r?.differ.length ?? 0, kd = k?.differ.length ?? 0;
+  const rd = r?.differ.length ?? 0, kd = (k?.differ.length ?? 0) + (k?.dq?.differ.length ?? 0); // round 254: disqualifications too
   if (!r || (rd === 0 && kd === 0)) return null;
   const t = await getT();
   return (
     <div role="status" className="rounded-xl border border-gold/50 bg-panel2 p-4 text-sm">
       <div className="font-semibold">{t("Retirement rounds to look at")}</div>
-      <p className="mt-1">{rd > 0 && t("The retirement check of {when} UTC found {n} corner retirements whose round a Wikipedia article counts differently. Nothing was changed.", { when: r.at.slice(0, 16).replace("T", " "), n: rd })}{rd > 0 && kd > 0 && " "}{kd > 0 && t("{n} fights are held as KO or TKO where the words say the other.", { n: kd })}{" "}
+      <p className="mt-1">{rd > 0 && t("The retirement check of {when} UTC found {n} corner retirements whose round a Wikipedia article counts differently. Nothing was changed.", { when: r.at.slice(0, 16).replace("T", " "), n: rd })}{rd > 0 && kd > 0 && " "}{kd > 0 && t("{n} fights are held with another method than the articles give (KO or TKO, or a disqualification).", { n: kd })}{" "}
         <Link href="/review/retirements" className="underline decoration-dotted hover:text-ink">{t("Retirement rounds")}</Link></p>
     </div>
   );

@@ -672,7 +672,7 @@
   ]
  },
  {
-  "key": "{n} fights are held as KO or TKO where the words say the other.",
+  "key": "{n} fights are held with another method than the articles give (KO or TKO, or a disqualification).",
   "files": [
    "components/RetirementNotice.tsx"
   ]
@@ -990,6 +990,12 @@
   "key": "{n} stretches, Elo over six fights",
   "files": [
    "app/[locale]/trainers/page.tsx"
+  ]
+ },
+ {
+  "key": "{n} ticked",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -1985,6 +1991,18 @@
   "key": "{title}: {who} leads with {value} ({basis}).",
   "files": [
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "{title}: agree",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "{title}: differ",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -5178,6 +5196,12 @@
   ]
  },
  {
+  "key": "Correct {n} fights as the ticked rows say? Each cites its own article; read the sentences first.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Correct it",
   "files": [
    "components/FightCorrection.tsx"
@@ -5193,6 +5217,12 @@
   "key": "Correct the held fight instead",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Correct the ticked fights",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -5222,7 +5252,8 @@
  {
   "key": "Corrected",
   "files": [
-   "components/CorrectionNotes.tsx"
+   "components/CorrectionNotes.tsx",
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -5247,6 +5278,12 @@
   "key": "Corrected. The fight's page shows it within a few minutes.",
   "files": [
    "components/FightCorrection.tsx"
+  ]
+ },
+ {
+  "key": "Correcting…",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -5755,6 +5792,12 @@
   ]
  },
  {
+  "key": "Disqualifications",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Dissents",
   "files": [
    "app/[locale]/people/page.tsx"
@@ -6020,6 +6063,12 @@
   "key": "Each request is considered.",
   "files": [
    "app/[locale]/terms/page.tsx"
+  ]
+ },
+ {
+  "key": "Each ticked fight is corrected as its row says, citing its own article and sentence (cut to 300 characters around the name). Read the sentences first: the check reads words.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -6709,6 +6758,12 @@
   ]
  },
  {
+  "key": "Fight articles' summary boxes: {n}.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Fight calendar",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx",
@@ -7229,6 +7284,12 @@
   "key": "Fights scored",
   "files": [
    "app/[locale]/accountability/page.tsx"
+  ]
+ },
+ {
+  "key": "Fights the articles say ended in a disqualification, beside the opponent's name or in the fight article's summary box, against how the site holds them: {w} described, {a} agree, {d} differ. Sentences about amateurs, trials, doping or a disqualification later undone are not read.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -8699,18 +8760,6 @@
  },
  {
   "key": "KO or TKO",
-  "files": [
-   "components/RetirementCheck.tsx"
-  ]
- },
- {
-  "key": "KO or TKO: agree",
-  "files": [
-   "components/RetirementCheck.tsx"
-  ]
- },
- {
-  "key": "KO or TKO: differ",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -10739,6 +10788,12 @@
   ]
  },
  {
+  "key": "None: every disqualification described agrees with the site.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: every knockout described in words agrees with the site.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -10780,6 +10835,12 @@
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
+  ]
+ },
+ {
+  "key": "Not corrected: {why}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15532,6 +15593,12 @@
   ]
  },
  {
+  "key": "The fight article's summary box",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The fight calendar: upcoming cards with their main events and win probabilities, plus recent results and how each main event ended.",
   "files": [
    "app/[locale]/events/page.tsx"
@@ -16782,9 +16849,21 @@
   ]
  },
  {
+  "key": "Tick {fight} to correct",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Tick the box to confirm you have the right to send this picture.",
   "files": [
    "components/PhotoSubmit.tsx"
+  ]
+ },
+ {
+  "key": "Tick to correct",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
