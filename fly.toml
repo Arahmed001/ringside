@@ -41,7 +41,9 @@ primary_region = "fra"
   source = "ringside_data"
   destination = "/data"
 
+# performance-1x (one dedicated CPU) since 2026-12-24: a shared CPU is held back after a long run and the site froze (PLAN 375, 377).
+# A deploy applies this block, so it must match `fly scale vm`: a deploy with "shared" here put the machine back on shared-cpu-2x.
 [[vm]]
-  cpu_kind = "shared"
-  cpus = 2
+  cpu_kind = "performance"
+  cpus = 1
   memory = "2gb"

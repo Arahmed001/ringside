@@ -3799,3 +3799,9 @@ owner asked for an admin path.
 5. Tests: tests/r249.test.ts (5). Docs: accounts.md. Arabic for the eight new phrases.
 6. After it is live, with the owner's word: the six corrections (Johnson v Burns TKO 14 of 20; Lavigne v Smith TKO 14; Kalambay v DeWitt KO 7 of 12;
    Camacho v Vaca technical draw in round 3 of 12; Ongjunta v Nantapech KO 6 of 10; Grant v Hearns RTD 2).
+
+## 377. The machine size kept over deploys
+
+The owner moved the Fly machine to performance-1x (one dedicated CPU, 2 GB) at 02:23 UTC on 2026-12-24. The next deploy (v138, round 249, 03:19) applied
+`fly.toml`'s `[[vm]]` block, still `shared`, 2 CPUs, 2 GB, and put it back on shared-cpu-2x; that night's 03:30 update then ran on a throttled CPU and
+pages took 27-30 s. `fly.toml` now says `performance`, 1 CPU, 2 GB, with a note that it must match `fly scale vm`. docs/fly-deploy.md says the same.

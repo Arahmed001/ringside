@@ -2,7 +2,7 @@
 
 **Status: written from Fly's documentation, not yet run on a real Fly account.** The Docker image has not been built in the place this was written, so the first deploy may show a problem; if so, stop and copy the message to Claude.
 
-**Cost (Fly's price page, read 2026-10-07; their page wins if it differs):** a 2 GB machine (`shared-cpu-2x`) about **$13.39/month**, plus the disk about **$0.15 per GB per month** (5 GB is under $1), plus outbound traffic $0.02/GB. If the site feels slow in busy periods the shared CPU may be throttled; the stronger machine (`performance-2x`, 4 GB) is about $66/month. Change it in `fly.toml` under `[[vm]]`.
+**Cost (Fly's price page, read 2026-10-07; their page wins if it differs):** a 2 GB machine (`shared-cpu-2x`) about **$13.39/month**, plus the disk about **$0.15 per GB per month** (5 GB is under $1), plus outbound traffic $0.02/GB. If the site feels slow in busy periods the shared CPU may be throttled; the stronger machine (`performance-2x`, 4 GB) is about $66/month. Change it in `fly.toml` under `[[vm]]`. **Since 2026-12-24 the live machine is `performance-1x` (one dedicated CPU, 2 GB, about $33/month):** a deploy applies the `[[vm]]` block, so after any `fly scale vm` change the file must be changed to match, or the next push puts the old size back (PLAN 377).
 
 **Where:** Fly has no Middle East region. `fra` (Frankfurt) is set in `fly.toml`; others are `ams`, `cdg`, `lhr`, `arn`, `sin`, `jnb`.
 
