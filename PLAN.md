@@ -3857,3 +3857,26 @@ source.
    "The vendor's allowance is back" instead of the red warning. The visitors' line goes once the data is fresh (unchanged, now tested).
 7. Tests: tests/r251.test.ts (8). Docs: nightly.md, accounts.md. Arabic for the new phrases.
 
+## 380. Round 252: the retirement check's misreading, its tab, weekly runs, Russian and Polish, the 3 January rehearsal
+
+The owner's options 1-5 of round 251's list (6, reading tonight's finds, follows in the morning). Production's `rtd:check -- --fetch` on 24 December
+found 18 fight articles (492 titles Wikipedia does not have) and 9 retirements described in words, 8 agreeing; the ninth, Dempsey v Willard, was the
+check's misreading.
+
+1. **The misreading.** `finishedRound` reads "before the start of 4th" (and "the beginning of round 9", "stayed on his stool for the fifth",
+   "between the seventh and eighth rounds", "retired him after the fifth") ahead of other rounds in the sentence; a plain "before the third round" comes
+   after what the corner did. Dempsey v Willard now agrees (RTD 3).
+2. **The tab.** `/review/retirements` (`components/RetirementCheck.tsx`, `GET /api/review/retirements`, administrators and editors): what differs and what
+   agrees (the report now keeps `agreed`), the sentence and article, and "Correct this fight to RTD N" (round 251's filled-in correction form).
+3. **Weekly.** The nightly watch step runs `rtd-check.ts --fetch` on Mondays after the checked rows; a difference puts "Retirement rounds to look at"
+   (the count only) on /review/updates, never a failed night. The Monday summaries are shortened to fit the step's 200 characters.
+4. **More languages.** The re-check reads Russian and Polish record tables (Cyrillic opponents by their own article's surname, the round in the
+   method's cell); Japanese and Dutch were sampled and left out (no tables). Every source is read and opposite sides settle nothing: Russian gives Bellew v
+   McIntosh as TKO 5, Spanish as KO 5. Agreeing sources are listed on the row ("so do").
+5. **The rehearsal.** On a copy of the local data with the clock at 3 January (no vendor call): the warning turns into "allowance is back" at 13:03 UTC,
+   the 03:30 night of 4 January asks the vendor again and the status clears. Found: `updateSince` counted the Wikipedia and online cards, so the first
+   night would have started on 20 December instead of 5 December; it now counts the vendor's cards only. Visitors read "our data supplier's update
+   resumes on …" between the reset and that night. Size: the same fortnight a year earlier had 711 fights and 1,395 fighters; the plan's monthly
+   allowance is not something the code can see.
+6. Tests: tests/r252.test.ts (6); round 251's nightly assertions follow the new wording. Docs: nightly.md, accounts.md. Arabic for the new phrases.
+

@@ -187,6 +187,8 @@ export interface NightlyOptions {
   newsTimeoutMs?: number;
   /** tests: replace the command that looks again at the checked rows on Mondays (default: node --import tsx scripts/recheck-checked.ts; round 251) */
   recheckCommand?: () => { file: string; args: string[] };
+  /** tests: replace the Monday retirement-round check (default: node --import tsx scripts/rtd-check.ts --fetch; round 252) */
+  rtdCommand?: () => { file: string; args: string[] };
   /** tests: replace the command that enriches from Wikidata (default: node --import tsx scripts/vendor-enrich.ts --yes) */
   enrichCommand?: () => { file: string; args: string[] };
   enrichTimeoutMs?: number;
@@ -322,14 +324,25 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
         // round 251 (the owner's option 3): on Mondays the rows checked and found unsourced are looked at again (scripts/recheck-checked.ts): one a source now
         // settles goes back among the ones to decide, with that source; nothing is approved
         // (it reads Wikipedia, so it needs WIKIMEDIA_CONTACT; without it there is nothing to say and it is left out)
-        if (now().getUTCDay() === 1 && !aborted() && (o.recheckCommand || (o.env.WIKIMEDIA_CONTACT ?? "").trim())) {
-          const cmd = o.recheckCommand ? o.recheckCommand() : { file: process.execPath, args: ["--import", "tsx", "scripts/recheck-checked.ts"] };
+        // round 252 (the owner's option 3): the retirement-round check runs with it (scripts/rtd-check.ts --fetch: only fight articles not asked for before are
+        // fetched); what it finds is saved for the Retirement rounds tab, and a difference is a note on the administrators' page, not a failed night
+        const monday = now().getUTCDay() === 1 && (o.env.WIKIMEDIA_CONTACT ?? "").trim();
+        const weekly: { label: string; cmd: { file: string; args: string[] } | null; summary: RegExp; fallback: string; short: (line: string) => string }[] = [
+          { label: "checked", cmd: o.recheckCommand ? (now().getUTCDay() === 1 ? o.recheckCommand() : null) : monday ? { file: process.execPath, args: ["--import", "tsx", "scripts/recheck-checked.ts"] } : null, summary: /^proposals: /, fallback: "looked again",
+            short: (l: string) => { const m = /(\d+) checked rows looked at again; (\d+) settled(?:.*?; (\d+) where the sources disagree)?/.exec(l); return m ? `${m[1]} looked at, ${m[2]} settled${m[3] ? `, ${m[3]} disagree` : ""}` : oneLine(l, 120); } },
+          { label: "retirements", cmd: o.rtdCommand ? (now().getUTCDay() === 1 ? o.rtdCommand() : null) : monday ? { file: process.execPath, args: ["--import", "tsx", "scripts/rtd-check.ts", "--fetch", "--cache-dir", path.join(dataDir, "wikipedia-cache")] } : null, summary: /corner retirements with a round/, fallback: "checked",
+            // the step keeps 200 characters, so the counts only (the tab has the rest)
+            short: (l: string) => { const m = /(\d+) corner retirements.*?(\d+) described.*?(\d+) agree, (\d+) differ/.exec(l); return m ? `${m[2]} of ${m[1]} described, ${m[4]} differ` : oneLine(l, 120); } },
+        ];
+        for (const w of weekly) {
+          if (!w.cmd || aborted()) continue;
           const seen: string[] = [];
-          const out = await runChild({ file: cmd.file, args: cmd.args, cwd: root, timeoutMs: o.watchTimeoutMs ?? WATCH_TIMEOUT_MS, signal: o.signal,
+          const out = await runChild({ file: w.cmd.file, args: w.cmd.args, cwd: root, timeoutMs: o.watchTimeoutMs ?? WATCH_TIMEOUT_MS, signal: o.signal,
             env: { ...o.env, NODE_OPTIONS: cfg.childNodeOptions, MALLOC_ARENA_MAX: o.env.MALLOC_ARENA_MAX ?? DEFAULT_MALLOC_ARENA_MAX },
-            onLine: (l) => { if (l.trim()) { seen.push(l.trim()); say(`  | recheck: ${oneLine(l, 300)}`); } } });
+            onLine: (l) => { if (l.trim()) { seen.push(l.trim()); say(`  | ${w.label}: ${oneLine(l, 300)}`); } } });
           const code = out.spawnError ? 1 : out.timedOut ? 124 : out.code ?? signalNumber(out.signal) ?? 1;
-          parts.push(`checked: ${code === 0 ? ([...seen].reverse().find((l) => /^proposals: /.test(l)) ?? "looked again") : `failed (exit ${code}): ${oneLine(seen[seen.length - 1] ?? "no output", 160)}`}`);
+          const line = [...seen].reverse().find((l) => w.summary.test(l));
+          parts.push(`${w.label}: ${code === 0 ? (line ? w.short(line) : w.fallback) : `failed (exit ${code}): ${oneLine(seen[seen.length - 1] ?? "no output", 160)}`}`);
           if (code !== 0) worst ||= code;
         }
         record("watch", { exitCode: worst, ok: worst === 0, message: parts.join("; "), seconds: Math.round((Date.now() - t0) / 100) / 10 });

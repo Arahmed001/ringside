@@ -194,6 +194,30 @@ On Mondays (UTC) the watch step also runs `npm run checked:recheck` (it needs `W
 no source" is looked for again in the fight's own English article (its infobox's result) and in the two fighters' articles in Spanish, French, Italian,
 German and Portuguese (their record tables). A row one of them tells exactly as one of the two versions (the same method and round; the distance too when
 the source gives it) goes back among the ones to decide, with that source shown on the row; nothing is approved. The watch step's message ends
-`checked: proposals: N checked rows looked at again; M settled by a source now`. Run it by hand on the server:
+`checked: N looked at, M settled` (round 252: shortened, as a step keeps 200 characters). Run it by hand on the server:
 `fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run checked:recheck'"`.
+
+From round 252 the fighters' Russian and Polish articles are read too (Japanese and Dutch were looked at and left out: the articles sampled tell the
+fights in prose, with no record table). Every source is read, and a row goes back only when the sources that settle it agree: on 24 December Spanish
+Wikipedia gave Bellew v McIntosh as KO 5 and Russian as TKO 5, and two sources on opposite sides settle nothing (the row stays checked, and the line ends
+`K disagree`). The row then names every source that agrees ("so do: …").
+
+## The retirement check on Mondays (round 252)
+
+After the checked rows, the watch step runs `rtd-check.ts --fetch` on Mondays (UTC; it needs `WIKIMEDIA_CONTACT`): it fetches only the fight articles
+not asked for before, then compares every corner retirement's round with what the articles' words say, and saves the result beside the accounts database
+(`rtd-check.json`). The step's message ends `retirements: W of N described, D differ`. A difference is never a failed night: the administrators' page
+(/review/updates) shows "Retirement rounds to look at" with the count, and **Retirement rounds** (/review/retirements, administrators and editors) lists
+what differs and what agrees, with the sentence, its article and a link that opens the fight's correction form filled in. Nothing is changed by itself.
+Round 252 also reads "before the start of the 4th" (and "the beginning of round 4", "stayed on his stool for the 5th", "between the 7th and 8th rounds")
+as the round before, ahead of any other round the same sentence names: production's first run read Dempsey v Willard as round 1 from "after the first
+round" earlier in the sentence; the site's RTD 3 was right.
+
+## Where an update starts (round 252)
+
+`vendor:backfill --update` starts at the newest card that has happened, less 14 days. From round 252 only the vendor's own cards count: the cards the
+Wikipedia queue (`wikipedia:`) and the online fixtures (`online:`) add while the allowance is used up are left out. Rehearsing 3 January on a copy with
+the clock moved on showed why: with a Wikipedia card on 2 January and an online card on 3 January, the night of 4 January would have started on 20
+December instead of 5 December, the 14 days' overlap gone (and a night that ran late would have missed days). Between the reset and that night, visitors
+read "our data supplier's update resumes on …" instead of the plain "last updated" line.
 

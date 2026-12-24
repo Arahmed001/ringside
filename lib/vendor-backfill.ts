@@ -28,7 +28,11 @@ export function foreignFighters(db: DatabaseSync): { total: number; fromFeed: nu
  * card the last run caught before it finished is picked up. Null when nothing has happened yet (there is nothing to update: backfill first).
  */
 export function updateSince(db: DatabaseSync, today: string, overlapDays = 14): string | null {
-  const row = db.prepare("SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'").get(today) as { d: string | null };
+  // round 252 (found rehearsing 3 January): only the vendor's own cards count. Cards the Wikipedia queue and the online fixtures add (from 19 December, while
+  // the allowance was used up) would move the start past the first days the vendor was not asked about, if the first night after the reset ran late
+  const hasExt = (db.prepare("SELECT COUNT(*) n FROM pragma_table_info('events') WHERE name = 'external_id'").get() as { n: number }).n > 0;
+  const notWatch = hasExt ? " AND COALESCE(external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(external_id, '') NOT LIKE 'online:%'" : "";
+  const row = db.prepare(`SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'${notWatch}`).get(today) as { d: string | null };
   if (!row.d) return null;
   return new Date(Date.parse(row.d) - overlapDays * 86400000).toISOString().slice(0, 10);
 }

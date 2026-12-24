@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { accountsPath } from "../lib/accounts/store";
-import { checkRetirements, fightArticlesToFetch } from "../lib/rtd-check";
+import { checkRetirements, fightArticlesToFetch, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
@@ -21,6 +21,7 @@ const db = new DatabaseSync(dbPath, { readOnly: true });
 const cacheDir = path.resolve(arg("cache-dir") ?? path.join(path.dirname(dbPath), "wikipedia-cache"));
 if (!fs.existsSync(cacheDir)) { console.error(`no page cache at ${cacheDir} (give --cache-dir)`); process.exit(2); }
 void (async () => {
+let fetched: { found: number; missing: number } | undefined;
 if (process.argv.includes("--fetch")) {
   if (!process.env.WIKIMEDIA_CONTACT) { console.error("--fetch needs WIKIMEDIA_CONTACT (sent to Wikimedia with every request)"); process.exit(2); }
   const missingFile = path.join(cacheDir, "_missing-fight-articles.json");
@@ -33,11 +34,12 @@ if (process.argv.includes("--fetch")) {
     catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); else { console.error(`stopped: ${(e as Error).message}`); break; } }
   }
   fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
+  fetched = { found: got, missing: missing.size };
   console.log(`${got} fight articles found; ${missing.size} titles Wikipedia does not have (remembered).`);
 }
-const r = checkRetirements(db, cacheDir);
+const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}) };
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
-const file = path.join(path.dirname(accountsPath()), "rtd-check.json");
+const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. Saved to ${file}. Nothing was changed.`);
 })();

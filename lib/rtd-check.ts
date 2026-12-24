@@ -29,10 +29,15 @@ const ORD = "(\\d{1,2}(?:st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|sev
 const PATTERNS: [RegExp, 0 | -1][] = [
   [new RegExp(`(?:failed|unable|refused|did not|didn't|could not|couldn't)\\s+(?:to\\s+)?(?:answer|respond to|come out (?:for|at))\\s+(?:the\\s+)?bell\\s+(?:for|to start|to begin|of)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), -1],
   [new RegExp(`(?:did not|didn't|failed to|could not|couldn't|refused to|would not|wouldn't)\\s+(?:come|get)\\s+(?:out|up)\\s+(?:of (?:his|her) (?:stool|corner)\\s+)?(?:for|to start|to begin)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), -1],
-  [new RegExp(`(?:before|prior to)\\s+the\\s+(?:start of the\\s+)?${ORD}\\s+round`, "i"), -1],
-  [new RegExp(`(?:retired|quit|stayed|remained|was pulled out|was retired)\\s+(?:on (?:his|her) stool\\s+|in (?:his|her) corner\\s+)?(?:after|at the end of|following|between)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), 0],
+  // round 252: "before the start of 4th", "before the beginning of round 4" (Dempsey v Willard: the round named is never fought, so the one before it is the
+  // round just finished); these come first, ahead of any other round the sentence names ("after the first round" earlier in Dempsey's sentence)
+  [new RegExp(`(?:before|prior to)\\s+(?:the\\s+)?(?:start|beginning|opening bell)\\s+of\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?(?![\\w-])`, "i"), -1],
+  [new RegExp(`(?:remained|stayed|sat)\\s+(?:on (?:his|her) stool|in (?:his|her) corner)\\s+(?:for|at the start of|at the bell for)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), -1],
+  [new RegExp(`between\\s+(?:the\\s+)?${ORD}\\s+and\\s+(?:the\\s+)?${ORD}\\s+rounds?`, "i"), 0],
+  [new RegExp(`(?:retired|quit|stayed|remained|was pulled out|was retired|pulled (?:him|her) out)\\s+(?:(?:him|her)\\s+)?(?:on (?:his|her) stool\\s+|in (?:his|her) corner\\s+)?(?:after|at the end of|following|between)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), 0],
   [new RegExp(`(?:at the end of|after)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?[^.]{0,80}?(?:retire|stool|threw in the towel|stopped the fight|corner)`, "i"), 0],
   [/between rounds\s+(\d{1,2})\s+and\s+\d{1,2}/i, 0],
+  [new RegExp(`(?:before|prior to)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)(?![\\w-])`, "i"), -1],
 ];
 const RETIRE_WORD = /retire|stool|corner|towel|bell|come out|came out/i;
 
@@ -60,7 +65,8 @@ export function sentencesOf(wikitext: string): string[] {
 /** Round 251 (the owner's option 4): where the words came from: a fighter's article, the fight's own article, or a title-history list. */
 export type Origin = "fighter" | "fight" | "list";
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
-export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; bySource: Record<Origin, number> }
+/** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
+export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number } }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 export const cacheFile = (dir: string, title: string) => path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
@@ -90,7 +96,7 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
   };
   let lists: string[] | null = null;
   const listFiles = () => (lists ??= (() => { try { return fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json") && isList(f)).map((f) => path.join(cacheDir, f)); } catch { return []; } })());
-  const out: RtdReport = { at: now.toISOString(), checked: bouts.length, withText: 0, agree: 0, differ: [], bySource: { fighter: 0, fight: 0, list: 0 } };
+  const out: RtdReport = { at: now.toISOString(), checked: bouts.length, withText: 0, agree: 0, differ: [], agreed: [], bySource: { fighter: 0, fight: 0, list: 0 } };
   for (const b of bouts) {
     const year = b.date.slice(0, 4), rs = surname(b.red), bs = surname(b.blue);
     let found: { round: number; sentence: string; article: string; origin: Origin } | null = null;
@@ -122,8 +128,9 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
     if (!found) continue;
     out.withText++;
     out.bySource[found.origin]++;
-    if (found.round === b.held) { out.agree++; continue; }
-    out.differ.push({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, winner: b.winner, held: b.held, says: found.round, sentence: found.sentence.slice(0, 400), article: found.article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(found.article)}`, origin: found.origin });
+    const f: RtdFinding = { boutId: b.id, date: b.date, red: b.red, blue: b.blue, winner: b.winner, held: b.held, says: found.round, sentence: found.sentence.slice(0, 400), article: found.article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(found.article)}`, origin: found.origin };
+    if (found.round === b.held) { out.agree++; out.agreed!.push(f); continue; }
+    out.differ.push(f);
   }
   return out;
 }
@@ -138,4 +145,10 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
     out.push(...titles.filter((t) => !missing.has(t)));
   }
   return [...new Set(out)];
+}
+
+/** Round 252: where the last check is saved (beside the accounts database), and reading it back (null when no check has run, or the file is unreadable). */
+export const rtdCheckPath = (accounts: string) => path.join(path.dirname(accounts), "rtd-check.json");
+export function loadRtdReport(file: string): RtdReport | null {
+  try { const r = JSON.parse(fs.readFileSync(file, "utf8")) as RtdReport; return r && Array.isArray(r.differ) ? r : null; } catch { return null; }
 }

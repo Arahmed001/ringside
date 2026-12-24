@@ -160,7 +160,9 @@ test("a checked row a source now settles goes back among the ones to decide, wit
   assert.equal(f.supports, "other"); assert.match(f.origin, /^es\.wikipedia/); assert.deepEqual(f.says, KO);
   assert.notEqual((acc.prepare("SELECT checked_note n FROM proposals WHERE id = ?").get(open) as { n: string | null }).n, null, "a source with another distance settles nothing: it stays checked");
   assert.ok(asked.some((a) => a.startsWith("en:parse:")), "the fight's own article was asked for first");
-  assert.match(src("lib/nightly.ts"), /now\(\)\.getUTCDay\(\) === 1 && !aborted\(\) && \(o\.recheckCommand \|\| \(o\.env\.WIKIMEDIA_CONTACT/);
+  // round 252: the Monday runs became a list (the checked rows, then the retirement check); still Mondays only, still needing WIKIMEDIA_CONTACT
+  assert.match(src("lib/nightly.ts"), /const monday = now\(\)\.getUTCDay\(\) === 1 && \(o\.env\.WIKIMEDIA_CONTACT/);
+  assert.match(src("lib/nightly.ts"), /label: "checked", cmd: o\.recheckCommand/);
   assert.match(src("package.json"), /"checked:recheck": "tsx scripts\/recheck-checked\.ts"/);
 });
 
@@ -181,7 +183,7 @@ test("the nightly job looks again at the checked rows on Mondays, as part of the
     return { rechecked, watch: st.steps.find((x) => x.name === "watch")!.message };
   };
   const mon = await run("2026-12-28T03:30:00Z");
-  assert.equal(mon.rechecked, 1); assert.match(mon.watch, /checked: proposals: 16 checked rows looked at again; 1 settled/);
+  assert.equal(mon.rechecked, 1); assert.match(mon.watch, /checked: 16 looked at, 1 settled/); // round 252: shortened for the status's 200 characters
   const tue = await run("2026-12-29T03:30:00Z");
   assert.equal(tue.rechecked, 0); assert.doesNotMatch(tue.watch, /checked:/);
 });

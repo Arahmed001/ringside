@@ -259,14 +259,15 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
       {r.kind.startsWith("result_set") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span>{ev.corroboration && <> · {t("Single unofficial source: a result is the commission's or the sanctioning body's to state, so approve it only if you can check it.")}</>}{ev.notes && <> · <span dir="ltr" lang="en">{ev.notes}</span></>}{ev.vendor?.outcome && <> · {t("The vendor's own copy says: {outcome}", { outcome: ev.vendor.outcome })}</>}</p>}
       <p className="text-xs text-muted">{t("First seen {date}", { date: r.firstSeen.slice(0, 10) })}{r.lastSeen !== r.firstSeen ? ` · ${t("last seen {date}", { date: r.lastSeen.slice(0, 10) })}` : ""}</p>
       {/* round 251 (the owner's option 3): the weekly re-check found a source that settles a row once checked and found unsourced */}
-      {(ev as { recheck?: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other" } }).recheck && (() => {
-        const f = (ev as { recheck: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other" } }).recheck;
+      {(ev as { recheck?: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other"; also?: string[] } }).recheck && (() => {
+        const f = (ev as { recheck: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other"; also?: string[] } }).recheck;
         return (
           <p className="rounded-lg border border-gold/40 bg-panel2 px-3 py-2 text-xs text-muted">
             {t("Looked at again on {date}:", { date: f.at.slice(0, 10) })}{" "}
             <a href={/^https:\/\//.test(f.url) ? f.url : "#"} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{f.origin}</a>{" "}
             <span dir="ltr" lang="en">{`${f.says.method}${f.says.endRound ? ` R${f.says.endRound}` : ""}${f.says.rounds ? ` / ${f.says.rounds}` : ""}`}</span>
             {" · "}{f.supports === "this" ? t("it agrees with this row's version") : t("it agrees with the other article's version")}
+            {f.also?.length ? <>{" · "}{t("so do:")} <span dir="ltr" lang="en">{f.also.join(", ")}</span></> : null}
             {f.quote && <> · <span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{f.quote}</span></>}
           </p>
         );

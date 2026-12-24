@@ -2444,6 +2444,18 @@
   ]
  },
  {
+  "key": "A fighter who does not come out for a round retired after the round before it, and the site records that round, the one just finished. This lists the corner retirements whose round a Wikipedia article describes in words, and whether the words agree. Nothing is changed here: a difference is corrected from the fight's page, with the article as the source.",
+  "files": [
+   "app/[locale]/review/retirements/page.tsx"
+  ]
+ },
+ {
+  "key": "A fighter's article",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "A fighter’s corner pulls them out between rounds. Ringside counts it as a stoppage (a technical knockout), as most record keepers do.",
   "files": [
    "app/[locale]/learn/page.tsx"
@@ -2628,6 +2640,12 @@
   "key": "A title on the line. A world title, and a vacant one, count for most.",
   "files": [
    "app/[locale]/fight-of-the-year/page.tsx"
+  ]
+ },
+ {
+  "key": "A title-history list",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -2983,6 +3001,7 @@
  {
   "key": "Agree",
   "files": [
+   "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
   ]
  },
@@ -4636,6 +4655,12 @@
   ]
  },
  {
+  "key": "Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Checked before anything is written",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -5078,6 +5103,12 @@
   ]
  },
  {
+  "key": "Corner retirements whose round Wikipedia's words count differently.",
+  "files": [
+   "app/[locale]/review/retirements/page.tsx"
+  ]
+ },
+ {
   "key": "Corner trainers",
   "files": [
    "lib/coverage.ts"
@@ -5132,6 +5163,12 @@
   "key": "Correct this fight (administrators)",
   "files": [
    "components/FightCorrection.tsx"
+  ]
+ },
+ {
+  "key": "Correct this fight to RTD {n}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -5589,6 +5626,12 @@
   ]
  },
  {
+  "key": "Differ",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Difference",
   "files": [
    "app/[locale]/trainers/page.tsx"
@@ -6002,6 +6045,7 @@
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
    "app/[locale]/review/reports/page.tsx",
+   "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/social/page.tsx",
    "app/[locale]/review/titles/check/page.tsx"
   ]
@@ -6592,7 +6636,14 @@
    "app/[locale]/boxers/[slug]/page.tsx",
    "app/[locale]/fight-of-the-year/page.tsx",
    "components/ReportForm.tsx",
+   "components/RetirementCheck.tsx",
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "Fight articles fetched: {n} found, {m} titles Wikipedia does not have.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -9073,6 +9124,7 @@
    "components/PhotoSubmit.tsx",
    "components/ReportForm.tsx",
    "components/ReportQueue.tsx",
+   "components/RetirementCheck.tsx",
    "components/ReviewQueue.tsx",
    "components/SocialQueue.tsx",
    "components/TitlesCheck.tsx",
@@ -10046,6 +10098,12 @@
   ]
  },
  {
+  "key": "No check has been run yet. It runs with the nightly job on Mondays; on the server: npm run rtd:check -- --fetch",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "No check has been run yet. On the server: npm run champions:check",
   "files": [
    "components/TitlesCheck.tsx"
@@ -10543,6 +10601,12 @@
   ]
  },
  {
+  "key": "None: every retirement described in words agrees with the site.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Not accepted",
   "files": [
    "components/ContributeForm.tsx",
@@ -10563,6 +10627,7 @@
   "key": "Not allowed.",
   "files": [
    "components/PhotoCoverage.tsx",
+   "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
   ]
  },
@@ -11000,6 +11065,12 @@
   "files": [
    "app/[locale]/events/[id]/page.tsx",
    "components/Poster.tsx"
+  ]
+ },
+ {
+  "key": "On the site",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -12416,6 +12487,12 @@
   ]
  },
  {
+  "key": "Read the sentence before correcting: the check reads words, and can misread a sentence that names more than one round.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Read the source, have the quote checked on the live page, then approve or reject. Approving publishes the edit at once, marked as a community edit with its link. You cannot decide your own proposal.",
   "files": [
    "app/[locale]/review/page.tsx"
@@ -12813,6 +12890,7 @@
    "app/[locale]/review/forum/page.tsx",
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/reports/page.tsx",
+   "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/updates/page.tsx",
    "components/EditorTools.tsx",
    "lib/nav.ts"
@@ -12889,6 +12967,12 @@
   ]
  },
  {
+  "key": "Results after {since} are still coming in: our data supplier's update resumes on {when}.",
+  "files": [
+   "components/DataLagNotice.tsx"
+  ]
+ },
+ {
   "key": "Results here are as of the last data update, not a live scoreboard. When a card is on, this page checks for new results every minute.",
   "files": [
    "app/[locale]/tonight/page.tsx"
@@ -12934,6 +13018,32 @@
   "key": "Retired after round {r}",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Retirement rounds",
+  "files": [
+   "app/[locale]/review/retirements/page.tsx",
+   "app/[locale]/review/updates/page.tsx",
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
+  "key": "Retirement rounds that agree",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Retirement rounds that differ",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Retirement rounds to look at",
+  "files": [
+   "components/RetirementNotice.tsx"
   ]
  },
  {
@@ -13118,6 +13228,12 @@
   "key": "RTD",
   "files": [
    "lib/i18n/dynamic-keys.ts"
+  ]
+ },
+ {
+  "key": "RTD {n}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -13764,6 +13880,7 @@
   "key": "Sign in as an administrator or editor to see this.",
   "files": [
    "components/PhotoCoverage.tsx",
+   "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx"
   ]
  },
@@ -13990,6 +14107,12 @@
   ]
  },
  {
+  "key": "so do:",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "so far",
   "files": [
    "app/[locale]/fight-of-the-year/page.tsx"
@@ -14169,6 +14292,7 @@
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/reports/page.tsx",
+   "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/titles/check/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
@@ -15281,6 +15405,12 @@
   ]
  },
  {
+  "key": "The fight's own article",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "the fighter",
   "files": [
    "components/PhotoQueue.tsx"
@@ -15842,6 +15972,12 @@
   ]
  },
  {
+  "key": "The retirement check of {when} UTC found {n} corner retirements whose round a Wikipedia article counts differently. Nothing was changed.",
+  "files": [
+   "components/RetirementNotice.tsx"
+  ]
+ },
+ {
   "key": "The Ringside model",
   "files": [
    "app/[locale]/leaderboard/page.tsx"
@@ -16077,6 +16213,12 @@
   "key": "The winner was knocked down along the way.",
   "files": [
    "app/[locale]/fight-of-the-year/page.tsx"
+  ]
+ },
+ {
+  "key": "The words give",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -17616,6 +17758,12 @@
   ]
  },
  {
+  "key": "What the article says",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "What the data can and cannot say",
   "files": [
    "app/[locale]/trainers/page.tsx"
@@ -17806,6 +17954,12 @@
   "key": "Where the ranked pictures came from",
   "files": [
    "components/PhotoCoverage.tsx"
+  ]
+ },
+ {
+  "key": "Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

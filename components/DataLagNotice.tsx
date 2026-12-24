@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { dataAge, latestUpdate } from "@/lib/freshness";
 import { nowMs } from "@/lib/clock";
-import { allowanceWaitNow } from "@/lib/nightly-status";
+import { allowanceRenewedNow, allowanceWaitNow, nextNightlyAt } from "@/lib/nightly-status";
 import { fmtDate } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 
@@ -18,11 +18,14 @@ export async function DataLagNotice({ className = "" }: { className?: string }) 
   if (!last || !age?.stale) return null;
   const t = await getT();
   const wait = allowanceWaitNow(undefined, nowMs());
+  // round 252 (rehearsing 3 January): between the reset and the next night the supplier's update is no longer "due on a date" but tonight's
+  const next = !wait && allowanceRenewedNow(undefined, nowMs()) ? nextNightlyAt(undefined, nowMs()) : null;
   const since = fmtDate(last.at.slice(0, 10), undefined, t.locale);
   return (
     <p role="status" className={`rounded-lg border border-line bg-panel2 px-3 py-2 text-sm text-muted ${className}`}>
       {wait
         ? t("Results after {since} are still coming in: our data supplier's next update is due {when}. Until then, recent results are added from public records once an editor has checked them.", { since, when: fmtDate(wait.slice(0, 10), undefined, t.locale) })
+        : next ? t("Results after {since} are still coming in: our data supplier's update resumes on {when}.", { since, when: fmtDate(next.slice(0, 10), undefined, t.locale) })
         : t("The fight data was last updated on {since}; newer results are on their way.", { since })}
     </p>
   );

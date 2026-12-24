@@ -151,6 +151,11 @@ cache, one a second, remembering the titles Wikipedia does not have; the check t
 the title-history lists in the cache, and its last line says how many came from each. On the server:
 `fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run rtd:check -- --fetch'"`.
 
+**Retirement rounds (round 252).** `/review/retirements` shows the last retirement check (run on Mondays by the nightly job, or by hand as above):
+the corner retirements whose round the words of a Wikipedia article give differently from the site, with the sentence and the article, and those that
+agree. **Correct this fight to RTD N** opens the fight's correction form filled in with that round and the article; read the sentence first, since the
+check reads words. When the last check found a difference, /review/updates says so at the top (the count only).
+
 **Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
 them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
 division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.
