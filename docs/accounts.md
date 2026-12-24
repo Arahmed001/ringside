@@ -171,6 +171,15 @@ held; sentences about amateurs, trials, doping or a disqualification later undon
 box; "Correct the ticked fights" asks once, then sends one correction per row (as the row says, citing its own article), and shows what each answered.
 The quote is the whole sentence when it fits the form's 300 characters, otherwise the clause around the opponent's name, so none is refused as too long.
 
+**Round 255 on the same tab.** A sentence counts only when its date fits the fight: a full date in it within 10 days of the fight's, a month alone the
+fight's month or next to it, and when the site holds two fights between the pair that year a sentence with no month is not read (production's six
+disqualification differences of 24 December were all other fights: Godfrey v Sharkey, Miller v Paul, Velásquez v Muangsurin, Norris v Santana, Jones v
+Griffin, and Tyson's disqualification in the Holyfield v Moorer II article). In a fight's own article a disqualification must name both fighters.
+Fight articles are found by the pair of surnames as well as the exact names (Wikipedia writes "Floyd Mayweather Jr."), and only when the article's box
+date fits the fight (the 2010 Froch v Kessler article is not their 2013 rematch). **Winner and round** lists what the boxes say about who won and the
+round a KO, TKO or disqualification ended in, against the site, with tick-and-correct (the winner as a result correction). Each section says where its
+answers came from, and "Only what the fight articles' summary boxes say" shows those rows alone.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

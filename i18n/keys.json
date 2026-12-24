@@ -672,7 +672,7 @@
   ]
  },
  {
-  "key": "{n} fights are held with another method than the articles give (KO or TKO, or a disqualification).",
+  "key": "{n} fights are held otherwise than the articles give (KO or TKO, a disqualification, or the summary box's winner or round).",
   "files": [
    "components/RetirementNotice.tsx"
   ]
@@ -7661,6 +7661,12 @@
   ]
  },
  {
+  "key": "From: summary boxes {b}, fights' own articles {g}, fighters' articles {f}, title-history lists {l}.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Full bout details",
   "files": [
    "app/[locale]/events/[id]/page.tsx",
@@ -10806,6 +10812,12 @@
   ]
  },
  {
+  "key": "None: every summary box agrees with the site's winner and round.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: the vendor tells every handed-over fight as it was approved.",
   "files": [
    "components/HandoverList.tsx"
@@ -11422,6 +11434,12 @@
   ]
  },
  {
+  "key": "Only what the fight articles' summary boxes say (the firmest source)",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Only your name and your pick’em score are shown, never your individual picks.",
   "files": [
    "components/AccountPanel.tsx"
@@ -11449,6 +11467,12 @@
   "key": "Open the account",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Open the correction form",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -18048,6 +18072,12 @@
   ]
  },
  {
+  "key": "What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "What the site keeps about people who make an account is on the <a>Privacy</a> page.",
   "files": [
    "app/[locale]/terms/page.tsx"
@@ -18570,6 +18600,12 @@
   "key": "WINNER",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Winner and round",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

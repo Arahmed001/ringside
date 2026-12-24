@@ -52,3 +52,12 @@ export function boxResult(wikitext: string, red: string, blue: string): BoxResul
   if (!method && round === null) return null;
   return { method, round: method === "UD" || method === "SD" || method === "MD" ? null : round, winner, line };
 }
+
+/** Round 255: the box's own date ("| fight date = May 7, 2005"), without links or templates; null when it has none. */
+export function boxDate(wikitext: string): string | null {
+  const start = wikitext.search(/\{\{\s*Infobox boxing match/i);
+  if (start < 0) return null;
+  const m = /\n\s*\|\s*(?:fight[ _]date|date)\s*=\s*([^\n]*)/i.exec(wikitext.slice(start, start + 8000));
+  const v = m?.[1].replace(/<ref[^>]*\/>|<ref[^>]*>.*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^|}]*\|([^}]*)\}\}/g, (_, x: string) => x.split("|").filter((p) => !/=/.test(p)).join(" ")).trim();
+  return v ? v : null;
+}

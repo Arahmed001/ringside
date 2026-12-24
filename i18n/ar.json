@@ -3624,5 +3624,12 @@
  "Not corrected: {why}": "لم يُصحَّح: {why}",
  "The fight article's summary box": "صندوق ملخص مقالة النزال",
  "Tick {fight} to correct": "حدد {fight} لتصحيحه",
- "Tick to correct": "حدد للتصحيح"
+ "Tick to correct": "حدد للتصحيح",
+ "{n} fights are held otherwise than the articles give (KO or TKO, a disqualification, or the summary box's winner or round).": "{n} نزالات مسجلة بخلاف ما تذكره المقالات (ضربة قاضية أو قاضية فنية، أو استبعاد، أو الفائز أو الجولة في صندوق الملخص).",
+ "From: summary boxes {b}, fights' own articles {g}, fighters' articles {f}, title-history lists {l}.": "المصادر: صناديق الملخص {b}، مقالات النزالات {g}، مقالات الملاكمين {f}، قوائم تاريخ الألقاب {l}.",
+ "None: every summary box agrees with the site's winner and round.": "لا شيء: كل صناديق الملخص تتفق مع الفائز والجولة في الموقع.",
+ "Only what the fight articles' summary boxes say (the firmest source)": "ما تذكره صناديق ملخص مقالات النزالات فقط (المصدر الأوثق)",
+ "Open the correction form": "افتح نموذج التصحيح",
+ "What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.": "ما تذكره صناديق ملخص مقالات النزالات عن الفائز، والجولة التي انتهت فيها الضربة القاضية أو القاضية الفنية أو الاستبعاد، مقارنةً بالموقع: قُرئ {w} نزالًا، {a} متفقة، {d} مختلفة. أما جولة انسحاب الركن فيتولاها فحص الانسحاب أعلاه.",
+ "Winner and round": "الفائز والجولة"
 }

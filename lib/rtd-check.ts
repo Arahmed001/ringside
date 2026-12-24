@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxResult } from "./fight-infobox";
+import { boxDate, boxResult } from "./fight-infobox";
 import { plain } from "./importers/wikipedia-champions";
 
 /**
@@ -69,6 +69,28 @@ export function sentencesOf(wikitext: string): string[] {
   return plain(prose).replace(/(\.\s*){2,}/g, ". ").split(/(?<=[.!?])\s+(?=[A-Z"“])/).map((s) => cutTemplate(s.trim())).filter((s) => s.length > 20 && s.length < 700);
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MON = "(January|February|March|April|May|June|July|August|September|October|November|December)";
+/**
+ * Round 255 (the owner's option 1): does a sentence's date fit the fight? A full date in it ("June 19, 1934", "19 June 1934") must be within 10 days of
+ * the fight's (none being means the sentence is about other fights: Godfrey v Sharkey was read from Wills v Sharkey's "October 12, 1926"); a month alone
+ * ("in April, 1995") must be the fight's month or next to it; and when the site holds two fights between the pair in that year, a sentence with no
+ * month says nothing about which (Jones v Griffin, Velásquez v Muangsurin, Norris v Santana were each read from the other fight that year).
+ */
+export function dateFits(sentence: string, boutDate: string, pairInYear = 1): boolean {
+  const at = Date.parse(boutDate), month = Number(boutDate.slice(5, 7)) - 1;
+  const full: number[] = [];
+  for (const m of sentence.matchAll(new RegExp(`\\b${MON}\\s+(\\d{1,2}),?\\s+(\\d{4})\\b|\\b(\\d{1,2})\\s+${MON},?\\s+(\\d{4})\\b`, "g"))) {
+    const mon = MONTHS.indexOf((m[1] ?? m[5]).toLowerCase()), day = Number(m[2] ?? m[4]), y = Number(m[3] ?? m[6]);
+    full.push(Date.UTC(y, mon, day));
+  }
+  if (full.length) return full.some((d) => Math.abs(d - at) <= 10 * 86400000);
+  const months = [...sentence.matchAll(new RegExp(`\\b${MON}\\b`, "g"))].map((m) => MONTHS.indexOf(m[1].toLowerCase()));
+  // ("May" the word is lower-case inside a sentence; only the capitalised month is matched)
+  if (months.length) return months.some((x) => Math.abs(x - month) <= 1 || Math.abs(x - month) === 11);
+  return pairInYear <= 1;
+}
+
 /** Round 251 (the owner's option 4): where the words came from: a fighter's article, the fight's own article, or a title-history list. */
 export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
@@ -84,6 +106,8 @@ export const fightTitles = (red: string, blue: string, nth = 1) => {
 };
 /** Which meeting of the two this is (1 for their first), by date. */
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
+/** round 255: how many fights between the pair the site holds in this fight's year */
+export const SAMEYEAR = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND substr(pe.date, 1, 4) = substr(e.date, 1, 4))`;
 /** Cached pages that are title-history lists ("List of WBC world champions"): their notes sometimes say how a title changed hands. */
 const isList = (file: string) => /^List_of_.*(?:champions|title|lineal)/i.test(file);
 
@@ -93,9 +117,9 @@ const isList = (file: string) => /^List_of_.*(?:champions|title|lineal)/i.test(f
  * the year). The first that tells the round is taken, in that order. `npm run rtd:check -- --fetch` fills the cache with the fights' own articles first.
  */
 export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new Date()): RtdReport {
-  const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, w.name winner, b.end_round held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth
+  const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, w.name winner, b.end_round held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth, ${SAMEYEAR} pairs
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id LEFT JOIN boxers w ON w.id = b.winner_id
-    WHERE b.method = 'RTD' AND b.end_round IS NOT NULL ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; winner: string | null; held: number; rt: string | null; ut: string | null; nth: number }[];
+    WHERE b.method = 'RTD' AND b.end_round IS NOT NULL ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; winner: string | null; held: number; rt: string | null; ut: string | null; nth: number; pairs: number }[];
   const pages = new Map<string, { sentences: string[]; text: string } | null>();
   const read = (file: string) => {
     if (!pages.has(file)) { try { const w = (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; pages.set(file, { sentences: sentencesOf(w), text: w }); } catch { pages.set(file, null); } }
@@ -108,11 +132,12 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
     const year = b.date.slice(0, 4), rs = surname(b.red), bs = surname(b.blue);
     let found: { round: number; sentence: string; article: string; origin: Origin } | null = null;
     // round 254 (option 4): the fight article's summary box first, when it says the corner retired the fighter and the round
-    for (const title of fightTitles(b.red, b.blue, b.nth)) {
-      const page = read(cacheFile(cacheDir, title));
-      if (!page || !page.text.includes(year)) continue;
+    const fightFiles = fightArticleFiles(cacheDir, b.red, b.blue, b.nth); // round 255: by the pair of surnames too
+    for (const { file, article } of fightFiles) {
+      const page = read(file);
+      if (!page || !aboutThisFight(page.text, b.date)) continue;
       const box = boxResult(page.text, b.red, b.blue);
-      if (box?.method === "RTD" && box.round) { found = { round: box.round, sentence: `result: ${box.line}`, article: title.replace(/ /g, "_"), origin: "box" }; break; }
+      if (box?.method === "RTD" && box.round) { found = { round: box.round, sentence: `result: ${box.line}`, article, origin: "box" }; break; }
     }
     if (!found) for (const [title, opponent] of [[b.rt, b.blue], [b.ut, b.red]] as const) {
       if (!title) continue;
@@ -122,21 +147,22 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
       // a sentence naming the opponent, with the year in it or in the sentence before (articles name the year once and go on)
       for (const [i, s] of list.entries()) {
         if (!s.includes(opp) || !(s.includes(year) || (list[i - 1] ?? "").includes(year))) continue;
+        if (!dateFits(s, b.date, b.pairs)) continue; // round 255: another fight's date, or another fight that year
         const f = finishedRound(s);
         if (f) { found = { round: f.round, sentence: s, article: title, origin: "fighter" }; break; }
       }
       if (found) break;
     }
-    if (!found) for (const title of fightTitles(b.red, b.blue, b.nth)) {
-      const page = read(cacheFile(cacheDir, title));
-      if (!page || !page.text.includes(year)) continue;
-      for (const s of page.sentences) { if (!s.includes(rs) && !s.includes(bs)) continue; const f = finishedRound(s); if (f) { found = { round: f.round, sentence: s, article: title.replace(/ /g, "_"), origin: "fight" }; break; } }
+    if (!found) for (const { file, article } of fightFiles) {
+      const page = read(file);
+      if (!page || !aboutThisFight(page.text, b.date)) continue;
+      for (const s of page.sentences) { if (!s.includes(rs) && !s.includes(bs)) continue; const f = finishedRound(s); if (f) { found = { round: f.round, sentence: s, article, origin: "fight" }; break; } }
       if (found) break;
     }
     if (!found) for (const file of listFiles()) {
       const page = read(file);
       if (!page) continue;
-      for (const s of page.sentences) { if (!s.includes(rs) || !s.includes(bs) || !s.includes(year)) continue; const f = finishedRound(s); if (f) { found = { round: f.round, sentence: s, article: path.basename(file, ".json"), origin: "list" }; break; } }
+      for (const s of page.sentences) { if (!s.includes(rs) || !s.includes(bs) || !s.includes(year) || !dateFits(s, b.date, b.pairs)) continue; const f = finishedRound(s); if (f) { found = { round: f.round, sentence: s, article: path.basename(file, ".json"), origin: "list" }; break; } }
       if (found) break;
     }
     if (!found) continue;
@@ -150,15 +176,97 @@ export function checkRetirements(main: DatabaseSync, cacheDir: string, now = new
 }
 
 /** The RTD fights whose own article is not in the cache yet, as titles to try (both ways round), for `--fetch`. */
-export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>): string[] {
-  const rows = main.prepare(`SELECT r.name red, u.name blue, ${NTH} nth FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE b.method = 'RTD' AND b.end_round IS NOT NULL`).all() as { red: string; blue: string; nth: number }[];
-  const out: string[] = [];
-  for (const r of rows) {
-    const titles = fightTitles(r.red, r.blue, r.nth);
-    if (titles.some((t) => fs.existsSync(cacheFile(cacheDir, t)))) continue;
-    out.push(...titles.filter((t) => !missing.has(t)));
+/**
+ * Round 255 (the owner's option 3): fight articles by the pair of surnames, not only by the exact names: Wikipedia titles them with its own spelling
+ * ("Floyd Mayweather Jr. vs. Manny Pacquiao"), which is not always the site's. The key folds accents and case; a rematch is " II", " III".
+ */
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const ROMAN: Record<string, number> = { II: 2, III: 3, IV: 4, V: 5 };
+export const fightKey = (a: string, b: string, nth = 1) => `${[fold(surname(a)), fold(surname(b))].sort().join("|")}|${nth}`;
+export function titleKey(title: string): string | null {
+  const m = /^(.+?) vs\.? (.+?)(?: (II|III|IV|V))?(?: \([^)]*\))?$/.exec(title.replace(/_/g, " ").trim());
+  return m ? fightKey(m[1], m[2], m[3] ? ROMAN[m[3]] : 1) : null;
+}
+const indexes = new Map<string, Map<string, { file: string; article: string }>>();
+/** The fight articles in the cache, by key (read once per cache folder and run). */
+export function fightIndex(cacheDir: string): Map<string, { file: string; article: string }> {
+  let ix = indexes.get(cacheDir);
+  if (ix) return ix;
+  ix = new Map();
+  let files: string[] = [];
+  try { files = fs.readdirSync(cacheDir).filter((f) => /_vs_?/.test(f) && f.endsWith(".json")); } catch { /* no cache */ }
+  for (const f of files) {
+    const file = path.join(cacheDir, f);
+    try { const page = (JSON.parse(fs.readFileSync(file, "utf8")) as { page?: string }).page ?? f.replace(/\.json$/, ""); const k = titleKey(page); if (k && !ix.has(k)) ix.set(k, { file, article: page.replace(/ /g, "_") }); } catch { /* unreadable */ }
   }
-  return [...new Set(out)];
+  indexes.set(cacheDir, ix);
+  return ix;
+}
+export const forgetFightIndex = (cacheDir: string) => indexes.delete(cacheDir);
+/** This fight's own articles in the cache: by the exact titles, and by the pair of surnames. */
+export function fightArticleFiles(cacheDir: string, red: string, blue: string, nth = 1): { file: string; article: string }[] {
+  const out = new Map<string, { file: string; article: string }>();
+  for (const t of fightTitles(red, blue, nth)) { const file = cacheFile(cacheDir, t); if (fs.existsSync(file)) out.set(file, { file, article: t.replace(/ /g, "_") }); }
+  const hit = fightIndex(cacheDir).get(fightKey(red, blue, nth));
+  if (hit) out.set(hit.file, hit);
+  return [...out.values()];
+}
+/**
+ * Round 255: is this fight article about this fight? Matching by surnames finds "Beterbiev vs. Joe Smith Jr." for Beterbiev v Callum Smith, and the 2010
+ * "Froch vs. Kessler" for their 2013 rematch: the box's own date has to fit (dateFits: within 10 days, or the month); an article with no dated box is
+ * read only when it names the year, as before.
+ */
+export function aboutThisFight(wikitext: string, boutDate: string): boolean {
+  const d = boxDate(wikitext);
+  if (d && /\d{4}/.test(d)) return dateFits(d.replace(/(\d{1,2})(?:st|nd|rd|th)\b/g, "$1"), boutDate, 2) && d.includes(boutDate.slice(0, 4));
+  return wikitext.includes(boutDate.slice(0, 4));
+}
+
+/** The fight articles the cached pages link to ("[[Diego Corrales vs. José Luis Castillo|…]]"): titles Wikipedia has, unlike guessed ones. */
+export function linkedFightTitles(cacheDir: string): string[] {
+  const out = new Set<string>();
+  let files: string[] = [];
+  try { files = fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json") && !f.startsWith("_")); } catch { return []; }
+  for (const f of files) {
+    let w = "";
+    try { w = (JSON.parse(fs.readFileSync(path.join(cacheDir, f), "utf8")) as { wikitext?: string }).wikitext ?? ""; } catch { continue; }
+    for (const m of w.matchAll(/\[\[([^\]|#]+? vs\.? [^\]|#]+?)(?:[|#][^\]]*)?\]\]/g)) out.add(m[1].trim());
+  }
+  return [...out];
+}
+
+/**
+ * The fight articles to fetch, at most `max` titles. Round 251: the corner retirements'. Round 255 (the owner's option 3): then the title fights between two
+ * fighters with articles, the other title fights with one, and the other fights between two fighters with articles, newest first: production had fetched
+ * only the retirements', so the summary boxes gave nothing for KO or TKO and disqualifications. Titles Wikipedia does not have are skipped (`missing`).
+ */
+export const FETCH_MAX = 500;
+export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>, max = FETCH_MAX): string[] {
+  const out = new Set<string>();
+  const add = (t: string) => { if (out.size >= max) return false; if (!missing.has(t)) out.add(t); return true; };
+  // the fights the site holds, by key (the nth fight between the pair counted in date order); an old database without bouts.title has no title fights
+  const hasTitle = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'title'").get() as { n: number }).n > 0;
+  const rows = main.prepare(`SELECT r.name red, u.name blue, b.method, b.end_round er, ${hasTitle ? "COALESCE(b.title, '')" : "''"} title, (r.wikipedia_title IS NOT NULL) + (u.wikipedia_title IS NOT NULL) arts, e.date
+    FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
+    WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string }[];
+  const seen = new Map<string, number>(), keys = new Set<string>();
+  const ranked: { key: string; red: string; blue: string; nth: number; rank: number; date: string }[] = [];
+  for (const r of rows) {
+    const pair = fightKey(r.red, r.blue, 0), nth = (seen.get(pair) ?? 0) + 1; seen.set(pair, nth);
+    const key = fightKey(r.red, r.blue, nth); keys.add(key);
+    const rank = r.method === "RTD" && r.er !== null ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
+    if (rank >= 0) ranked.push({ key, red: r.red, blue: r.blue, nth, rank, date: r.date });
+  }
+  const have = fightIndex(cacheDir);
+  // first the titles the cached articles link to, for fights the site holds (they exist; a guess mostly does not)
+  for (const t of linkedFightTitles(cacheDir)) { const k = titleKey(t); if (k && keys.has(k) && !have.has(k) && !fs.existsSync(cacheFile(cacheDir, t))) if (!add(t)) return [...out]; }
+  // then the guessed titles: the corner retirements', title fights', and fights between two fighters with articles, newest first
+  ranked.sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date));
+  for (const r of ranked) {
+    if (have.has(r.key) || fightTitles(r.red, r.blue, r.nth).some((t) => fs.existsSync(cacheFile(cacheDir, t)))) continue;
+    for (const t of fightTitles(r.red, r.blue, r.nth)) if (!add(t)) return [...out];
+  }
+  return [...out];
 }
 
 /** Round 252: where the last check is saved (beside the accounts database), and reading it back (null when no check has run, or the file is unreadable). */

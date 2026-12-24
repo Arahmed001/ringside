@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { boxResult } from "./fight-infobox";
-import { cacheFile, fightTitles, sentencesOf, type Origin } from "./rtd-check";
+import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, sentencesOf, type Origin } from "./rtd-check";
 
 /**
  * Round 253 (the owner's option 4): KO or TKO, as the articles' words tell it. A fighter "counted out" (or who "failed to beat the count") lost by KO; one
@@ -58,31 +58,38 @@ export const dqNear = (sentence: string, name: string) => (DQ_ELSEWHERE.test(sen
 
 export interface StopFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; sentence: string; article: string; url: string; origin: Origin }
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
+const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
-export interface StopReport extends MethodPart { at?: string; dq?: MethodPart }
+export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart }
+/**
+ * Round 255 (the owner's option 4): what the summary box says the site has wrong besides the method: the winner, or the round a stoppage ended in.
+ * `fix` is what a correction sends (the winner as red/blue, the round); held and says are shown as "Corrales, round 10".
+ */
+export interface BoxFinding extends StopFinding { fix: { result?: "red" | "blue"; endRound?: number } }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
 const empty = (): MethodPart => ({ checked: 0, withText: 0, agree: 0, differ: [], agreed: [], bySource: { fighter: 0, fight: 0, list: 0, box: 0 } });
 
 export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport {
-  const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth
+  const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth, ${SAMEYEAR} pairs,
+      CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side, b.end_round round
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE b.method IS NOT NULL AND COALESCE(b.status, '') <> 'cancelled' AND (r.wikipedia_title IS NOT NULL OR u.wikipedia_title IS NOT NULL OR b.method IN ('KO', 'TKO', 'DQ'))
-    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number }[];
+    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number; pairs: number; side: "red" | "blue" | null; round: number | null }[];
   const pages = new Map<string, { sentences: string[]; text: string } | null>();
   const read = (file: string) => {
     if (!pages.has(file)) { try { const w = (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; pages.set(file, { sentences: sentencesOf(w), text: w }); } catch { pages.set(file, null); } }
     return pages.get(file)!;
   };
-  const stop = empty(), dq = empty();
+  const stop = empty(), dq = empty(), boxPart = empty();
   const finding = (b: (typeof bouts)[number], says: string, sentence: string, article: string, origin: Origin): StopFinding =>
     ({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, held: b.held, says, sentence: sentence.slice(0, 400), article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`, origin });
   const add = (part: MethodPart, f: StopFinding) => { part.withText++; part.bySource[f.origin]++; if (f.says === f.held) { part.agree++; part.agreed.push(f); } else part.differ.push(f); };
   for (const b of bouts) {
     const year = b.date.slice(0, 4);
     const fightPages: { title: string; text: string; sentences: string[] }[] = [];
-    for (const t of fightTitles(b.red, b.blue, b.nth)) { const p = fs.existsSync(cacheFile(cacheDir, t)) ? read(cacheFile(cacheDir, t)) : null; if (p && p.text.includes(year)) fightPages.push({ title: t, ...p }); }
+    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date)) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
     const sources: { title: string; sentences: string[]; names: string[]; origin: Origin; any: boolean }[] = [];
     for (const [t, opp] of [[b.rt, b.blue], [b.ut, b.red]] as const) { if (!t) continue; const p = read(cacheFile(cacheDir, t)); if (p) sources.push({ title: t, sentences: p.sentences, names: [surname(opp)], origin: "fighter", any: false }); }
     for (const p of fightPages) sources.push({ title: p.title, sentences: p.sentences, names: [surname(b.red), surname(b.blue)], origin: "fight", any: true });
@@ -92,6 +99,9 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
       for (const src of sources) for (const s of src.sentences) {
         // a fighter's article tells many fights: the sentence must give the year; the fight's own article is about this fight
         if (!src.any && !s.includes(year)) continue;
+        if (!src.any && !dateFits(s, b.date, b.pairs)) continue; // round 255: another fight's date, or the pair's other fight that year
+        // round 255 (option 2): in the fight's own article a disqualification must name both (Holyfield v Moorer II was read from Tyson's)
+        if (src.any && near === dqNear && !src.names.every((n) => s.includes(n))) continue;
         const r = src.names.map((n) => near(s, n)).find(Boolean);
         if (r) return { says: r.method as string, sentence: s, article: src.title.replace(/ /g, "_"), origin: src.origin };
       }
@@ -109,8 +119,26 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
     const fromBox = box ? { says: box.r!.method === "DQ" ? "DQ" : b.held === "DQ" ? box.r!.method! : null, sentence: `result: ${box.r!.line}`, article: box.p.title.replace(/ /g, "_"), origin: "box" as Origin } : null;
     const f = fromBox?.says ? fromBox : words(dqNear);
     if (f?.says) add(dq, finding(b, f.says, f.sentence, f.article, f.origin));
+    // round 255 (option 4): the box's winner, and the round a KO, TKO or DQ ended in (a corner retirement's round is the retirement check's)
+    if (box) {
+      const x = box.r!;
+      const winnerDiffers = !!x.winner && !!b.side && x.winner !== b.side;
+      const roundDiffers = STOPPED.has(b.held) && x.round !== null && b.round !== null && x.round !== b.round && (x.method === null || STOPPED.has(x.method));
+      if (x.winner || (x.round !== null && STOPPED.has(b.held))) {
+        boxPart.checked++;
+        const name = (side: "red" | "blue" | null) => (side === "red" ? b.red : side === "blue" ? b.blue : "—");
+        const show = (side: "red" | "blue" | null, round: number | null) => `${name(side)}${round !== null && STOPPED.has(b.held) ? `, round ${round}` : ""}`;
+        const f: BoxFinding = {
+          ...finding(b, "", `result: ${x.line}`, box.p.title.replace(/ /g, "_"), "box"),
+          held: show(b.side, b.round), says: show(winnerDiffers ? x.winner : b.side, roundDiffers ? x.round : b.round),
+          fix: { ...(winnerDiffers ? { result: x.winner! } : {}), ...(roundDiffers ? { endRound: x.round! } : {}) },
+        };
+        boxPart.withText++; boxPart.bySource.box++;
+        if (winnerDiffers || roundDiffers) boxPart.differ.push(f); else { boxPart.agree++; boxPart.agreed.push(f); }
+      }
+    }
   }
-  return { ...stop, dq };
+  return { ...stop, dq, box: boxPart };
 }
 
 export const stoppagePath = (accounts: string) => path.join(path.dirname(accounts), "stoppage-check.json");

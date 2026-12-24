@@ -244,3 +244,10 @@ than …". Rehearsed on the local data's December 2024 fights moved a year on (8
 20 in eight, oldest days first, no fight left behind; the record is the safeguard for the case the rehearsal did not meet. The Monday retirement check's
 message adds `DQ described/differ`.
 
+## More fight articles on Mondays (round 255)
+
+The Monday retirement check's `--fetch` now fetches at most `--fetch-max` titles (500 by default, under ten minutes at one a second): first the fight
+articles the cached fighter articles link to, for fights the site holds (they exist: 120 of 120 in the local rehearsal), then the guessed titles of
+corner retirements, title fights and fights between two fighters with articles, newest first. Titles Wikipedia does not have are remembered as before.
+The step's message adds `boxes read/differ`.
+

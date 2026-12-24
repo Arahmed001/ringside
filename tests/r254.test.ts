@@ -13,7 +13,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "r254-"));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const src = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 
-const box = (result: string, more = "") => `{{Infobox boxing match\n| Fight Name = A vs. B\n| fight date = May 7, 2005\n| result = ${result}\n}}\n${more}`;
+const box = (result: string, more = "", date = "May 7, 2005") => `{{Infobox boxing match\n| Fight Name = A vs. B\n| fight date = ${date}\n| result = ${result}\n}}\n${more}`; // round 255: the box's date has to fit the fight
 
 test("1. a hedged phrase and a template's leftovers are not read (Graziano v Zale, Choi v Peñalosa)", async () => {
   const { stoppageNear } = await import("../lib/stoppage-check");
@@ -80,8 +80,8 @@ test("4. the summary box: read first, for KO or TKO, DQ and the retirement round
     INSERT INTO bouts VALUES (1, 'a', 1, 1, 2, 1, 'KO', 10, 12, NULL), (2, 'b', 2, 3, 4, 3, 'TKO', 3, 12, NULL), (3, 'c', 3, 5, 6, 5, 'RTD', 13, 15, NULL);`);
   const cache = path.join(tmp, "cache"); fs.mkdirSync(cache);
   fs.writeFileSync(cacheFile(cache, "Diego Corrales vs. José Luis Castillo"), JSON.stringify({ wikitext: box("Corrales wins via 10th round TKO", "It was on May 7, 2005.") }));
-  fs.writeFileSync(cacheFile(cache, "Evander Holyfield vs. Mike Tyson"), JSON.stringify({ wikitext: box("Holyfield wins via disqualification in round 3", "Held in 1997.") }));
-  fs.writeFileSync(cacheFile(cache, "Sugar Ray Leonard vs. Thomas Hearns"), JSON.stringify({ wikitext: box("Leonard wins via 14th round RTD", "Held in 1981.") }));
+  fs.writeFileSync(cacheFile(cache, "Evander Holyfield vs. Mike Tyson"), JSON.stringify({ wikitext: box("Holyfield wins via disqualification in round 3", "Held in 1997.", "June 28, 1997") }));
+  fs.writeFileSync(cacheFile(cache, "Sugar Ray Leonard vs. Thomas Hearns"), JSON.stringify({ wikitext: box("Leonard wins via 14th round RTD", "Held in 1981.", "September 16, 1981") }));
   const r = checkStoppages(db, cache);
   assert.deepEqual(r.differ.map((d) => [d.boutId, d.held, d.says, d.origin]), [[1, "KO", "TKO", "box"]]);
   assert.equal(r.bySource.box, 1);

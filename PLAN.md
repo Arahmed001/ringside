@@ -3920,3 +3920,19 @@ differences; the owner had 69 corrected to TKO (9 first refused: quotes over 300
    Safeguard added anyway: `catchup.json` holds the oldest fight left, and `updateSince` never starts after it.
 6. Tests: tests/r254.test.ts (5). Docs: accounts.md, nightly.md. Arabic for the 16 new phrases.
 
+## 383. Round 255: dates that fit, both names, linked fight articles, the box's winner and round, sources
+
+The owner's options 1-5 of round 254's list (6, reading tonight's finds, follows in the morning). Production's run after round 254: KO or TKO 323
+described, all agree (the 69 corrections hold); retirements 20, all agree; disqualifications 28, 6 differ, every one another fight.
+
+1. **Dates that fit** (`dateFits`, all three checks, fighters' articles and title lists): a full date within 10 days, or the month (or next to it);
+   with two fights between the pair that year, no month means no reading. Each of production's five sentences is a test.
+2. **Both names** for a disqualification in the fight's own article.
+3. **Fight articles.** Found by surnames (`fightKey`, accents folded, " II" numbered) as well as exact names, and only when the box's date fits
+   (`aboutThisFight`: the 2010 Froch v Kessler and Beterbiev v Joe Smith Jr. were read for other fights until it did). `--fetch-max` (500); the titles the
+   cached articles link to come first. Local rehearsal: 120 fetched, 120 found (the guesses had found 3 of 80); the boxes then read 99 fights.
+4. **Winner and round** from the box (`StopReport.box`, `BoxFinding.fix`): locally 99 read, all agree; KO or TKO gained 11 box readings (Canelo v Khan KO,
+   Whyte v Povetkin II TKO …), shown with the others.
+5. **Sources**: each section counts its answers by source; a filter shows the summary boxes' rows only.
+6. Tests: tests/r255.test.ts (5); round 251's and 254's fixtures follow (no `title` column; the box dates). Docs: accounts.md, nightly.md. Arabic for 7.
+

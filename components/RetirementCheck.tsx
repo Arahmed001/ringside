@@ -6,7 +6,7 @@ import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
 import { quoteFor } from "@/lib/quote";
 import type { Origin, RtdFinding, RtdReport } from "@/lib/rtd-check";
-import type { MethodPart, StopFinding, StopReport } from "@/lib/stoppage-check";
+import type { BoxFinding, MethodPart, StopFinding, StopReport } from "@/lib/stoppage-check";
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 const quoteOf = (f: { sentence: string; red: string; blue: string }) => quoteFor(f.sentence, [surname(f.blue), surname(f.red)]);
@@ -24,9 +24,11 @@ export const stopCorrectLink = (f: StopFinding) => {
 };
 
 /** Round 254 (the owner's option 2): what one ticked row sends to the administrators' correction (POST /api/review/correct). */
-export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method") => ({
+export interface CorrectBody { boutId: number; method?: string; endRound?: number; result?: "red" | "blue"; sourceUrl: string; quote: string; reason: string }
+export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "box"): CorrectBody => ({
   boutId: f.boutId,
-  ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : { method: (f as StopFinding).says }),
+  // round 255 (option 4): from the summary box, the winner (red/blue) and the round, as the row's `fix` says
+  ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : kind === "box" ? { ...(f as BoxFinding).fix } : { method: (f as StopFinding).says }),
   sourceUrl: f.url,
   quote: quoteOf(f),
   reason: f.origin === "box"
@@ -45,6 +47,7 @@ export function RetirementCheck() {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [done, setDone] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [onlyBox, setOnlyBox] = useState(false); // round 255 (option 5): the summary boxes' rows only
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
@@ -53,8 +56,11 @@ export function RetirementCheck() {
   const origin = (o: Origin) => (o === "box" ? t("The fight article's summary box") : o === "fight" ? t("The fight's own article") : o === "list" ? t("A title-history list") : t("A fighter's article"));
 
   const rtdRows = (rows: RtdFinding[]): Row[] => rows.map((f) => ({ key: `rtd:${f.boutId}`, f, held: t("RTD {n}", { n: f.held }), says: t("RTD {n}", { n: f.says }), body: bulkBody(f, "rtd"), link: rtdCorrectLink(f), button: t("Correct this fight to RTD {n}", { n: f.says }) }));
-  const methodRows = (part: string, rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${part}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to {m}", { m: f.says }) }));
-  const all = [...rtdRows(r.differ), ...methodRows("stop", data.stoppage?.differ ?? []), ...methodRows("dq", data.stoppage?.dq?.differ ?? [])];
+  const methodRows = (part: string, rows: StopFinding[]): Row[] => rows.map((f) => part === "box"
+    ? { key: `box:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "box"), link: `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", src: f.url, quote: quoteOf(f) }).toString()}#correct`, button: t("Open the correction form") }
+    : { key: `${part}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to {m}", { m: f.says }) });
+  const keep = <T extends { origin: Origin }>(rows: T[]) => (onlyBox ? rows.filter((x) => x.origin === "box") : rows);
+  const all = [...rtdRows(keep(r.differ)), ...methodRows("stop", keep(data.stoppage?.differ ?? [])), ...methodRows("dq", keep(data.stoppage?.dq?.differ ?? [])), ...methodRows("box", data.stoppage?.box?.differ ?? [])];
   const chosen = all.filter((x) => ticked.has(x.key) && !done[x.key]?.startsWith("✓"));
 
   const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -98,19 +104,25 @@ export function RetirementCheck() {
     </ScrollRegion>
   );
 
-  const methodSection = (part: MethodPart, key: string, title: string, intro: string, none: string) => (
-    <section className="space-y-3 border-t border-line pt-6">
-      <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
-      <p className="text-sm text-muted">{intro}</p>
-      {part.differ.length ? table(methodRows(key, part.differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
-      {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(methodRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
-    </section>
-  );
+  const sources = (b: Partial<Record<Origin, number>> | undefined) => t("From: summary boxes {b}, fights' own articles {g}, fighters' articles {f}, title-history lists {l}.", { b: b?.box ?? 0, g: b?.fight ?? 0, f: b?.fighter ?? 0, l: b?.list ?? 0 });
+  const methodSection = (part: MethodPart, key: string, title: string, intro: string, none: string) => {
+    const differ = keep(part.differ), agreed = keep(part.agreed);
+    return (
+      <section className="space-y-3 border-t border-line pt-6">
+        <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
+        <p className="text-sm text-muted">{intro}</p>
+        <p className="text-xs text-muted">{sources(part.bySource)}</p>
+        {differ.length ? table(methodRows(key, differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
+        {agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: agreed.length })}</summary><div className="mt-2">{table(methodRows(key, agreed), t("{title}: agree", { title }), false)}</div></details>}
+      </section>
+    );
+  };
 
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyBox} onChange={(e) => setOnlyBox(e.target.checked)} />{t("Only what the fight articles' summary boxes say (the firmest source)")}</label>
       {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">
         <span>{t("{n} ticked", { n: chosen.length })}</span>
         <button type="button" disabled={busy || !chosen.length} onClick={() => void correctTicked()} className="rounded-xl border border-gold/60 bg-panel2 px-3 py-1.5 font-semibold disabled:opacity-50">{busy ? t("Correcting…") : t("Correct the ticked fights")}</button>
@@ -118,14 +130,14 @@ export function RetirementCheck() {
       </div>}
       <section className="space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Differ")}</h2>
-        {r.differ.length ? <>
+        {keep(r.differ).length ? <>
           <p className="text-sm text-muted">{t("Read the sentence before correcting: the check reads words, and can misread a sentence that names more than one round.")}</p>
-          {table(rtdRows(r.differ), t("Retirement rounds that differ"), true)}
+          {table(rtdRows(keep(r.differ)), t("Retirement rounds that differ"), true)}
         </> : <p className="text-sm text-muted">{t("None: every retirement described in words agrees with the site.")}</p>}
       </section>
-      {r.agreed && r.agreed.length > 0 && <section className="space-y-2">
+      {r.agreed && keep(r.agreed).length > 0 && <section className="space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Agree")}</h2>
-        {table(rtdRows(r.agreed), t("Retirement rounds that agree"), false)}
+        {table(rtdRows(keep(r.agreed)), t("Retirement rounds that agree"), false)}
       </section>}
       {data.stoppage && methodSection(data.stoppage, "stop", t("KO or TKO"),
         t("A fighter counted out lost by KO; one the referee or the doctor stopped lost by TKO. Of {n} knockouts with an article, {w} are described in words next to the opponent's name: {a} agree, {d} differ. Most differences are fights the vendor's data calls KO that the articles say the referee stopped.", { n: data.stoppage.checked, w: data.stoppage.withText, a: data.stoppage.agree, d: data.stoppage.differ.length }),
@@ -133,6 +145,9 @@ export function RetirementCheck() {
       {data.stoppage?.dq && methodSection(data.stoppage.dq, "dq", t("Disqualifications"),
         t("Fights the articles say ended in a disqualification, beside the opponent's name or in the fight article's summary box, against how the site holds them: {w} described, {a} agree, {d} differ. Sentences about amateurs, trials, doping or a disqualification later undone are not read.", { w: data.stoppage.dq.withText, a: data.stoppage.dq.agree, d: data.stoppage.dq.differ.length }),
         t("None: every disqualification described agrees with the site."))}
+      {data.stoppage?.box && methodSection(data.stoppage.box, "box", t("Winner and round"),
+        t("What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.", { w: data.stoppage.box.withText, a: data.stoppage.box.agree, d: data.stoppage.box.differ.length }),
+        t("None: every summary box agrees with the site's winner and round."))}
     </div>
   );
 }
