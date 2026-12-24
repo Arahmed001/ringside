@@ -3958,3 +3958,25 @@ The owner's options 1-5 of round 255's list (6, reading tonight's finds, follows
 5. **Progress**: the report keeps the fight articles held and the linked and guessed titles still to fetch (locally 125; 736 linked, 6,328 guessed);
    shown on the Retirement rounds page and in its notice, which now also counts the listed rows.
 6. Tests: tests/r256.test.ts (5). Docs: accounts.md, nightly.md. Arabic for 19.
+
+## 385. Round 257: correcting titles, places and scores, fetch order, referees
+
+The owner's options 1-5 of round 256's list (6, reading tonight's finds, follows in the morning). Round 256 listed what the fight articles give otherwise;
+this round lets an administrator put it right.
+
+1. **Titles** (`ADMIN_BOUT_FIELDS` in `lib/accounts/corrections.ts`): a correction field `title` (the fight's title text), administrators only, through
+   `POST /api/review/correct` (`title`) and the fight's form. A listed row of the check carries the box's words (`StopFinding.set`) and is ticked and
+   corrected with the others, or opens the form filled in (`listLink`). The box must be this fight's (`boxIsThisFight`: Berto v Forbes's article is a
+   redirect to the main event, Mosley v Mayorga), and a box written on one line no longer runs into the next field.
+2. **Place** (field `place`, "venue|city|country", written on the card): the box's venue and city (the city without a state after it); the country only
+   when it is one (`isCountry`: Nevada and West Midlands are not), else the card's own. Locally 5 listed.
+3. **Scores** (field `scores`, red's first as JSON): only on a decision (UD, MD, SD, TD, technical draw, draw); no card over ten points a scheduled
+   round; three cards must tell the result (a unanimous decision's all for the winner, a majority's two and one even, a split's two and one). The form
+   sends titles, place and scores only when changed. These change no result, so the ratings are not worked out again for them.
+4. **Fetch order** (`fightArticlesToFetch`): guesses with an open question first (retirement round, KO/TKO/DQ, a UD or MD without scores), then the
+   rest, each by notability and newest first; a pair two of whose guessed titles Wikipedia lacks is not guessed again (locally 12 dropped).
+5. **Referees** (`lib/watch/fight-referee.ts`, source `wikipedia:referee`): the box's `referee` field or a sentence linking "referee [[Name]]" (one name
+   only; a rematch's sentence is not read); held without one: proposed, approving adds an `officials` row and the person when the site does not know them
+   (`wikipedia:<slug>`, a free address); put back after a load (`replayReferees`). A different held referee is listed. Locally few: 2 of 120 boxes name a
+   referee and 10 articles link one in a sentence (1 proposed: Usyk v Fury, Mark Nelson); the vendor sends no officials for most fights.
+6. Tests: tests/r257.test.ts (5); r249's and r256's text checks and box fixtures follow the changes. Docs: accounts.md, nightly.md. Arabic for 13.

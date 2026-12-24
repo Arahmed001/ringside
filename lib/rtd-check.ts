@@ -95,7 +95,7 @@ export function dateFits(sentence: string, boutDate: string, pairInYear = 1): bo
 export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
 export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
-export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number } }
+export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number; /** round 257: guesses no longer asked for (the pair missed twice) */ dropped?: number } }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 export const cacheFile = (dir: string, title: string) => path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
@@ -241,22 +241,35 @@ export function linkedFightTitles(cacheDir: string): string[] {
  * only the retirements', so the summary boxes gave nothing for KO or TKO and disqualifications. Titles Wikipedia does not have are skipped (`missing`).
  */
 export const FETCH_MAX = 500;
-/** `counts.linked`, when given, is set to how many of the titles come from links (round 256: the progress line). */
-export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>, max = FETCH_MAX, counts?: { linked: number }): string[] {
+/**
+ * `counts.linked`, when given, is set to how many of the titles come from links (round 256: the progress line); `counts.dropped` (round 257) to how many
+ * guesses are no longer asked for, their pair's titles having been missing twice.
+ *
+ * Round 257 (the owner's option 4): the guesses go by what their article could settle: first a fight with an open question (a corner retirement's round;
+ * a KO, TKO or disqualification, which the method checks read; a unanimous or majority decision held without scores, which the scores reader fills), then
+ * the rest; within each, title fights between two fighters with articles first, as before, newest first. A pair two of whose guessed titles Wikipedia has
+ * not got (both ways round for one fight, or one way for two) is not guessed again: an article about a later meeting is then very unlikely.
+ */
+export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missing: Set<string>, max = FETCH_MAX, counts?: { linked: number; dropped?: number }): string[] {
   const out = new Set<string>();
   const add = (t: string) => { if (out.size >= max) return false; if (!missing.has(t)) out.add(t); return true; };
   // the fights the site holds, by key (the nth fight between the pair counted in date order); an old database without bouts.title has no title fights
   const hasTitle = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'title'").get() as { n: number }).n > 0;
-  const rows = main.prepare(`SELECT r.name red, u.name blue, b.method, b.end_round er, ${hasTitle ? "COALESCE(b.title, '')" : "''"} title, (r.wikipedia_title IS NOT NULL) + (u.wikipedia_title IS NOT NULL) arts, e.date
+  const hasScores = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'vendor_scores'").get() as { n: number }).n > 0;
+  const rows = main.prepare(`SELECT r.name red, u.name blue, b.method, b.end_round er, ${hasTitle ? "COALESCE(b.title, '')" : "''"} title, (r.wikipedia_title IS NOT NULL) + (u.wikipedia_title IS NOT NULL) arts, e.date,
+      ${hasScores ? "b.vendor_scores IS NOT NULL" : "0"} scored, COALESCE(b.rounds, 0) rounds
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
-    WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string }[];
+    WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string; scored: number; rounds: number }[];
   const seen = new Map<string, number>(), keys = new Set<string>();
   const ranked: { key: string; red: string; blue: string; nth: number; rank: number; date: string }[] = [];
   for (const r of rows) {
     const pair = fightKey(r.red, r.blue, 0), nth = (seen.get(pair) ?? 0) + 1; seen.set(pair, nth);
     const key = fightKey(r.red, r.blue, nth); keys.add(key);
-    const rank = r.method === "RTD" && r.er !== null ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
-    if (rank >= 0) ranked.push({ key, red: r.red, blue: r.blue, nth, rank, date: r.date });
+    // round 257 (option 4): the question an article could settle, then how likely one exists
+    const rtd = r.method === "RTD" && r.er !== null;
+    const open = rtd || ["KO", "TKO", "DQ"].includes(r.method) || (["UD", "MD"].includes(r.method) && !r.scored && r.rounds > 0);
+    const known = rtd ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
+    if (known >= 0) ranked.push({ key, red: r.red, blue: r.blue, nth, rank: (open ? 0 : 4) + known, date: r.date });
   }
   const have = fightIndex(cacheDir);
   // first the titles the cached articles link to, for fights the site holds (they exist; a guess mostly does not)
@@ -266,12 +279,21 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
   const surnames = new Set((main.prepare("SELECT name FROM boxers").all() as { name: string }[]).map((b) => fightKey(b.name, b.name, 0).split("|")[0]));
   for (const t of linked) { const k = titleKey(t); if (!k || keys.has(k) || have.has(k) || fs.existsSync(cacheFile(cacheDir, t))) continue; const [x, y] = k.split("|"); if (surnames.has(x) && surnames.has(y)) if (!add(t)) { if (counts) counts.linked = out.size; return [...out]; } }
   if (counts) counts.linked = out.size;
-  // then the guessed titles: the corner retirements', title fights', and fights between two fighters with articles, newest first
+  // then the guessed titles: the open questions first (round 257), and within them the corner retirements', title fights', and fights between two
+  // fighters with articles, newest first; a pair whose guesses have missed twice is left
+  const pairOf = (k: string) => k.split("|").slice(0, 2).join("|");
+  const misses = new Map<string, number>();
+  for (const t of missing) { const k = titleKey(t); if (k) misses.set(pairOf(k), (misses.get(pairOf(k)) ?? 0) + 1); }
+  let dropped = 0;
   ranked.sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date));
   for (const r of ranked) {
     if (have.has(r.key) || fightTitles(r.red, r.blue, r.nth).some((t) => fs.existsSync(cacheFile(cacheDir, t)))) continue;
-    for (const t of fightTitles(r.red, r.blue, r.nth)) if (!add(t)) return [...out];
+    const titles = fightTitles(r.red, r.blue, r.nth).filter((t) => !missing.has(t));
+    if (!titles.length) continue;
+    if ((misses.get(pairOf(r.key)) ?? 0) >= 2) { dropped += titles.length; continue; }
+    for (const t of titles) if (!add(t)) { if (counts) counts.dropped = dropped; return [...out]; }
   }
+  if (counts) counts.dropped = dropped;
   return [...out];
 }
 

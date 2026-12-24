@@ -3,7 +3,7 @@
  *                                                    and from round 253 KO or TKO as the words tell it (stoppage-check.json beside it)
  *
  * --fetch-max N (round 255): at most N fight article titles a run (500 by default), the retirements' first, then title fights, then fights between two
- *   fighters with articles, newest first. The titles the cached fighter articles link to come before any guess: those exist.
+ *   fighters with articles, newest first; from round 257 the fights with an open question (retirement round, KO/TKO/DQ, a decision without scores) first. The titles the cached fighter articles link to come before any guess: those exist.
  * --fetch (round 251): first fetches each retirement's own fight article ("A vs. B", either way round) into the page cache, one request a second; titles
  * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache) and not asked for again. Needs WIKIMEDIA_CONTACT.
  *
@@ -17,6 +17,7 @@ import { DatabaseSync } from "node:sqlite";
 import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store";
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
+import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
@@ -53,6 +54,12 @@ const scStored = proposeScores(accountsDb(), sc);
 for (const f of sc.missing.slice(0, 20)) console.log(`  SCORES #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.says}`);
 for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}`);
 console.log(`judges' scores: ${sc.missing.length} found for decisions held without them (${scStored.added} new in the queue); ${sc.agree.length + sc.differ.length} held compared, ${sc.differ.length} differ.`);
+// round 257 (option 5): referees of fights held without one, into the queue; a different held referee is listed
+const rf = readReferees(db, cacheDir);
+const rfStored = proposeReferees(accountsDb(), rf);
+for (const f of rf.missing.slice(0, 20)) console.log(`  REFEREE #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.name}`);
+for (const f of rf.differ.slice(0, 20)) console.log(`  REFEREE DIFFERS #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.name}`);
+console.log(`referees: ${rf.missing.length} found for fights held without one (${rfStored.added} new in the queue); ${rf.agree.length + rf.differ.length} held compared, ${rf.differ.length} differ.`);
 // round 256 (option 1): fights the site does not hold, from their own article and a fighter's record, into the Wikipedia-records queue (an administrator approves)
 const fa = fightArticleChanges(db, accountsDbIfAny(), cacheDir);
 const faStored = fa.changes.length || fa.scope.length ? proposeFightArticles(accountsDb(), fa) : null;
@@ -60,10 +67,10 @@ for (const c of fa.changes.slice(0, 20)) console.log(`  NEW ${c.label}`);
 for (const x of fa.refused.slice(0, 10)) console.log(`  not proposed: ${x.fight}: ${x.reason}`);
 console.log(`fight articles: ${fa.read} read; ${fa.changes.length} fights we do not hold proposed${faStored ? ` (${faStored.added} new, ${faStored.unchanged + faStored.updated} already waiting)` : ""}; ${fa.refused.length} not proposed.`);
 // round 256 (option 5): how far the fetching has got: fight articles cached, and linked and guessed titles still to fetch
-const left = { linked: 0 };
+const left: { linked: number; dropped?: number } = { linked: 0 };
 const leftAll = fightArticlesToFetch(db, cacheDir, new Set<string>((() => { try { return JSON.parse(fs.readFileSync(path.join(cacheDir, "_missing-fight-articles.json"), "utf8")) as string[]; } catch { return []; } })()), Number.MAX_SAFE_INTEGER, left);
-const articles = { cached: fightIndex(cacheDir).size, linkedLeft: left.linked, guessedLeft: leftAll.length - left.linked };
-console.log(`fight articles cached: ${articles.cached}; still to fetch: ${articles.linkedLeft} linked, ${articles.guessedLeft} guessed.`);
+const articles = { cached: fightIndex(cacheDir).size, linkedLeft: left.linked, guessedLeft: leftAll.length - left.linked, dropped: left.dropped ?? 0 };
+console.log(`fight articles cached: ${articles.cached}; still to fetch: ${articles.linkedLeft} linked, ${articles.guessedLeft} guessed (open questions first); ${articles.dropped} guesses dropped (the pair missed twice).`);
 const r = { ...checkRetirements(db, cacheDir), ...(fetched ? { fetched } : {}), articles };
 for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = rtdCheckPath(accountsPath());
@@ -79,8 +86,8 @@ for (const f of dq.differ.slice(0, 20)) console.log(`  DQ #${f.boutId} ${f.date}
 const bx = st.box!;
 for (const f of bx.differ.slice(0, 20)) console.log(`  BOX #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 // round 256 (options 2-4): titles and place from the boxes, and the held judges' scores the articles give otherwise: listed on the same tab
-const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
-const listed = { ...st, scores: asPart(sc.agree, sc.differ) };
+const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const, set: { scores: f.says } })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
+const listed = { ...st, scores: asPart(sc.agree, sc.differ), referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));

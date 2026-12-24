@@ -192,6 +192,18 @@ Wikipedia-records group does. *Judges' scores from the fights' own Wikipedia art
 any; approving writes them on the fight's page (red's first), and the vendor's own, when they come, are kept over them. Both are single sources: read the
 quote first.
 
+**Round 257: correcting titles, places and scores.** The fight's correction form (administrators) has a second part: the titles on the line, the
+card's venue, city and country, and the judges' three scores (the red corner's first, "115-113, 116-112, 114-114"). Only what is changed there is sent.
+On the Retirement rounds tab the listed title, place and scores rows can be ticked and corrected together, or opened in the form filled in; each cites
+its article and the box's or the sentence's words. A title becomes the box's words; a place goes on the whole card; scores are refused when they do
+not tell the result held (a unanimous decision's three must all favour the winner) or the fight did not go to the cards. These are corrections like the
+others (accepted, audited, shown on the fight's page with the reason, put back after a load) but are not in the public report form, and they change no
+ratings. A **Referee** section lists held fights whose article names another referee; fights held without one are proposed in the queue (below).
+
+**Round 257 in the approval queue.** *Referees from the fights' own Wikipedia articles*: the box's `referee` field, or a sentence linking the referee
+by name, for a fight held without one (an article naming two gives none). Approving adds the referee to the fight, and to the people the site knows if
+it did not (a new address when the name's is taken); approved ones are put back after a load. A single source: read the quote first.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

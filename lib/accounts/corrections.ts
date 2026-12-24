@@ -38,6 +38,12 @@ import type { User } from "./users";
 export type TargetType = "boxer" | "bout";
 export const BOXER_FIELDS = ["birth_date", "height_cm", "reach_cm", "stance", "nickname", "country", "other"] as const;
 export const BOUT_FIELDS = ["result", "method", "end_round", "rounds", "other"] as const;
+/**
+ * Round 257 (the owner's options 1-3): fields only an administrator corrects, from the Retirement rounds check or the fight's own form: the titles on the
+ * line (the fight's title text), the place (its card's venue, city and country, stored "venue|city|country") and the judges' three scores (red's first, as
+ * JSON). Not in the public report form.
+ */
+export const ADMIN_BOUT_FIELDS = ["title", "place", "scores"] as const;
 export const FIELDS: Record<TargetType, readonly string[]> = { boxer: BOXER_FIELDS, bout: BOUT_FIELDS };
 /** Fields a correction can change. `other` is a report only: an editor looks into it, nothing is applied. */
 export const isApplicable = (field: string | null): boolean => !!field && field !== "other";
@@ -119,8 +125,26 @@ const toStr = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const resultOf = (b: { winner_id: number | null; red_id: number; blue_id: number; method: string | null }): string =>
   b.method === null ? "pending" : b.winner_id === b.red_id ? "red" : b.winner_id === b.blue_id ? "blue" : isDrawResult(b.method) ? "draw" : b.method === "NC" ? "nc" : "unknown";
 
-interface BoutRow { id: number; winner_id: number | null; red_id: number; blue_id: number; method: string | null; end_round: number | null; rounds: number | null; status: string | null }
-const getBout = (main: DatabaseSync, ext: string) => main.prepare("SELECT id, winner_id, red_id, blue_id, method, end_round, rounds, status FROM bouts WHERE external_id = ?").get(ext) as BoutRow | undefined;
+interface BoutRow { id: number; winner_id: number | null; red_id: number; blue_id: number; method: string | null; end_round: number | null; rounds: number | null; status: string | null; title: string | null; event_id: number; vendor_scores: string | null; venue: string | null; city: string | null; country: string | null }
+const getBout = (main: DatabaseSync, ext: string) => main.prepare(`SELECT b.id, b.winner_id, b.red_id, b.blue_id, b.method, b.end_round, b.rounds, b.status, b.title, b.event_id, b.vendor_scores, e.venue, e.city, e.country
+  FROM bouts b LEFT JOIN events e ON e.id = b.event_id WHERE b.external_id = ?`).get(ext) as BoutRow | undefined;
+
+/** Round 257: the judges' scores as stored ("[\"115-113\",…]"), as one canonical text: "" for none. */
+export function scoresText(raw: string | null | undefined): string {
+  if (!raw) return "";
+  try { const a = JSON.parse(raw) as unknown; return Array.isArray(a) && a.length && a.every((x) => typeof x === "string") ? JSON.stringify(a.map((x) => x.replace(/\s+/g, ""))) : ""; } catch { return ""; }
+}
+/** "115-113, 116-112 / 114-114" -> ["115-113", "116-112", "114-114"]: one to three cards, each two whole numbers; null if anything else is written. */
+export function parseScoreList(text: string): string[] | null {
+  const parts = text.split(/[,;/]+/).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length || parts.length > 3) return null;
+  const out: string[] = [];
+  for (const x of parts) { const m = /^(\d{1,3})\s*[-–−:]\s*(\d{1,3})$/.exec(x); if (!m) return null; out.push(`${Number(m[1])}-${Number(m[2])}`); }
+  return out;
+}
+/** The place as stored for a correction: "venue|city|country", each cleaned of the bar. */
+export const placeText = (venue: string | null | undefined, city: string | null | undefined, country: string | null | undefined) =>
+  [venue, city, country].map((x) => (x ?? "").replace(/\|/g, " ").replace(/\s+/g, " ").trim()).join("|");
 const getBoxer = (main: DatabaseSync, ext: string) => main.prepare("SELECT id, birth_date, birth_year, height_cm, reach_cm, stance, nickname, country FROM boxers WHERE external_id = ?").get(ext) as Record<string, unknown> | undefined;
 
 /** The value as the site shows it now, as text ("" for none). For a result it is "red|UD": who won, and how. */
@@ -135,6 +159,9 @@ export function currentValue(main: DatabaseSync, t: TargetType, ext: string, fie
   if (field === "method") return toStr(b.method);
   if (field === "end_round") return toStr(b.end_round);
   if (field === "rounds") return toStr(b.rounds); // round 249: the scheduled distance
+  if (field === "title") return toStr(b.title); // round 257
+  if (field === "place") return placeText(b.venue, b.city, b.country);
+  if (field === "scores") return scoresText(b.vendor_scores);
   return null;
 }
 
@@ -155,6 +182,14 @@ function write(main: DatabaseSync, t: TargetType, ext: string, field: string, va
   } else if (field === "method") main.prepare("UPDATE bouts SET method = ? WHERE id = ?").run(value || null, b.id);
   else if (field === "end_round") main.prepare("UPDATE bouts SET end_round = ? WHERE id = ?").run(value === "" ? null : Number(value), b.id);
   else if (field === "rounds") main.prepare("UPDATE bouts SET rounds = ? WHERE id = ?").run(value === "" ? null : Number(value), b.id);
+  // round 257: these change what a page shows, not a result: no ratings to work out again
+  else if (field === "title") { main.prepare("UPDATE bouts SET title = ? WHERE id = ?").run(value === "" ? null : value, b.id); return false; }
+  else if (field === "scores") { main.prepare("UPDATE bouts SET vendor_scores = ? WHERE id = ?").run(value === "" ? null : value, b.id); return false; }
+  else if (field === "place") {
+    const [venue, city, country] = value.split("|").map((x) => x || null);
+    main.prepare("UPDATE events SET venue = ?, city = ?, country = ? WHERE id = ?").run(venue ?? null, city ?? null, country ?? null, b.event_id);
+    return false;
+  }
   return true;
 }
 
@@ -515,6 +550,8 @@ export interface AdminFightInput {
   boutExt: string;
   /** who won: red, blue, draw or nc; with the method */
   result?: string; method?: string; endRound?: number | string; rounds?: number | string;
+  /** round 257 (options 1-3): left out = unchanged; "" clears it. Scores are written red's first ("115-113, 116-112, 114-114"). */
+  title?: string; venue?: string; city?: string; country?: string; scores?: string;
   sourceUrl: string; quote: string; reason: string;
 }
 export type AdminFightError = "forbidden" | "target_unknown" | "bout_not_finished" | "value_invalid" | "method_mismatch" | "no_change" | "url_invalid" | "quote_short" | "quote_long" | "note_short" | "note_long";
@@ -555,6 +592,41 @@ export function adminCorrectBout(admin: User | null, p: AdminFightInput, main: D
   if (res !== heldRes || (resultCorrected && method !== (b.method ?? ""))) want.push(["result", `${res}|${method}`]);
   else if (method !== (b.method ?? "")) want.push(["method", method]);
   if (toStr(endRound) !== toStr(b.end_round)) want.push(["end_round", toStr(endRound)]);
+  // round 257 (the owner's options 1-3): the titles on the line, the card's place and the judges' scores; left out = unchanged
+  if (p.title !== undefined && p.title !== null) {
+    const v = clean(String(p.title));
+    if (v.length > 160) return err("value_invalid");
+    if (v !== toStr(b.title)) want.push(["title", v]);
+  }
+  if (p.venue !== undefined || p.city !== undefined || p.country !== undefined) {
+    const part = (v: unknown, held: string | null) => (v === undefined || v === null ? held ?? "" : clean(String(v)));
+    const venue = part(p.venue, b.venue), city = part(p.city, b.city), country = part(p.country, b.country);
+    if ([venue, city, country].some((x) => x.length > 120)) return err("value_invalid");
+    const v = placeText(venue, city, country);
+    if (v !== placeText(b.venue, b.city, b.country)) want.push(["place", v]);
+  }
+  if (p.scores !== undefined && p.scores !== null) {
+    const raw = clean(String(p.scores));
+    const list = raw === "" ? [] : parseScoreList(raw);
+    if (list === null) return err("value_invalid");
+    if (list.length) {
+      // only a fight that went to the cards has scores, each no more than ten points a scheduled round
+      if (!["UD", "MD", "SD", "TD", "TDRAW", "DRAW"].includes(method)) return err("method_mismatch");
+      const cap = 10 * (rounds ?? 15);
+      if (list.some((x) => x.split("-").some((n) => +n > cap))) return err("value_invalid");
+      // red's score first: the cards must tell the result held (or asked for), so scores written the wrong way round are refused
+      if (list.length === 3) {
+        const [r, bl] = [list.filter((x) => { const [a, c] = x.split("-").map(Number); return a > c; }).length, list.filter((x) => { const [a, c] = x.split("-").map(Number); return a < c; }).length];
+        const won = res === "red" ? r : res === "blue" ? bl : 0, lost = res === "red" ? bl : res === "blue" ? r : 0;
+        if (method === "UD" && (won !== 3)) return err("method_mismatch");
+        if (method === "MD" && (won !== 2 || lost !== 0)) return err("method_mismatch");
+        if (method === "SD" && (won !== 2 || lost !== 1)) return err("method_mismatch");
+        if ((method === "DRAW" || method === "TDRAW") && (r >= 2 || bl >= 2)) return err("method_mismatch");
+      }
+    }
+    const v = list.length ? JSON.stringify(list) : "";
+    if (v !== scoresText(b.vendor_scores)) want.push(["scores", v]);
+  }
   if (!want.length) return err("no_change");
 
   const ids: number[] = [];

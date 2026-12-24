@@ -797,7 +797,7 @@
   ]
  },
  {
-  "key": "{n} more are listed for a look: titles, places or judges' scores the fight articles give otherwise.",
+  "key": "{n} more are listed for a look: titles, places, judges' scores or referees the fight articles give otherwise.",
   "files": [
    "components/RetirementNotice.tsx"
   ]
@@ -3517,6 +3517,12 @@
   ]
  },
  {
+  "key": "Approving names the referee on the fight's page where it has none, and adds them to the people the site knows if it did not.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.",
   "files": [
    "components/UpdateGroups.tsx"
@@ -4850,6 +4856,7 @@
  {
   "key": "City",
   "files": [
+   "components/FightCorrection.tsx",
    "components/VenueTable.tsx",
    "lib/ask/tools.ts"
   ]
@@ -5383,6 +5390,7 @@
   "key": "Country",
   "files": [
    "app/[locale]/boxers/page.tsx",
+   "components/FightCorrection.tsx",
    "components/UpdateQueue.tsx",
    "lib/correction-text.ts"
   ]
@@ -7829,6 +7837,12 @@
   ]
  },
  {
+  "key": "Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Gym",
   "files": [
    "app/[locale]/orgs/[slug]/page.tsx",
@@ -8670,7 +8684,8 @@
  {
   "key": "Judges' scores",
   "files": [
-   "components/RetirementCheck.tsx"
+   "components/RetirementCheck.tsx",
+   "lib/correction-text.ts"
   ]
  },
  {
@@ -8689,6 +8704,12 @@
   "key": "Judges' scores from the fights' own Wikipedia articles, for unanimous and majority decisions we hold without them",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Judges' scores, {name}'s first",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {
@@ -10866,6 +10887,12 @@
   ]
  },
  {
+  "key": "None: every referee held is the article's.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: every retirement described in words agrees with the site.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -11543,6 +11570,12 @@
  },
  {
   "key": "Open the correction form",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Open the correction form, filled in",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -12986,6 +13019,8 @@
    "app/[locale]/bouts/[id]/page.tsx",
    "app/[locale]/people/[slug]/page.tsx",
    "app/[locale]/people/page.tsx",
+   "components/RetirementCheck.tsx",
+   "components/UpdateQueue.tsx",
    "lib/coverage.ts",
    "lib/search.ts"
   ]
@@ -12994,6 +13029,12 @@
   "key": "Referees",
   "files": [
    "app/[locale]/people/page.tsx"
+  ]
+ },
+ {
+  "key": "Referees from the fights' own Wikipedia articles, for fights we hold without one",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -14396,6 +14437,12 @@
   ]
  },
  {
+  "key": "Single unofficial source: the fight's own Wikipedia article. Check the referee is this fight's before approving.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Single unofficial source: the fight's own Wikipedia article. Check the scores are this fight's before approving.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -15419,7 +15466,7 @@
   ]
  },
  {
-  "key": "The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. The correction form does not take titles: change them in the fight corrections.",
+  "key": "The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. Ticking a row puts the box's words in as the fight's titles.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -16310,6 +16357,12 @@
   ]
  },
  {
+  "key": "The referee the fight's own article names, against the one held: {w} compared, {a} agree, {d} differ. Fights held without a referee are proposed in the approval queue instead (Updates, referees). A different referee is listed only: look at the article.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The referee, or the ringside doctor, stops the fight because a fighter can no longer defend themselves or is too badly hurt to go on.",
   "files": [
    "app/[locale]/learn/page.tsx"
@@ -17082,7 +17135,15 @@
  {
   "key": "Titles on the line",
   "files": [
-   "components/RetirementCheck.tsx"
+   "components/FightCorrection.tsx",
+   "components/RetirementCheck.tsx",
+   "lib/correction-text.ts"
+  ]
+ },
+ {
+  "key": "Titles, place and judges' scores: change only what the source gives.",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {
@@ -17481,7 +17542,7 @@
   ]
  },
  {
-  "key": "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores).",
+  "key": "Unanimous and majority decisions whose fight article gives the three scores, against the scores held: {w} compared, {a} agree, {d} differ (whichever fighter's score comes first). Decisions held without scores are proposed in the approval queue instead (Updates, judges' scores). Ticking a row puts the article's scores in, the red corner's first.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -17790,6 +17851,7 @@
  {
   "key": "Venue",
   "files": [
+   "components/FightCorrection.tsx",
    "components/UpdateQueue.tsx",
    "components/VenueTable.tsx",
    "components/ui.tsx"
@@ -17798,7 +17860,8 @@
  {
   "key": "Venue and city",
   "files": [
-   "components/RetirementCheck.tsx"
+   "components/RetirementCheck.tsx",
+   "lib/correction-text.ts"
   ]
  },
  {
@@ -18361,7 +18424,7 @@
   ]
  },
  {
-  "key": "Where the summary box says the fight took place, against the card: {w} fights read, {a} agree, {d} listed. A card is listed when it has no place, or its city is nowhere in the box (Las Vegas and Paradise, where the Strip's casinos stand, count as one).",
+  "key": "Where the summary box says the fight took place, against the card: {w} fights read, {a} agree, {d} listed. A card is listed when it has no place, or its city is nowhere in the box (Las Vegas and Paradise, where the Strip's casinos stand, count as one). Ticking a row puts the box's venue, city and country on the whole card.",
   "files": [
    "components/RetirementCheck.tsx"
   ]

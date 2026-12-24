@@ -222,6 +222,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   } catch (e) { console.error("Wikipedia duplicates not checked:", (e as Error).message); }
   // round 256 (option 3): judges' scores an administrator approved from Wikipedia, put back where the fight has none (after a load from scratch)
   try { const { replayScores } = await import("./watch/fight-scores"); const { accountsDbIfAny } = await import("./accounts/store"); const acc = accountsDbIfAny(); const n = acc ? replayScores(db, acc) : 0; if (n) console.log(`[wikipedia] judges' scores put back on ${n} fight(s)`); } catch (e) { console.error("Wikipedia scores not put back:", (e as Error).message); }
+  // round 257 (option 5): approved referees, where a load left the fight without one
+  try { const { replayReferees } = await import("./watch/fight-referee"); const { accountsDbIfAny } = await import("./accounts/store"); const acc = accountsDbIfAny(); const n = acc ? replayReferees(db, acc) : 0; if (n) console.log(`[wikipedia] referees put back on ${n} fight(s)`); } catch (e) { console.error("Wikipedia referees not put back:", (e as Error).message); }
   // round 238: a coming fight from the online schedules that the vendor now has, or whose date is three days gone, is taken away
   try { const { dropOnlineFixtures } = await import("./watch/fixtures"); const r = dropOnlineFixtures(db); if (r.vendor || r.past) console.log(`[fixtures] coming fights from the online schedules removed: ${r.vendor} now the vendor's, ${r.past} past their date`); } catch (e) { console.error("online fixtures not tidied:", (e as Error).message); }
   // round 235: a fighter added from Wikidata whom the vendor now seems to hold too is reported for a merge decision (never merged here)

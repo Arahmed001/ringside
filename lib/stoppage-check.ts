@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { boxResult } from "./fight-infobox";
+import { countryCode } from "./format";
 import { placeOf } from "./place";
 import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, sentencesOf, type Origin } from "./rtd-check";
 
@@ -57,11 +58,15 @@ export const stoppageNear = (sentence: string, name: string) => methodNear(sente
 /** Round 254: a disqualification beside the name. */
 export const dqNear = (sentence: string, name: string) => (DQ_ELSEWHERE.test(sentence) ? null : methodNear(sentence, name, [[DQ, "DQ"]]));
 
-export interface StopFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; sentence: string; article: string; url: string; origin: Origin }
+export interface StopFinding {
+  boutId: number; date: string; red: string; blue: string; held: string; says: string; sentence: string; article: string; url: string; origin: Origin;
+  /** round 257 (options 1-3): for a listed title, place or scores row, what a correction sends (POST /api/review/correct) */
+  set?: { title?: string; venue?: string; city?: string; country?: string; scores?: string };
+}
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
 const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
-export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart }
+export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart; /** round 257: held referees against the fight articles' (the same) */ referee?: MethodPart }
 
 /** Round 256 (option 2): the bodies a title text names ("WBC, WBO and The Ring lightweight titles" -> The Ring, WBC, WBO), sorted. */
 export function bodiesOf(text: string | null | undefined): string[] {
@@ -75,8 +80,19 @@ export function boxField(w: string, k: string): string {
   if (start < 0) return "";
   const m = new RegExp(`\\n\\s*\\|\\s*${k}\\s*=\\s*([^\\n]*)`, "i").exec(w.slice(start, start + 8000));
   if (!m) return "";
-  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s+/g, " ").trim();
+  // round 257: a box written on one line runs on into the next field ("… lightweight titles|location=Madison Square Garden"): cut there
+  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
 }
+/** Round 257: the box is about this fight: its two fighters are the two held (a redirect from an undercard fight to the main event's article is not). */
+export function boxIsThisFight(w: string, red: string, blue: string): boolean {
+  const one = foldPlace(boxField(w, "fighter1")), two = foldPlace(boxField(w, "fighter2"));
+  if (!one || !two) return false;
+  const r = foldPlace(surname(red)), b = foldPlace(surname(blue));
+  const has = (x: string, n: string) => ` ${x} `.includes(` ${n} `);
+  return (has(one, r) && has(two, b)) || (has(one, b) && has(two, r));
+}
+/** Round 257: the last part of a place, when it is a country the site would keep (a state or a county is not: "Paradise, Nevada"). */
+const isCountry = (x: string | null) => !!x && (!!countryCode(x) || /^(England|Scotland|Wales|Northern Ireland)$/i.test(x));
 /** Round 256: a city as the site keeps it and the names Wikipedia gives the same place (the Strip's casinos stand in Paradise, Nevada). */
 const SAME_PLACE: Record<string, string[]> = { "las vegas": ["paradise", "winchester"], "the bronx": ["new york"], bronx: ["new york"], brooklyn: ["new york"], manhattan: ["new york"], "west ham": ["newham"] };
 const foldPlace = (s: string | null | undefined) => (s ?? "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
@@ -158,17 +174,17 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         if (winnerDiffers || roundDiffers) boxPart.differ.push(f); else { boxPart.agree++; boxPart.agreed.push(f); }
       }
     }
-    // round 256 (options 2 and 4): the titles on the line and the place, from the summary box of an article about this fight. Listed for the
-    // administrator to look at (the correction form takes neither); bodies are compared only where the box names one, a place only where the
-    // site has none or gives another country (a venue's spelling is not compared)
-    const boxed = fightPages.find((p) => /\{\{\s*Infobox boxing match/i.test(p.text));
+    // round 256 (options 2 and 4): the titles on the line and the place, from the summary box of an article about this fight; round 257 (options
+    // 1-2): each listed row carries what a correction sends. Bodies are compared only where the box names one, a place only where the site has none
+    // or its city is nowhere in the box's (a venue's spelling is not compared)
+    const boxed = fightPages.find((p) => /\{\{\s*Infobox boxing match/i.test(p.text) && boxIsThisFight(p.text, b.red, b.blue));
     if (boxed) {
       const art = boxed.title.replace(/ /g, "_");
       const said = boxField(boxed.text, "titles"), want = bodiesOf(said);
       if (want.length) {
         titles.checked++; titles.withText++; titles.bySource.box++;
         const have = bodiesOf(b.title);
-        const f = { ...finding(b, want.join(", "), `titles: ${said}`, art, "box"), held: have.length ? have.join(", ") : b.title || "—" };
+        const f = { ...finding(b, want.join(", "), `titles: ${said}`, art, "box"), held: have.length ? have.join(", ") : b.title || "—", set: { title: said } };
         // the site keeps one body per fight where the box lists every belt on the line: listed only when the site has none, or one the box does not name
         if (have.length && have.every((x) => want.includes(x))) { titles.agree++; titles.agreed.push(f); } else titles.differ.push(f);
       }
@@ -177,7 +193,9 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         const p = placeOf(loc);
         place.checked++; place.withText++; place.bySource.box++;
         const show = (...xs: (string | null)[]) => xs.filter(Boolean).join(", ") || "—";
-        const f = { ...finding(b, show(p.venue, p.city, p.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country) };
+        // round 257: the city as the site keeps it, without the state or nation after it ("Paradise, Nevada" -> Paradise)
+        const fix = { venue: p.venue ?? "", city: (p.city ?? "").split(",")[0].trim(), country: isCountry(p.country) ? p.country! : b.country ?? "" };
+        const f = { ...finding(b, show(fix.venue, fix.city, fix.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country), set: fix };
         // a box often ends with a state, not a country ("Paradise, Nevada"): listed only when the site has no place, or its city is nowhere in the box's
         const city = foldPlace(b.city), where = foldPlace(loc);
         const known = !!city && (where.includes(city) || (SAME_PLACE[city] ?? []).some((x) => where.includes(x)));

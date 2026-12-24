@@ -207,6 +207,9 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
   } else if (r.kind === "scores_added") {
     // round 256 (option 3): the three judges' scores from the fight's own article
     view = [{ k: "scores", label: t("Judges' scores (red's first)"), o: "–", n: Array.isArray(now.scores) ? (now.scores as string[]).join(", ") : "–" }];
+  } else if (r.kind === "referee_added") {
+    // round 257 (option 5): the referee from the fight's own article
+    view = [{ k: "referee", label: t("Referee"), o: "–", n: show(now.referee) }];
   } else if (r.kind === "photo_found") {
     // round 239: a picture for a fighter with none
     view = [{ k: "from", label: t("Source"), o: "–", n: show(now.from) }];
@@ -255,6 +258,7 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
       {wiki && <p className="text-muted">{t("Read on")} <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(ev.page!)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{ev.page!.replace(/_/g, " ")}</a>{ev.revision && <> · <a href={`https://en.wikipedia.org/w/index.php?oldid=${encodeURIComponent(ev.revision)}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold">{t("revision {n}", { n: ev.revision })}</a></>}</p>}
       {(r.kind === "team_dated" || r.kind === "team_ended") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("The date is the story's: the change happened on or a few days before it. Approve it only if the sentence says this fighter and this trainer.")}</p>}
       {r.kind === "team_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("Read from a sentence of the fighter's own article, which can be about someone else (an opponent's trainer, a former one): approve it only if the sentence says it.")}</p>}
+      {r.kind === "referee_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("Single unofficial source: the fight's own Wikipedia article. Check the referee is this fight's before approving.")}</p>}
       {r.kind === "scores_added" && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span> · {t("Single unofficial source: the fight's own Wikipedia article. Check the scores are this fight's before approving.")}</p>}
       {r.kind === "photo_found" && <PhotoEvidence ev={ev as PhotoEv} t={t} />}
       {r.kind === "fight_scheduled" && <ScheduledEvidence ev={ev as ScheduledEv} t={t} />}

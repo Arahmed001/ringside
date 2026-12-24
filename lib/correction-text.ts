@@ -14,6 +14,9 @@ export function fieldLabel(t: T, field: string | null): string {
     case "method": return t("How it ended");
     case "end_round": return t("Round it ended");
     case "rounds": return t("Scheduled rounds");
+    case "title": return t("Titles on the line"); // round 257
+    case "place": return t("Venue and city");
+    case "scores": return t("Judges' scores");
     case "other": return t("Something else");
     default: return field ?? "";
   }
@@ -40,6 +43,8 @@ export function valueText(t: T, field: string | null, value: string | null, name
     case "end_round": return t("Round {r}", { r: value });
     case "rounds": return t("{n} rounds", { n: value });
     case "method": return methodName(t, value);
+    case "place": { const p = value.split("|").filter(Boolean); return p.length ? p.join(", ") : t("none"); } // round 257: "venue|city|country"
+    case "scores": { try { const a = JSON.parse(value) as string[]; return Array.isArray(a) && a.length ? a.join(", ") : t("none"); } catch { return value; } }
     case "result": {
       const [res, method] = value.split("|");
       const how = method ? methodName(t, method) : "";

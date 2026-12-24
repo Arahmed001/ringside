@@ -259,3 +259,10 @@ decisions held without them (source `wikipedia:scores`; approved scores are put 
 the boxes give otherwise are listed on the Retirement rounds tab, with how many fight articles are held and still to fetch. Nothing is written to the
 site's data without an administrator's approval.
 
+## Fetch order and referees (round 257)
+
+The guessed titles now go by what their article could settle: fights with an open question first (a corner retirement's round, a KO, TKO or
+disqualification, a unanimous or majority decision held without scores), then the rest, each by title fights between two fighters with articles first
+and newest first. A pair two of whose guessed titles Wikipedia does not have is not guessed again (the count of dropped guesses is in the summary and
+on the tab). The check also proposes referees for fights held without one (source `wikipedia:referee`) and lists those whose article names another.
+

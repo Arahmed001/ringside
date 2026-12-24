@@ -28,6 +28,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
   if (kind === "photo_found") return field === "photo.news" ? t("Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)") : t("Fighter pictures from the promoters' own fighter pages");
   if (kind === "fight_scheduled") return field === "scheduled.both" ? t("Coming fights told by both online schedules (Boxing News 24 and BBC Sport)") : field === "scheduled.spelled" ? t("Coming fights where a name is spelled differently from ours: check the fighter") : field === "scheduled.new" ? t("Coming fights with a fighter we hold nothing of: approving makes a profile for them") : t("Coming fights told by one online schedule");
   if (kind === "scores_added") return t("Judges' scores from the fights' own Wikipedia articles, for unanimous and majority decisions we hold without them");
+  if (kind === "referee_added") return t("Referees from the fights' own Wikipedia articles, for fights we hold without one");
   if (kind === "boxer_linked") return t("Fighters we hold who are Hall of Famers or world champions on Wikidata (the profile is linked, no new fighter)");
   if (kind === "boxer_added" && field === "boxer_added.opponent") return t("Opponents in our legends' Wikipedia records whom we do not hold (a new fighter is written; then their fights can be read)");
   if (kind === "boxer_added") return t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)");
@@ -55,6 +56,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
 export function approveNote(t: T, kind: string, field: string, source?: string): string | null {
   if (isChecked(field)) return t("Each of these was checked and nothing trustworthy settled it; each row's note says what was looked at. They wait here, out of the way, until a source turns up: approve or reject one by one, or put one back among the ones to decide.");
   if (kind === "scores_added") return t("Approving writes the three scores on the fight's page where it has none; the vendor's own, when they come, are kept over them.");
+  if (kind === "referee_added") return t("Approving names the referee on the fight's page where it has none, and adds them to the people the site knows if it did not.");
   if (kind === "fight_added" && field === "fight.fight_article") return t("Approving writes each fight and a card for its night; ratings are worked out again.");
   if (kind === "reign_added") return t("Approving adds these reigns to the champions pages and the fighters' honours, as the bodies' Wikipedia lists give them.");
   if (kind === "reign_changed") return t("Approving changes the stored reign to what the list says now (the columns named); the fighter and the title stay.");

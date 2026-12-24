@@ -115,6 +115,6 @@ test("the scheduled distance is a field a report can name; the route and the for
   assert.deepEqual(v, { ok: false, error: "value_invalid" }, "never fewer rounds than the round it ended in");
   const src = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
   assert.match(src("app/api/review/correct/route.ts"), /isRole\(user, "admin"\)/);
-  assert.match(src("app/api/review/correct/route.ts"), /queueCleanup\(main, acc, true\)/, "applied with the ratings in the background (round 248)");
+  assert.match(src("app/api/review/correct/route.ts"), /queueCleanup\(main, acc, (?:true|res\.fields\.some)/, "applied with the ratings in the background (round 248; round 257: only when a result field changed)");
   assert.match(src("components/FightCorrection.tsx"), /me\?\.role !== "admin"\) return null/);
 });

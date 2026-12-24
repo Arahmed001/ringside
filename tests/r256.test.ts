@@ -63,9 +63,9 @@ test("2. titles on the line: listed when the site holds none, or one the box doe
     INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, winner_id, method, end_round, rounds, title) VALUES
       (1, 'a', 1, 1, 2, 1, 'UD', 12, 12, 'WBC World Welterweight Champion'), (2, 'b', 2, 3, 4, 3, 'UD', 12, 12, 'WBC World Welterweight Champion'), (3, 'c', 3, 5, 6, 5, 'TKO', 11, 12, NULL);`);
   const dir = path.join(tmp, "c2"); fs.mkdirSync(dir);
-  page(dir, "Andre Berto vs. Steve Forbes", box({ "fight date": "September 27, 2008", titles: "[[WBA]] welterweight title" }));
-  page(dir, "Shane Mosley vs. Vernon Forrest", box({ "fight date": "January 26, 2002", titles: "WBC and The Ring welterweight titles" }));
-  page(dir, "Ricky Hatton vs. Paulie Malignaggi", box({ "fight date": "November 22, 2008", titles: "IBO and The Ring light welterweight titles", location: "MGM Grand Garden Arena, Paradise, Nevada, US" }));
+  page(dir, "Andre Berto vs. Steve Forbes", box({ fighter1: "Andre Berto", fighter2: "Steve Forbes", "fight date": "September 27, 2008", titles: "[[WBA]] welterweight title" }));
+  page(dir, "Shane Mosley vs. Vernon Forrest", box({ fighter1: "Shane Mosley", fighter2: "Vernon Forrest", "fight date": "January 26, 2002", titles: "WBC and The Ring welterweight titles" }));
+  page(dir, "Ricky Hatton vs. Paulie Malignaggi", box({ fighter1: "Ricky Hatton", fighter2: "Paulie Malignaggi", "fight date": "November 22, 2008", titles: "IBO and The Ring light welterweight titles", location: "MGM Grand Garden Arena, Paradise, Nevada, US" }));
   forgetFightIndex(dir);
   const t = checkStoppages(db, dir).titles!;
   assert.equal(t.withText, 3);
@@ -102,7 +102,7 @@ test("3. judges' scores: three that fit the rounds and the decision, red's first
   db.exec(`UPDATE bouts SET vendor_scores = '["110-118","110-118","110-118"]' WHERE id = 1`);
   assert.deepEqual(applyScores(db, c), { ok: false, error: "stale" }, "the vendor's own, once they come, are kept");
   assert.equal(SCORES_SOURCE_ID, "wikipedia:scores");
-  assert.match(src("lib/watch/run.ts"), /webPhotosSource, scoresSource\]/);
+  assert.match(src("lib/watch/run.ts"), /webPhotosSource, scoresSource[\],]/);
   assert.match(src("lib/ingest.ts"), /replayScores\(db, acc\)/);
   assert.match(src("lib/ingest.ts"), /vendor_scores=COALESCE\(excluded\.vendor_scores, bouts\.vendor_scores\)/, "an update keeps approved scores where it brings none");
 });
@@ -117,9 +117,9 @@ test("4. venue and city: listed when the card has none, or its city is nowhere i
     INSERT INTO events VALUES (1, 'e1', '2009-11-14', 'a', 'MGM Grand', 'Las Vegas', 'United States'), (2, 'e2', '2010-09-18', 'b', 'LG Arena', 'Birmingham', 'England'), (3, 'e3', '2023-08-26', 'c', 'Tarczynski Arena', 'Wroclaw', 'Poland');
     INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, winner_id, method, end_round, rounds) VALUES (1, 'a', 1, 1, 2, 1, 'TKO', 12, 12), (2, 'b', 2, 3, 4, 3, 'TKO', 5, 12), (3, 'c', 3, 5, 6, 5, 'KO', 9, 12);`);
   const dir = path.join(tmp, "c4"); fs.mkdirSync(dir);
-  page(dir, "Manny Pacquiao vs. Miguel Cotto", box({ "fight date": "November 14, 2009", location: "[[MGM Grand Garden Arena]], [[Paradise, Nevada]], United States" }));
-  page(dir, "Kell Brook vs. Michael Jennings", box({ "fight date": "September 18, 2010", location: "LG Arena, Solihull, West Midlands" }));
-  page(dir, "Oleksandr Usyk vs. Daniel Dubois", box({ "fight date": "August 26, 2023", location: "Stadion Wrocław, Wrocław, Poland" }));
+  page(dir, "Manny Pacquiao vs. Miguel Cotto", box({ fighter1: "Manny Pacquiao", fighter2: "Miguel Cotto", "fight date": "November 14, 2009", location: "[[MGM Grand Garden Arena]], [[Paradise, Nevada]], United States" }));
+  page(dir, "Kell Brook vs. Michael Jennings", box({ fighter1: "Kell Brook", fighter2: "Michael Jennings", "fight date": "September 18, 2010", location: "LG Arena, Solihull, West Midlands" }));
+  page(dir, "Oleksandr Usyk vs. Daniel Dubois", box({ fighter1: "Oleksandr Usyk", fighter2: "Daniel Dubois", "fight date": "August 26, 2023", location: "Stadion Wrocław, Wrocław, Poland" }));
   forgetFightIndex(dir);
   const p = checkStoppages(db, dir).place!;
   assert.equal(p.withText, 3);
@@ -138,7 +138,7 @@ test("5. how far the fetching has got, on the page and in the notice; the listed
   const todo = fightArticlesToFetch(db, dir, new Set(), 100, counts);
   assert.deepEqual(todo, ["Aaron Pryor vs. Alexis Argüello"], "a fight the site lacks between two fighters it holds is fetched; one between strangers is not");
   assert.equal(counts.linked, 1);
-  assert.match(src("scripts/rtd-check.ts"), /articles = \{ cached: fightIndex\(cacheDir\)\.size, linkedLeft: left\.linked, guessedLeft: leftAll\.length - left\.linked \}/);
+  assert.match(src("scripts/rtd-check.ts"), /articles = \{ cached: fightIndex\(cacheDir\)\.size, linkedLeft: left\.linked, guessedLeft: leftAll\.length - left\.linked[ ,]/);
   const page_ = src("components/RetirementCheck.tsx");
   for (const part of ["titles", "place", "scores"]) assert.match(page_, new RegExp(`data\\.stoppage\\?\\.${part} && listSection`));
   assert.match(page_, /r\.articles && <p/);
