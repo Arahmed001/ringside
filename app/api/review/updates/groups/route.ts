@@ -1,10 +1,12 @@
-import { getDb, bumpDbVersion } from "@/lib/db";
+import { getDb, noteDataChanged } from "@/lib/db";
 import { accountsDb } from "@/lib/accounts/store";
 import { fail, isRole, json, postBody, str, userOf } from "@/lib/accounts/api";
 import { limits } from "@/lib/accounts/guard";
 import { acceptEverythingWaiting, decideGroup, proposalGroups, type GroupError } from "@/lib/watch/groups";
 import { proposalCounts } from "@/lib/watch/proposals";
 import { listRules } from "@/lib/watch/rules";
+import { cleanupState } from "@/lib/watch/decide";
+import { cpuShortage } from "@/lib/cpu-steal";
 import { SOURCES } from "@/lib/watch/run";
 
 const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409, pick_one: 409 };
@@ -16,7 +18,8 @@ export async function GET(req: Request) {
   const st = new URL(req.url).searchParams.get("status") ?? "pending";
   if (!["pending", "approved", "rejected", "superseded"].includes(st)) return fail("bad_request");
   const acc = accountsDb();
-  return json({ groups: proposalGroups(acc, st), counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })) });
+  // round 248: `cpu` when the machine is short of processor time, and `cleaning` while the bookkeeping after an approval is still to run: why a page may be slow just now
+  return json({ groups: proposalGroups(acc, st), counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy });
 }
 
 /**
@@ -24,6 +27,8 @@ export async function GET(req: Request) {
  * if the group has changed since (409 group_changed) nothing is decided, so a proposal that arrived after the page loaded is never approved unseen.
  * `shown` (round 247): the ids of the sampled rows the page showed for that group, over every draw; the log records them (those in the group) with the decision.
  * {action: "baseline", note, expectCount}: accept everything the vendor's feed has waiting, in one logged step (a note is required).
+ * Round 248: the changes are written before the answer; the bookkeeping (ratings, corrections) and the rebuild of the site's data follow in the background,
+ * and `showsSoon` says the pages will show them within a few minutes.
  */
 export async function POST(req: Request) {
   const r = await postBody(req);
@@ -34,12 +39,13 @@ export async function POST(req: Request) {
   const b = r.body, expectCount = Number(b.expectCount);
   if (!Number.isInteger(expectCount) || expectCount < 1) return fail("bad_request");
   const main = await getDb(), acc = accountsDb();
-  const res = b.action === "baseline" ? await acceptEverythingWaiting(user, { note: str(b.note, 600), expectCount }, main, acc)
+  const res = b.action === "baseline" ? await acceptEverythingWaiting(user, { note: str(b.note, 600), expectCount }, main, acc, "later")
     : b.action === "decide" && typeof b.source === "string" && typeof b.kind === "string" && typeof b.field === "string" && (b.decision === "approved" || b.decision === "rejected")
-      ? await decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount, shown: Array.isArray(b.shown) ? b.shown.filter((x): x is number => Number.isInteger(x)).slice(0, 500) : [] }, main, acc)
+      ? await decideGroup(user, { source: b.source, kind: b.kind, field: b.field, decision: b.decision, note: str(b.note, 600), expectCount, shown: Array.isArray(b.shown) ? b.shown.filter((x): x is number => Number.isInteger(x)).slice(0, 500) : [] }, main, acc, "later")
       : null;
   if (!res) return fail("bad_request");
   if ("error" in res) return fail(res.error, status[res.error]);
-  if (res.report.changedData) bumpDbVersion();
-  return json({ ok: true, approved: res.report.approved, rejected: res.report.rejected, failed: res.failed, ratingsRecomputed: res.report.ratingsRecomputed });
+  // round 248: the answer goes at once; the bookkeeping follows in a moment and the site's data is rebuilt in the background (lib/watch/decide.ts), so nobody waits
+  if (res.report.changedData) noteDataChanged();
+  return json({ ok: true, approved: res.report.approved, rejected: res.report.rejected, failed: res.failed, ratingsRecomputed: res.report.ratingsRecomputed, showsSoon: !!res.report.changedData });
 }

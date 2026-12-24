@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/L";
 import { useT } from "@/components/i18n";
 import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
+import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { ProposalRow } from "@/lib/watch/proposals";
 import { groupOf } from "@/lib/watch/group-key";
 import { UpdateGroups, fieldTitle } from "@/components/UpdateGroups";
@@ -30,23 +31,31 @@ export function UpdateQueue() {
   const key = status;
   const data = loaded?.key === key ? loaded : null;
 
+  // round 248: a busy server is tried again after a pause (see lib/review/busy.ts) instead of showing an empty list
+  const tries = useRef(0), retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), again = useRef<(st: Status) => void>(() => {});
   const load = useCallback((st: Status) => {
+    clearTimeout(retry.current);
     void api<{ items: ProposalRow[]; counts: Record<string, number>; sources: SourceInfo[]; max: number }>(`/api/review/updates?status=${st}`, "GET").then((r) => {
-      if (r.ok) setLoaded({ key: st, ...r.data }); else { setLoaded({ key: st, items: [], counts: {}, sources: [], max: 50 }); setMsg(explain(t, r.data.error)); }
+      if (!r.ok && serverBusy(r) && ++tries.current < MAX_TRIES) { setMsg(t("The server is busy. Trying again in a moment…")); retry.current = setTimeout(() => again.current(st), retryDelayMs(tries.current)); return; }
+      tries.current = 0;
+      if (r.ok) { setLoaded({ key: st, ...r.data }); setMsg((m) => (m === t("The server is busy. Trying again in a moment…") ? "" : m)); } else { setLoaded({ key: st, items: [], counts: {}, sources: [], max: 50 }); setMsg(serverBusy(r) ? t("The server has been busy for a long while. Reload the page in a few minutes.") : explain(t, r.data.error)); }
     });
   }, [t]);
-  useEffect(() => { if (isAdmin) load(status); }, [isAdmin, status, load]);
+  useEffect(() => { again.current = load; if (isAdmin) load(status); return () => clearTimeout(retry.current); }, [isAdmin, status, load]);
 
   if (me === undefined) return <p className="text-sm text-muted">{t("Loading…")}</p>;
   if (!me || !isAdmin) return <div className="card p-6"><p className="text-muted">{me ? t("Only administrators can decide on source updates.") : t("Sign in as an administrator to decide on source updates.")}</p>{!me && <p className="mt-3"><Link href="/account" className="underline decoration-dotted hover:text-ink">{t("Sign in")}</Link></p>}</div>;
 
   async function decide(ids: number[], decision: "approved" | "rejected", note: string, done: string) {
     setBusy(true); setMsg("");
-    const r = await api<{ approved: number; rejected: number; results: { id: number; ok: boolean; error?: string }[] }>("/api/review/updates", "POST", { ids, decision, note });
+    const r = await api<{ approved: number; rejected: number; results: { id: number; ok: boolean; error?: string }[]; showsSoon?: boolean }>("/api/review/updates", "POST", { ids, decision, note });
     setBusy(false);
+    // round 248: busy is not a refusal: the decision may have been written before the answer was lost, so it is not sent again and the list is read again in a moment
+    if (!r.ok && serverBusy(r)) { setMsg(t("The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.")); tries.current = 0; retry.current = setTimeout(() => load(status), retryDelayMs(1)); return; }
     if (!r.ok) { setMsg(explain(t, r.data.error)); return; }
     const failed = (r.data.results ?? []).filter((x) => !x.ok);
-    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: ids.length - failed.length, all: ids.length })} ${[...new Set(failed.map((f) => explain(t, f.error)))].join(" ")}` : done);
+    const soon = r.data.showsSoon ? ` ${t("The pages show it within a few minutes.")}` : "";
+    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: ids.length - failed.length, all: ids.length })} ${[...new Set(failed.map((f) => explain(t, f.error)))].join(" ")}${soon}` : `${done}${soon}`);
     load(status);
   }
 

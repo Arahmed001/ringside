@@ -126,6 +126,19 @@ test("our own writes and invalidateWorld still rebuild at once (nothing stale to
   assert.equal(await W.getWorld(), c);
 });
 
+test("round 248: an approval's write (noteDataChanged) keeps answering from the world we hold and rebuilds it in the background", async () => {
+  const { noteDataChanged } = await import("../lib/db");
+  const a = await W.getWorld();
+  noteDataChanged();
+  const t0 = performance.now();
+  assert.equal(await W.getWorld(), a, "the next visitor is answered from the world we have");
+  assert.ok(performance.now() - t0 < 200, "without waiting for a build");
+  let now = a;
+  await until(() => { void W.getWorld().then((x) => { now = x; }); return now !== a; });
+  assert.ok(now.boxers.length > 0, "and the new world replaces it once built");
+  await W.whenRebuilt();
+});
+
 test("callers that arrive while the first world is being built share the one build", async () => {
   W.invalidateWorld();
   const cap = capture();

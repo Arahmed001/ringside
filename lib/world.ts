@@ -103,8 +103,11 @@ export function setRebuildWarmUp(fn: ((w: World) => Promise<void>) | undefined):
  * lookups; the rebuild is not (about 4.7 s at 160k bouts), which is why it no longer runs on a timer.
  */
 const worldKey = (db: DatabaseSync) => `${todayIso()}|${dbVersion(db)}`;
-/** "day|dataVersion.run.bump": the day and our own bump decide whether an old world may still be shown; only the first two parts move for another process's commits */
-const keyParts = (k: string) => { const [day, v] = k.split("|"); const [dv, run, bump] = v.split("."); return { day, ext: `${dv}.${run}`, bump }; };
+/**
+ * "day|dataVersion.run.bump.soft": the day and our own bump decide whether an old world may still be shown; the other parts move for another process's commits
+ * and (round 248) for our own writes that may show a little later (`noteDataChanged`: approvals on the review pages), which are rebuilt in the background alike.
+ */
+const keyParts = (k: string) => { const [day, v] = k.split("|"); const [dv, run, bump, soft] = v.split("."); return { day, ext: `${dv}.${run}.${soft ?? 0}`, bump }; };
 
 export function invalidateWorld() {
   g.__world = undefined;

@@ -15142,6 +15142,12 @@
   ]
  },
  {
+  "key": "The last approval is still being tidied up (ratings and corrections); the pages show it within a few minutes.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "The latest card was {event} on {date}, headlined by {fight}.",
   "files": [
    "lib/ask/tools.ts"
@@ -15365,6 +15371,13 @@
   ]
  },
  {
+  "key": "The pages show it within a few minutes.",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "The password must not contain your name.",
   "files": [
    "lib/account-text.ts"
@@ -15548,6 +15561,33 @@
   "key": "The score, part by part",
   "files": [
    "components/Awards.tsx"
+  ]
+ },
+ {
+  "key": "The server has been busy for a long while. Reload the page in a few minutes.",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The server is busy. Trying again in a moment…",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {

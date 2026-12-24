@@ -186,7 +186,7 @@ function addMissingColumns(db: DatabaseSync) {
 }
 
 // The data version the caches key on lives in its own module, so code that writes (the importer) need not import this one.
-export { dbVersion, bumpDbVersion } from "./db-version";
+export { dbVersion, bumpDbVersion, noteDataChanged } from "./db-version";
 
 /** A second, read-only connection with a transaction open (its snapshot starts at its first read), for a long read that must see one consistent state. The caller rolls back and closes it. */
 export function openSnapshot(): DatabaseSync {

@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
+import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { GroupView } from "@/lib/watch/groups";
 import type { Rule } from "@/lib/watch/rules";
 
 type T = ReturnType<typeof useT>;
-interface Loaded { groups: GroupView[]; rules: Rule[] }
+interface Loaded { groups: GroupView[]; rules: Rule[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
 export function fieldTitle(t: T, kind: string, field: string, source?: string): string {
@@ -74,27 +75,40 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
   const [data, setData] = useState<Loaded | null>(null);
   // round 247 (option 6): every sampled row shown for a group, over every draw, sent with the decision so the log records what was looked at
   const shown = useRef(new Map<string, Set<number>>());
-  const load = useCallback(() => { void api<Loaded>("/api/review/updates/groups?status=pending", "GET").then((r) => {
+  // round 248: a busy server (a 503 page, no answer) is tried again after a pause instead of leaving the list on "Loading…"; a real refusal is said at once
+  const tries = useRef(0), retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), again = useRef<() => void>(() => {});
+  const [waiting, setWaiting] = useState(false);
+  const load = useCallback(() => { clearTimeout(retry.current); void api<Loaded>("/api/review/updates/groups?status=pending", "GET").then((r) => {
+    if (!r.ok && serverBusy(r)) {
+      tries.current++;
+      if (tries.current >= MAX_TRIES) { setWaiting(false); setMsg(t("The server has been busy for a long while. Reload the page in a few minutes.")); return; }
+      setWaiting(true); retry.current = setTimeout(() => again.current(), retryDelayMs(tries.current)); return;
+    }
+    tries.current = 0; setWaiting(false);
     if (!r.ok) { setMsg(explain(t, r.data.error)); return; }
     for (const g of r.data.groups) { const s = shown.current.get(g.key) ?? new Set<number>(); for (const x of g.samples) s.add(x.id); shown.current.set(g.key, s); }
     setData(r.data);
   }); }, [t, setMsg]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { again.current = load; load(); return () => clearTimeout(retry.current); }, [load]);
 
   async function decide(body: Record<string, unknown>, done: string) {
     setBusy(true); setMsg("");
-    const r = await api<{ approved: number; rejected: number; failed: Record<string, number> }>("/api/review/updates/groups", "POST", body);
+    const r = await api<{ approved: number; rejected: number; failed: Record<string, number>; showsSoon?: boolean }>("/api/review/updates/groups", "POST", body);
     setBusy(false);
+    // busy: the decision may well have been written before the answer was lost, so it is not sent again; the list is read again (with its counts) once the server answers
+    if (!r.ok && serverBusy(r)) { setMsg(t("The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.")); tries.current = 0; retry.current = setTimeout(load, retryDelayMs(1)); onChanged(); return; }
     if (!r.ok) { setMsg(explain(t, r.data.error)); load(); return; }
     const failed = Object.entries(r.data.failed ?? {});
-    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: (r.data.approved ?? 0) + (r.data.rejected ?? 0), all: (r.data.approved ?? 0) + (r.data.rejected ?? 0) + failed.reduce((n, [, c]) => n + c, 0) })} ${failed.map(([e]) => explain(t, e)).join(" ")}` : done);
+    const soon = r.data.showsSoon ? ` ${t("The pages show it within a few minutes.")}` : "";
+    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: (r.data.approved ?? 0) + (r.data.rejected ?? 0), all: (r.data.approved ?? 0) + (r.data.rejected ?? 0) + failed.reduce((n, [, c]) => n + c, 0) })} ${failed.map(([e]) => explain(t, e)).join(" ")}${soon}` : `${done}${soon}`);
     load(); onChanged();
   }
 
-  if (data === null) return <p className="text-sm text-muted">{t("Loading…")}</p>;
+  if (data === null) return <p className="text-sm text-muted" role="status">{waiting ? t("The server is busy. Trying again in a moment…") : t("Loading…")}</p>;
   const vendorTotal = data.groups.filter((g) => g.source.startsWith("vendor:")).reduce((n, g) => n + g.count, 0);
   return (
     <div className="space-y-8">
+      {(data.cpu?.short || data.cleaning) && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.cpu?.short ? t("The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.", { pct: data.cpu.stealPct }) : ""}{data.cpu?.short && data.cleaning ? " " : ""}{data.cleaning ? t("The last approval is still being tidied up (ratings and corrections); the pages show it within a few minutes.") : ""}</p>}
       {vendorTotal > 0 && <Baseline total={vendorTotal} busy={busy} decide={(note) => decide({ action: "baseline", note, expectCount: vendorTotal }, t("Accepted. What the vendor’s feed said is now what the site shows."))} />}
       {data.groups.length === 0 ? <p className="text-sm text-muted">{t("Nothing is waiting.")}</p> : (
         <ul className="space-y-4">{data.groups.map((g) => <GroupCard key={g.key} g={g} busy={busy} onFocus={() => onFocus(g)} decide={(decision, note) => decide({ action: "decide", source: g.source, kind: g.kind, field: g.field, decision, note, expectCount: g.count, shown: [...(shown.current.get(g.key) ?? [])].slice(0, 500) }, decision === "approved" ? t("Approved.") : t("Not accepted. It will not be raised again unless the source says something different."))} reload={load} setMsg={setMsg} />)}</ul>

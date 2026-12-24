@@ -113,6 +113,16 @@ A person's data is a name, a password hash, their picks, the fighters on their w
 each with a link to the Wikipedia article(s) it was read from ("article 1", "article 2"); "Draw another 20" draws again. Check a few against the
 articles, then decide on the whole group. From round 247 the decision's log entry records the sampled rows shown (every draw), as `shown` and `shownIds`.
 
+**Approving without freezing the site (round 248).** An approval on the review page is written (and marked, and logged) before the answer comes back, and the
+answer comes at once. The bookkeeping after it (accepted corrections put back, the ratings worked out again when a result moved, plain addresses for Hall of
+Famers) runs a quarter second later, once for everything approved meanwhile, and the site's data is then rebuilt in the background while the pages keep
+answering from what they hold: the page says "The pages show it within a few minutes". On 24 December the same approval held the site's only thread for some
+ten minutes on a CPU-starved machine; the pages answered 503 and the approval looked broken. If the server is too busy to answer anyway, the page says the
+decision may already have gone through and reads the list again by itself (after 5, 10, 15, then every 20 seconds); it never sends a decision again on its
+own, and the count it sends with a group decision still refuses a group that changed. When the machine is short of processor time (the host holding it back
+30% of the time or more, read from steal time in `/proc/stat`) the page says so, and `/api/health` carries `cpu: {stealPct, short}`. Scripts and the CLI
+keep the old order (bookkeeping before the call returns).
+
 **Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
 them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
 division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.

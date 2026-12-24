@@ -136,6 +136,38 @@ test("THE BASELINE: accepting everything waiting is one logged step, needs a not
   } finally { a.d.close(); a.done(); }
 });
 
+test("round 248, LATER: from the review page the changes are written before the answer, the bookkeeping (ratings) follows once in the background, and the end state is the same", async () => {
+  await reset();
+  const a = copyDb();
+  try {
+    const dec = await import("../lib/watch/decide");
+    const f = night(2, { result: true });
+    await ingest(a.d, prov(f));
+    await hold(f);
+    const total = waiting();
+    const runs0 = dec.cleanupState().runs;
+    const r = await groups.acceptEverythingWaiting(admin, { note: "first night, from the page", expectCount: total }, db, acc, "later");
+    assert.ok(!("error" in r)); assert.equal(r.report.approved, total);
+    assert.equal(r.report.ratingsRecomputed, false, "the answer does not wait for the ratings");
+    assert.equal(r.report.cleanupQueued, true);
+    assert.equal(dec.cleanupState().busy, true, "the bookkeeping is waiting to run");
+    assert.equal(waiting(), 0, "every change is written and marked before the answer");
+    await dec.cleanupSettled();
+    assert.equal(dec.cleanupState().busy, false);
+    assert.equal(dec.cleanupState().runs, runs0 + 1, "one run of bookkeeping for the batch");
+    assert.equal(rows(db), rows(a.d), "every table, ratings included, ends as an ungated update leaves it");
+  } finally { a.d.close(); a.done(); }
+});
+
+test("round 248: approvals that arrive while the bookkeeping waits are folded into one run, never two at once", async () => {
+  const dec = await import("../lib/watch/decide");
+  await dec.cleanupSettled();
+  const runs0 = dec.cleanupState().runs;
+  dec.queueCleanup(db, acc, false); dec.queueCleanup(db, acc, true); dec.queueCleanup(db, acc, false);
+  await dec.cleanupSettled();
+  assert.equal(dec.cleanupState().runs, runs0 + 1);
+});
+
 test("rules: only an administrator makes them, for a field that can be named, with a condition that fits it; a duplicate is refused; removing is logged", async () => {
   await reset();
   const add = (u: typeof admin | null, r: Parameters<typeof rulesLib.addRule>[1]) => rulesLib.addRule(u, r, acc);

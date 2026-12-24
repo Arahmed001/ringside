@@ -3756,3 +3756,27 @@ The owner asked for options 1-6, then 7 (2026-12-24).
 6. **The spot check logged.** A group decision's log entry records the sampled rows the page showed for it, over every draw (`shown`, `shownIds`).
 
 Tests: tests/r247.test.ts (8); r246 (the regional WBA step).
+
+## 375. Round 248: approving without freezing the site
+
+The owner found approving on `/review/updates` "not working" (2026-12-24). It was working, slowly: approving 68 changes held the site's only thread for some
+ten minutes, 4 reign removals for four, every page answered 503 meanwhile, and the browser gave up before the answer came. The same work takes under a second
+on the local copy (bookkeeping 0.3 s, world rebuild 0.7 s): the Fly machine was short of processor time after a long run, and our own write made every
+visitor wait for the rebuild. The owner asked for options 1-6, then 7.
+
+1. **The site's data rebuilt in the background after an approval.** The review routes call `noteDataChanged` (a fourth part of `dbVersion`) instead of
+   `bumpDbVersion`: the old world keeps answering and the new one is built beside it, as for the nightly update's commits.
+2. **The answer at once, the bookkeeping afterwards.** `decide`/`decideInChunks`/`decideGroup`/`acceptEverythingWaiting` take `after: "now" | "later"`;
+   the routes pass "later": changes are written and marked before the answer, the corrections, ratings and addresses run 250 ms later, once for every
+   approval meanwhile (`queueCleanup`), never two at once. Scripts and tests keep "now". The answer carries `showsSoon`.
+3. **The pages cope with a busy server.** A 502/503/504, no answer, or an answer without our error code is "busy", not a refusal: the list is read again
+   after 5, 10, 15, then every 20 seconds (about ten minutes), the page says so instead of sitting on "Loading…", and after a decision it says the
+   decision may already have gone through. A decision is never sent again by itself.
+4. **The CPU shortage in plain sight.** Steal time from `/proc/stat` (the host holding a shared-CPU machine back) is sampled every 15 s; `/api/health`
+   carries `cpu: {stealPct, short}` (short from 30%), and the updates page says when the server is short of processor time or still tidying up the last
+   approval.
+5. Tests: tests/r248.test.ts (5); vendor-gate-groups (the later order ends in the same tables, ratings included, with one bookkeeping run; folded runs);
+   capacity-update (an approval's write is answered from the old world without waiting).
+6. Docs: accounts.md, capacity.md.
+7. After it is live: an approval on the live site while the site is watched.
+

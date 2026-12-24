@@ -1,4 +1,4 @@
-import { getDb, bumpDbVersion } from "@/lib/db";
+import { getDb, noteDataChanged } from "@/lib/db";
 import { accountsDb } from "@/lib/accounts/store";
 import { fail, isRole, json, postBody, str, userOf } from "@/lib/accounts/api";
 import { limits } from "@/lib/accounts/guard";
@@ -31,8 +31,9 @@ export async function POST(req: Request) {
   if (!limits().write.take(`u${user.id}`)) return fail("rate_limited", 429);
   const { ids, decision } = r.body;
   if (!Array.isArray(ids) || !ids.every((x) => Number.isInteger(x)) || (decision !== "approved" && decision !== "rejected")) return fail("bad_request");
-  const res = decide(user, ids as number[], decision, str(r.body.note, 600), await getDb(), accountsDb());
+  const res = decide(user, ids as number[], decision, str(r.body.note, 600), await getDb(), accountsDb(), MAX_BATCH, "later");
   if ("error" in res) return fail(res.error, status[res.error]);
-  if (res.changedData) bumpDbVersion(); // the world rebuilds on the next request, so pages show the approved change at once
-  return json({ ok: true, approved: res.approved, rejected: res.rejected, results: res.results });
+  // round 248: the site's data is rebuilt in the background (as for another process's write), so approving never makes visitors wait; the pages show it within minutes
+  if (res.changedData) noteDataChanged();
+  return json({ ok: true, approved: res.approved, rejected: res.rejected, results: res.results, showsSoon: res.changedData });
 }
