@@ -7,6 +7,8 @@ import { explain } from "@/lib/account-text";
 import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { ProposalRow } from "@/lib/watch/proposals";
 import { groupKeyOf } from "@/lib/watch/group-key";
+import { correctLink, HELD_NOTE } from "@/lib/watch/held";
+import { METHOD_NAME, type Method } from "@/lib/methods";
 import { UpdateGroups, fieldTitle } from "@/components/UpdateGroups";
 import type { GroupView } from "@/lib/watch/groups";
 
@@ -59,6 +61,16 @@ export function UpdateQueue() {
     load(status);
   }
 
+  // round 251 (option 2): write the other article's version of a disputed fight instead of the row's
+  async function other(id: number) {
+    setBusy(true); setMsg("");
+    const r = await api<{ otherRow: number | null }>("/api/review/updates/other", "POST", { id });
+    setBusy(false);
+    if (!r.ok) { setMsg(serverBusy(r) ? t("The server is busy. Trying again in a moment…") : explain(t, r.data.error)); load(status); return; }
+    setMsg(`${t("The other article's version is written; this row is closed.")} ${t("The pages show it within a few minutes.")}`);
+    load(status);
+  }
+
   // round 250 (option 4): checked and found unsourced: it stays waiting, in its group's checked part; null unmarks
   async function check(id: number, note: string | null) {
     setBusy(true); setMsg("");
@@ -92,7 +104,7 @@ export function UpdateQueue() {
         <div className="space-y-8">
           {groups.map(({ g, rows }) => {
             const src = data.sources.find((s) => s.id === rows[0].source);
-            return <Group key={g} rows={rows} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} check={check} />;
+            return <Group key={g} rows={rows} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} check={check} other={other} />;
           })}
         </div>
       )}
@@ -133,7 +145,7 @@ function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof us
 
 const kindTitle = (t: ReturnType<typeof useT>, kind: string) => kind === "fight_added" ? t("Main events the vendor does not have, from Wikipedia records") : kind === "field_change" ? t("Changes to details we hold") : kind === "result_change" ? t("Results") : kind === "result_set" ? t("Wikipedia results the vendor's outcome agrees with") : kind === "result_set_alone" ? t("Wikipedia results with no vendor outcome to compare") : kind === "result_set_conflict" ? t("Wikipedia results the vendor's outcome contradicts") : kind === "team_added" ? t("Trainers, managers, gyms and promoters named in Wikipedia articles") : kind === "team_dated" ? t("Trainers a news story says a fighter started with") : kind === "team_ended" ? t("Trainers a news story says a fighter split with") : kind === "list_change" ? t("Official ranking lists") : kind === "reign_added" ? t("New title reigns") : kind === "reign_removed" ? t("Title reigns no longer on the page") : kind === "reign_changed" ? t("Changed title reigns") : kind;
 
-function Group({ rows, source, max, pending, busy, decide, check }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void }) {
+function Group({ rows, source, max, pending, busy, decide, check, other }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
   const t = useT();
   const [confirm, setConfirm] = useState(false);
   const shown = rows.slice(0, max);
@@ -152,7 +164,7 @@ function Group({ rows, source, max, pending, busy, decide, check }: { rows: Prop
           </div>
         ) : <button className="rounded-xl border border-line bg-panel2 px-4 py-2 text-sm hover:border-white/30 disabled:opacity-60" disabled={busy} onClick={() => setConfirm(true)}>{rows.length > max ? t("Approve the first {n}", { n: max }) : t("Approve all {n}", { n: rows.length })}</button>)}
       </div>
-      <ul className="space-y-4">{rows.map((r) => <Item key={r.id} r={r} pending={pending} busy={busy} decide={decide} check={check} />)}</ul>
+      <ul className="space-y-4">{rows.map((r) => <Item key={r.id} r={r} pending={pending} busy={busy} decide={decide} check={check} other={other} />)}</ul>
     </section>
   );
 }
@@ -171,7 +183,7 @@ function fieldLabel(t: ReturnType<typeof useT>, k: string): string {
   }
 }
 
-function Item({ r, pending, busy, decide, check }: { r: ProposalRow; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void }) {
+function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
   const t = useT();
   const [note, setNote] = useState("");
   const ev = (r.evidence ?? {}) as { url?: string; site?: string; sources?: { site: string; url: string }[]; page?: string; revision?: string; seen?: string; held?: string; quote?: string; divisionFrom?: string; corroboration?: string; notes?: string; vendor?: { outcome?: string | null } };
@@ -246,15 +258,39 @@ function Item({ r, pending, busy, decide, check }: { r: ProposalRow; pending: bo
       {r.kind === "fight_added" && ((ev as { apply?: { titles?: { name: string; title: string }[] } }).apply?.titles ?? []).map((x) => <p key={x.title} className="text-xs text-muted">{t("Approving also stores {title} as {name}'s Wikipedia article: it was found by the name, not taken from a stored link.", { title: x.title.replace(/_/g, " "), name: t.name(x.name) })}</p>)}
       {r.kind.startsWith("result_set") && ev.quote && <p className="text-xs text-muted"><span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.quote}</span>{ev.corroboration && <> · {t("Single unofficial source: a result is the commission's or the sanctioning body's to state, so approve it only if you can check it.")}</>}{ev.notes && <> · <span dir="ltr" lang="en">{ev.notes}</span></>}{ev.vendor?.outcome && <> · {t("The vendor's own copy says: {outcome}", { outcome: ev.vendor.outcome })}</>}</p>}
       <p className="text-xs text-muted">{t("First seen {date}", { date: r.firstSeen.slice(0, 10) })}{r.lastSeen !== r.firstSeen ? ` · ${t("last seen {date}", { date: r.lastSeen.slice(0, 10) })}` : ""}</p>
+      {/* round 251 (the owner's option 3): the weekly re-check found a source that settles a row once checked and found unsourced */}
+      {(ev as { recheck?: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other" } }).recheck && (() => {
+        const f = (ev as { recheck: { at: string; origin: string; url: string; quote: string; says: { method: string; endRound: number | null; rounds: number | null }; supports: "this" | "other" } }).recheck;
+        return (
+          <p className="rounded-lg border border-gold/40 bg-panel2 px-3 py-2 text-xs text-muted">
+            {t("Looked at again on {date}:", { date: f.at.slice(0, 10) })}{" "}
+            <a href={/^https:\/\//.test(f.url) ? f.url : "#"} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{f.origin}</a>{" "}
+            <span dir="ltr" lang="en">{`${f.says.method}${f.says.endRound ? ` R${f.says.endRound}` : ""}${f.says.rounds ? ` / ${f.says.rounds}` : ""}`}</span>
+            {" · "}{f.supports === "this" ? t("it agrees with this row's version") : t("it agrees with the other article's version")}
+            {f.quote && <> · <span dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{f.quote}</span></>}
+          </p>
+        );
+      })()}
+      {/* round 251 (the owner's option 1): the fight is already on the site; the same: close it; different: correct the held fight instead */}
+      {pending && r.held && (
+        <p className="rounded-lg border border-gold/40 bg-panel2 px-3 py-2 text-xs text-muted">
+          {r.held.same ? t("Already on the site, exactly as this row says:") : t("Already on the site, told differently:")}{" "}
+          <Link href={`/bouts/${r.held.boutId}`} className="underline decoration-dotted hover:text-gold"><span dir="ltr" lang="en">{`${r.held.method ? t(METHOD_NAME[r.held.method as Method] ?? r.held.method) : "–"}${r.held.endRound ? ` R${r.held.endRound}` : ""}${r.held.rounds ? ` / ${r.held.rounds}` : ""}`}</span> · {r.held.date}</Link>
+          {!r.held.same && <> · {t("differs in: {fields}", { fields: r.held.differs.map((d) => (d === "result" ? t("Result") : d === "method" ? t("Method") : d === "endRound" ? t("Ended in round") : t("Scheduled rounds"))).join(", ") })}</>}
+        </p>
+      )}
       {r.checked && <p className="rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">{t("Checked by {name} on {date}: {note}", { name: r.checked.by ?? "?", date: (r.checked.at ?? "").slice(0, 10), note: r.checked.note })}</p>}
       {pending ? (
         <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
-          <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => decide([r.id], "approved", note, t("Approved."))}>{t("Approve")}</button>
+          {!r.held && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => decide([r.id], "approved", note, t("Approved."))}>{t("Approve")}</button>}
           <div className="min-w-[12rem] flex-1">
             <label htmlFor={`un-${r.id}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed to reject or to mark checked)")}</label>
             <input id={`un-${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" />
           </div>
           <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => decide([r.id], "rejected", note, t("Not accepted. It will not be raised again unless the source says something different."))}>{t("Reject")}</button>
+          {r.held?.same && <button className={btn} disabled={busy} onClick={() => decide([r.id], "rejected", HELD_NOTE, t("Closed: that fight is already on the site."))}>{t("Reject: already held")}</button>}
+          {r.held && !r.held.same && <Link href={correctLink(r.held, ev)} className={btn}>{t("Correct the held fight instead")}</Link>}
+          {!r.held && !!(ev as { disputed?: unknown }).disputed && <button className={btn} disabled={busy} onClick={() => other(r.id)} title={t("Writes the version the other fighter's article gives, and closes this row")}>{t("Approve the other article's version")}</button>}
           {r.checked ? <button className={btn} disabled={busy} onClick={() => check(r.id, null)}>{t("Back to deciding")}</button>
             : <button className={btn} disabled={busy} onClick={() => check(r.id, note)} title={t("It stays waiting, in its group's checked part; the note says what was looked at")}>{t("Checked: no source")}</button>}
         </div>

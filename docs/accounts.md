@@ -137,6 +137,20 @@ reads the fighters' Wikipedia articles from the page cache (no network) and list
 round held: a fighter who did not come out for round N retired after round N-1, the round just finished (the rule chosen on 24 December). It saves the list
 as `rtd-check.json` beside the accounts database and changes nothing; correct a fight from its page where the source is good.
 
+**The queue, round 251.** A waiting Wikipedia fight whose fight is already on the site (the same two boxers within three days) says so on its row, with a
+link to the fight. Held exactly as the row says: **Reject: already held** closes it (nothing on the site changes), and a group with such rows has **Reject
+the N already on the site**. Held differently: **Correct the held fight instead** opens the fight's page with the correction form filled in with the
+row's version and its source (check the words, then correct). Neither row can be approved; the Approve button is not shown. A disputed fight also has
+**Approve the other article's version**: it writes the version the other fighter's article gives (from the other row, or from what the row carries),
+closes this row saying so, and approves the other row when it is still waiting. The top of the page says what last night's watch found, by source: how
+many, from how many articles, how many are still waiting, and how many the site has meanwhile. A row the Monday re-check settled shows "Looked at again on
+…" with the source and which version it agrees with (docs/nightly.md).
+
+`npm run rtd:check -- --fetch` (round 251) first fetches each retirement's own fight article ("A vs. B", or "A vs. B II" for a rematch) into the page
+cache, one a second, remembering the titles Wikipedia does not have; the check then reads, in order, the fighters' articles, the fight's own article and
+the title-history lists in the cache, and its last line says how many came from each. On the server:
+`fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run rtd:check -- --fetch'"`.
+
 **Champions check (round 247).** `/review/titles/check` shows the last `npm run champions:check`: the world champions as the WBA, WBC and WBO pages name
 them, division by division, against the current reigns we hold from Wikipedia's lists, the differences first; and the fighters the WBC rates in another
 division than the one we give them. It changes nothing: a body's page has no dates to make a reign from, and either list may be the one behind.

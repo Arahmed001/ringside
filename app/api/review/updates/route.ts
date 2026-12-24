@@ -5,10 +5,13 @@ import { limits } from "@/lib/accounts/guard";
 import { listProposals, proposalCounts } from "@/lib/watch/proposals";
 import { decide, MAX_BATCH, type DecideError } from "@/lib/watch/decide";
 import { SOURCES } from "@/lib/watch/run";
+import { heldFight } from "@/lib/watch/held";
 
 const status: Record<DecideError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500 };
 
-/** Changes that public sources seem to have made to data we hold, for ADMINS only: ?status=pending (default) | approved | rejected | superseded, and ?source=. */
+/**
+ * Round 251: a waiting "fight added" item has `held` (lib/watch/held.ts) when the fight is already on the site.
+ * Changes that public sources seem to have made to data we hold, for ADMINS only: ?status=pending (default) | approved | rejected | superseded, and ?source=. */
 export async function GET(req: Request) {
   const user = userOf(req);
   if (!isRole(user, "admin")) return fail(user ? "forbidden" : "unauthorized", user ? 403 : 401);
@@ -16,7 +19,10 @@ export async function GET(req: Request) {
   const st = q.get("status") ?? "pending";
   if (!["pending", "approved", "rejected", "superseded"].includes(st)) return fail("bad_request");
   const sources = SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms }));
-  return json({ items: listProposals(acc, { status: st, source: q.get("source") ?? undefined }), counts: proposalCounts(acc), sources, max: MAX_BATCH });
+  const items = listProposals(acc, { status: st, source: q.get("source") ?? undefined });
+  // round 251 (option 1): a waiting "fight added" row whose fight is already on the site says so, and whether the site says the same
+  if (st === "pending" && items.some((i) => i.kind === "fight_added")) { const main = await getDb(); for (const i of items) if (i.kind === "fight_added") i.held = heldFight(main, i); }
+  return json({ items, counts: proposalCounts(acc), sources, max: MAX_BATCH });
 }
 
 /**

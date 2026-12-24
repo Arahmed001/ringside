@@ -5,7 +5,7 @@ import { getWorld } from "@/lib/world";
 import { getDb } from "@/lib/db";
 import { dataAge, latestUpdate } from "@/lib/freshness";
 import { nowMs } from "@/lib/clock";
-import { allowanceWaitNow, lastNightly } from "@/lib/nightly-status";
+import { allowanceRenewedNow, allowanceWaitNow, lastNightly, nextNightlyAt } from "@/lib/nightly-status";
 import { accountsDbIfAny } from "@/lib/accounts/store";
 import { waitingSummary } from "@/lib/watch/waiting";
 
@@ -24,7 +24,8 @@ import { waitingSummary } from "@/lib/watch/waiting";
  * UPDATES_OVERDUE_DAYS (default 7) or more: the site shows the last APPROVED data, so a queue nobody reads is a reason to look, not to restart. Neither touches `stale`.
  *
  * `data.staleReason` (round 247) is "vendor-allowance", with `data.staleUntil` (the reset time), when the data is stale only because the nights are waiting for
- * the vendor's request allowance: nothing to mend, the update starts again by itself after that time.
+ * the vendor's request allowance: nothing to mend, the update starts again by itself after that time. Once that time has passed and before a night has run
+ * (round 251), `data.allowanceRenewedAt` says so, with `data.backlogLoadsAt`, the next nightly job, which loads the fights missed meanwhile.
  *
  * `data.nightly` appears only when the optional in-container nightly job (docs/nightly.md) has run on this volume: its result, the times, each step's exit code and the
  * next scheduled start. No message, no path, no setting: those stay in the status file and the container log. It does not touch `stale`: that still comes from the
@@ -51,7 +52,10 @@ export async function GET(req?: Request) {
     const machine = machineSizeIfHosted(); // round 250: the CPUs and memory it runs with, and whether they are what fly.toml asked for
     // round 247: old data because the nights wait for the vendor's allowance says so, with the reset time
     const wait = daily && (!age || age.stale) ? allowanceWaitNow(undefined, nowMs()) : null;
-    const data = { updatedAt: last?.at ?? null, ageHours: age?.ageHours ?? null, stale: daily ? (age ? age.stale : true) : null, ...(wait ? { staleReason: "vendor-allowance", staleUntil: wait } : {}), ...(nightly ? { nightly } : {}), ...(waiting.waiting ? { updatesWaiting: waiting.waiting } : {}), ...(waiting.overdue ? { updatesOverdueDays: waiting.ageDays } : {}) };
+    // round 251 (option 6): the reset time has passed and no night has run since: the allowance is back, and the next night loads the backlog
+    const renewed = daily && !wait ? allowanceRenewedNow(undefined, nowMs()) : null;
+    const next = renewed ? nextNightlyAt(undefined, nowMs()) : null;
+    const data = { updatedAt: last?.at ?? null, ageHours: age?.ageHours ?? null, stale: daily ? (age ? age.stale : true) : null, ...(wait ? { staleReason: "vendor-allowance", staleUntil: wait } : {}), ...(renewed ? { allowanceRenewedAt: renewed, ...(next ? { backlogLoadsAt: next } : {}) } : {}), ...(nightly ? { nightly } : {}), ...(waiting.waiting ? { updatesWaiting: waiting.waiting } : {}), ...(waiting.overdue ? { updatesOverdueDays: waiting.ageDays } : {}) };
     // `?strict=1` is for an uptime monitor that only reads the status code: 503 when a licensed feed is stale or the last nightly job failed. The default answer is unchanged (a stale feed is
     // a reason to look at the cron, not to restart the container, so a load balancer must not use this form).
     const reasons = strict ? [...(data.stale === true ? ["the data is stale"] : []), ...(nightly?.result === "failed" ? [nightly.cause === "vendor-allowance" ? `the last nightly job loaded nothing: the vendor's request allowance is used up${nightly.allowanceResetsAt ? ` until ${nightly.allowanceResetsAt}` : ""}` : "the last nightly job failed"] : []), ...(nightly?.missed ? [`the nightly job due ${nightly.missed.due} has not started`] : [])] : [];

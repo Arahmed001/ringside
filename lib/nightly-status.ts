@@ -186,3 +186,21 @@ export function allowanceWait(s: NightlyStatus | null, nowMs = Date.now()): stri
  * says, and the time is still ahead); null otherwise. Health and the administrators' warning say "waiting until", not a bare "stale", while it holds.
  */
 export const allowanceWaitNow = (env?: Record<string, string | undefined>, nowMs = Date.now()): string | null => allowanceWait(readStatus(statusPath(env)), nowMs);
+
+/**
+ * Round 251 (the owner's option 6): the reset time once it has PASSED, while the last night still says the allowance was used up: the allowance is back and
+ * the next night will ask the vendor again (and load the backlog). Null otherwise: before the reset (see allowanceWait), or once a night has run since.
+ */
+export function allowanceRenewed(s: NightlyStatus | null, nowMs = Date.now()): string | null {
+  const upd = s?.steps.find((st) => st.name === "update");
+  if (!upd || !ALLOWANCE_USED.test(upd.message ?? "")) return null;
+  const at = (upd.message ?? "").match(ALLOWANCE_RESETS)?.[1];
+  return at && Number.isFinite(Date.parse(at)) && Date.parse(at) <= nowMs ? at : null;
+}
+export const allowanceRenewedNow = (env?: Record<string, string | undefined>, nowMs = Date.now()): string | null => allowanceRenewed(readStatus(statusPath(env)), nowMs);
+
+/** Round 251: when the next nightly job starts (ISO), from NIGHTLY_SCHEDULE; null when it is off. */
+export function nextNightlyAt(schedule: string | undefined = process.env.NIGHTLY_SCHEDULE, nowMs = Date.now()): string | null {
+  const s = parseSchedule(schedule);
+  return s ? nextSlot(new Date(nowMs), s).toISOString() : null;
+}

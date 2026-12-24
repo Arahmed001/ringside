@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n";
 import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
@@ -19,6 +19,16 @@ export function FightCorrection({ now }: { now: FightNow }) {
   const me = useAccount();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // round 251 (option 1): "Correct the held fight instead" on the updates page opens this form filled in with the waiting row's version and its source
+  const [pre, setPre] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("correct") !== "1") return;
+    const v: Record<string, string> = {};
+    for (const k of ["result", "method", "endRound", "rounds", "src", "quote"]) { const x = q.get(k); if (x) v[k] = x.slice(0, 600); }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address the review page opened
+    setPre(v);
+  }, []);
   if (me?.role !== "admin") return null;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,28 +44,28 @@ export function FightCorrection({ now }: { now: FightNow }) {
   }
 
   return (
-    <details className="mt-3 rounded-xl border border-line/60 p-3 text-start text-sm">
+    <details id="correct" open={pre ? true : undefined} className="mt-3 rounded-xl border border-line/60 p-3 text-start text-sm">
       <summary className="cursor-pointer text-xs text-muted hover:text-ink">{t("Correct this fight (administrators)")}</summary>
-      <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2" aria-label={t("Correct this fight")}>
+      <form key={pre ? "pre" : "now"} onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2" aria-label={t("Correct this fight")}>
         <label><span className={label}>{t("Who won")}</span>
-          <select name="result" defaultValue={now.result} className={input}>
+          <select name="result" defaultValue={pre?.result ?? now.result} className={input}>
             <option value="red">{now.red}</option><option value="blue">{now.blue}</option><option value="draw">{t("Draw")}</option><option value="nc">{t("No contest")}</option>
           </select>
         </label>
         <label><span className={label}>{t("How it ended")}</span>
-          <select name="method" defaultValue={now.method} className={input}>{METHODS.map((m) => <option key={m} value={m}>{t(METHOD_NAME[m as Method])}</option>)}</select>
+          <select name="method" defaultValue={pre?.method ?? now.method} className={input}>{METHODS.map((m) => <option key={m} value={m}>{t(METHOD_NAME[m as Method])}</option>)}</select>
         </label>
         <label><span className={label}>{t("Round it ended")}</span>
-          <input name="endRound" type="number" inputMode="numeric" min={1} max={99} defaultValue={now.endRound ?? ""} className={input} />
+          <input name="endRound" type="number" inputMode="numeric" min={1} max={99} defaultValue={pre?.endRound ?? now.endRound ?? ""} className={input} />
         </label>
         <label><span className={label}>{t("Scheduled rounds")}</span>
-          <input name="rounds" type="number" inputMode="numeric" min={1} max={99} defaultValue={now.rounds ?? ""} className={input} />
+          <input name="rounds" type="number" inputMode="numeric" min={1} max={99} defaultValue={pre?.rounds ?? now.rounds ?? ""} className={input} />
         </label>
         <label className="sm:col-span-2"><span className={label}>{t("Source (link)")}</span>
-          <input name="sourceUrl" type="url" required maxLength={600} placeholder="https://" className={input} dir="ltr" />
+          <input name="sourceUrl" type="url" required maxLength={600} placeholder="https://" defaultValue={pre?.src && /^https:\/\//.test(pre.src) ? pre.src : undefined} className={input} dir="ltr" />
         </label>
         <label className="sm:col-span-2"><span className={label}>{t("The exact words from that page")}</span>
-          <input name="quote" required minLength={12} maxLength={300} className={input} />
+          <input name="quote" required minLength={12} maxLength={300} defaultValue={pre?.quote} className={input} />
         </label>
         <label className="sm:col-span-2"><span className={label}>{t("Why (shown on the fight's page)")}</span>
           <input name="reason" required minLength={10} maxLength={600} className={input} />

@@ -1,5 +1,8 @@
 /**
- * npm run rtd:check [-- --cache-dir DIR]   corner retirements whose round the fighters' Wikipedia articles count differently (round 250, option 5)
+ * npm run rtd:check [-- --cache-dir DIR] [--fetch]   corner retirements whose round Wikipedia's prose counts differently (round 250, option 5; round 251, option 4)
+ *
+ * --fetch (round 251): first fetches each retirement's own fight article ("A vs. B", either way round) into the page cache, one request a second; titles
+ * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache) and not asked for again. Needs WIKIMEDIA_CONTACT.
  *
  * Reads the articles from the page cache only (no network: the nightly history and results runs keep it filled), prints the fights where the round just
  * finished, as the article's prose tells it, differs from the round held, and saves the list beside the accounts database (rtd-check.json). It changes
@@ -9,15 +12,32 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { accountsPath } from "../lib/accounts/store";
-import { checkRetirements } from "../lib/rtd-check";
+import { checkRetirements, fightArticlesToFetch } from "../lib/rtd-check";
+import { fetchPage } from "../lib/importers/wikipedia-champions";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
 const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
 const db = new DatabaseSync(dbPath, { readOnly: true });
 const cacheDir = path.resolve(arg("cache-dir") ?? path.join(path.dirname(dbPath), "wikipedia-cache"));
 if (!fs.existsSync(cacheDir)) { console.error(`no page cache at ${cacheDir} (give --cache-dir)`); process.exit(2); }
+void (async () => {
+if (process.argv.includes("--fetch")) {
+  if (!process.env.WIKIMEDIA_CONTACT) { console.error("--fetch needs WIKIMEDIA_CONTACT (sent to Wikimedia with every request)"); process.exit(2); }
+  const missingFile = path.join(cacheDir, "_missing-fight-articles.json");
+  const missing = new Set<string>((() => { try { return JSON.parse(fs.readFileSync(missingFile, "utf8")) as string[]; } catch { return []; } })());
+  const todo = fightArticlesToFetch(db, cacheDir, missing);
+  console.log(`fetching up to ${todo.length} fight articles (one a second)…`);
+  let got = 0;
+  for (const title of todo) {
+    try { await fetchPage(title.replace(/ /g, "_"), { cacheDir, gapMs: 1000 }); got++; }
+    catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); else { console.error(`stopped: ${(e as Error).message}`); break; } }
+  }
+  fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
+  console.log(`${got} fight articles found; ${missing.size} titles Wikipedia does not have (remembered).`);
+}
 const r = checkRetirements(db, cacheDir);
-for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
+for (const f of r.differ) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held RTD ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says the round just finished was ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
 const file = path.join(path.dirname(accountsPath()), "rtd-check.json");
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
-console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in an article's prose; ${r.agree} agree, ${r.differ.length} differ. Saved to ${file}. Nothing was changed.`);
+console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. Saved to ${file}. Nothing was changed.`);
+})();

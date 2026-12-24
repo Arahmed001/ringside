@@ -229,6 +229,13 @@ export const historySource: WatchSource = {
             };
             res.changes.push(change);
           }
+          // round 251 (the owner's option 2): each version carries the other's, so "approve the other article's version" works even once the other row is gone
+          if (disputed) {
+            const [x, y] = res.changes.slice(-2);
+            const twin = (c: Change) => ({ targetKey: c.targetKey, label: c.label, new: c.new, apply: (c.evidence as { apply: unknown }).apply, page: (c.evidence as { page?: string }).page, quote: (c.evidence as { quote?: string }).quote });
+            (x.evidence as { disputed: Record<string, unknown> }).disputed.other = twin(y);
+            (y.evidence as { disputed: Record<string, unknown> }).disputed.other = twin(x);
+          }
         }
       }
       if (last) ctx.progress?.mark(last.id);

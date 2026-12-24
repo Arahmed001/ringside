@@ -3830,3 +3830,30 @@ After round 249 the owner asked for options 1-6, then 7 (2026-12-24).
    Whether a CPU is shared cannot be seen from inside; the steal time (round 248) shows a shared CPU held back.
 7. Tests: tests/r250.test.ts (8). Docs: nightly.md, fly-deploy.md, accounts.md, operator-handbook.md (MACHINE_CPUS, MACHINE_MEMORY_MB), .env.example.
    Arabic for the new phrases.
+
+## 379. Round 251: already held, the other version, the checked rows again, wider retirement check, last night's finds, the allowance back
+
+After round 250 the owner asked for options 1-6, then 7 (2026-12-24). On 24 December three approvals of disputed fights were refused as "stale" (the other
+article's version was on the site already), two of them where the third source backed the other version, and 16 disputed fights were left checked with no
+source.
+
+1. **Already held.** `lib/watch/held.ts`: `heldFight` finds the fight a waiting "fight added" row is about (the same two boxers within 3 days) and what
+   differs. The queue shows it on the row; held the same: "Reject: already held" (and a group's "Reject the N already on the site", `POST
+   /api/review/updates/held`); held differently: "Correct the held fight instead", the fight page's correction form filled in from the link. No Approve
+   button on such a row.
+2. **The other article's version.** `lib/watch/other-version.ts`: `approveOther` writes the other version (from the other row, else from
+   `evidence.disputed.other`, which each new disputed pair now carries), closes the row, approves the other row if it waits, audit
+   `update.approve_other`; `POST /api/review/updates/other`. A fight already on the site is refused (`already_held`).
+3. **The checked rows again.** `lib/watch/recheck.ts`, `npm run checked:recheck`, run by the nightly watch step on Mondays: the fight's own article
+   (infobox result) and the fighters' Spanish, French, Italian, German and Portuguese articles (record tables). A row one source tells exactly as one
+   version goes back among the ones to decide with that source (`evidence.recheck`); nothing approved. Tried on es.wikipedia: Santa Cruz v Terrazas reads
+   TKO 3 (12), Bellew v McIntosh KO 5 (12), so Bellew v McIntosh should come back on the first Monday.
+4. **Wider retirement check.** `rtd:check` also reads the fight's own article ("II", "III" for rematches) and the title-history lists in the cache;
+   `--fetch` fills the cache with the fight articles first (missing titles remembered). The report counts each source. On the local copy none of the 39
+   retirements has its own article.
+5. **Last night's finds.** `lib/watch/last-night.ts`: the top of /review/updates says, by source, what the last night found, from how many articles, how
+   many still wait and how many the site has meanwhile.
+6. **The allowance back.** `allowanceRenewed` / `nextNightlyAt`: health's `data.allowanceRenewedAt` and `backlogLoadsAt`; the administrators' page says
+   "The vendor's allowance is back" instead of the red warning. The visitors' line goes once the data is fresh (unchanged, now tested).
+7. Tests: tests/r251.test.ts (8). Docs: nightly.md, accounts.md. Arabic for the new phrases.
+

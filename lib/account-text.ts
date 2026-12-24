@@ -53,6 +53,9 @@ export function explain(t: T, code: string | undefined): string {
     case "too_many_open": return t("You have 20 reports waiting. Wait for a decision, or withdraw one.");
     case "source_not_owner": return t("This source is not published by the owner of that fact, so it cannot change what the site shows. Note it instead.");
     case "not_a_correction": return t("That request is not a correction.");
+    case "already_held": return t("That fight is already on the site: correct it on its page instead.");
+    case "no_other_version": return t("The other article's version is not in the queue any more, so it cannot be approved from here.");
+    case "not_disputed": return t("Only a fight the two articles tell differently has another version.");
     case "stale": return t("The data has changed since this was proposed, so nothing was applied. The next check will replace it.");
     case "gone": return t("The entry this change is about is no longer held, so nothing was applied.");
     case "group_changed": return t("This group has changed since you opened the page, so nothing was decided. Reload and look again.");

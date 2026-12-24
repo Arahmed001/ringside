@@ -101,7 +101,7 @@ function finish(st: State, main: DatabaseSync, acc: DatabaseSync, after: After =
  * What the daily update does after it writes, done once for the whole batch: accepted corrections are put back over what was approved, a moved result moves the
  * ratings, and a Hall of Famer just approved takes his name's address (round 242). Returns whether the ratings were worked out again.
  */
-function cleanUp(main: DatabaseSync, acc: DatabaseSync, ratings: boolean): boolean {
+export function cleanUp(main: DatabaseSync, acc: DatabaseSync, ratings: boolean): boolean {
   try { applyCorrections(main, acc); } catch (e) { console.error("corrections not applied:", (e as Error).message); }
   if (ratings) recomputeRatings(main);
   try { giveFamousSlugs(main); } catch (e) { console.error("plain addresses not given:", (e as Error).message); }

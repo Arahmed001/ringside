@@ -185,6 +185,8 @@ export interface NightlyOptions {
   /** tests: replace the command that refreshes the news (default: node --import tsx scripts/news-refresh.ts --database <db>) */
   newsCommand?: () => { file: string; args: string[] };
   newsTimeoutMs?: number;
+  /** tests: replace the command that looks again at the checked rows on Mondays (default: node --import tsx scripts/recheck-checked.ts; round 251) */
+  recheckCommand?: () => { file: string; args: string[] };
   /** tests: replace the command that enriches from Wikidata (default: node --import tsx scripts/vendor-enrich.ts --yes) */
   enrichCommand?: () => { file: string; args: string[] };
   enrichTimeoutMs?: number;
@@ -316,6 +318,19 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           const summary = [...seen].reverse().find((l) => /^proposals: |^not proposed from /.test(l)) ?? "";
           parts.push(`${name}: ${out.spawnError ? "could not start" : out.timedOut ? "timed out" : code === 0 ? (summary || "looked, nothing to report") : code === 3 ? `a list was refused (${summary || "see the log"})` : `failed (exit ${code}): ${seen[seen.length - 1] ?? "no output"}`}`);
           if (code !== 0 && !(code === 3 && PER_ITEM_REFUSALS.has(name))) worst ||= code;
+        }
+        // round 251 (the owner's option 3): on Mondays the rows checked and found unsourced are looked at again (scripts/recheck-checked.ts): one a source now
+        // settles goes back among the ones to decide, with that source; nothing is approved
+        // (it reads Wikipedia, so it needs WIKIMEDIA_CONTACT; without it there is nothing to say and it is left out)
+        if (now().getUTCDay() === 1 && !aborted() && (o.recheckCommand || (o.env.WIKIMEDIA_CONTACT ?? "").trim())) {
+          const cmd = o.recheckCommand ? o.recheckCommand() : { file: process.execPath, args: ["--import", "tsx", "scripts/recheck-checked.ts"] };
+          const seen: string[] = [];
+          const out = await runChild({ file: cmd.file, args: cmd.args, cwd: root, timeoutMs: o.watchTimeoutMs ?? WATCH_TIMEOUT_MS, signal: o.signal,
+            env: { ...o.env, NODE_OPTIONS: cfg.childNodeOptions, MALLOC_ARENA_MAX: o.env.MALLOC_ARENA_MAX ?? DEFAULT_MALLOC_ARENA_MAX },
+            onLine: (l) => { if (l.trim()) { seen.push(l.trim()); say(`  | recheck: ${oneLine(l, 300)}`); } } });
+          const code = out.spawnError ? 1 : out.timedOut ? 124 : out.code ?? signalNumber(out.signal) ?? 1;
+          parts.push(`checked: ${code === 0 ? ([...seen].reverse().find((l) => /^proposals: /.test(l)) ?? "looked again") : `failed (exit ${code}): ${oneLine(seen[seen.length - 1] ?? "no output", 160)}`}`);
+          if (code !== 0) worst ||= code;
         }
         record("watch", { exitCode: worst, ok: worst === 0, message: parts.join("; "), seconds: Math.round((Date.now() - t0) / 100) / 10 });
       }

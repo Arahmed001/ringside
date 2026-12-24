@@ -7,9 +7,10 @@ import { explain } from "@/lib/account-text";
 import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { GroupView } from "@/lib/watch/groups";
 import type { Rule } from "@/lib/watch/rules";
+import type { NightFound } from "@/lib/watch/last-night";
 
 type T = ReturnType<typeof useT>;
-interface Loaded { groups: GroupView[]; rules: Rule[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
+interface Loaded { groups: GroupView[]; rules: Rule[]; lastNight?: NightFound | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
 /** Round 250: the words for a fight group's summary ("new card", "held card", a decade). */
@@ -117,6 +118,20 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
     <div className="space-y-8">
       {data.machine?.matches === false && <p role="status" className="rounded-lg border border-gold/40 bg-panel2 p-3 text-sm text-muted">{t("The server is not the size it was set to: it has {cpus} CPU(s) and {mem} MB, where fly.toml says {ecpus} CPU(s) and {emem} MB. Someone has scaled it since; the next deploy will refuse until fly.toml and the machine agree.", { cpus: data.machine.cpus, mem: data.machine.memoryMb ?? "?", ecpus: data.machine.expected.cpus ?? "?", emem: data.machine.expected.memoryMb ?? "?" })}</p>}
       {(data.cpu?.short || data.cleaning) && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.cpu?.short ? t("The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.", { pct: data.cpu.stealPct }) : ""}{data.cpu?.short && data.cleaning ? " " : ""}{data.cleaning ? t("The last approval is still being tidied up (ratings and corrections); the pages show it within a few minutes.") : ""}</p>}
+      {/* round 251 (the owner's option 5): what last night's watch found, at a glance */}
+      {data.lastNight && (
+        <section aria-labelledby="last-night" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
+          <h2 id="last-night" className="font-semibold">{t("Found last night ({date} UTC)", { date: data.lastNight.startedAt.slice(0, 16).replace("T", " ") })}</h2>
+          <ul className="mt-1 space-y-0.5 text-muted">
+            {data.lastNight.sources.map((x) => (
+              <li key={x.source}>
+                <span className="text-ink">{data.sources?.find((s) => s.id === x.source)?.label ?? x.source}</span>: {t("{n} found, from {a} articles", { n: x.found, a: x.articles })}
+                {` · ${t("{n} still waiting", { n: x.waiting })}`}{x.decided ? ` · ${t("{n} decided", { n: x.decided })}` : ""}{x.alreadyThere ? ` · ${t("{n} already on the site (the vendor or an earlier approval has them)", { n: x.alreadyThere })}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {vendorTotal > 0 && <Baseline total={vendorTotal} busy={busy} decide={(note) => decide({ action: "baseline", note, expectCount: vendorTotal }, t("Accepted. What the vendor’s feed said is now what the site shows."))} />}
       {data.groups.length === 0 ? <p className="text-sm text-muted">{t("Nothing is waiting.")}</p> : (
         <ul className="space-y-4">{data.groups.map((g) => <GroupCard key={g.key} g={g} busy={busy} onFocus={() => onFocus(g)} decide={(decision, note) => decide({ action: "decide", source: g.source, kind: g.kind, field: g.field, decision, note, expectCount: g.count, shown: [...(shown.current.get(g.key) ?? [])].slice(0, 500) }, decision === "approved" ? t("Approved.") : t("Not accepted. It will not be raised again unless the source says something different."))} reload={load} setMsg={setMsg} />)}</ul>
@@ -159,6 +174,11 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
   const title = fieldTitle(t, g.kind, g.field, g.source);
   const vendor = g.source.startsWith("vendor:");
   const canRule = vendor && g.kind !== "reign_added";
+  async function rejectHeld() {
+    const r = await api<{ rejected: number }>("/api/review/updates/held", "POST", { source: g.source, kind: g.kind, field: g.field, expectCount: g.heldSame });
+    setMsg(r.ok ? t("{n} rows closed: those fights are already on the site.", { n: r.data.rejected }) : explain(t, r.data.error));
+    reload();
+  }
   async function saveRule() {
     const field = g.field;
     const r = await api("/api/review/updates/rules", "POST", { field, condition: cond, ...(cond === "max_delta" ? { amount: Number(amount) } : {}) });
@@ -200,6 +220,8 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
             {baseField(g.field) !== "fight.disputed" && !isChecked(g.field) && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => setAsk("approve")}>{t("Approve all {n}", { n: g.count })}</button>}
             <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => setAsk("reject")}>{t("Reject all {n}", { n: g.count })}</button>
             <button className={btn} disabled={busy} onClick={onFocus}>{t("Review one by one")}</button>
+            {/* round 251 (the owner's option 1): rows about a fight the site already holds exactly as they say: closed in one step, nothing on the site changes */}
+            {!!g.heldSame && <button className={btn} disabled={busy} onClick={() => void rejectHeld()} title={t("These fights are already on the site exactly as the rows say; rejecting them changes nothing on the site")}>{t("Reject the {n} already on the site", { n: g.heldSame })}</button>}
             {canRule && <button className={btn} disabled={busy} onClick={() => setRule(!rule)} aria-expanded={rule}>{t("Always accept changes like this")}</button>}
           </>
         )}

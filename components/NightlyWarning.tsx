@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { dataAge, latestUpdate } from "@/lib/freshness";
 import { nowMs } from "@/lib/clock";
-import { allowanceWaitNow, lastNightly } from "@/lib/nightly-status";
+import { allowanceRenewedNow, allowanceWaitNow, lastNightly, nextNightlyAt } from "@/lib/nightly-status";
 import { getT } from "@/lib/i18n/server";
 
 /**
@@ -24,6 +24,18 @@ export async function NightlyWarning() {
       <p className="mt-1">{t("The vendor's request allowance is used up until {when} UTC, so the nightly job does not ask for fights before then. The fight data is {h} hours old; nothing needs doing.", { when: wait.slice(0, 16).replace("T", " "), h: age ? Math.round(age.ageHours) : "?" })}</p>
     </div>
   );
+  // round 251 (option 6): the reset time has passed and no night has run since: the next one loads the backlog; nothing needs doing
+  const renewed = allowanceRenewedNow(undefined, nowMs());
+  if (renewed && !n?.missed && (!failed || n?.cause === "vendor-allowance")) {
+    const next = nextNightlyAt(undefined, nowMs());
+    return (
+      <div role="status" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
+        <div className="font-semibold">{t("The vendor's allowance is back")}</div>
+        <p className="mt-1">{next ? t("It was renewed at {when} UTC. The next nightly job ({next} UTC) asks the vendor again and loads the fights missed meanwhile; nothing needs doing.", { when: renewed.slice(0, 16).replace("T", " "), next: next.slice(0, 16).replace("T", " ") })
+          : t("It was renewed at {when} UTC. The nightly job is off, so the fights missed meanwhile are loaded when the update is next run.", { when: renewed.slice(0, 16).replace("T", " ") })}</p>
+      </div>
+    );
+  }
   const lines = [
     ...(failed ? [n!.failedInARow && n!.failedInARow > 1 ? t("The nightly update has failed {n} nights in a row.", { n: n!.failedInARow }) : t("Last night's update failed.")] : []),
     ...(n?.cause === "vendor-allowance" ? [n.allowanceResetsAt ? t("The vendor's request allowance is used up; it resets {when} UTC.", { when: n.allowanceResetsAt.slice(0, 16).replace("T", " ") }) : t("The vendor's request allowance is used up.")] : []),

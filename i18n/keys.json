@@ -429,6 +429,12 @@
   ]
  },
  {
+  "key": "{n} already on the site (the vendor or an earlier approval has them)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "{n} attended",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
@@ -531,6 +537,12 @@
    "app/[locale]/boxers/[slug]/page.tsx",
    "app/[locale]/titles/[slug]/page.tsx",
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "{n} decided",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -685,6 +697,12 @@
   "plural": "{n} fight that reached round 8",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "{n} found, from {a} articles",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -919,9 +937,21 @@
   ]
  },
  {
+  "key": "{n} rows closed: those fights are already on the site.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "{n} still to come",
   "files": [
    "components/MyPicks.tsx"
+  ]
+ },
+ {
+  "key": "{n} still waiting",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -3084,6 +3114,18 @@
   ]
  },
  {
+  "key": "Already on the site, exactly as this row says:",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Already on the site, told differently:",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Also known as",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -3286,6 +3328,12 @@
  },
  {
   "key": "Approve the first {n}",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Approve the other article's version",
   "files": [
    "components/UpdateQueue.tsx"
   ]
@@ -4794,6 +4842,12 @@
   ]
  },
  {
+  "key": "Closed: that fight is already on the site.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Closest earlier day",
   "files": [
    "app/[locale]/on-this-day/page.tsx"
@@ -5060,6 +5114,12 @@
   "key": "Correct it now",
   "files": [
    "components/ReportForm.tsx"
+  ]
+ },
+ {
+  "key": "Correct the held fight instead",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -5556,6 +5616,12 @@
   "key": "Different weight divisions in which a fighter has been champion of a belt.",
   "files": [
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "differs in: {fields}",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -7315,6 +7381,12 @@
   ]
  },
  {
+  "key": "Found last night ({date} UTC)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Four organisations, the WBA, WBC, IBF and WBO, each normally name a world champion in every division, so one division can have four champions at once. A fighter who holds more than one of those belts is a unified champion, and one who holds all four is called undisputed.",
   "files": [
    "app/[locale]/learn/page.tsx"
@@ -8237,6 +8309,18 @@
   ]
  },
  {
+  "key": "it agrees with the other article's version",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "it agrees with this row's version",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "It is sent without your name, address or account, and the service’s own terms apply to it. Without the AI service every feature still works with built-in rules.",
   "files": [
    "app/[locale]/privacy/page.tsx"
@@ -8252,6 +8336,18 @@
   "key": "It stays waiting, in its group's checked part; the note says what was looked at",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "It was renewed at {when} UTC. The next nightly job ({next} UTC) asks the vendor again and loads the fights missed meanwhile; nothing needs doing.",
+  "files": [
+   "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "It was renewed at {when} UTC. The nightly job is off, so the fights missed meanwhile are loaded when the update is next run.",
+  "files": [
+   "components/NightlyWarning.tsx"
   ]
  },
  {
@@ -9091,6 +9187,12 @@
   "key": "Look again",
   "files": [
    "components/ReportQueue.tsx"
+  ]
+ },
+ {
+  "key": "Looked at again on {date}:",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -10964,6 +11066,12 @@
   ]
  },
  {
+  "key": "Only a fight the two articles tell differently has another version.",
+  "files": [
+   "lib/account-text.ts"
+  ]
+ },
+ {
   "key": "Only administrators can decide on source updates.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -12577,6 +12685,18 @@
   "key": "Reject all {n}",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Reject the {n} already on the site",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Reject: already held",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -14650,6 +14770,12 @@
   ]
  },
  {
+  "key": "That fight is already on the site: correct it on its page instead.",
+  "files": [
+   "lib/account-text.ts"
+  ]
+ },
+ {
   "key": "That fight is not on the card any more.",
   "files": [
    "lib/account-text.ts"
@@ -15547,6 +15673,18 @@
   ]
  },
  {
+  "key": "The other article's version is not in the queue any more, so it cannot be approved from here.",
+  "files": [
+   "lib/account-text.ts"
+  ]
+ },
+ {
+  "key": "The other article's version is written; this row is closed.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "The pages show it within a few minutes.",
   "files": [
    "components/UpdateGroups.tsx",
@@ -15906,6 +16044,12 @@
   ]
  },
  {
+  "key": "The vendor's allowance is back",
+  "files": [
+   "components/NightlyWarning.tsx"
+  ]
+ },
+ {
   "key": "The vendor's own copy says: {outcome}",
   "files": [
    "components/UpdateQueue.tsx"
@@ -16074,6 +16218,12 @@
   "key": "These are the calls the model would have made before each of the {n} completed fights in the database, rebuilt from what was known at the time: ratings, records and layoffs up to each fighter’s previous bout. Its settings were chosen with these results in view, so the headline figures use the most recent quarter of fights ({from} to {to}), the period it was not fitted on.",
   "files": [
    "app/[locale]/accountability/page.tsx"
+  ]
+ },
+ {
+  "key": "These fights are already on the site exactly as the rows say; rejecting them changes nothing on the site",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -18281,6 +18431,12 @@
   "files": [
    "components/PhotoQueue.tsx",
    "components/PhotoSubmit.tsx"
+  ]
+ },
+ {
+  "key": "Writes the version the other fighter's article gives, and closes this row",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {

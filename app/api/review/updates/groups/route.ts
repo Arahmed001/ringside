@@ -9,6 +9,10 @@ import { cleanupState } from "@/lib/watch/decide";
 import { cpuShortage } from "@/lib/cpu-steal";
 import { machineSizeIfHosted } from "@/lib/machine-size";
 import { SOURCES } from "@/lib/watch/run";
+import { heldSameIds } from "@/lib/watch/held";
+import { lastNightFound } from "@/lib/watch/last-night";
+import { lastNightly } from "@/lib/nightly-status";
+import { nowMs } from "@/lib/clock";
 
 const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409, pick_one: 409 };
 
@@ -20,7 +24,13 @@ export async function GET(req: Request) {
   if (!["pending", "approved", "rejected", "superseded"].includes(st)) return fail("bad_request");
   const acc = accountsDb();
   // round 248: `cpu` when the machine is short of processor time, and `cleaning` while the bookkeeping after an approval is still to run: why a page may be slow just now
-  return json({ groups: proposalGroups(acc, st), counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
+  const groups = proposalGroups(acc, st);
+  // round 251 (option 1): how many of a "fight added" group are already on the site exactly as they say, for "reject the ones already held"
+  if (st === "pending" && groups.some((g) => g.kind === "fight_added")) { const main = await getDb(); for (const g of groups) if (g.kind === "fight_added") g.heldSame = heldSameIds(main, acc, g.source, g.kind, g.field).length; }
+  // round 251 (option 5): what last night's watch found, by source, for the top of the page
+  const night = st === "pending" ? lastNightly(undefined, nowMs()) : null;
+  const lastNight = night ? lastNightFound(acc, await getDb(), night) : null;
+  return json({ lastNight, groups, counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
 }
 
 /**

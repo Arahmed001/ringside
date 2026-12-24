@@ -184,3 +184,16 @@ until that time (recorded as skipped, not failed; the backup and the rest still 
 From round 247 health also says why the data is old while the nights wait: `data.staleReason: "vendor-allowance"` with `data.staleUntil` (the reset
 time), and the administrators' page shows a quiet "Waiting for the vendor's allowance" note in place of the red warning. Nothing needs doing.
 
+Once the reset time has passed and before a night has run (round 251), health gives `data.allowanceRenewedAt` (the reset time) and `data.backlogLoadsAt`
+(the next nightly job, which asks the vendor again and loads the fights missed meanwhile), and the administrators' page says "The vendor's allowance is
+back" instead of the red warning. The visitors' line on the home and Data pages goes by itself once the data is fresh again.
+
+## The checked rows, looked at again on Mondays (round 251)
+
+On Mondays (UTC) the watch step also runs `npm run checked:recheck` (it needs `WIKIMEDIA_CONTACT`): every disputed fight an administrator marked "Checked:
+no source" is looked for again in the fight's own English article (its infobox's result) and in the two fighters' articles in Spanish, French, Italian,
+German and Portuguese (their record tables). A row one of them tells exactly as one of the two versions (the same method and round; the distance too when
+the source gives it) goes back among the ones to decide, with that source shown on the row; nothing is approved. The watch step's message ends
+`checked: proposals: N checked rows looked at again; M settled by a source now`. Run it by hand on the server:
+`fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run checked:recheck'"`.
+

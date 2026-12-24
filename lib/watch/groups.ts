@@ -21,6 +21,8 @@ export interface GroupView {
   oldestSeen: string;
   /** round 245 (the owner's option 6): title reigns counted by title ("IBF Flyweight 6, WBA Heavyweight 4"), so a group can be read before it is approved */
   breakdown?: { label: string; count: number }[];
+  /** round 251 (the owner's option 1): of a "fight added" group, how many rows are about a fight already on the site exactly as they say (filled in by the route) */
+  heldSame?: number;
 }
 const SAMPLES = 10;
 /** Round 245: a title-reign group shows every row (the backlog is a few dozen), so it can be approved after reading all of it. */
