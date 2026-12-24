@@ -13,6 +13,7 @@ export function fieldLabel(t: T, field: string | null): string {
     case "result": return t("Result");
     case "method": return t("How it ended");
     case "end_round": return t("Round it ended");
+    case "rounds": return t("Scheduled rounds");
     case "other": return t("Something else");
     default: return field ?? "";
   }
@@ -37,6 +38,7 @@ export function valueText(t: T, field: string | null, value: string | null, name
   switch (field) {
     case "height_cm": case "reach_cm": return t("{n} cm", { n: value });
     case "end_round": return t("Round {r}", { r: value });
+    case "rounds": return t("{n} rounds", { n: value });
     case "method": return methodName(t, value);
     case "result": {
       const [res, method] = value.split("|");

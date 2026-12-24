@@ -21,7 +21,8 @@ export async function CorrectionNotes({ rows }: { rows: NoteRow[] }) {
             {n.about && <><Link href={n.about.href} className="underline decoration-dotted hover:text-ink">{n.about.label}</Link>{": "}</>}
             <span className="text-ink/90">{fieldLabel(t, n.field)}: {valueText(t, n.field, n.value, n.names)}</span>
             {" · "}
-            {n.byOwner ? t("provided by the fighter")
+            {n.reason ? <>{t("corrected by an administrator")}{": "}<span lang="en" dir="auto">{n.reason}</span>{n.sourceUrl && /^https?:\/\//.test(n.sourceUrl) ? <>{" "}<a href={n.sourceUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="underline decoration-dotted hover:text-ink">{t("source")}</a></> : null}</>
+              : n.byOwner ? t("provided by the fighter")
               : n.sourceUrl && /^https?:\/\//.test(n.sourceUrl) ? <>{t("corrected from a source")}{" "}<a href={n.sourceUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="underline decoration-dotted hover:text-ink">{t("source")}</a></>
               : t("corrected from a source")}
           </li>

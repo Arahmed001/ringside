@@ -914,7 +914,8 @@
    "app/[locale]/bouts/[id]/page.tsx",
    "app/[locale]/previews/[id]/page.tsx",
    "components/ui.tsx",
-   "lib/calendar.ts"
+   "lib/calendar.ts",
+   "lib/correction-text.ts"
   ]
  },
  {
@@ -5014,9 +5015,27 @@
   ]
  },
  {
+  "key": "Correct it",
+  "files": [
+   "components/FightCorrection.tsx"
+  ]
+ },
+ {
   "key": "Correct it now",
   "files": [
    "components/ReportForm.tsx"
+  ]
+ },
+ {
+  "key": "Correct this fight",
+  "files": [
+   "components/FightCorrection.tsx"
+  ]
+ },
+ {
+  "key": "Correct this fight (administrators)",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {
@@ -5026,9 +5045,21 @@
   ]
  },
  {
+  "key": "corrected by an administrator",
+  "files": [
+   "components/CorrectionNotes.tsx"
+  ]
+ },
+ {
   "key": "corrected from a source",
   "files": [
    "components/CorrectionNotes.tsx"
+  ]
+ },
+ {
+  "key": "Corrected. The fight's page shows it within a few minutes.",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {
@@ -5657,6 +5688,7 @@
    "app/[locale]/orgs/[slug]/page.tsx",
    "app/[locale]/page.tsx",
    "app/[locale]/weights/page.tsx",
+   "components/FightCorrection.tsx",
    "components/ReportForm.tsx",
    "components/TonightBoard.tsx",
    "lib/correction-text.ts",
@@ -7859,6 +7891,7 @@
  {
   "key": "How it ended",
   "files": [
+   "components/FightCorrection.tsx",
    "components/ReportForm.tsx",
    "components/UpdateQueue.tsx",
    "lib/correction-text.ts"
@@ -9855,6 +9888,7 @@
   "key": "No contest",
   "files": [
    "app/[locale]/learn/page.tsx",
+   "components/FightCorrection.tsx",
    "components/ReportForm.tsx",
    "lib/correction-text.ts",
    "lib/format.ts",
@@ -12818,6 +12852,7 @@
  {
   "key": "Round it ended",
   "files": [
+   "components/FightCorrection.tsx",
    "lib/correction-text.ts"
   ]
  },
@@ -13005,7 +13040,9 @@
  {
   "key": "Scheduled rounds",
   "files": [
-   "components/UpdateQueue.tsx"
+   "components/FightCorrection.tsx",
+   "components/UpdateQueue.tsx",
+   "lib/correction-text.ts"
   ]
  },
  {
@@ -13860,6 +13897,12 @@
   ]
  },
  {
+  "key": "Source (link)",
+  "files": [
+   "components/FightCorrection.tsx"
+  ]
+ },
+ {
   "key": "Source page",
   "files": [
    "components/ContributeForm.tsx",
@@ -14543,6 +14586,7 @@
  {
   "key": "That is what the site already shows.",
   "files": [
+   "components/FightCorrection.tsx",
    "lib/account-text.ts"
   ]
  },
@@ -14922,6 +14966,12 @@
   "key": "The entry this change is about is no longer held, so nothing was applied.",
   "files": [
    "lib/account-text.ts"
+  ]
+ },
+ {
+  "key": "The exact words from that page",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {
@@ -17632,6 +17682,7 @@
  {
   "key": "Who won",
   "files": [
+   "components/FightCorrection.tsx",
    "components/ReportForm.tsx"
   ]
  },
@@ -17658,6 +17709,12 @@
   "key": "Why (logged)",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Why (shown on the fight's page)",
+  "files": [
+   "components/FightCorrection.tsx"
   ]
  },
  {

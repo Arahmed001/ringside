@@ -37,7 +37,7 @@ import type { User } from "./users";
  */
 export type TargetType = "boxer" | "bout";
 export const BOXER_FIELDS = ["birth_date", "height_cm", "reach_cm", "stance", "nickname", "country", "other"] as const;
-export const BOUT_FIELDS = ["result", "method", "end_round", "other"] as const;
+export const BOUT_FIELDS = ["result", "method", "end_round", "rounds", "other"] as const;
 export const FIELDS: Record<TargetType, readonly string[]> = { boxer: BOXER_FIELDS, bout: BOUT_FIELDS };
 /** Fields a correction can change. `other` is a report only: an editor looks into it, nothing is applied. */
 export const isApplicable = (field: string | null): boolean => !!field && field !== "other";
@@ -112,6 +112,8 @@ const validDate = (s: string) => ISO.test(s) && new Date(s + "T12:00:00Z").toISO
 const NICK_OK = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .'’"\-]{0,39}$/u;
 const STANCES = ["Orthodox", "Southpaw", "Switch"];
 const MAX_OPEN_PER_USER = 20;
+/** The longest scheduled distance a correction may give (the old fights to a finish ran to 45 and more). */
+export const MAX_ROUNDS = 99;
 
 const toStr = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const resultOf = (b: { winner_id: number | null; red_id: number; blue_id: number; method: string | null }): string =>
@@ -132,6 +134,7 @@ export function currentValue(main: DatabaseSync, t: TargetType, ext: string, fie
   if (field === "result") return `${resultOf(b)}|${b.method ?? ""}`;
   if (field === "method") return toStr(b.method);
   if (field === "end_round") return toStr(b.end_round);
+  if (field === "rounds") return toStr(b.rounds); // round 249: the scheduled distance
   return null;
 }
 
@@ -151,6 +154,7 @@ function write(main: DatabaseSync, t: TargetType, ext: string, field: string, va
     main.prepare("UPDATE bouts SET winner_id = ?, method = ? WHERE id = ?").run(winner, method || null, b.id);
   } else if (field === "method") main.prepare("UPDATE bouts SET method = ? WHERE id = ?").run(value || null, b.id);
   else if (field === "end_round") main.prepare("UPDATE bouts SET end_round = ? WHERE id = ?").run(value === "" ? null : Number(value), b.id);
+  else if (field === "rounds") main.prepare("UPDATE bouts SET rounds = ? WHERE id = ?").run(value === "" ? null : Number(value), b.id);
   return true;
 }
 
@@ -248,6 +252,10 @@ export function validateReport(p: ReportInput, main: DatabaseSync, today = today
     } else if (field === "end_round") {
       if (!/^\d{1,2}$/.test(raw) || +raw < 1 || +raw > Math.max(b.rounds ?? 12, 1)) return err("value_invalid");
       proposed = String(Number(raw));
+    } else if (field === "rounds") {
+      // the scheduled distance: old fights ran to 20 or more rounds; never fewer than the round it ended in
+      if (!/^\d{1,2}$/.test(raw) || +raw < 1 || +raw > MAX_ROUNDS || (b.end_round !== null && +raw < b.end_round)) return err("value_invalid");
+      proposed = String(Number(raw));
     }
   }
   if (proposed === (shown ?? "")) return err("no_change");
@@ -259,13 +267,13 @@ export function validateReport(p: ReportInput, main: DatabaseSync, today = today
  * vendor's value (not from the earlier correction's own write, which it would take for a change by the vendor) and inherits that value as its original.
  * Runs inside the caller's transaction on the accounts database. Returns whether a fight was changed by putting a value back.
  */
-function supersede(acc: DatabaseSync, main: DatabaseSync, newId: number, t: TargetType, ext: string, field: string, actor: string): boolean {
+function supersede(acc: DatabaseSync, main: DatabaseSync, newId: number, t: TargetType, ext: string, field: string, actor: string, inherit = true): boolean {
   let restoredBout = false;
   const prev = acc.prepare("SELECT id, original_value, proposed_value FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND target_type = ? AND target_ext = ? AND field = ? AND id != ?").all(t, ext, field, newId) as { id: number; original_value: string | null; proposed_value: string }[];
   for (const p of prev) {
     acc.prepare("UPDATE reports SET state = 'retired' WHERE id = ?").run(p.id);
     if (p.original_value !== null) {
-      acc.prepare("UPDATE reports SET original_value = ? WHERE id = ? AND original_value IS NULL").run(p.original_value, newId);
+      if (inherit) acc.prepare("UPDATE reports SET original_value = ? WHERE id = ? AND original_value IS NULL").run(p.original_value, newId);
       if (currentValue(main, t, ext, field) === p.proposed_value && write(main, t, ext, field, p.original_value) && t === "bout") restoredBout = true;
     }
     audit(acc, actor, "correction_superseded", `#${p.id}`, `by #${newId}`);
@@ -455,10 +463,10 @@ export function applyCorrections(main: DatabaseSync, acc: DatabaseSync | null = 
 }
 
 /** An active correction, for the "corrected from a source" / "provided by the fighter" note on a page. */
-export interface CorrectionNote { id: number; targetType: TargetType; targetExt: string; field: string; value: string; sourceUrl: string | null; byOwner: boolean; appliedAt: string | null }
+export interface CorrectionNote { id: number; targetType: TargetType; targetExt: string; field: string; value: string; sourceUrl: string | null; byOwner: boolean; appliedAt: string | null; /** round 249: why an administrator corrected it */ reason?: string | null }
 const noteRows = (acc: DatabaseSync): Record<string, string | number | null>[] =>
-  acc.prepare("SELECT id, target_type, target_ext, field, proposed_value, source_url, by_owner, applied_at FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND field != 'other' ORDER BY id").all() as Record<string, string | number | null>[];
-const toNote = (r: Record<string, string | number | null>): CorrectionNote => ({ id: Number(r.id), targetType: r.target_type as TargetType, targetExt: r.target_ext as string, field: r.field as string, value: r.proposed_value as string, sourceUrl: (r.source_url as string | null) ?? null, byOwner: r.by_owner === 1, appliedAt: (r.applied_at as string | null) ?? null });
+  acc.prepare("SELECT id, target_type, target_ext, field, proposed_value, source_url, by_owner, by_admin, note, applied_at FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND field != 'other' ORDER BY id").all() as Record<string, string | number | null>[];
+const toNote = (r: Record<string, string | number | null>): CorrectionNote => ({ id: Number(r.id), targetType: r.target_type as TargetType, targetExt: r.target_ext as string, field: r.field as string, value: r.proposed_value as string, sourceUrl: (r.source_url as string | null) ?? null, byOwner: r.by_owner === 1, appliedAt: (r.applied_at as string | null) ?? null, ...(r.by_admin === 1 ? { reason: (r.note as string | null) ?? null } : {}) });
 
 /** Active corrections for a fighter and for the fights they were in. */
 export function correctionsFor(boxerExt: string, boutExts: string[], acc: DatabaseSync | null = accountsDbIfAny()): CorrectionNote[] {
@@ -489,4 +497,76 @@ export function boutPageNotes(main: DatabaseSync, boutId: number, acc: DatabaseS
 /** The fighters an account is the verified owner of (the report form tells them their own corrections apply at once). */
 export function myOwned(userId: number, main: DatabaseSync, acc: DatabaseSync = accountsDb()): { slug: string; name: string }[] {
   return ownedBy(userId, acc).flatMap((o) => { const b = main.prepare("SELECT slug, name FROM boxers WHERE external_id = ?").get(o.boxerExt) as { slug: string; name: string } | undefined; return b ? [{ slug: b.slug, name: b.name }] : []; });
+}
+
+/**
+ * Round 249: an administrator corrects a fight that is already on the site, from a source. The rule for reports (a fight's result is the commission's or the
+ * sanctioning body's to state) leaves the old fights with no way to be put right: a famous 1908 title fight shown as a points win, because one Wikipedia article
+ * said so, has no commission page to cite. An administrator may correct the result, how it ended, the round it ended in and the scheduled distance with a
+ * link, the exact words from that page and a reason. Each changed field becomes an accepted correction like any other (`by_admin`, the administrator as the
+ * reviewer), so it is put back after every update, shown on the fight's page with its source and reason, flagged if the feed later says something else, and
+ * can be retired. Nothing is written to the sports database here: `applyCorrections` does that (the caller queues it with the ratings).
+ */
+export interface AdminFightInput {
+  boutExt: string;
+  /** who won: red, blue, draw or nc; with the method */
+  result?: string; method?: string; endRound?: number | string; rounds?: number | string;
+  sourceUrl: string; quote: string; reason: string;
+}
+export type AdminFightError = "forbidden" | "target_unknown" | "bout_not_finished" | "value_invalid" | "method_mismatch" | "no_change" | "url_invalid" | "quote_short" | "quote_long" | "note_short" | "note_long";
+
+export function adminCorrectBout(admin: User | null, p: AdminFightInput, main: DatabaseSync, acc: DatabaseSync = accountsDb()): { ok: true; ids: number[]; fields: string[] } | { ok: false; error: AdminFightError } {
+  const err = (error: AdminFightError) => ({ ok: false as const, error });
+  if (!admin || admin.role !== "admin") return err("forbidden");
+  const b = typeof p?.boutExt === "string" ? getBout(main, p.boutExt) : undefined;
+  if (!b) return err("target_unknown");
+  if (b.method === null || b.status === "cancelled") return err("bout_not_finished");
+  const url = String(p.sourceUrl ?? "").trim(), quote = clean(String(p.quote ?? "")), reason = clean(String(p.reason ?? ""));
+  if (!url || sourceUrlProblem(url)) return err("url_invalid");
+  if (quote.length < 12) return err("quote_short");
+  if (quote.length > 300) return err("quote_long");
+  if (reason.length < 10) return err("note_short");
+  if (reason.length > 600) return err("note_long");
+
+  // the fight as it will be: what is asked, else what is held
+  const heldRes = resultOf(b);
+  const res = p.result === undefined || p.result === "" ? heldRes : String(p.result).toLowerCase();
+  if (!["red", "blue", "draw", "nc"].includes(res)) return err("value_invalid");
+  const method = p.method === undefined || p.method === "" ? (b.method ?? "") : String(p.method).toUpperCase();
+  if (!(METHODS as readonly string[]).includes(method)) return err("value_invalid");
+  if ((res === "red" || res === "blue") && !hasWinner(method)) return err("method_mismatch");
+  if (res === "draw" && !isDrawResult(method)) return err("method_mismatch");
+  if (res === "nc" && method !== "NC") return err("method_mismatch");
+  const num = (v: unknown, held: number | null) => (v === undefined || v === "" || v === null ? held : /^\d{1,2}$/.test(String(v)) ? Number(v) : NaN);
+  const rounds = num(p.rounds, b.rounds), endRound = num(p.endRound, b.end_round);
+  if (Number.isNaN(rounds) || Number.isNaN(endRound)) return err("value_invalid");
+  if (rounds !== null && (rounds < 1 || rounds > MAX_ROUNDS)) return err("value_invalid");
+  if (endRound !== null && (endRound < 1 || (rounds !== null && endRound > rounds))) return err("value_invalid");
+
+  // one correction per field that changes; the scheduled distance first, so the round it ended in is read against the new distance when it is applied
+  const want: [string, string][] = [];
+  if (toStr(rounds) !== toStr(b.rounds)) want.push(["rounds", toStr(rounds)]);
+  // a result correction carries its method: a new method on a fight whose result is already corrected goes in as a result too, so the two never pull apart
+  const resultCorrected = !!acc.prepare("SELECT 1 x FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND target_type = 'bout' AND target_ext = ? AND field = 'result'").get(p.boutExt);
+  if (res !== heldRes || (resultCorrected && method !== (b.method ?? ""))) want.push(["result", `${res}|${method}`]);
+  else if (method !== (b.method ?? "")) want.push(["method", method]);
+  if (toStr(endRound) !== toStr(b.end_round)) want.push(["end_round", toStr(endRound)]);
+  if (!want.length) return err("no_change");
+
+  const ids: number[] = [];
+  acc.exec("BEGIN");
+  try {
+    for (const [field, value] of want) {
+      const id = (acc.prepare(`INSERT INTO reports (user_id, kind, target_type, target_ext, field, shown_value, proposed_value, source_url, quote, note, created_at, status, reviewed_by, reviewed_at, review_note, state, by_admin) VALUES (?, 'error', 'bout', ?, ?, ?, ?, ?, ?, ?, ?, 'accepted', ?, ?, 'Corrected by an administrator from a source.', 'active', 1) RETURNING id`)
+        .get(admin.id, p.boutExt, field, currentValue(main, "bout", p.boutExt, field), value, url, quote, reason, nowIso(), admin.id, nowIso()) as { id: number }).id;
+      // a result carries its method, so it replaces any method correction: that one is put back first (the feed's method returns), and its value, kept in
+      // another form ("UD", not "red|UD"), is not carried over: the result's own original is read when it is first applied
+      if (field === "result") supersede(acc, main, id, "bout", p.boutExt, "method", admin.username, false);
+      supersede(acc, main, id, "bout", p.boutExt, field, admin.username);
+      audit(acc, admin.username, "admin_correction", `#${id}`, `${p.boutExt} ${field} -> ${value}`);
+      ids.push(id);
+    }
+    acc.exec("COMMIT");
+  } catch (e) { acc.exec("ROLLBACK"); throw e; }
+  return { ok: true, ids, fields: want.map(([f]) => f) };
 }

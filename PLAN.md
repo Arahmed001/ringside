@@ -3780,3 +3780,22 @@ visitor wait for the rebuild. The owner asked for options 1-6, then 7.
 6. Docs: accounts.md, capacity.md.
 7. After it is live: an approval on the live site while the site is watched.
 
+## 376. Round 249: an administrator corrects a fight from a source
+
+After the disputed fights were settled (2026-12-24), six fights the sources agree on could still not be put right: a correction to a fight's result needs a
+page from a commission or sanctioning body, and the old fights have none (Johnson v Burns 1908 shows a points win; the police stopped it in round 14). The
+owner asked for an admin path.
+
+1. **`adminCorrectBout`** (lib/accounts/corrections.ts): admins only; the result (red, blue, draw, no contest) with its method, how it ended, the round it
+   ended in, the scheduled rounds; a link, the exact words (12-300 characters) and a reason (10-600). The method must agree with the result and the round
+   must fit the distance. One accepted correction per changed field (`reports.by_admin`, new column, migrated forward), the scheduled distance first;
+   earlier corrections of the field retired; a result carries its method and retires a method correction (without carrying its value over, which is kept
+   in another form); audit `admin_correction`. Nothing is written until `applyCorrections`, so the update's re-application, the "Look again" flag and
+   retiring all work as for other corrections.
+2. **`POST /api/review/correct`** answers at once and queues the corrections, ratings and rebuild in the background (round 248's `queueCleanup`).
+3. **On the fight's page**: a folded "Correct this fight (administrators)" form, shown only to admins, filled with what the site shows; the Corrected
+   note says "corrected by an administrator" with the reason and the source.
+4. **The scheduled rounds** are a correctable field (`rounds`) for reports too, never fewer than the round the fight ended in.
+5. Tests: tests/r249.test.ts (5). Docs: accounts.md. Arabic for the eight new phrases.
+6. After it is live, with the owner's word: the six corrections (Johnson v Burns TKO 14 of 20; Lavigne v Smith TKO 14; Kalambay v DeWitt KO 7 of 12;
+   Camacho v Vaca technical draw in round 3 of 12; Ongjunta v Nantapech KO 6 of 10; Grant v Hearns RTD 2).

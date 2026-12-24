@@ -3498,5 +3498,13 @@
  "The server has been busy for a long while. Reload the page in a few minutes.": "الخادم مشغول منذ مدة طويلة. أعد تحميل الصفحة بعد بضع دقائق.",
  "The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.": "الخادم مشغول ولم يصل رده. ربما نُفِّذ قرارك بالفعل: ستُقرأ القائمة من جديد حين يستجيب الخادم.",
  "The server is busy. Trying again in a moment…": "الخادم مشغول. نحاول مجددًا بعد لحظة…",
- "The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.": "الخادم يفتقر حاليًا إلى وقت المعالج (المضيف يقيّده {pct}% من الوقت)، لذا قد تبطئ الصفحات والموافقات. البيانات سليمة."
+ "The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.": "الخادم يفتقر حاليًا إلى وقت المعالج (المضيف يقيّده {pct}% من الوقت)، لذا قد تبطئ الصفحات والموافقات. البيانات سليمة.",
+ "Correct it": "صحّحه",
+ "Correct this fight": "تصحيح هذا النزال",
+ "Correct this fight (administrators)": "تصحيح هذا النزال (للمشرفين)",
+ "corrected by an administrator": "صحّحه أحد المشرفين",
+ "Corrected. The fight's page shows it within a few minutes.": "تم التصحيح. تظهر صفحة النزال التغيير خلال دقائق.",
+ "Source (link)": "المصدر (رابط)",
+ "The exact words from that page": "النص كما ورد في تلك الصفحة",
+ "Why (shown on the fight's page)": "السبب (يظهر في صفحة النزال)"
 }

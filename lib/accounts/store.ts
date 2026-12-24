@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS reports (
   source_url TEXT, quote TEXT, note TEXT, contact TEXT,
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','accepted','rejected','withdrawn','noted')),
   created_at TEXT NOT NULL, reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL, reviewed_at TEXT, review_note TEXT,
-  source_check TEXT, source_checked_at TEXT, by_owner INTEGER NOT NULL DEFAULT 0,
+  source_check TEXT, source_checked_at TEXT, by_owner INTEGER NOT NULL DEFAULT 0, by_admin INTEGER NOT NULL DEFAULT 0,
   state TEXT CHECK (state IN ('active','vendor_changed','retired')), original_value TEXT, vendor_value TEXT, applied_at TEXT
 );
 CREATE TABLE IF NOT EXISTS boxer_owners (
@@ -156,6 +156,9 @@ export function accountsDb(): DatabaseSync {
   // the date of the latest graded fight a person has been shown in their pick'em recap
   const ucols = (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name);
   if (!ucols.includes("picks_seen_through")) db.exec("ALTER TABLE users ADD COLUMN picks_seen_through TEXT");
+  // round 249: a fight corrected by an administrator from a source (lib/accounts/corrections.ts, adminCorrectBout)
+  const rcols = (db.prepare("PRAGMA table_info(reports)").all() as { name: string }[]).map((c) => c.name);
+  if (!rcols.includes("by_admin")) db.exec("ALTER TABLE reports ADD COLUMN by_admin INTEGER NOT NULL DEFAULT 0");
   migrateForumPosts(db);
   try { fs.chmodSync(file, 0o600); } catch { /* not supported on every filesystem */ }
   g.__accountsDb = { file, db };

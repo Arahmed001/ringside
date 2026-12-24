@@ -12,7 +12,7 @@ import type { ReportView } from "@/lib/accounts/corrections";
 const input = "w-full rounded-xl border border-line bg-panel2 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-gold/60";
 const label = "mb-1 block text-xs uppercase tracking-widest text-muted";
 const BOXER_FIELDS = ["birth_date", "height_cm", "reach_cm", "stance", "nickname", "country", "other"] as const;
-const BOUT_FIELDS = ["result", "method", "end_round", "other"] as const;
+const BOUT_FIELDS = ["result", "method", "end_round", "rounds", "other"] as const;
 type Kind = "error" | "about_me";
 
 export interface ReportBout { ext: string; red: string; blue: string; rounds: number | null; result: string | null }
@@ -71,6 +71,7 @@ export function ReportForm({ initial, bout, contact }: { initial?: { slug: strin
     if (field === "height_cm" || field === "reach_cm") return <input id="r-val" aria-label={t("What it should say")} name="proposed" type="number" inputMode="numeric" min={120} max={260} required className={input} />;
     if (field === "stance") return <select id="r-val" name="proposed" required defaultValue="Orthodox" className={input}><option value="Orthodox">{t("Orthodox")}</option><option value="Southpaw">{t("Southpaw")}</option><option value="Switch">{t("Switch")}</option></select>;
     if (field === "nickname" || field === "country") return <input id="r-val" aria-label={t("What it should say")} name="proposed" required maxLength={60} className={input} autoComplete="off" />;
+    if (field === "rounds") return <input id="r-val" aria-label={t("What it should say")} name="proposed" type="number" inputMode="numeric" min={1} max={99} required className={input} />;
     if (field === "end_round") return <input id="r-val" aria-label={t("What it should say")} name="proposed" type="number" inputMode="numeric" min={1} max={bout?.rounds ?? 12} required className={input} />;
     if (field === "method") return <select id="r-val" name="proposed" required defaultValue="" className={input}><option value="" disabled>{t("Choose…")}</option>{METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}</select>;
     return ( // result: who won, and how it ended
