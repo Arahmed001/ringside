@@ -4100,3 +4100,14 @@ The owner's options 1-5 after round 263.
 4. **The run's numbers** (`RtdRun.other`, `OtherRun`): questions, articles with a page, answers, pages fetched, pages waiting.
 5. **The vendor's wait** (`vendorWait` from GET /api/review/updates/groups): beside "Found last night" while the allowance is used up.
 6. Tests: tests/r264.test.ts (5); r263's otherVotes test takes the per-question answers. Docs: accounts.md, nightly.md. Arabic for 6.
+
+## 393. Round 265: record tables not counted, referees, the queue checked, links and pages asked again, the other Wikipedias in corrections
+
+The owner's options 1-5 after round 264.
+1. **Record tables not counted** (`OtherVote.from`, `countedAgreeing`): only other-language fight articles count in `articles`; record tables shown as such.
+2. **Referees** (`refereeIn`; question kind "referee"): a referee word with the surname within 80 characters; the English article's or the site's, not both.
+3. **The queue checked** (`alsoIn`; `ScoreFinding.others`, `RefereeFinding.others`; `refreshEvidence` in lib/watch/proposals.ts): judges' scores and
+   referees for the queue are read in other languages first; corroboration "another Wikipedia agrees" with the pages; waiting proposals get the evidence.
+4. **Asked again** (`LINKS_RECHECK_DAYS` 30, `PAGE_RECHECK_DAYS` 90; `OtherRun.refreshed`).
+5. **In corrections** (`alsoReason`): the agreeing pages in the reason of a ticked or opened correction; the form takes `reason` from the address.
+6. Tests: tests/r265.test.ts (5); r263 and r264 source tests follow. Docs: accounts.md, nightly.md. Arabic for 4.

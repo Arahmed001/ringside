@@ -24,7 +24,7 @@ import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { type StopFinding, checkStoppages, stoppagePath } from "../lib/stoppage-check";
-import { type OtherQuestion, fold, heldBacked, otherVotes } from "../lib/other-wikis";
+import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
 
@@ -94,12 +94,23 @@ if (process.argv.includes("--fetch")) {
 }
 // round 256 (option 3): judges' scores of decisions held without them, into the queue (an administrator approves); the held ones compared
 const sc = readScores(db, cacheDir);
+// round 265 (the owner's options 2 and 3): the judges' scores and referees about to go to the queue, checked in the other Wikipedias' fight articles first, so
+// the approver sees whether another language gives the same (at most half the run's page budget here)
+const rf = readReferees(db, cacheDir);
+const otherFetch = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
+let queueRun: OtherRun | null = null;
+try {
+  const qq: OtherQuestion[] = [...sc.missing.map((f) => ({ article: f.article, kind: "card" as const, says: f.scores })), ...rf.missing.map((f) => ({ article: f.article, kind: "referee" as const, says: f.name }))];
+  const qv = await otherVotes(qq, { cacheDir, fetchNew: otherFetch, max: Math.floor(OTHER_MAX / 2), log: (m) => console.log(m) });
+  [...sc.missing, ...rf.missing].forEach((f, i) => { const v = qv.votes[i]; if (v) (f as { others?: OtherVote[] }).others = v; });
+  queueRun = qv.run;
+  console.log(`other Wikipedias, for the queue: ${qv.run.answered} of ${qv.run.questions} judges' scores and referees found in another language (${qv.run.pages} pages fetched).`);
+} catch (e) { console.error(`other Wikipedias (queue): stopped: ${(e as Error).message}`); }
 const scStored = proposeScores(accountsDb(), sc);
 for (const f of sc.missing.slice(0, 20)) console.log(`  SCORES #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.says}`);
 for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}${f.likely ? ` — LIKELY WRONG: ${f.likely}` : ""}`);
 console.log(`judges' scores: ${sc.missing.length} found for decisions held without them (${scStored.added} new in the queue); ${sc.agree.length + sc.differ.length} held compared, ${sc.differ.length} differ.`);
 // round 257 (option 5): referees of fights held without one, into the queue; a different held referee is listed
-const rf = readReferees(db, cacheDir);
 const rfStored = proposeReferees(accountsDb(), rf);
 for (const f of rf.missing.slice(0, 20)) console.log(`  REFEREE #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.name}`);
 for (const f of rf.differ.slice(0, 20)) console.log(`  REFEREE DIFFERS #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.name}`);
@@ -152,6 +163,7 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
   const methodRows = [...listed.differ, ...(listed.dq?.differ ?? [])];
   const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely) as StopFinding[];
   const rtdRows = r.differ;
+  const refRows = listed.referee.differ as unknown as (StopFinding & { name?: string })[]; // round 265 (option 2): the referees that differ
   // a fighter's article: the other fighter is the opponent in its record table
   const rowOf = (f: { article: string; red: string; blue: string; date: string; origin: string }) => {
     if (f.origin !== "fighter") return undefined;
@@ -164,20 +176,23 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
     ...methodRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.says, held: f.held, row: rowOf(f) })),
     ...cardRows.map((f) => ({ article: f.article, kind: "card" as const, says: (f as { scores?: string[] }).scores ?? f.says.split(/,\s*/), held: f.held.split(/,\s*/) })),
     ...rtdRows.map((f) => ({ article: f.article, kind: "rtd" as const, says: f.says, held: f.held, row: rowOf(f) })),
+    ...refRows.map((f) => ({ article: f.article, kind: "referee" as const, says: f.name ?? f.says, held: f.held })),
   ];
   const fetchNew = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
   try {
-    const ov = await otherVotes(qs, { cacheDir, fetchNew, log: (m) => console.log(m) });
+    const ov = await otherVotes(qs, { cacheDir, fetchNew, max: OTHER_MAX - (queueRun?.pages ?? 0), log: (m) => console.log(m) });
     const rows: { f: StopFinding | RtdFinding; kind: string; held: string }[] = [
       ...methodRows.map((f) => ({ f, kind: f.says, held: f.held })), ...cardRows.map((f) => ({ f, kind: "the card", held: f.held })), ...rtdRows.map((f) => ({ f, kind: `RTD ${f.says}`, held: String(f.held) })),
+      ...refRows.map((f) => ({ f, kind: "the referee", held: f.held })),
     ];
     rows.forEach(({ f, kind, held }, i) => {
       const v = ov.votes[i]; if (!v) return;
-      f.others = v; f.articles = (f.articles ?? 1) + v.filter((x) => x.agrees).length;
+      f.others = v; f.articles = (f.articles ?? 1) + countedAgreeing(v); // round 265 (option 1): record tables shown, not counted
       const backed = heldBacked(v, held); if (backed) f.heldBacked = backed;
       console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind}): ${v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ")}${backed ? " — the other Wikipedias side with the site" : ""}`);
     });
-    run.other = ov.run;
+    // round 265: the queue's part and this part, as one run
+    run.other = queueRun ? { ...ov.run, questions: ov.run.questions + queueRun.questions, linked: ov.run.linked + queueRun.linked, answered: ov.run.answered + queueRun.answered, pages: ov.run.pages + queueRun.pages, max: OTHER_MAX, waiting: ov.run.waiting + queueRun.waiting, refreshed: (ov.run.refreshed ?? 0) + (queueRun.refreshed ?? 0) } : ov.run;
     console.log(`other Wikipedias: ${ov.run.questions} questions; ${ov.run.linked} articles have a Spanish, German, French, Italian or Portuguese page; ${ov.run.answered} give an answer (${ov.run.pages} of up to ${ov.run.max} pages fetched this run${fetchNew ? "" : ", none asked for: --fetch fetches them"}; ${ov.run.waiting} left for another run).`);
   } catch (e) { console.error(`other Wikipedias: stopped: ${(e as Error).message}`); }
   fs.writeFileSync(file, JSON.stringify(r, null, 1)); // the retirements' votes too

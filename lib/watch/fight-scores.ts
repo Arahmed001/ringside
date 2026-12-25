@@ -1,8 +1,9 @@
 import fs from "node:fs";
+import { alsoIn } from "../other-wikis";
 import type { DatabaseSync } from "node:sqlite";
 import { aboutThisFight, fightArticleFiles, sentencesOf } from "../rtd-check";
 import { ringNamesOf } from "../fight-infobox";
-import { reconcile } from "./proposals";
+import { reconcile, refreshEvidence } from "./proposals";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -44,7 +45,7 @@ export function scoresIn(sentence: string, rounds: number, method: "UD" | "MD"):
 interface Row { id: number; date: string; red: string; blue: string; method: "UD" | "MD"; rounds: number; side: "red" | "blue" | null; scores: string | null; nth: number }
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
 
-export interface ScoreFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string; /** round 260 (option 2): why the held cards are likely wrong; such a row can be corrected to the article's */ likely?: string; set?: { scores: string } }
+export interface ScoreFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string; /** round 260 (option 2): why the held cards are likely wrong; such a row can be corrected to the article's */ likely?: string; set?: { scores: string }; /** round 265 (option 3): the other Wikipedias' fight articles that give a card */ others?: import("../other-wikis").OtherVote[] }
 
 /**
  * Round 260 (the owner's option 2): whether the held cards are likely wrong beside the article's: they fit the result neither way round (a unanimous
@@ -121,7 +122,7 @@ export function scoreChanges(run: ScoresRun): { changes: Change[]; scope: string
     label: `${f.red} v ${f.blue}, ${f.date}: judges' scores ${f.says} (red's first)`,
     old: null,
     new: { scores: f.scores },
-    evidence: { page: f.article, url: f.url, quote: f.sentence, corroboration: "single unofficial source", apply: { boutId: f.boutId, scores: f.scores } },
+    evidence: { page: f.article, url: f.url, quote: f.sentence, ...alsoIn(f.others), apply: { boutId: f.boutId, scores: f.scores } },
   }));
   return { changes, scope: changes.map((c) => c.targetKey) };
 }
@@ -148,7 +149,9 @@ export function replayScores(main: DatabaseSync, acc: DatabaseSync): number {
 export function proposeScores(acc: DatabaseSync, run: ScoresRun) {
   const { changes } = scoreChanges(run);
   // every waiting proposal of this source is in scope: one whose fight has scores now, or is no longer read, is superseded
-  return reconcile(acc, SCORES_SOURCE_ID, changes, () => true);
+  const r = reconcile(acc, SCORES_SOURCE_ID, changes, () => true);
+  refreshEvidence(acc, SCORES_SOURCE_ID, changes); // round 265: the other Wikipedias' agreement reaches proposals already waiting
+  return r;
 }
 
 export const scoresSource: WatchSource = {

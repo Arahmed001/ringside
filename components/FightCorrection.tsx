@@ -31,7 +31,7 @@ export function FightCorrection({ now }: { now: FightNow }) {
     const q = new URLSearchParams(window.location.search);
     if (q.get("correct") !== "1") return;
     const v: Record<string, string> = {};
-    for (const k of ["result", "method", "endRound", "rounds", "src", "quote", ...DETAILS]) { const x = q.get(k); if (x !== null && (x || DETAILS.includes(k as (typeof DETAILS)[number]))) v[k] = x.slice(0, 600); }
+    for (const k of ["result", "method", "endRound", "rounds", "src", "quote", "reason", ...DETAILS]) { const x = q.get(k); if (x !== null && (x || DETAILS.includes(k as (typeof DETAILS)[number]))) v[k] = x.slice(0, 600); }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address the review page opened
     setPre(v);
   }, []);
@@ -95,7 +95,7 @@ export function FightCorrection({ now }: { now: FightNow }) {
           <input name="quote" required minLength={12} maxLength={300} defaultValue={pre?.quote} className={input} />
         </label>
         <label className="sm:col-span-2"><span className={label}>{t("Why (shown on the fight's page)")}</span>
-          <input name="reason" required minLength={10} maxLength={600} className={input} />
+          <input name="reason" required minLength={10} maxLength={600} defaultValue={pre?.reason} className={input} />
         </label>
         <div className="flex items-center gap-3 sm:col-span-2">
           <button type="submit" disabled={busy} className="rounded-full border border-gold/60 px-4 py-1.5 text-sm hover:bg-gold/10 disabled:opacity-50">{t("Correct it")}</button>

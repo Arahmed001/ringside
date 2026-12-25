@@ -1,9 +1,10 @@
 import fs from "node:fs";
+import { alsoIn } from "../other-wikis";
 import type { DatabaseSync } from "node:sqlite";
 import { aboutThisFight, fightArticleFiles } from "../rtd-check";
 import { ringNamesOf } from "../fight-infobox";
 import { slugify } from "../slug";
-import { reconcile } from "./proposals";
+import { reconcile, refreshEvidence } from "./proposals";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -48,7 +49,7 @@ export function refereeIn(wikitext: string): { name: string; article: string | n
 interface Row { id: number; date: string; red: string; blue: string; nth: number; held: string | null }
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
 
-export interface RefereeFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; name: string; personArticle: string | null; sentence: string; article: string; url: string }
+export interface RefereeFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; name: string; personArticle: string | null; sentence: string; article: string; url: string; /** round 265 (option 2): the other Wikipedias' fight articles naming a referee */ others?: import("../other-wikis").OtherVote[] }
 export interface RefereeRun { missing: RefereeFinding[]; agree: RefereeFinding[]; differ: RefereeFinding[] }
 
 /** Reads every finished fight the site holds that has an article about it in the cache. */
@@ -84,7 +85,7 @@ export function refereeChanges(run: RefereeRun): { changes: Change[]; scope: str
     label: `${f.red} v ${f.blue}, ${f.date}: referee ${f.name}`,
     old: null,
     new: { referee: f.name },
-    evidence: { page: f.article, url: f.url, quote: f.sentence, corroboration: "single unofficial source", apply: { boutId: f.boutId, name: f.name, personArticle: f.personArticle } },
+    evidence: { page: f.article, url: f.url, quote: f.sentence, ...alsoIn(f.others), apply: { boutId: f.boutId, name: f.name, personArticle: f.personArticle } },
   }));
   return { changes, scope: changes.map((c) => c.targetKey) };
 }
@@ -121,7 +122,9 @@ export function replayReferees(main: DatabaseSync, acc: DatabaseSync): number {
 
 export function proposeReferees(acc: DatabaseSync, run: RefereeRun) {
   const { changes } = refereeChanges(run);
-  return reconcile(acc, REFEREE_SOURCE_ID, changes, () => true);
+  const r = reconcile(acc, REFEREE_SOURCE_ID, changes, () => true);
+  refreshEvidence(acc, REFEREE_SOURCE_ID, changes); // round 265: the other Wikipedias' agreement reaches proposals already waiting
+  return r;
 }
 
 export const refereeSource: WatchSource = {

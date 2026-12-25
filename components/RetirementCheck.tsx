@@ -16,13 +16,24 @@ const quoteOf = (f: { sentence: string; red: string; blue: string }) => quoteFor
 
 /** The fight's correction form, filled in with the round the article's words give and the article as the source (round 251's `?correct=1`). */
 export const rtdCorrectLink = (f: RtdFinding) => {
-  const q = new URLSearchParams({ correct: "1", method: "RTD", endRound: String(f.says), src: f.url, quote: quoteOf(f) });
+  const q = withReason(new URLSearchParams({ correct: "1", method: "RTD", endRound: String(f.says), src: f.url, quote: quoteOf(f) }), f, "From the Retirement rounds check.");
   return `/bouts/${f.boutId}?${q.toString()}#correct`;
 };
 
+/**
+ * Round 265 (the owner's option 5): the other Wikipedias that agree, for a correction's reason, so the audit shows both sources ("" when none).
+ * Plain text, in English like the rest of the reason.
+ */
+const LANG_EN: Record<string, string> = { es: "Spanish", de: "German", fr: "French", it: "Italian", pt: "Portuguese" };
+export const alsoReason = (f: { others?: { lang: string; url: string; agrees: boolean; from?: string }[] }) => {
+  const a = (f.others ?? []).filter((o) => o.agrees);
+  return a.length ? ` Also: ${a.map((o) => `${LANG_EN[o.lang] ?? o.lang} Wikipedia${o.from === "record" ? " (record table)" : ""} ${o.url}`).join("; ")}.` : "";
+};
+const withReason = (q: URLSearchParams, f: Parameters<typeof alsoReason>[0], base: string) => { const also = alsoReason(f); if (also) q.set("reason", (base + also).slice(0, 600)); return q; };
+
 /** Round 253 (the owner's option 4): the same form, filled in with the method the words give. */
 export const stopCorrectLink = (f: StopFinding) => {
-  const q = new URLSearchParams({ correct: "1", method: f.says, src: f.url, quote: quoteOf(f) });
+  const q = withReason(new URLSearchParams({ correct: "1", method: f.says, src: f.url, quote: quoteOf(f) }), f, "From the Retirement rounds check.");
   return `/bouts/${f.boutId}?${q.toString()}#correct`;
 };
 
@@ -32,7 +43,7 @@ export interface CorrectBody { boutId: number; method?: string; endRound?: numbe
 /** Round 257 (the owner's options 1-3): a listed title, place or scores row, as a correction: what the row's `set` says, citing its article. */
 export const listBody = (f: StopFinding, key: "titles" | "place" | "scores"): CorrectBody => ({
   boutId: f.boutId, ...f.set, sourceUrl: f.url, quote: key === "scores" ? quoteOf(f) : f.sentence.slice(0, 300),
-  reason: key === "scores" ? "From the Retirement rounds check: the fight's own article gives these judges' scores." : key === "titles" ? "From the Retirement rounds check: the fight article's summary box gives the titles on the line." : "From the Retirement rounds check: the fight article's summary box gives where the fight took place.",
+  reason: (key === "scores" ? "From the Retirement rounds check: the fight's own article gives these judges' scores." : key === "titles" ? "From the Retirement rounds check: the fight article's summary box gives the titles on the line." : "From the Retirement rounds check: the fight article's summary box gives where the fight took place.") + alsoReason(f),
 });
 /** The fight's form, filled in with the row's values and its source. */
 /** Round 259 (the owner's option 3): the body a summary box's titles name first, for filtering the titles list; "" when it names none we know. */
@@ -50,16 +61,16 @@ export const TITLE_KINDS: TitleKind[] = ["other", "unnamed", "none"];
 export const titleKind = (held: string): TitleKind => (!held || held === "—" ? "none" : /\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/.test(held) ? "other" : "unnamed");
 /** Round 261 (option 2): a run still marked running with no word for ten minutes has stopped without saying so. */
 const runStateOf = (r: RtdRun, now: number) => (r.state === "running" && now - Date.parse(r.updatedAt) > 10 * 60_000 ? "silent" : r.state);
-export const listLink = (f: StopFinding) => `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", ...f.set, src: f.url, quote: f.sentence.slice(0, 300) }).toString()}#correct`;
+export const listLink = (f: StopFinding) => `/bouts/${f.boutId}?${withReason(new URLSearchParams({ correct: "1", ...f.set, src: f.url, quote: f.sentence.slice(0, 300) }), f, "From the Retirement rounds check.").toString()}#correct`;
 export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "box"): CorrectBody => ({
   boutId: f.boutId,
   // round 255 (option 4): from the summary box, the winner (red/blue) and the round, as the row's `fix` says
   ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : kind === "box" ? { ...(f as BoxFinding).fix } : { method: (f as StopFinding).says }),
   sourceUrl: f.url,
   quote: quoteOf(f),
-  reason: f.origin === "box"
+  reason: (f.origin === "box"
     ? "From the Retirement rounds check: the fight article's summary box gives this result."
-    : "From the Retirement rounds check: the article's words, beside the opponent's name, give this result.",
+    : "From the Retirement rounds check: the article's words, beside the opponent's name, give this result.") + alsoReason(f),
 });
 
 interface Row { key: string; f: RtdFinding | StopFinding; held: string; says: string; body: CorrectBody; link: string; button: string }
@@ -100,7 +111,7 @@ export function RetirementCheck() {
         <h2 className="font-display text-2xl font-bold uppercase">{t("Last run")}</h2>
         <p className="text-sm">{t("Started {when}; {state}.", { when: when(run.startedAt), state })} <span className="text-muted" dir="ltr">rtd:check {run.args.join(" ")}</span></p>
         {run.fetch && <p className="text-sm text-muted">{t("Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.", { c: run.fetch.checked, q: run.fetch.requests, e: run.fetch.exist, f: run.fetch.fetched, m: run.fetch.max, n: run.fetch.missingNew })}{run.fetch.guessStopped ? " " + t("Guessing stopped after requests in a row found nothing; {n} guessed titles are left for another run (add --keep-guessing to go on).", { n: run.fetch.guessStopped }) : ""}</p>}
-        {run.other && <p className="text-sm text-muted">{t("Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.", { q: run.other.questions, l: run.other.linked, a: run.other.answered, p: run.other.pages, m: run.other.max, w: run.other.waiting })}</p>}
+        {run.other && <p className="text-sm text-muted">{t("Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.", { q: run.other.questions, l: run.other.linked, a: run.other.answered, p: run.other.pages, m: run.other.max, w: run.other.waiting })}{run.other.refreshed ? " " + t("{n} of them were held for more than 90 days and fetched again.", { n: run.other.refreshed }) : ""}</p>}
         {run.lines.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("What the run printed ({n} lines)", { n: run.lines.length })}</summary>
           <ScrollRegion label={t("What the run printed")}><pre dir="ltr" className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap text-xs">{run.lines.join("\n")}</pre></ScrollRegion></details>}
       </section>
@@ -156,7 +167,7 @@ export function RetirementCheck() {
               {(f as StopFinding).articles !== undefined && (f as StopFinding).articles! >= 2 && <div className="text-xs font-normal text-muted">{t("{n} articles agree", { n: (f as StopFinding).articles! })}</div>}
               {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}
               {f.heldBacked ? <div className="text-xs font-semibold text-gold">{t("The other Wikipedias side with the site ({n})", { n: f.heldBacked })}</div> : null}
-              {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}</div>)}</td>
+              {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}{o.from === "record" ? ` (${t("record table")})` : ""}</div>)}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
               <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>

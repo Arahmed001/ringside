@@ -256,6 +256,13 @@ says "The other Wikipedias side with the site", sorts last, and is left out of "
 box says how many questions the other Wikipedias were asked, how many answered, and how many pages wait for the next run. While the vendor's allowance
 is used up, the Source updates page says beside "Found last night" that nothing was loaded from the vendor and when loads start again.
 
+**Round 265: what counts, referees, the queue, corrections.** Only other-language *fight* articles count towards "N articles agree"; answers from
+other-language record tables are shown, marked "record table", but not counted (they are often copied from one another). Referees are read in the other
+Wikipedias' fight articles too (a referee word with the surname close after it), for the referees that differ and for those waiting in the queue. The
+judges' scores and referees going to the queue are checked first: a proposal another language agrees with says so, with links to the pages ("Single
+unofficial source" otherwise), and a proposal already waiting gets the new evidence. A correction opened or ticked from a row the other Wikipedias agree
+with names them in its reason ("Also: Spanish Wikipedia …"), so the activity log shows both sources.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

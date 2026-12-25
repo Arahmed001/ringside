@@ -71,7 +71,7 @@ test("1 and 3. otherVotes reads a fighter's article only by its record row, one 
 });
 
 test("4 and 5. the run's other-Wikipedia numbers are shown; last night's vendor wait is said beside \"Found last night\"", () => {
-  assert.match(src("scripts/rtd-check.ts"), /run\.other = ov\.run;/);
+  assert.match(src("scripts/rtd-check.ts"), /run\.other = queueRun \?/); // round 265: with the queue's part
   assert.match(src("components/RetirementCheck.tsx"), /run\.other && <p/);
   assert.match(src("app/api/review/updates/groups/route.ts"), /const vendorWait = night\?\.cause === "vendor-allowance"/);
   assert.match(src("components/UpdateGroups.tsx"), /data\.vendorWait && <p role="status"/);

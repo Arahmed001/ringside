@@ -58,7 +58,7 @@ test("2. the other Wikipedias: one way of ending in the opening counts, two do n
   assert.ok(!fs.readdirSync(dir).some((f) => f.endsWith(".json")), "kept in a folder the English readers skip");
   fs.rmSync(dir, { recursive: true });
   const s = src("scripts/rtd-check.ts");
-  assert.match(s, /f\.articles = \(f\.articles \?\? 1\) \+ v\.filter\(\(x\) => x\.agrees\)\.length/);
+  assert.match(s, /f\.articles = \(f\.articles \?\? 1\) \+ countedAgreeing\(v\)/); // round 265: record tables not counted
   assert.match(s, /process\.argv\.includes\("--fetch"\) && !process\.argv\.includes\("--no-other-wikis"\)/);
 });
 

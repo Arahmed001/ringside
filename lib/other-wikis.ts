@@ -16,7 +16,13 @@ export type OtherLang = (typeof OTHER_LANGS)[number];
 /** Other-language pages fetched at most in one run (one a second). */
 export const OTHER_MAX = 200;
 
-export interface OtherVote { lang: OtherLang; title: string; url: string; /** the method or card the page gives, when it gives one */ says: string | null; agrees: boolean }
+export interface OtherVote {
+  lang: OtherLang; title: string; url: string; /** the method or card the page gives, when it gives one */ says: string | null; agrees: boolean;
+  /** round 265 (the owner's option 1): read from a fight article's opening, or from a fighter's record table (shown, not counted as an article) */
+  from?: "opening" | "record";
+}
+/** Round 265 (option 1): the votes counted as articles agreeing: other-language fight articles only (record tables are often copied from one another). */
+export const countedAgreeing = (v: OtherVote[] | undefined) => (v ?? []).filter((x) => x.agrees && x.from !== "record").length;
 
 const otherDir = (cacheDir: string) => path.join(cacheDir, "_other"); // a folder: the readers of the English cache skip it
 const linksFile = (cacheDir: string) => path.join(otherDir(cacheDir), "_langlinks.json");
@@ -24,20 +30,25 @@ const apiOf = (lang: OtherLang) => (process.env.WIKIPEDIA_API_URL ? process.env.
 export const otherUrl = (lang: OtherLang, title: string) => `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
 
 type Links = Record<string, { lang: string; title: string }[]>;
+/** Round 265 (the owner's option 4): an article with no other-language page is asked again after this many days; a page held is fetched again after PAGE_DAYS. */
+export const LINKS_RECHECK_DAYS = 30;
+export const PAGE_RECHECK_DAYS = 90;
+const linksAtFile = (cacheDir: string) => path.join(otherDir(cacheDir), "_langlinks-at.json");
 function readLinks(cacheDir: string): Links { try { return JSON.parse(fs.readFileSync(linksFile(cacheDir), "utf8")) as Links; } catch { return {}; } }
-function writeLinks(cacheDir: string, l: Links) {
-  fs.mkdirSync(otherDir(cacheDir), { recursive: true });
-  const f = linksFile(cacheDir), tmp = `${f}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(l)); fs.renameSync(tmp, f);
-}
+function readLinksAt(cacheDir: string): Record<string, string> { try { return JSON.parse(fs.readFileSync(linksAtFile(cacheDir), "utf8")) as Record<string, string>; } catch { return {}; } }
+function writeJson(f: string, x: unknown) { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = `${f}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify(x)); fs.renameSync(tmp, f); }
+function writeLinks(cacheDir: string, l: Links, at: Record<string, string>) { writeJson(linksFile(cacheDir), l); writeJson(linksAtFile(cacheDir), at); }
 
 /**
  * The other-language titles of these English articles (only OTHER_LANGS), ten a request with continuation; remembered in the cache (an article with none is
  * remembered as none). `fetchNew` false reads the cache only.
  */
-export async function langLinks(titles: string[], o: FetchOptions & { cacheDir: string; fetchNew?: boolean }): Promise<Links> {
-  const known = readLinks(o.cacheDir);
-  const want = [...new Set(titles.map((t) => t.replace(/_/g, " ")))].filter((t) => !(t in known));
+export async function langLinks(titles: string[], o: FetchOptions & { cacheDir: string; fetchNew?: boolean; now?: number }): Promise<Links> {
+  const known = readLinks(o.cacheDir), at = readLinksAt(o.cacheDir), now = o.now ?? Date.now();
+  const today = new Date(now).toISOString().slice(0, 10);
+  // round 265 (option 4): none found, and asked more than LINKS_RECHECK_DAYS ago (or before the dates were kept): asked again
+  const stale = (t: string) => (known[t] ?? []).length === 0 && (!at[t] || now - Date.parse(at[t]) > LINKS_RECHECK_DAYS * 86_400_000);
+  const want = [...new Set(titles.map((t) => t.replace(/_/g, " ")))].filter((t) => !(t in known) || stale(t));
   if (o.fetchNew !== false) {
     for (let i = 0; i < want.length; i += 10) {
       const batch = want.slice(i, i + 10);
@@ -55,7 +66,8 @@ export async function langLinks(titles: string[], o: FetchOptions & { cacheDir: 
         cont = j.continue;
       }
       Object.assign(known, got);
-      writeLinks(o.cacheDir, known);
+      for (const t of batch) at[t] = today;
+      writeLinks(o.cacheDir, known, at);
     }
   }
   return known;
@@ -161,14 +173,30 @@ export function rtdRoundIn(lang: OtherLang, text: string, row: boolean): number 
   return ns.size === 1 ? [...ns][0] : null;
 }
 
+// round 265 (the owner's option 2): the referee, in each language (an infobox field or the word in the text)
+const REFEREE: Record<OtherLang, RegExp> = {
+  es: /[aá]rbitro|referee/gi, de: /ringrichter|schiedsrichter|referee/gi, fr: /arbitre|referee/gi, it: /arbitro|referee/gi, pt: /[aá]rbitro|referee/gi,
+};
+const surnameOf = (n: string) => fold(n.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? n);
+/**
+ * Round 265: which referee a page's opening names: the English article's ("says") or the site's ("held"), by surname within 80 characters after a referee
+ * word. Null when it names neither, or both.
+ */
+export function refereeIn(lang: OtherLang, text: string, says: string, held: string | null): "says" | "held" | null {
+  const near = [...text.matchAll(REFEREE[lang])].map((m) => fold(text.slice(m.index!, m.index! + 90)));
+  const has = (n: string) => near.some((x) => new RegExp(`\\b${surnameOf(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(x));
+  const a = has(says), b = !!held && surnameOf(held) !== surnameOf(says) && has(held);
+  return a && !b ? "says" : b && !a ? "held" : null;
+}
+
 export interface OtherQuestion {
-  article: string; kind: "method" | "card" | "rtd";
+  article: string; kind: "method" | "card" | "rtd" | "referee";
   /** the method the English article gives, its scores, or the retirement's round */ says: string | string[] | number;
   /** what the site holds: the method, the scores, or the round */ held?: string | string[] | number;
   /** round 264 (option 1): a fighter's article: read the record row naming this opponent and year (a fight article is read by its opening) */
   row?: { opponent: string; year: string };
 }
-export interface OtherRun { questions: number; linked: number; answered: number; pages: number; max: number; /** pages left for another run, the budget spent */ waiting: number }
+export interface OtherRun { questions: number; linked: number; answered: number; pages: number; max: number; /** pages left for another run, the budget spent */ waiting: number; /** round 265 (option 4): pages held for more than 90 days fetched again */ refreshed?: number }
 
 const isFightArticle = (a: string) => /_vs\.?_|\svs\.?\s/i.test(a);
 
@@ -177,9 +205,9 @@ const isFightArticle = (a: string) => /_vs\.?_|\svs\.?\s/i.test(a);
  * language links and up to `max` new pages are asked for (one a second). A fight's article is read by its opening; a fighter's only by the record row for
  * the question's opponent and year.
  */
-export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fetchNew: boolean; max?: number; gapMs?: number; log?: (m: string) => void } & Pick<FetchOptions, "fetchImpl" | "sleep">): Promise<{ votes: (OtherVote[] | undefined)[]; run: OtherRun }> {
+export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fetchNew: boolean; max?: number; gapMs?: number; log?: (m: string) => void; now?: number } & Pick<FetchOptions, "fetchImpl" | "sleep">): Promise<{ votes: (OtherVote[] | undefined)[]; run: OtherRun }> {
   const usable = (q: OtherQuestion) => isFightArticle(q.article) || !!q.row;
-  const links = await langLinks(qs.filter(usable).map((q) => q.article), { cacheDir: o.cacheDir, fetchNew: o.fetchNew, gapMs: o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep });
+  const links = await langLinks(qs.filter(usable).map((q) => q.article), { cacheDir: o.cacheDir, fetchNew: o.fetchNew, gapMs: o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep, now: o.now });
   const max = o.max ?? OTHER_MAX;
   const run: OtherRun = { questions: qs.length, linked: 0, answered: 0, pages: 0, max, waiting: 0 };
   const texts = new Map<string, string | null>(); // lang:title -> the page (null: could not be had)
@@ -188,13 +216,21 @@ export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fet
     const key = `${lang}:${title}`;
     if (texts.has(key)) return texts.get(key)!;
     const dir = path.join(otherDir(o.cacheDir), lang);
-    const cached = fs.existsSync(path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`));
+    const file = path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+    const cached = fs.existsSync(file);
     if (!cached && (!o.fetchNew || run.pages >= max)) { waiting.add(key); return null; }
+    // round 265 (option 4): a page held for more than PAGE_RECHECK_DAYS is fetched again, within the budget (the copy held is read otherwise)
+    const old = cached && o.fetchNew && run.pages < max && (o.now ?? Date.now()) - fs.statSync(file).mtimeMs > PAGE_RECHECK_DAYS * 86_400_000;
     try {
-      const t = (await fetchPage(title.replace(/ /g, "_"), { cacheDir: dir, api: apiOf(lang), gapMs: cached ? 0 : o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep })).wikitext;
-      if (!cached) run.pages++;
+      const t = (await fetchPage(title.replace(/ /g, "_"), { cacheDir: dir, api: apiOf(lang), gapMs: cached && !old ? 0 : o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep, refresh: old })).wikitext;
+      if (!cached || old) run.pages++;
+      if (old) run.refreshed = (run.refreshed ?? 0) + 1;
       texts.set(key, t); return t;
-    } catch (e) { o.log?.(`  ${lang}: ${title}: ${(e as Error).message}`); texts.set(key, null); return null; }
+    } catch (e) {
+      o.log?.(`  ${lang}: ${title}: ${(e as Error).message}`);
+      if (old) { try { const t = (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; texts.set(key, t); return t; } catch { /* unreadable */ } }
+      texts.set(key, null); return null;
+    }
   };
   const votes: (OtherVote[] | undefined)[] = [];
   for (const q of qs) {
@@ -208,8 +244,9 @@ export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fet
       if (text === null) continue;
       const part = q.row ? recordRow(text, q.row.opponent, q.row.year) : opening(text);
       if (part === null) continue;
-      const vote = (says: string | null, agrees: boolean) => out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says, agrees });
+      const vote = (says: string | null, agrees: boolean) => out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says, agrees, from: q.row ? "record" : "opening" });
       if (q.kind === "method") { const m = methodInText(lang, part); if (m) vote(m, m === q.says); }
+      else if (q.kind === "referee") { const who = refereeIn(lang, part, String(q.says), typeof q.held === "string" ? q.held : null); if (who) vote(who === "says" ? String(q.says) : String(q.held), who === "says"); }
       else if (q.kind === "rtd") { const n = rtdRoundIn(lang, part, !!q.row); if (n !== null) vote(String(n), n === q.says); }
       else if (cardIn(part, q.says as string[])) vote((q.says as string[]).join(", "), true);
       else if (Array.isArray(q.held) && q.held.length && cardIn(part, q.held)) vote(q.held.join(", "), false); // it gives the held card
@@ -229,4 +266,13 @@ export function heldBacked(votes: OtherVote[] | undefined, held: string): number
   if (!votes?.length || votes.some((v) => v.agrees)) return 0;
   const n = votes.filter((v) => v.says !== null && fold(v.says) === fold(held)).length;
   return n >= 2 ? n : 0;
+}
+
+/**
+ * Round 265 (the owner's options 2 and 3): a queue proposal's corroboration: "single unofficial source", or "another Wikipedia agrees" with the pages that
+ * give the same (`others`, each {lang, url, agrees}); a page giving something else is listed too, so the approver sees it.
+ */
+export function alsoIn(v: OtherVote[] | undefined): { corroboration: string; others?: { lang: string; url: string; agrees: boolean; says: string | null }[] } {
+  if (!v?.length) return { corroboration: "single unofficial source" };
+  return { corroboration: v.some((x) => x.agrees) ? "another Wikipedia agrees" : "single unofficial source", others: v.map((x) => ({ lang: x.lang, url: x.url, agrees: x.agrees, says: x.says })) };
 }

@@ -312,3 +312,7 @@ says the allowance is used up.
 Round 264: the other Wikipedias are also read for rows from fighters' articles (the record table's row for the opponent and year) and for corner
 retirements' rounds; one page answers every question about that fighter, and the 200-page budget counts pages, not questions.
 
+Round 265: an English article with no other-language page is asked again after 30 days (`_other/_langlinks-at.json` holds the day), and an other-language
+page held for more than 90 days is fetched again (within the budget; the copy held is read if the fetch fails). The queue's scores and referees use at
+most half the budget, before the rows.
+

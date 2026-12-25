@@ -66,3 +66,14 @@ export function proposalCounts(acc: DatabaseSync): Record<string, number> {
   for (const r of acc.prepare("SELECT status, COUNT(*) c FROM proposals GROUP BY status").all() as { status: string; c: number }[]) out[r.status] = r.c;
   return out;
 }
+
+/**
+ * Round 265 (the owner's options 2 and 3): a waiting proposal whose change is the same (same fingerprint) keeps its first evidence in `reconcile`; this
+ * writes the new evidence over it, for the readers that add to the evidence later (the other Wikipedias agreeing). Returns how many were refreshed.
+ */
+export function refreshEvidence(acc: DatabaseSync, source: string, changes: Change[]): number {
+  const up = acc.prepare("UPDATE proposals SET evidence_json = ? WHERE source = ? AND target_key = ? AND fingerprint = ? AND status = 'pending' AND COALESCE(evidence_json, '') <> ?");
+  let n = 0;
+  for (const c of changes) { const e = JSON.stringify(c.evidence); n += Number(up.run(e, source, c.targetKey, fingerprint(c), e).changes); }
+  return n;
+}
