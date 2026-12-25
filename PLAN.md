@@ -4145,3 +4145,25 @@ The owner's options 1-6 after round 266.
    as KO or TKO whose words tell the corner stopping it between rounds is listed as RTD with the round just finished (Mayweather v Gatti), corrected with
    method RTD and that round, and not asked of other languages as a method.
 7. Tests: tests/r267.test.ts (6). Arabic for 10.
+
+## 396. Round 268: the loser named, fights from their own article, corner retirements backed, a whole venue, KO or TKO wording, the belt's division
+
+The owner's options 1-5 after round 267, and a fix.
+0. **The fix**: a corner retirement read in the words must name the fighter who lost, or be in that fighter's own article (with no winner held, both
+   names). Production read Vitali Klitschko v Charr as RTD 9 from a sentence in that fight's article about Klitschko's loss to Byrd.
+1. **Fights from their own article** (`FIGHT_ARTICLE_ONLY`, `scheduledFromText`, `boxDivision` in lib/watch/fight-articles.ts): with no record row for the
+   night, or one that does not give the distance exactly, a fight is proposed from its article alone when its words give one distance: the box's full-
+   distance decision ("12-round split decision", never a technical one) or "scheduled for N rounds" / "an N-round bout", every such phrase the same.
+   The division, when the notes, nearest fights and stored divisions do not settle it: the box's titles line, then both weights in one division's band.
+   Single unofficial source (§347 C), the same approval queue; its waiting proposals are this reader's own (withdrawn when no longer given). A first,
+   looser reading ("8th round", "five rounds") gave wrong distances (Holyfield v Rahman 8 of 8, Lewis v McCall 2 of 6) and was dropped.
+2. **Corner retirements backed** (`StopFinding.records`; question kind "rtd"): each fighter's English record-table row for the night is shown beside the
+   row, and other Wikipedias are asked the round.
+3. **A whole venue** (question "place-venue", `venueSays`, `venueKey`): a town-only place kept once for every card held so while the box says the same.
+4. **KO or TKO wording** (`isWordingOnly`): rows where the only difference is knockout against technical knockout, listed apart from the rest.
+5. **The belt's division** (`StopFinding.division`, `noteDivision` on the box's titles line): shown on each titles row naming one; a belt of another
+   division than the fight's is marked and left out of "Tick the shown".
+   On the local copy 85 titles rows named a division and some differed because the SITE's division is wrong: the vendor sends Mayweather v Castillo I,
+   Crawford v Burns and about 238 fights between two lighter fighters as Light Heavyweight (its own `division.name`, 175 lb), so the row says one of the
+   two is wrong.
+6. Tests: tests/r268.test.ts (6); r266 and r267 source tests follow. Arabic for 9.

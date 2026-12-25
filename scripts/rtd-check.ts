@@ -24,7 +24,7 @@ import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, fightKey, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, stoppagePath } from "../lib/stoppage-check";
-import { siteRightKey } from "../lib/site-right";
+import { venueKey, siteRightKey } from "../lib/site-right";
 import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes, splitVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
@@ -165,7 +165,9 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
 // round 266 (the owner's option 1): the rows an administrator kept as the site has them are left out (they come back if the article's words change)
 {
   const acc = accountsDbIfAny();
-  const kept = new Set(acc ? (acc.prepare("SELECT bout_id, question, says FROM site_right").all() as { bout_id: number; question: string; says: string }[]).map((x) => siteRightKey(x.question, x.bout_id, x.says)) : []);
+  const rightRows = acc ? (acc.prepare("SELECT bout_id, question, says FROM site_right").all() as { bout_id: number; question: string; says: string }[]) : [];
+  const kept = new Set(rightRows.map((x) => siteRightKey(x.question, x.bout_id, x.says)));
+  const keptVenues = new Set(rightRows.filter((x) => x.question === "place-venue").map((x) => x.says.replace(/\s+/g, " ").trim().toLowerCase())); // round 268 (option 3)
   let n = 0;
   const drop = <T extends { boutId: number; says: string | number }>(q: string, rows: T[]) => rows.filter((f) => { const k = kept.has(siteRightKey(q, f.boutId, f.says)); if (k) n++; return !k; });
   r.differ = drop("rtd", r.differ);
@@ -173,7 +175,7 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
   if (listed.dq) listed.dq.differ = drop("dq", listed.dq.differ);
   if (listed.box) listed.box.differ = drop("box", listed.box.differ);
   if (listed.titles) listed.titles.differ = drop("titles", listed.titles.differ);
-  if (listed.place) listed.place.differ = drop("place", listed.place.differ);
+  if (listed.place) listed.place.differ = drop("place", listed.place.differ).filter((f) => { const k = f.placeKind === "town" && keptVenues.has(venueKey(f.held, f.says)); if (k) n++; return !k; });
   listed.scores.differ = drop("scores", listed.scores.differ);
   listed.referee.differ = drop("referee", listed.referee.differ);
   (listed as StopReport).kept = n;
@@ -188,6 +190,7 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
   const rtdRows = r.differ;
   const refRows = listed.referee.differ as unknown as (StopFinding & { name?: string })[]; // round 265 (option 2): the referees that differ
   const titleRows = listed.titles?.differ ?? []; // round 266 (option 2): the titles on the line
+  const cornerRows = listed.differ.filter((f) => f.says === "RTD" && f.round); // round 268 (option 2): corner retirements read in the words: the round asked
   // round 266 (option 3): fights held as KO, TKO or DQ whose English fight article is held but gave no method: what other languages' fight articles say
   const described = new Set([...listed.differ, ...listed.agreed, ...(listed.dq?.differ ?? []), ...(listed.dq?.agreed ?? [])].map((f) => f.boutId));
   const ix = fightIndex(cacheDir), pairs = new Map<string, number>();
@@ -212,6 +215,7 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
     ...rtdRows.map((f) => ({ article: f.article, kind: "rtd" as const, says: f.says, held: f.held, row: rowOf(f) })),
     ...refRows.map((f) => ({ article: f.article, kind: "referee" as const, says: f.name ?? f.says, held: f.held })),
     ...titleRows.map((f) => ({ article: f.article, kind: "titles" as const, says: f.says, held: f.held })),
+    ...cornerRows.map((f) => ({ article: f.article, kind: "rtd" as const, says: f.round!, row: rowOf(f) })),
     ...onlyRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.held, held: f.held })), // "agrees" here: gives what the site holds
   ];
   const fetchNew = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
@@ -221,6 +225,7 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
       ...methodRows.map((f) => ({ f, kind: f.says, held: f.held })), ...cardRows.map((f) => ({ f, kind: "the card", held: f.held })), ...rtdRows.map((f) => ({ f, kind: `RTD ${f.says}`, held: String(f.held) })),
       ...refRows.map((f) => ({ f, kind: "the referee", held: f.held })),
       ...titleRows.map((f) => ({ f, kind: "the titles", held: f.held })),
+      ...cornerRows.map((f) => ({ f, kind: `RTD ${f.round}`, held: f.held })),
     ];
     rows.forEach(({ f, kind, held }, i) => {
       const v = ov.votes[i]; if (!v) return;

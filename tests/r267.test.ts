@@ -20,7 +20,7 @@ test("1. the site holding no title where the box names only The Ring is its own 
   assert.equal(titleKind("WBA", "The Ring"), "other");
   assert.equal(TITLE_KINDS.at(-1), "ring", "listed last");
   const c = src("components/RetirementCheck.tsx");
-  assert.match(c, /!apart\(f\) && !done/, "not in the ticks for the shown");
+  assert.match(c, /!apart\(f\) && /, "not in the ticks for the shown");
   assert.match(c, /t\("Only The Ring, where the site holds no title \(\{n\}\)"/);
   const s = src("scripts/rtd-check.ts");
   assert.match(s, /of them only The Ring, where the site holds no title/);

@@ -173,6 +173,12 @@
   ]
  },
  {
+  "key": "{article}'s record table: {says}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{belt}: {division} champions",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
@@ -2061,6 +2067,12 @@
  },
  {
   "key": "{title}: listed",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "{title}: only the wording differs",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -6007,6 +6019,12 @@
   ]
  },
  {
+  "key": "Division: {d}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Divisions",
   "files": [
    "app/[locale]/page.tsx"
@@ -8989,6 +9007,12 @@
   ]
  },
  {
+  "key": "Keep the site's town for every card it holds as \"{held}\" where the box says \"{says}\"? From the next run those rows are left out.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Keep the site's value for {fight}? From the next run this row is left out, unless the article's words change.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -8996,6 +9020,12 @@
  },
  {
   "key": "Kept as the site has them",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Kept for the venue: the next run leaves its cards out",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -11900,6 +11930,12 @@
   ]
  },
  {
+  "key": "Only the wording differs: KO or TKO ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Only what the fight articles' summary boxes say (the firmest source)",
   "files": [
    "components/RetirementCheck.tsx"
@@ -13884,6 +13920,12 @@
    "components/LiveLedger.tsx",
    "components/MyPicks.tsx",
    "components/PickStanding.tsx"
+  ]
+ },
+ {
+  "key": "Right for every card at this venue",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16078,6 +16120,12 @@
   ]
  },
  {
+  "key": "The box's belt is {box}, the site holds the fight at {fight}: one of them is wrong, so it is not ticked for you",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The busiest venues",
   "files": [
    "app/[locale]/countries/page.tsx"
@@ -17077,6 +17125,12 @@
   "key": "The short version: you can read everything here without an account and without being tracked. If you make an account, this page lists exactly what is kept, who can see it, and how to take it with you or delete it.",
   "files": [
    "app/[locale]/privacy/page.tsx"
+  ]
+ },
+ {
+  "key": "The site and the article both say the fight was stopped; one calls it a knockout, the other a technical knockout. The winner and the round are checked under Winner and round.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

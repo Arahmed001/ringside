@@ -5,6 +5,8 @@ import { ScrollRegion } from "@/components/ScrollRegion";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
 import { quoteFor } from "@/lib/quote";
+import { venueSays } from "@/lib/site-right";
+import { divisionLabel } from "@/lib/divisions";
 import type { Origin, RtdFinding, RtdReport, RtdRun } from "@/lib/rtd-check";
 import type { BoxFinding, MethodPart, SetAside, StopFinding, StopReport } from "@/lib/stoppage-check";
 
@@ -65,6 +67,8 @@ export const TITLE_KINDS: TitleKind[] = ["other", "unnamed", "none", "ring"];
 /** Round 267 (the owner's option 1): "ring": the site holds no title and the box names only The Ring (most of the old lineal fights), listed on their own. */
 export const titleKind = (held: string, says = ""): TitleKind => (!held || held === "—" ? (says === "The Ring" ? "ring" : "none") : /\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/.test(held) ? "other" : "unnamed");
 /** Round 267 (the owner's option 2): place rows by kind: the site's place broken first, the same venue with only the town differing last. */
+/** Round 268 (the owner's option 4): a KO or TKO row where the only difference is calling it a knockout or a technical knockout. */
+export const isWordingOnly = (f: { held: string; says: string }) => ["KO", "TKO"].includes(f.held) && ["KO", "TKO"].includes(f.says) && f.held !== f.says;
 export const placeOrder = (f: { placeKind?: string }) => (f.placeKind === "broken" ? 0 : f.placeKind === "town" ? 2 : 1);
 /** Round 261 (option 2): a run still marked running with no word for ten minutes has stopped without saying so. */
 const runStateOf = (r: RtdRun, now: number) => (r.state === "running" && now - Date.parse(r.updatedAt) > 10 * 60_000 ? "silent" : r.state);
@@ -184,6 +188,8 @@ export function RetirementCheck() {
               {f.split ? <div className="text-xs font-normal text-muted">{t("The other Wikipedias are split: counted neither way")}</div> : null}
               {(f as StopFinding).placeKind === "broken" ? <div className="text-xs font-semibold text-gold">{t("The site's place looks broken")}</div> : (f as StopFinding).placeKind === "town" ? <div className="text-xs font-normal text-muted">{t("The same venue: only the town differs")}</div> : null}
               {(f as StopFinding).says === "RTD" && (f as StopFinding).round ? <div className="text-xs font-normal text-muted">{t("A corner retirement after that round")}</div> : null}
+              {(f as StopFinding).records?.map((x) => <div key={x.article} className="text-xs font-normal text-muted">{t("{article}'s record table: {says}", { article: x.article.replace(/_/g, " "), says: x.says })}{x.agrees ? ` (${t("agrees")})` : ""}</div>)}
+              {(f as StopFinding).division ? <div className={`text-xs ${(f as StopFinding).division!.match ? "font-normal text-muted" : "font-semibold text-gold"}`}>{(f as StopFinding).division!.match ? t("Division: {d}", { d: divisionLabel((f as StopFinding).division!.box, "male", t) }) : t("The box's belt is {box}, the site holds the fight at {fight}: one of them is wrong, so it is not ticked for you", { box: divisionLabel((f as StopFinding).division!.box, "male", t), fight: divisionLabel((f as StopFinding).division!.fight, "male", t) })}</div> : null}
               {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}{o.from === "record" ? ` (${t("record table")})` : ""}</div>)}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
@@ -194,6 +200,9 @@ export function RetirementCheck() {
               {tick && names?.admin && !done[key]?.startsWith("✓") && (keptDone[key]
                 ? <p role="status" className="mt-2 text-xs">{keptDone[key]}</p>
                 : <button type="button" onClick={() => void keepSite(key, f)} className="mt-2 ms-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{t("The site is right")}</button>)}
+              {tick && names?.admin && (f as StopFinding).placeKind === "town" && !done[key]?.startsWith("✓") && (keptDone[`venue:${key}`]
+                ? <p role="status" className="mt-2 text-xs">{keptDone[`venue:${key}`]}</p>
+                : <button type="button" onClick={() => void keepVenue(key, f as StopFinding)} className="mt-2 ms-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{t("Right for every card at this venue")}</button>)}
             </td>
           </tr>
         ))}</tbody>
@@ -207,6 +216,8 @@ export function RetirementCheck() {
     // round 260 (the owner's option 1): the rows a summary box gives (its own "result:" line, the firmest source) ticked together; prose rows one by one
     const boxKeys = key === "box" ? [] : differ.filter((f) => f.origin === "box" && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     // round 262 (the owner's option 2): the rows read from sentences that two different articles agree on, ticked together
+    // round 268 (the owner's option 4): KO against TKO only, apart from the rows where more differs (a corner retirement, another method)
+    const wording = key === "stop" ? differ.filter((f) => isWordingOnly(f)) : [], main = differ.filter((f) => !wording.includes(f));
     const twoKeys = key === "box" ? [] : differ.filter((f) => f.origin !== "box" && (f.articles ?? 0) >= 2 && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
       <section id={`sec-${key}`} className="scroll-mt-24 space-y-3 border-t border-line pt-6">
@@ -223,7 +234,12 @@ export function RetirementCheck() {
           <button type="button" disabled={busy || !twoKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !twoKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
           <span className="text-xs text-muted">{t("Rows read from sentences where a second article gives the same method; a row only one article gives stays for you to read.")}</span>
         </div>}
-        {differ.length ? table(methodRows(key, differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
+        {differ.length ? <>
+          {main.length > 0 && table(methodRows(key, main), t("{title}: differ", { title }), true)}
+          {wording.length > 0 && <details open={!main.length}><summary className="cursor-pointer text-sm font-semibold">{t("Only the wording differs: KO or TKO ({n})", { n: wording.length })}</summary>
+            <p className="mt-2 text-xs text-muted">{t("The site and the article both say the fight was stopped; one calls it a knockout, the other a technical knockout. The winner and the round are checked under Winner and round.")}</p>
+            <div className="mt-2">{table(methodRows(key, wording), t("{title}: only the wording differs", { title }), true)}</div></details>}
+        </> : <p className="text-sm text-muted">{none}</p>}
         {agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: agreed.length })}</summary><div className="mt-2">{table(methodRows(key, agreed), t("{title}: agree", { title }), false)}</div></details>}
       </section>
     );
@@ -243,7 +259,7 @@ export function RetirementCheck() {
     // round 260 (the owner's option 2): held cards likely wrong (they do not give the result, or the article's are far wider) come first and are ticked
     const likely = key === "scores" ? part.differ.filter((f) => !!f.set) : [];
     const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown.filter((f) => !apart(f));
-    const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !apart(f) && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !apart(f) && f.division?.match !== false && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
     <section id={`sec-${key}`} className="scroll-mt-24 space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
@@ -290,6 +306,13 @@ export function RetirementCheck() {
     if (!window.confirm(t("Keep the site's value for {fight}? From the next run this row is left out, unless the article's words change.", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` }))) return;
     const res = await api<{ error?: string }>("/api/review/site-right", "POST", { boutId: f.boutId, question, says: String(f.says), label: `${f.red} v ${f.blue}, ${f.date}` });
     setKeptDone((d) => ({ ...d, [key]: res.ok ? "✓ " + t("Kept: the next run leaves it out") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
+    if (res.ok) loadKept();
+  };
+  // round 268 (the owner's option 3): one decision for every card held at that venue under that town, while the box says the same
+  const keepVenue = async (key: string, f: StopFinding) => {
+    if (!window.confirm(t("Keep the site's town for every card it holds as \"{held}\" where the box says \"{says}\"? From the next run those rows are left out.", { held: f.held, says: f.says }))) return;
+    const res = await api<{ error?: string }>("/api/review/site-right", "POST", { boutId: f.boutId, question: "place-venue", says: venueSays(f.held, f.says), label: f.held });
+    setKeptDone((d) => ({ ...d, [`venue:${key}`]: res.ok ? "✓ " + t("Kept for the venue: the next run leaves its cards out") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
     if (res.ok) loadKept();
   };
   const unkeep = async (k: KeptName) => {
