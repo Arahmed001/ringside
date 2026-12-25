@@ -3775,5 +3775,15 @@
  "The site is right": "الموقع محق",
  "TKO held, KO said": "محفوظة فنية، وتقول قاضية",
  "Undo": "تراجع",
- "Undone: the next run lists it again": "تم التراجع: سيدرجه التشغيل التالي مجددًا"
+ "Undone: the next run lists it again": "تم التراجع: سيدرجه التشغيل التالي مجددًا",
+ "A corner retirement after that round": "انسحاب من الركن بعد تلك الجولة",
+ "Mostly the old lineal fights: a gap the box can fill, not a mistake. Tick them one by one if you want The Ring on the site.": "معظمها نزالات اللقب المتوارث القديمة: فجوة يمكن أن يملأها صندوق الملخص، لا خطأ. حدّدها واحدة واحدة إن أردت إضافة The Ring إلى الموقع.",
+ "Only The Ring, where the site holds no title": "The Ring فقط، والموقع لا يسجّل لقبًا",
+ "Only The Ring, where the site holds no title ({n})": "The Ring فقط، والموقع لا يسجّل لقبًا ({n})",
+ "The card and the box name the same arena under two towns (a city and its suburb). Leave them, or mark the site right.": "تذكر البطاقة والصندوق الحلبة نفسها تحت اسمي بلدتين (مدينة وضاحيتها). اتركها، أو أشر إلى أن الموقع على صواب.",
+ "The other Wikipedias are split: counted neither way": "ويكيبيديا باللغات الأخرى منقسمة: لا تُحتسب لأي جهة",
+ "The same venue, only the town differs": "المكان نفسه، والبلدة وحدها تختلف",
+ "The same venue, only the town differs ({n})": "المكان نفسه، والبلدة وحدها تختلف ({n})",
+ "The same venue: only the town differs": "المكان نفسه: البلدة وحدها تختلف",
+ "The site's place looks broken": "يبدو مكان النزال في الموقع معطوبًا"
 }

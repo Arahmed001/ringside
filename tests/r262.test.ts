@@ -32,7 +32,7 @@ test("1. a first name taught from the boxes set aside fits from then on; the rou
 
 test("2. the KO, TKO and DQ rows read from sentences that two articles agree on can be ticked together", () => {
   const s = src("lib/stoppage-check.ts");
-  assert.match(s, /articles: agreeing\(stoppageNear, f\.says, fromBox \? fromBox\.article : null\)/);
+  assert.match(s, /articles: f\.says === "RTD" \? 1 : agreeing\(stoppageNear, f\.says, fromBox \? fromBox\.article : null\)/); // round 267: a corner retirement read in the words is one article
   assert.match(s, /articles: agreeing\(dqNear, f\.says/);
   const c = src("components/RetirementCheck.tsx");
   assert.match(c, /f\.origin !== "box" && \(f\.articles \?\? 0\) >= 2/);

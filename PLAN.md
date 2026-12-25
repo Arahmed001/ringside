@@ -4123,3 +4123,25 @@ The owner's options 1-5 after round 265.
 4. **The tab's summary** ("On this page": every section, its count, a link; sections carry ids).
 5. **KO or TKO by source** (English boxes, English words, other-language fight articles, record tables: compared, same, KO held TKO said, the reverse).
 6. Tests: tests/r266.test.ts (4). The privacy page declares site_right. Docs: accounts.md. Arabic for 27.
+
+## 395. Round 267: Ring-only titles apart, places by kind, split sources, shared caches, corner retirements in the words
+
+The owner's options 1-6 after round 266.
+1. **Ring-only titles** (`titleKind(held, says)` "ring": the site holds no title and the box names only The Ring, most of them the old lineal fights):
+   listed last and folded on the tab, left out of "Tick the shown"; the script prints the real differences first and counts the Ring-only ones apart.
+2. **Places by kind** (`placeKind`, `StopFinding.placeKind`): "broken" when the site's city repeats its venue or is itself a building (The Bubble, The
+   Bubble; Mandalay Bay Resort & Casino), listed first and marked; "town" when the box names the same venue and only the town differs (AT&T Stadium in
+   Arlington against Dallas, Dignity Health Sports Park in Carson against Los Angeles, LG Arena in Solihull against Birmingham), folded and not ticked.
+3. **Place corrections**: a place row has opened the correction form filled in with the box's venue, town and country since round 257 (`listLink`);
+   this round checks it again and keeps it.
+4. **Split sources** (`splitVotes`): two or more different answers among the other Wikipedias (agreeing with the English article is one) count neither
+   way: not as articles agreeing (`countedAgreeing` 0), not as siding with the site (`heldBacked` 0); the row says so.
+5. **The local caches outside the worktrees**: `~/ringside-real/caches/wikipedia-cache`, linked into each new worktree
+   (`ln -s ~/ringside-real/caches/wikipedia-cache data/wikipedia-cache`), so removing a worktree removes the link only. The research cache cannot be a
+   link (the build follows `data/research/cache` from lib/watch and refuses a link leaving the project): its copy is `~/ringside-real/caches/research-cache`,
+   copied in at the start of a round and back before a worktree is removed. `.gitignore` names both without a trailing slash, so a link is ignored too.
+   Round 266's worktree was removed with the cache inside it and the local cache had to be fetched again.
+6. **Corner retirements in the words** (`cornerRetirement`, a new `finishedRound` pattern: "stopped the fight following the sixth round"): a fight held
+   as KO or TKO whose words tell the corner stopping it between rounds is listed as RTD with the round just finished (Mayweather v Gatti), corrected with
+   method RTD and that round, and not asked of other languages as a method.
+7. Tests: tests/r267.test.ts (6). Arabic for 10.

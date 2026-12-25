@@ -36,7 +36,8 @@ const withReason = (q: URLSearchParams, f: Parameters<typeof alsoReason>[0], bas
 
 /** Round 253 (the owner's option 4): the same form, filled in with the method the words give. */
 export const stopCorrectLink = (f: StopFinding) => {
-  const q = withReason(new URLSearchParams({ correct: "1", method: f.says, src: f.url, quote: quoteOf(f) }), f, "From the Retirement rounds check.");
+  // round 267 (option 6): a corner retirement read in the words carries the round just finished
+  const q = withReason(new URLSearchParams({ correct: "1", method: f.says, ...(f.says === "RTD" && f.round ? { endRound: String(f.round) } : {}), src: f.url, quote: quoteOf(f) }), f, "From the Retirement rounds check.");
   return `/bouts/${f.boutId}?${q.toString()}#correct`;
 };
 
@@ -59,16 +60,19 @@ export const titleEra = (date: string): string => { const y = Number(date.slice(
  * Round 261 (the owner's option 4): what kind of difference a titles row is. "other": the site holds a body the box does not name (most likely a real
  * mistake); "unnamed": the site holds a title whose words name no body we know; "none": the site holds no title and the box names belts (mostly a gap).
  */
-export type TitleKind = "other" | "unnamed" | "none";
-export const TITLE_KINDS: TitleKind[] = ["other", "unnamed", "none"];
-export const titleKind = (held: string): TitleKind => (!held || held === "—" ? "none" : /\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/.test(held) ? "other" : "unnamed");
+export type TitleKind = "other" | "unnamed" | "none" | "ring";
+export const TITLE_KINDS: TitleKind[] = ["other", "unnamed", "none", "ring"];
+/** Round 267 (the owner's option 1): "ring": the site holds no title and the box names only The Ring (most of the old lineal fights), listed on their own. */
+export const titleKind = (held: string, says = ""): TitleKind => (!held || held === "—" ? (says === "The Ring" ? "ring" : "none") : /\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/.test(held) ? "other" : "unnamed");
+/** Round 267 (the owner's option 2): place rows by kind: the site's place broken first, the same venue with only the town differing last. */
+export const placeOrder = (f: { placeKind?: string }) => (f.placeKind === "broken" ? 0 : f.placeKind === "town" ? 2 : 1);
 /** Round 261 (option 2): a run still marked running with no word for ten minutes has stopped without saying so. */
 const runStateOf = (r: RtdRun, now: number) => (r.state === "running" && now - Date.parse(r.updatedAt) > 10 * 60_000 ? "silent" : r.state);
 export const listLink = (f: StopFinding) => `/bouts/${f.boutId}?${withReason(new URLSearchParams({ correct: "1", ...f.set, src: f.url, quote: f.sentence.slice(0, 300) }), f, "From the Retirement rounds check.").toString()}#correct`;
 export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "box"): CorrectBody => ({
   boutId: f.boutId,
   // round 255 (option 4): from the summary box, the winner (red/blue) and the round, as the row's `fix` says
-  ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : kind === "box" ? { ...(f as BoxFinding).fix } : { method: (f as StopFinding).says }),
+  ...(kind === "rtd" ? { method: "RTD", endRound: (f as RtdFinding).says } : kind === "box" ? { ...(f as BoxFinding).fix } : { method: (f as StopFinding).says, ...((f as StopFinding).says === "RTD" && (f as StopFinding).round ? { endRound: (f as StopFinding).round } : {}) }),
   sourceUrl: f.url,
   quote: quoteOf(f),
   reason: (f.origin === "box"
@@ -131,7 +135,9 @@ export function RetirementCheck() {
   const rtdRows = (rows: RtdFinding[]): Row[] => rows.map((f) => ({ key: `rtd:${f.boutId}`, f, held: t("RTD {n}", { n: f.held }), says: t("RTD {n}", { n: f.says }), body: bulkBody(f, "rtd"), link: rtdCorrectLink(f), button: t("Correct this fight to RTD {n}", { n: f.says }) }));
   const methodRows = (part: string, rows: StopFinding[]): Row[] => rows.map((f) => part === "box"
     ? { key: `box:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "box"), link: `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", src: f.url, quote: quoteOf(f) }).toString()}#correct`, button: t("Open the correction form") }
-    : { key: `${part}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to {m}", { m: f.says }) });
+    : f.says === "RTD" && f.round // round 267 (option 6): a corner retirement read in the words
+      ? { key: `${part}:${f.boutId}`, f, held: f.held, says: t("RTD {n}", { n: f.round }), body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to RTD {n}", { n: f.round }) }
+      : { key: `${part}:${f.boutId}`, f, held: f.held, says: f.says, body: bulkBody(f, "method"), link: stopCorrectLink(f), button: t("Correct this fight to {m}", { m: f.says }) });
   const keep = <T extends { origin: Origin }>(rows: T[]) => (onlyBox ? rows.filter((x) => x.origin === "box") : rows);
   const listRows = (key: "titles" | "place" | "scores" | "referee", rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${key}:${f.boutId}`, f, held: f.held, says: f.says, body: listBody(f, key === "referee" ? "titles" : key), link: f.set ? listLink(f) : `/bouts/${f.boutId}`, button: t("Open the correction form, filled in") }));
   const settable = (rows: StopFinding[] | undefined) => (rows ?? []).filter((f) => !!f.set);
@@ -175,6 +181,9 @@ export function RetirementCheck() {
               {(f as StopFinding).articles !== undefined && (f as StopFinding).articles! >= 2 && <div className="text-xs font-normal text-muted">{t("{n} articles agree", { n: (f as StopFinding).articles! })}</div>}
               {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}
               {f.heldBacked ? <div className="text-xs font-semibold text-gold">{t("The other Wikipedias side with the site ({n})", { n: f.heldBacked })}</div> : null}
+              {f.split ? <div className="text-xs font-normal text-muted">{t("The other Wikipedias are split: counted neither way")}</div> : null}
+              {(f as StopFinding).placeKind === "broken" ? <div className="text-xs font-semibold text-gold">{t("The site's place looks broken")}</div> : (f as StopFinding).placeKind === "town" ? <div className="text-xs font-normal text-muted">{t("The same venue: only the town differs")}</div> : null}
+              {(f as StopFinding).says === "RTD" && (f as StopFinding).round ? <div className="text-xs font-normal text-muted">{t("A corner retirement after that round")}</div> : null}
               {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}{o.from === "record" ? ` (${t("record table")})` : ""}</div>)}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
@@ -224,19 +233,22 @@ export function RetirementCheck() {
   const listSection = (part: MethodPart, key: "titles" | "place" | "scores" | "referee", title: string, intro: string, none: string) => {
     // round 259 (the owner's option 3): the titles list narrowed by the body the box names first and by era, and the rows shown ticked at once
     // round 261 (the owner's option 4): and by kind of difference, the likely mistakes (another body held) first
-    const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era) && (!kind || titleKind(f.held) === kind))
-      .sort((a, b) => TITLE_KINDS.indexOf(titleKind(a.held)) - TITLE_KINDS.indexOf(titleKind(b.held))) : part.differ;
-    const kindName = (k: TitleKind) => (k === "other" ? t("The site holds another body") : k === "unnamed" ? t("The site's title names no body") : t("The site holds no title"));
+    const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era) && (!kind || titleKind(f.held, f.says) === kind))
+      .sort((a, b) => TITLE_KINDS.indexOf(titleKind(a.held, a.says)) - TITLE_KINDS.indexOf(titleKind(b.held, b.says))) : key === "place" ? [...part.differ].sort((a, b) => placeOrder(a) - placeOrder(b)) : part.differ;
+    // round 267 (options 1-2): the Ring-only titles and the places where only the town differs are listed apart, folded, and not in the ticks for the shown
+    const apart = (f: StopFinding) => (key === "titles" ? kind !== "ring" && titleKind(f.held, f.says) === "ring" : key === "place" && f.placeKind === "town");
+    const apartRows = shown.filter(apart);
+    const kindName = (k: TitleKind) => (k === "other" ? t("The site holds another body") : k === "unnamed" ? t("The site's title names no body") : k === "ring" ? t("Only The Ring, where the site holds no title") : t("The site holds no title"));
     const canTick = key !== "scores" && part.differ.every((f) => !!f.set);
     // round 260 (the owner's option 2): held cards likely wrong (they do not give the result, or the article's are far wider) come first and are ticked
     const likely = key === "scores" ? part.differ.filter((f) => !!f.set) : [];
-    const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown;
-    const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown.filter((f) => !apart(f));
+    const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !apart(f) && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
     <section id={`sec-${key}`} className="scroll-mt-24 space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
       <p className="text-sm text-muted">{intro}</p>
-      {key === "titles" && part.differ.length > 0 && <p className="text-xs text-muted">{TITLE_KINDS.map((k) => t("{kind}: {n}", { kind: kindName(k), n: part.differ.filter((f) => titleKind(f.held) === k).length })).join(" · ")}. {t("Another body held is the likeliest mistake; no title held is mostly a gap the box can fill.")}</p>}
+      {key === "titles" && part.differ.length > 0 && <p className="text-xs text-muted">{TITLE_KINDS.map((k) => t("{kind}: {n}", { kind: kindName(k), n: part.differ.filter((f) => titleKind(f.held, f.says) === k).length })).join(" · ")}. {t("Another body held is the likeliest mistake; no title held is mostly a gap the box can fill.")}</p>}
       {key === "titles" && part.differ.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
         <label className="flex items-center gap-2">{t("Kind")}<select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
           <option value="">{t("All")}</option>{TITLE_KINDS.map((k) => <option key={k} value={k}>{kindName(k)}</option>)}</select></label>
@@ -256,7 +268,10 @@ export function RetirementCheck() {
       {likely.length > 0 && <><h3 className="font-semibold">{t("Held cards likely wrong ({n})", { n: likely.length })}</h3>
         <p className="text-xs text-muted">{t("The held cards do not give the result, or the article's are much wider. Check a second source, then tick to put the article's cards in.")}</p>
         {table(listRows(key, likely), t("{title}: likely wrong", { title }), true, true)}</>}
-      {part.differ.length ? (rest.length ? table(listRows(key, rest), t("{title}: listed", { title }), true, canTick) : likely.length ? null : <p className="text-sm text-muted">{t("None in this body and era.")}</p>) : <p className="text-sm text-muted">{none}</p>}
+      {part.differ.length ? (rest.length ? table(listRows(key, rest), t("{title}: listed", { title }), true, canTick) : likely.length || apartRows.length ? null : <p className="text-sm text-muted">{t("None in this body and era.")}</p>) : <p className="text-sm text-muted">{none}</p>}
+      {apartRows.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{key === "titles" ? t("Only The Ring, where the site holds no title ({n})", { n: apartRows.length }) : t("The same venue, only the town differs ({n})", { n: apartRows.length })}</summary>
+        <p className="mt-2 text-xs text-muted">{key === "titles" ? t("Mostly the old lineal fights: a gap the box can fill, not a mistake. Tick them one by one if you want The Ring on the site.") : t("The card and the box name the same arena under two towns (a city and its suburb). Leave them, or mark the site right.")}</p>
+        <div className="mt-2">{table(listRows(key, apartRows), key === "titles" ? t("Only The Ring, where the site holds no title") : t("The same venue, only the town differs"), true, canTick)}</div></details>}
       {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(listRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
     </section>
     );

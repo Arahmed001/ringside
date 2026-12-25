@@ -9,12 +9,13 @@ import path from "node:path";
  * asked again after 30 and 90 days (4); the agreeing pages in a correction's reason (5).
  */
 const src = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
-const v = (agrees: boolean, from?: "opening" | "record") => ({ lang: "es" as const, title: "x", url: "https://es.wikipedia.org/wiki/x", says: "TKO", agrees, from });
+const v = (agrees: boolean, from?: "opening" | "record") => ({ lang: "es" as const, title: "x", url: "https://es.wikipedia.org/wiki/x", says: agrees ? "TKO" : "KO", agrees, from }); // round 267: a page that does not agree gives another method
 
 test("1. only other-language fight articles count as articles agreeing; record tables are shown, labelled", async () => {
   const { countedAgreeing } = await import("../lib/other-wikis");
   assert.equal(countedAgreeing([v(true, "record"), v(true, "record")]), 0);
-  assert.equal(countedAgreeing([v(true, "opening"), v(true, "record"), v(false, "opening")]), 1);
+  assert.equal(countedAgreeing([v(true, "opening"), v(true, "record"), v(false, "record")]), 1);
+  assert.equal(countedAgreeing([v(true, "opening"), v(false, "opening")]), 0, "round 267 (option 4): split among themselves, counted neither way");
   assert.equal(countedAgreeing([v(true)]), 1, "a vote saved before round 265 (no `from`) was a fight article's");
   assert.match(src("scripts/rtd-check.ts"), /f\.articles = \(f\.articles \?\? 1\) \+ countedAgreeing\(v\)/);
   assert.match(src("components/RetirementCheck.tsx"), /o\.from === "record" \? ` \(\$\{t\("record table"\)\}\)`/);

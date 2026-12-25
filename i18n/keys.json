@@ -2418,6 +2418,12 @@
   ]
  },
  {
+  "key": "A corner retirement after that round",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "a country",
   "files": [
    "lib/ask/tools.ts"
@@ -10313,6 +10319,12 @@
   ]
  },
  {
+  "key": "Mostly the old lineal fights: a gap the box can fill, not a mistake. Tick them one by one if you want The Ring on the site.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Multi-belt champions",
   "files": [
    "app/[locale]/titles/page.tsx"
@@ -11873,6 +11885,18 @@
   "key": "Only results in the database are listed, and a birthday only where the exact date is known. A fight on 29 February appears on 29 February only.",
   "files": [
    "app/[locale]/on-this-day/page.tsx"
+  ]
+ },
+ {
+  "key": "Only The Ring, where the site holds no title",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Only The Ring, where the site holds no title ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16060,6 +16084,12 @@
   ]
  },
  {
+  "key": "The card and the box name the same arena under two towns (a city and its suburb). Leave them, or mark the site right.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The case for {name}",
   "files": [
    "app/[locale]/previews/[id]/page.tsx"
@@ -16752,6 +16782,12 @@
   ]
  },
  {
+  "key": "The other Wikipedias are split: counted neither way",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The other Wikipedias side with the site ({n})",
   "files": [
    "components/RetirementCheck.tsx"
@@ -16963,6 +16999,24 @@
   ]
  },
  {
+  "key": "The same venue, only the town differs",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The same venue, only the town differs ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The same venue: only the town differs",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The schema and charts are ready; needs a licence.",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -17077,6 +17131,12 @@
   "key": "The site’s default predictions use the standard Elo scale.",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "The site's place looks broken",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

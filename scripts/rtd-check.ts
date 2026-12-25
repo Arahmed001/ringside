@@ -25,7 +25,7 @@ import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFindi
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, stoppagePath } from "../lib/stoppage-check";
 import { siteRightKey } from "../lib/site-right";
-import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes } from "../lib/other-wikis";
+import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes, splitVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
 
@@ -141,7 +141,7 @@ const file = rtdCheckPath(accountsPath());
 fs.writeFileSync(file, JSON.stringify(r, null, 1));
 // round 253 (the owner's option 4): KO or TKO, from the same articles; its own file, shown on the same tab
 const st = { at: r.at, ...checkStoppages(db, cacheDir) };
-for (const f of st.differ.slice(0, 40)) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says ${f.says}\n    "${f.sentence.slice(0, 220)}"`);
+for (const f of st.differ.slice(0, 40)) console.log(`  #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} (${f.origin}) says ${f.says}${f.round ? ` ${f.round} (a corner retirement)` : ""}\n    "${f.sentence.slice(0, 220)}"`);
 if (st.differ.length > 40) console.log(`  … and ${st.differ.length - 40} more (all on the Retirement rounds tab)`);
 // round 254 (option 3): disqualifications
 const dq = st.dq!;
@@ -155,8 +155,13 @@ const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked:
 // round 260 (option 2): the held cards likely wrong go first and carry a correction (the article's); the rest stay listed only
 const scParts = asPart(sc.agree, [...sc.differ.filter((f) => f.likely), ...sc.differ.filter((f) => !f.likely)]);
 const listed = { ...st, scores: scParts, referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
-for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
-for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+// round 267 (the owner's option 1): the site holding no title where the box names only The Ring is listed after the real differences, and counted apart
+const ringOnly = (f: { held: string; says: string }) => (!f.held || f.held === "—") && f.says === "The Ring";
+const titleDiffer = st.titles!.differ, ringRows = titleDiffer.filter(ringOnly);
+for (const f of [...titleDiffer.filter((f) => !ringOnly(f)), ...ringRows].slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+// round 267 (option 2): the site's place broken first, then the rest, then the same venue with only the town differing
+const placeOrder = (f: { placeKind?: string }) => (f.placeKind === "broken" ? 0 : f.placeKind === "town" ? 2 : 1);
+for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(b)).slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}${f.placeKind === "broken" ? " — the site's place looks broken" : f.placeKind === "town" ? " — the same venue, only the town differs" : ""}`);
 // round 266 (the owner's option 1): the rows an administrator kept as the site has them are left out (they come back if the article's words change)
 {
   const acc = accountsDbIfAny();
@@ -178,7 +183,7 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
 // held are always read, new ones fetched with --fetch (not with --no-other-wikis), up to OTHER_MAX a run. Round 264: a fighter's article too, by the record
 // row naming the opponent and year (option 1); the corner retirements' rounds (option 3); the held method backed (option 2); the run's numbers (option 4)
 {
-  const methodRows = [...listed.differ, ...(listed.dq?.differ ?? [])];
+  const methodRows = [...listed.differ, ...(listed.dq?.differ ?? [])].filter((f) => f.says !== "RTD"); // round 267 (option 6): a corner retirement read in the words is not a method question
   const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely) as StopFinding[];
   const rtdRows = r.differ;
   const refRows = listed.referee.differ as unknown as (StopFinding & { name?: string })[]; // round 265 (option 2): the referees that differ
@@ -221,7 +226,8 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
       const v = ov.votes[i]; if (!v) return;
       f.others = v; f.articles = (f.articles ?? 1) + countedAgreeing(v); // round 265 (option 1): record tables shown, not counted
       const backed = heldBacked(v, held); if (backed) f.heldBacked = backed;
-      console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind}): ${v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ")}${backed ? " — the other Wikipedias side with the site" : ""}`);
+      const split = splitVotes(v); if (split) f.split = true; // round 267 (option 4)
+      console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind}): ${v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ")}${backed ? " — the other Wikipedias side with the site" : split ? " — the other Wikipedias are split (counted neither way)" : ""}`);
     });
     // round 266 (option 3): the fights only another language describes otherwise: every vote gives another method than the site holds
     const offset = rows.length;
@@ -238,7 +244,7 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
 }
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);
-console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${st.titles!.differ.length} differ. Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ.`);
+console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${titleDiffer.length} differ (${ringRows.length} of them only The Ring, where the site holds no title). Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ (${st.place!.differ.filter((f) => f.placeKind === "town").length} only the town, ${st.place!.differ.filter((f) => f.placeKind === "broken").length} the site's place broken).`);
 // round 261 (option 3): the boxes set aside because a first name does not fit
 for (const x of (st.setAside ?? []).slice(0, 20)) console.log(`  SET ASIDE #${x.boutId} ${x.date} ${x.red} v ${x.blue}: the box names ${x.box}`);
 console.log(`Summary boxes set aside (the surnames fit, a first name does not): ${(st.setAside ?? []).length}.`);

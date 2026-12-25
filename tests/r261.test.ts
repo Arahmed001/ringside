@@ -75,8 +75,8 @@ test("4. the titles list by kind: another body held first, then a title naming n
   assert.equal(titleKind("WBA"), "other");
   assert.equal(titleKind("world heavyweight title"), "unnamed");
   assert.equal(titleKind("—"), "none");
-  assert.deepEqual(TITLE_KINDS, ["other", "unnamed", "none"]);
-  assert.match(src("components/RetirementCheck.tsx"), /\.sort\(\(a, b\) => TITLE_KINDS\.indexOf\(titleKind\(a\.held\)\)/);
+  assert.deepEqual(TITLE_KINDS, ["other", "unnamed", "none", "ring"]); // round 267 (option 1): the Ring-only kind last
+  assert.match(src("components/RetirementCheck.tsx"), /\.sort\(\(a, b\) => TITLE_KINDS\.indexOf\(titleKind\(a\.held, a\.says\)\)/);
 });
 
 test("5. the places listed are ticked together, each going on the whole card", () => {

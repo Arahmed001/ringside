@@ -23,7 +23,16 @@ export interface OtherVote {
   from?: "opening" | "record";
 }
 /** Round 265 (option 1): the votes counted as articles agreeing: other-language fight articles only (record tables are often copied from one another). */
-export const countedAgreeing = (v: OtherVote[] | undefined) => (v ?? []).filter((x) => x.agrees && x.from !== "record").length;
+export const countedAgreeing = (v: OtherVote[] | undefined) => (splitVotes(v) ? 0 : (v ?? []).filter((x) => x.agrees && x.from !== "record").length);
+/**
+ * Round 267 (the owner's option 4): the other Wikipedias disagree among themselves: two or more different answers among the pages that give one (agreeing
+ * with the English article is one answer). Such votes count neither way: not as articles agreeing, nor as siding with the site.
+ */
+export function splitVotes(v: OtherVote[] | undefined): boolean {
+  // (fight articles only: a record table is often copied from another and does not split them; round 265 does not count it either)
+  const answers = new Set((v ?? []).filter((x) => x.from !== "record" && (x.agrees || x.says !== null)).map((x) => (x.agrees ? "\u0000english" : fold(x.says!))));
+  return answers.size >= 2;
+}
 
 const otherDir = (cacheDir: string) => path.join(cacheDir, "_other"); // a folder: the readers of the English cache skip it
 const linksFile = (cacheDir: string) => path.join(otherDir(cacheDir), "_langlinks.json");
@@ -265,7 +274,7 @@ export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fet
  * row is marked "the other Wikipedias side with the site" (sorted last, left out of the ticks that pick rows for you). 0 otherwise.
  */
 export function heldBacked(votes: OtherVote[] | undefined, held: string): number {
-  if (!votes?.length || votes.some((v) => v.agrees)) return 0;
+  if (!votes?.length || votes.some((v) => v.agrees) || splitVotes(votes)) return 0; // round 267 (option 4): not when they are split
   const n = votes.filter((v) => v.says !== null && fold(v.says) === fold(held)).length;
   return n >= 2 ? n : 0;
 }

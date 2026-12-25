@@ -46,7 +46,7 @@ data/model-fit.json
 # keep the documented template even though .env* is ignored
 !.env.example
 data/bench-*.json
-data/research/cache/
+data/research/cache
 data/research/manual/*
 !data/research/manual/manifest.jsonl
 
@@ -56,7 +56,7 @@ data/research/manual/*
 # vendor samples fetched for evaluation (never commit licensed data)
 data/vendor-samples/
 data/vendor-cache/
-data/wikipedia-cache/
+data/wikipedia-cache
 data/research/money-feed.json
 data/research/override-log.jsonl
 data/research/scrape-reports/

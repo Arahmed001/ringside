@@ -37,6 +37,8 @@ const PATTERNS: [RegExp, 0 | -1][] = [
   [new RegExp(`between\\s+(?:the\\s+)?${ORD}\\s+and\\s+(?:the\\s+)?${ORD}\\s+rounds?`, "i"), 0],
   [new RegExp(`(?:retired|quit|stayed|remained|was pulled out|was retired|pulled (?:him|her) out)\\s+(?:(?:him|her)\\s+)?(?:on (?:his|her) stool\\s+|in (?:his|her) corner\\s+)?(?:after|at the end of|following|between)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), 0],
   [new RegExp(`(?:at the end of|after)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?[^.]{0,80}?(?:retire|stool|threw in the towel|stopped the fight|corner)`, "i"), 0],
+  // round 267 (the owner's option 6): the corner stopping it between rounds, told the other way round ("McGirt stopped the fight following the sixth round")
+  [new RegExp(`(?:stopped the (?:fight|bout|contest)|stopped it|pulled (?:him|her) out|threw in the towel|retired (?:him|her))\\s+(?:after|at the end of|following|between)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)?`, "i"), 0],
   [/between rounds\s+(\d{1,2})\s+and\s+\d{1,2}/i, 0],
   [new RegExp(`(?:before|prior to)\\s+(?:the\\s+)?(?:round\\s+)?${ORD}(?:\\s+round)(?![\\w-])`, "i"), -1],
 ];
@@ -99,6 +101,8 @@ export interface RtdFinding {
   others?: import("./other-wikis").OtherVote[]; articles?: number;
   /** round 264 (option 2): other Wikipedias giving the held round, none the English one's */
   heldBacked?: number;
+  /** round 267 (option 4): the other Wikipedias disagree among themselves (counted neither way) */
+  split?: boolean;
 }
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
 export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number; /** round 257: guesses no longer asked for (the pair missed twice) */ dropped?: number }; /** round 258 (option 2): corrections made from another fight's box (lib/correction-audit.ts) */ recheck?: import("./correction-audit").RecheckRow[]; /** round 259 (option 5): waiting proposals this run withdrew, the readers no longer giving them */ withdrawn?: { fights: number; scores: number; referees: number } }

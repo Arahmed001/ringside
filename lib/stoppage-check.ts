@@ -7,7 +7,7 @@ import { type MisfitName, boxField, boxIsThisFight, boxResult, firstNamesSetAsid
 export { boxField, boxIsThisFight };
 import { countryCode } from "./format";
 import { placeOf } from "./place";
-import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, sentencesOf, type Origin } from "./rtd-check";
+import { SAMEYEAR, aboutThisFight, cacheFile, dateFits, fightArticleFiles, finishedRound, sentencesOf, type Origin } from "./rtd-check";
 
 /**
  * Round 253 (the owner's option 4): KO or TKO, as the articles' words tell it. A fighter "counted out" (or who "failed to beat the count") lost by KO; one
@@ -79,6 +79,12 @@ export interface StopFinding {
   others?: OtherVote[];
   /** round 264 (option 2): other Wikipedias giving what the site holds, none what the English article says */
   heldBacked?: number;
+  /** round 267 (option 4): the other Wikipedias give different answers among themselves (counted neither way) */
+  split?: boolean;
+  /** round 267 (option 6): a fight held as KO or TKO that the words tell as a corner retirement (says "RTD"): the round just finished */
+  round?: number;
+  /** round 267 (option 2): a place row where only the town differs (the same venue), or where the site's own place looks broken */
+  placeKind?: "town" | "broken";
 }
 /** Round 261 (the owner's option 3): a fight whose article's box names its two surnames, set aside because a first name does not fit. */
 export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string; /** round 262: the misfitting first names, to teach */ names?: MisfitName[] }
@@ -123,6 +129,26 @@ export function samePlace(city: string | null | undefined, venue: string | null 
   // venue; a venue the box names as its venue says nothing of the city (LG Arena stands in Solihull, the card says Birmingham)
   const places = location.split(",").slice(1).map((x) => foldPlace(x));
   return !!v && places.includes(v);
+}
+/**
+ * Round 267 (the owner's option 2): what kind of place difference a row is. "town": the box names the same venue and only the town differs (the arena in
+ * Arlington the card calls Dallas); "broken": the site's own place cannot be right (the city repeats the venue, or is itself a building).
+ */
+// (not "centre", "park" or "garden": Rockville Centre, Highland Park and Garden City are towns)
+const BUILDING = /\b(?:hotel|casino|resort|arena|stadium|bubble|coliseum|colosseum|pavilion|auditorium)\b/;
+export function placeKind(venue: string | null | undefined, city: string | null | undefined, boxVenue: string | null | undefined): "town" | "broken" | undefined {
+  const v = foldPlace(venue), c = foldPlace(city), bv = foldPlace(boxVenue);
+  if (c && (c === v || BUILDING.test(c))) return "broken";
+  if (v && bv && v.replace(/ /g, "") === bv.replace(/ /g, "")) return "town";
+  return undefined;
+}
+/**
+ * Round 267 (the owner's option 6): a sentence telling a corner retirement: the corner, the trainer, the stool or the towel, and the round just finished
+ * (Mayweather v Gatti: "Gatti's trainer and cornerman Buddy McGirt stopped the fight following the sixth round").
+ */
+export function cornerRetirement(sentence: string): number | null {
+  if (!/\b(?:corner(?:man|men)?|trainer|seconds|stool|towel)\b/i.test(sentence)) return null;
+  return finishedRound(sentence)?.round ?? null;
 }
 /** Round 260: a place without the words that only say what kind it is ("Richfield Township", "Village of Hempstead", "City of London"). */
 const plainPlace = (s: string | null | undefined) => foldPlace(s).replace(/\b(?:township|town of|village of|city of|borough of|charter township)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -191,8 +217,10 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         if (!src.any && !dateFits(s, b.date, b.pairs)) continue; // round 255: another fight's date, or the pair's other fight that year
         // round 255 (option 2): in the fight's own article a disqualification must name both (Holyfield v Moorer II was read from Tyson's)
         if (src.any && near === dqNear && !src.names.every((n) => s.includes(n))) continue;
+        // round 267 (option 6): a corner retirement told in the words is a retirement, not the stoppage the same sentence may also name ("an automatic TKO")
+        if (near === stoppageNear && src.names.some((n) => s.includes(n))) { const round = cornerRetirement(s); if (round) return { says: "RTD", round, sentence: s, article: src.title.replace(/ /g, "_"), origin: src.origin }; }
         const r = src.names.map((n) => near(s, n)).find(Boolean);
-        if (r) return { says: r.method as string, sentence: s, article: src.title.replace(/ /g, "_"), origin: src.origin };
+        if (r) return { says: r.method as string, round: undefined as number | undefined, sentence: s, article: src.title.replace(/ /g, "_"), origin: src.origin };
       }
       return null;
     };
@@ -214,7 +242,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
       stop.checked++;
       const fromBox = box && (box.r!.method === "KO" || box.r!.method === "TKO") ? { says: box.r!.method as string, sentence: `result: ${box.r!.line}`, article: box.p.title.replace(/ /g, "_"), origin: "box" as Origin } : null;
       const f = fromBox ?? words(stoppageNear);
-      if (f) add(stop, { ...finding(b, f.says, f.sentence, f.article, f.origin), articles: agreeing(stoppageNear, f.says, fromBox ? fromBox.article : null) });
+      if (f) add(stop, { ...finding(b, f.says, f.sentence, f.article, f.origin), ...("round" in f && typeof f.round === "number" ? { round: f.round } : {}), articles: f.says === "RTD" ? 1 : agreeing(stoppageNear, f.says, fromBox ? fromBox.article : null) });
     }
     // disqualifications: a fight the words say ended in one, held as anything else, and a DQ the summary box gives another way
     dq.checked++;
@@ -263,7 +291,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         const f = { ...finding(b, show(fix.venue, fix.city, fix.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country), set: fix, card: b.card };
         // a box often ends with a state, not a country ("Paradise, Nevada"): listed only when the site has no place, or its city is nowhere in the box's
         const known = samePlace(b.city, b.venue, loc);
-        if ((!b.city && !b.venue) || (!!b.city && !known)) place.differ.push(f); else { place.agree++; place.agreed.push(f); }
+        if ((!b.city && !b.venue) || (!!b.city && !known)) { const k = placeKind(b.venue, b.city, p.venue); place.differ.push(k ? { ...f, placeKind: k } : f); } else { place.agree++; place.agreed.push(f); }
       }
     }
   }
