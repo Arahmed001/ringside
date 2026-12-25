@@ -196,7 +196,7 @@ test("the retirement check also reads the fight's own article (a rematch's too) 
   db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, name TEXT, wikipedia_title TEXT, external_id TEXT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT, name TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INTEGER, red_id INTEGER, blue_id INTEGER, winner_id INTEGER, method TEXT, end_round INTEGER, rounds INTEGER, status TEXT);
-    INSERT INTO boxers VALUES (1, 'Sugar Ray Leonard', NULL, 'L'), (2, 'Roberto Durán', NULL, 'D'), (3, 'Carlos Monzón', NULL, 'M'), (4, 'José Nápoles', NULL, 'N');
+    INSERT INTO boxers VALUES (1, 'Sugar Ray Leonard', NULL, 'L'), (2, 'Roberto Durán', NULL, 'D'), (3, 'Carlos Monzón', 'Carlos Monzón', 'M'), (4, 'José Nápoles', NULL, 'N'); -- round 263: a guess needs an article on one side
     INSERT INTO events VALUES (1, '1980-06-20', 'Montreal'), (2, '1980-11-25', 'New Orleans'), (3, '1974-02-09', 'Paris');
     INSERT INTO bouts VALUES (1, 'a', 1, 1, 2, 2, 'UD', 15, 15, NULL), (2, 'b', 2, 1, 2, 1, 'RTD', 8, 15, NULL), (3, 'c', 3, 3, 4, 3, 'RTD', 7, 15, NULL);`);
   const cache = path.join(tmp, "rtd-cache"); fs.mkdirSync(cache);

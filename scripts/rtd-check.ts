@@ -21,9 +21,10 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
+import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
-import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { type StopFinding, checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { type OtherQuestion, otherVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
 
@@ -60,16 +61,22 @@ if (process.argv.includes("--fetch")) {
   // one request a title for them made a run of 500 find two. The candidates go in the same order as before; the checking stops once `max` are fetched,
   // or after CHECK_REQUESTS requests
   const CHECK_REQUESTS = 300;
-  const candidates = fightArticlesToFetch(db, cacheDir, missing, Number.MAX_SAFE_INTEGER);
-  console.log(`checking which of up to ${Math.min(candidates.length, CHECK_REQUESTS * 50)} titles Wikipedia has (50 a request), then fetching up to ${max} (one a second)…`);
-  const prog = { max, checked: 0, exist: 0, fetched: 0, missingNew: 0, requests: 0 };
+  const counts: { linked: number } = { linked: 0 };
+  const candidates = fightArticlesToFetch(db, cacheDir, missing, Number.MAX_SAFE_INTEGER, counts);
+  // round 263 (the owner's option 3): the linked titles always; the guesses until DRY_REQUESTS requests in a row find nothing (--keep-guessing: no such stop)
+  const keepGuessing = process.argv.includes("--keep-guessing");
+  console.log(`checking which of up to ${Math.min(candidates.length, CHECK_REQUESTS * 50)} titles Wikipedia has (50 a request; ${counts.linked} linked from articles already read, the rest guessed${keepGuessing ? "" : `, guessing stops after ${DRY_REQUESTS} requests in a row find nothing`}), then fetching up to ${max} (one a second)…`);
+  const prog: NonNullable<RtdRun["fetch"]> = { max, checked: 0, exist: 0, fetched: 0, missingNew: 0, requests: 0, linked: counts.linked };
   run.fetch = prog;
-  let got = 0, stopped = false;
+  let got = 0, stopped = false, dry = 0;
   for (let i = 0; i < candidates.length && got < max && prog.requests < CHECK_REQUESTS && !stopped; i += 50) {
+    if (!keepGuessing && dry >= DRY_REQUESTS) { prog.guessStopped = candidates.length - i; console.log(`guessing stopped: ${DRY_REQUESTS} requests in a row found no article; ${prog.guessStopped} guessed titles left for another run (--keep-guessing goes on).`); break; }
     const batch = candidates.slice(i, i + 50);
     let have: Set<string>;
     try { have = await existingTitles(batch, { gapMs: 1000 }); } catch (e) { console.error(`stopped: ${(e as Error).message}`); break; }
     prog.requests++; prog.checked += batch.length; prog.exist += have.size;
+    // only a batch of guesses alone counts towards the stop; any article found starts the count again
+    if (i >= counts.linked) dry = have.size ? 0 : dry + 1;
     for (const t of batch) if (!have.has(t)) { missing.add(t); prog.missingNew++; }
     for (const title of batch) {
       if (!have.has(title) || got >= max) continue;
@@ -138,6 +145,29 @@ const scParts = asPart(sc.agree, [...sc.differ.filter((f) => f.likely), ...sc.di
 const listed = { ...st, scores: scParts, referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+// round 263 (the owner's option 2): the same fight's article in other Wikipedias, for the KO, TKO and DQ rows and the held cards likely wrong; pages already
+// held are always read, new ones fetched with --fetch (not with --no-other-wikis), up to OTHER_MAX a run
+{
+  const methodRows = [...listed.differ, ...(listed.dq?.differ ?? [])];
+  const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely);
+  const qs: OtherQuestion[] = [
+    ...methodRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.says })),
+    ...cardRows.map((f) => ({ article: f.article, kind: "card" as const, says: (f as { scores?: string[] }).scores ?? f.says.split(/,\s*/), held: f.held.split(/,\s*/) })),
+  ];
+  const fetchNew = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
+  try {
+    const ov = await otherVotes(qs, { cacheDir, fetchNew, log: (m) => console.log(m) });
+    const tag = (f: StopFinding, kind: "method" | "card") => {
+      const v = ov.votes.get(f.article); if (!v) return;
+      f.others = v; f.articles = (f.articles ?? 1) + v.filter((x) => x.agrees).length;
+      const say = v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ");
+      console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind === "card" ? "the card" : f.says}): ${say}`);
+    };
+    for (const f of methodRows) tag(f, "method");
+    for (const f of cardRows) tag(f as StopFinding, "card");
+    console.log(`other Wikipedias: ${qs.length} questions; ${ov.linked} fight articles have a Spanish, German, French, Italian or Portuguese page; ${ov.votes.size} give an answer (${ov.pages} pages fetched this run${fetchNew ? "" : ", none asked for: --fetch fetches them"}).`);
+  } catch (e) { console.error(`other Wikipedias: stopped: ${(e as Error).message}`); }
+}
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);
 console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${st.titles!.differ.length} differ. Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ.`);

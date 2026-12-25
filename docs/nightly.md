@@ -299,3 +299,13 @@ A title Wikipedia did not have is asked again after 90 days (`_missing-since.jso
 counts from the first run that reads it). A night whose update the vendor refused only because its request allowance is used up ends as a warning,
 not a failure (exit 0): the backup and the other steps ran, the following nights do not ask until the reset, and "failed in a row" counts real failures.
 
+## Guessing stops when it runs dry; other Wikipedias; the allowance in the history (round 263)
+
+`rtd:check --fetch` checks the titles linked from articles already read every time, then guesses titles until 10 requests in a row (500 guesses) find
+no article; the rest wait for another run (`--keep-guessing` goes on to the usual limit). No title is guessed for a fight where neither fighter has an
+article. Then, for the KO, TKO, DQ and likely-wrong card rows from fight articles, it fetches up to 200 pages a run from the Spanish, German, French,
+Italian and Portuguese Wikipedias (one a second; cached under `wikipedia-cache/_other`; `--no-other-wikis` skips the fetching, cached pages are still
+read). The nightly history records a night whose update was refused or not asked only for the vendor's allowance (`cause: "vendor-allowance"`), and
+"failed in a row" passes over such nights; the refused nights written before round 263 (update exit 2) are taken the same way while the latest night
+says the allowance is used up.
+

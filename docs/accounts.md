@@ -241,6 +241,14 @@ reads such boxes as that fighter. Only where the article is about the same man; 
 KO or TKO and disqualifications, rows read from sentences that a second article agrees on say so and can be ticked together ("Tick the N two articles
 agree on"). A place row says how many fights its card holds, and the confirmation adds up the fights the ticked places change.
 
+**Round 263: the names taught, a second source in other languages.** "First names taught" lists each name taught: the surname, what the box says, the
+name it is read as, and who taught it when (administrators and editors). An administrator can remove one taught by mistake (audited as
+`first_name.removed`); from the next run those boxes show under "Boxes set aside" again. For KO, TKO and DQ rows read from a fight's own article, and the
+held cards it calls likely wrong, the check also reads the same fight's page in the Spanish, German, French, Italian and Portuguese Wikipedias (through
+the English article's language links). A method counts only when the page's opening names one way of ending and no other; a card only when every score
+is there. Each page that gives an answer is shown under the row ("Spanish Wikipedia: agrees", or what it gives instead), and those agreeing count
+towards "N articles agree". Nothing is corrected by them.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

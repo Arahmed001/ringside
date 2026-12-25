@@ -113,7 +113,7 @@ export interface PublicNightly {
   /** round 253 (option 3): the vendor plan's allowance as the last update saw it: how many requests are left of the plan's limit, and when that was */
   vendorAllowance?: VendorAllowance;
   /** round 237: the last nights, newest first (at most HISTORY_KEEP): when each started and how it ended */
-  recent?: { startedAt: string; result: NightlyResult; update: number | null }[];
+  recent?: { startedAt: string; result: NightlyResult; update: number | null; cause?: "vendor-allowance" }[];
 }
 /** How long after its due time a start may take before it counts as missed: a start writes its status at once, so an hour is generous. */
 export const MISSED_GRACE_HOURS = 1;
@@ -146,7 +146,11 @@ export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): Publ
  */
 export const HISTORY_FILE = "nightly-history.json";
 export const HISTORY_KEEP = 14;
-export type HistoryEntry = { startedAt: string; finishedAt: string | null; result: NightlyResult; exitCode: number | null; update: number | null };
+export type HistoryEntry = {
+  startedAt: string; finishedAt: string | null; result: NightlyResult; exitCode: number | null; update: number | null;
+  /** round 263 (the owner's option 5): the update was refused, or not asked, only because the vendor's allowance is used up */
+  cause?: "vendor-allowance";
+};
 export const historyPath = (statusFile: string) => path.join(path.dirname(statusFile), HISTORY_FILE);
 export function readHistory(file: string): HistoryEntry[] {
   try { const j = JSON.parse(fs.readFileSync(file, "utf8")); return Array.isArray(j) ? (j as HistoryEntry[]).filter((e) => e && typeof e.startedAt === "string" && RESULTS.has(String(e.result))) : []; }
@@ -154,21 +158,43 @@ export function readHistory(file: string): HistoryEntry[] {
 }
 export function appendHistory(file: string, s: NightlyStatus): void {
   const upd = s.steps.find((st) => st.name === "update");
-  const entry: HistoryEntry = { startedAt: s.started, finishedAt: s.finished ?? null, result: s.result, exitCode: typeof s.exitCode === "number" ? s.exitCode : null, update: upd && typeof upd.exitCode === "number" ? upd.exitCode : null };
+  const allowance = !!upd && (!upd.ok || !!upd.skipped) && ALLOWANCE_USED.test(upd.message ?? "");
+  const entry: HistoryEntry = { startedAt: s.started, finishedAt: s.finished ?? null, result: s.result, exitCode: typeof s.exitCode === "number" ? s.exitCode : null, update: upd && typeof upd.exitCode === "number" ? upd.exitCode : null, ...(allowance ? { cause: "vendor-allowance" as const } : {}) };
   const list = [entry, ...readHistory(file).filter((e) => e.startedAt !== s.started)].slice(0, HISTORY_KEEP);
   const tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(list, null, 2) + "\n");
   fs.renameSync(tmp, file);
 }
-/** Failed (or interrupted) runs one after another, counted from the newest. */
-export const failedInARow = (h: HistoryEntry[]): number => { let n = 0; for (const e of h) { if (e.result === "failed" || e.result === "interrupted") n++; else break; } return n; };
+/**
+ * Failed (or interrupted) runs one after another, counted from the newest. Round 263 (the owner's option 5): a night that failed only because the vendor's
+ * allowance was used up is passed over, neither counted nor ending the run: nothing went wrong on the site's side (round 262 makes such nights a warning).
+ */
+export const failedInARow = (h: HistoryEntry[]): number => {
+  let n = 0;
+  for (const e of h) { if (e.cause === "vendor-allowance" && e.result === "failed") continue; if (e.result === "failed" || e.result === "interrupted") n++; else break; }
+  return n;
+};
+/**
+ * Round 263: the nights written before round 263 carry no cause. While the latest night says the allowance is used up, the failed nights just before it
+ * whose update the vendor refused (exit 2) are taken as the same cause (production's 12-23 and 12-24 nights).
+ */
+export function withLegacyCause(h: HistoryEntry[], latestCause: PublicNightly["cause"]): HistoryEntry[] {
+  if (latestCause !== "vendor-allowance") return h;
+  let open = true;
+  return h.map((e) => {
+    if (!open || e.cause) return e;
+    if (e.result === "failed" && e.update === 2) return { ...e, cause: "vendor-allowance" as const };
+    if (e.result !== "warning" && e.result !== "ok") open = false;
+    return e;
+  });
+}
 
 /** The job's last result for the health route and the doctor: null when the job has never run (or is not used). */
 export const lastNightly = (env?: Record<string, string | undefined>, nowMs?: number): PublicNightly | null => {
   const file = statusPath(env), p = publicNightly(readStatus(file), nowMs);
   if (!p) return null;
-  const h = readHistory(historyPath(file));
-  return h.length ? { ...p, failedInARow: failedInARow(h), recent: h.map((e) => ({ startedAt: e.startedAt, result: e.result, update: e.update })) } : p;
+  const h = withLegacyCause(readHistory(historyPath(file)), p.cause);
+  return h.length ? { ...p, failedInARow: failedInARow(h), recent: h.map((e) => ({ startedAt: e.startedAt, result: e.result, update: e.update, ...(e.cause ? { cause: e.cause } : {}) })) } : p;
 };
 
 /** `HH:MM` (UTC) or null when it is off or not that. */

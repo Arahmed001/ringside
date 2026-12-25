@@ -247,6 +247,11 @@ export const FETCH_MAX = 500;
 /** Round 260 (option 5): the most a run may fetch (--fetch-max), about 35 minutes at one request a second. */
 export const FETCH_CAP = 2000;
 /**
+ * Round 263 (the owner's option 3): guessing stops once this many requests in a row (50 guessed titles each) find no article. Production's round 261 run
+ * checked 10,554 guesses and found 4; the titles the cached articles link to are always checked. --keep-guessing goes on to the usual limit.
+ */
+export const DRY_REQUESTS = 10;
+/**
  * `counts.linked`, when given, is set to how many of the titles come from links (round 256: the progress line); `counts.dropped` (round 257) to how many
  * guesses are no longer asked for, their pair's titles having been missing twice.
  *
@@ -276,7 +281,8 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
     const rtd = r.method === "RTD" && r.er !== null;
     const unscored = ["UD", "MD"].includes(r.method) && !r.scored && r.rounds > 0;
     const open = rtd || ["KO", "TKO", "DQ"].includes(r.method) || unscored;
-    const known = rtd ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
+    // round 263 (option 3): no guess for a fight where neither fighter has an article (a corner retirement included): such guesses all but never hit
+    const known = r.arts === 0 ? -1 : rtd ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
     // round 260 (the owner's option 5): within the open questions, title fights first, then decisions without cards, then the stoppages; then fights with
     // no referee held; then the rest
     const tier = rtd ? 0 : open && r.title ? 1 : unscored ? 2 : open ? 3 : !r.reffed ? 4 : 5;
@@ -321,7 +327,7 @@ export function loadRtdReport(file: string): RtdReport | null {
  */
 export interface RtdRun {
   startedAt: string; updatedAt: string; finishedAt?: string; state: "running" | "finished" | "stopped"; args: string[];
-  fetch?: { max: number; checked: number; exist: number; fetched: number; missingNew: number; requests: number };
+  fetch?: { max: number; checked: number; exist: number; fetched: number; missingNew: number; requests: number; linked?: number; guessStopped?: number };
   lines: string[];
 }
 export const rtdRunPath = (accounts: string) => path.join(path.dirname(accounts), "rtd-run.json");

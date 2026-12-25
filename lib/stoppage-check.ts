@@ -1,3 +1,4 @@
+import type { OtherVote } from "./other-wikis";
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -74,6 +75,8 @@ export interface StopFinding {
   articles?: number;
   /** round 262 (option 5): for a place row, how many fights the card holds (a place correction goes on all of them) */
   card?: number;
+  /** round 263 (option 2): what the same fight's article in other Wikipedias gives (only those that give one); those agreeing are counted in `articles` */
+  others?: OtherVote[];
 }
 /** Round 261 (the owner's option 3): a fight whose article's box names its two surnames, set aside because a first name does not fit. */
 export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string; /** round 262: the misfitting first names, to teach */ names?: MisfitName[] }

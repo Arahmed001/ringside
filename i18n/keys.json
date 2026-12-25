@@ -2703,6 +2703,12 @@
   ]
  },
  {
+  "key": "A summary box's first name read as the fighter the site holds under another, for one surname ({n}). The check reads them from its next run.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "A thread on the Ringside forum.",
   "files": [
    "app/[locale]/forum/[id]/page.tsx"
@@ -3103,6 +3109,12 @@
  },
  {
   "key": "Agree ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "agrees",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -4461,6 +4473,12 @@
   "key": "Busiest year",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "by {who}, {when}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -7590,6 +7608,12 @@
   ]
  },
  {
+  "key": "First names taught",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "First seen {date}",
   "files": [
    "components/UpdateQueue.tsx"
@@ -7740,6 +7764,12 @@
   "key": "Freely licensed fighter photos with author and licence",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "French Wikipedia",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -7897,6 +7927,18 @@
   ]
  },
  {
+  "key": "German Wikipedia",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "gives {x}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "goes on {n} fights",
   "files": [
    "components/RetirementCheck.tsx"
@@ -7952,6 +7994,12 @@
  },
  {
   "key": "Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Guessing stopped after requests in a row found nothing; {n} guessed titles are left for another run (add --keep-guessing to go on).",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -8742,6 +8790,12 @@
   "key": "It was renewed at {when} UTC. The nightly job is off, so the fights missed meanwhile are loaded when the update is next run.",
   "files": [
    "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "Italian Wikipedia",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -11002,6 +11056,12 @@
   ]
  },
  {
+  "key": "None taught yet: \"the same fighter\" under \"Boxes set aside\" teaches one.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "none yet",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -11177,6 +11237,12 @@
   "key": "Not read: {list}",
   "files": [
    "components/TitlesCheck.tsx"
+  ]
+ },
+ {
+  "key": "Not removed: {why}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -12299,6 +12365,12 @@
   ]
  },
  {
+  "key": "Portuguese Wikipedia",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Post",
   "files": [
    "components/Discussion.tsx"
@@ -12963,6 +13035,12 @@
   ]
  },
  {
+  "key": "Read as",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Read at <o>{name}</o>",
   "files": [
    "components/NewsList.tsx"
@@ -13317,6 +13395,7 @@
   "key": "Remove",
   "files": [
    "components/PhotoQueue.tsx",
+   "components/RetirementCheck.tsx",
    "components/SocialQueue.tsx",
    "components/UpdateGroups.tsx"
   ]
@@ -13331,6 +13410,12 @@
   "key": "Removed at once: your name, password hash, picks, watchlist, sign-ins, one-time codes and any fighter linked to you. The contact you gave on a report is erased, and in the activity log your name is replaced by “deleted account”.",
   "files": [
    "app/[locale]/privacy/page.tsx"
+  ]
+ },
+ {
+  "key": "Removed: the next run no longer reads it",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14884,6 +14969,12 @@
   ]
  },
  {
+  "key": "Spanish Wikipedia",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Split",
   "files": [
    "app/[locale]/analytics/page.tsx"
@@ -15041,6 +15132,12 @@
   "key": "Still to come",
   "files": [
    "components/MyPicks.tsx"
+  ]
+ },
+ {
+  "key": "Stop reading \"{box}\" as {held} for the surname {surname}? From the next run the boxes show under \"Boxes set aside\" again.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15285,6 +15382,12 @@
   ]
  },
  {
+  "key": "Surname",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "SWEL",
   "files": [
    "lib/i18n/dynamic-keys.ts"
@@ -15327,6 +15430,12 @@
   "key": "Tap Watch to follow a fighter",
   "files": [
    "app/[locale]/tour/page.tsx"
+  ]
+ },
+ {
+  "key": "Taught",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15750,6 +15859,12 @@
  },
  {
   "key": "The box names",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The box says",
   "files": [
    "components/RetirementCheck.tsx"
   ]

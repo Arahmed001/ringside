@@ -4072,3 +4072,19 @@ guessed titles in 212 requests and found 4: guessing has all but run dry.
 5. **Fights on a card** (`StopFinding.card`): "goes on N fights" on a place row; the confirmation adds up the places' fights.
 6. Tests: tests/r262.test.ts (5); r261's set-aside source test takes `firstNamesSetAsideWith`. The privacy page declares first_names. Docs: accounts.md, nightly.md. Arabic for 12.
 
+
+## 391. Round 263: a taught name removed, other Wikipedias, guessing stops when dry, the names taught listed, the allowance in the history
+
+The owner's options 1-5 after round 262 (option 6, reading the night's finds, after 03:30 UTC).
+1. **A taught name removed** (DELETE /api/review/first-names?id=, administrators, audited `first_name.removed`): the next run reads those boxes as not
+   fitting again.
+2. **Other Wikipedias** (lib/other-wikis.ts: `langLinks`, `methodIn`, `cardIn`, `otherVotes`; `StopFinding.others`): for KO, TKO and DQ rows and likely-wrong
+   cards from fight articles, the same fight in es, de, fr, it, pt; one way of ending in the opening (before any table) or every score, else no vote.
+   Agreeing pages count in `articles`. Up to `OTHER_MAX` 200 pages a run with --fetch (`--no-other-wikis`), cached in `wikipedia-cache/_other`. Locally 5 of
+   124 KO or TKO questions had such a page and 2 answered (Klitschko v Thompson and v Pulev: four languages give KO where the English box says TKO).
+3. **Guessing stops when dry** (`DRY_REQUESTS` 10; `--keep-guessing`): linked titles always; guesses until ten requests in a row find nothing; no guess
+   where neither fighter has an article. Locally 550 titles in 11 requests, 5,440 guesses left.
+4. **The names taught listed** (GET adds who taught each; "First names taught" on the tab, with Remove for administrators).
+5. **The allowance in the history** (`HistoryEntry.cause`, `withLegacyCause`): "failed in a row" passes over nights refused only for the vendor's
+   allowance; production's 12-23 and 12-24 nights (update exit 2) are taken the same way while the latest night says the allowance.
+6. Tests: tests/r263.test.ts (4). Docs: accounts.md, nightly.md. Arabic for 19.

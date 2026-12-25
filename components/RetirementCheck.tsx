@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/L";
 import { ScrollRegion } from "@/components/ScrollRegion";
 import { useT } from "@/components/i18n";
@@ -7,6 +7,9 @@ import { api } from "@/components/hooks/useAccount";
 import { quoteFor } from "@/lib/quote";
 import type { Origin, RtdFinding, RtdReport, RtdRun } from "@/lib/rtd-check";
 import type { BoxFinding, MethodPart, SetAside, StopFinding, StopReport } from "@/lib/stoppage-check";
+
+/** A first name taught (GET /api/review/first-names, round 263). */
+interface TaughtName { id: number; surname: string; held: string; box: string; added_at: string; added_by: string | null }
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 const quoteOf = (f: { sentence: string; red: string; blue: string }) => quoteFor(f.sentence, [surname(f.blue), surname(f.red)]);
@@ -75,7 +78,14 @@ export function RetirementCheck() {
   const [era, setEra] = useState("");
   const [kind, setKind] = useState(""); // round 261 (option 4): the titles list by kind of difference
   const [taught, setTaught] = useState<Record<string, string>>({}); // round 262 (option 1): first names taught, and what the server answered
+  // round 263 (the owner's options 1 and 4): the first names taught, who taught each, and (administrators) a way to remove one
+  const [names, setNames] = useState<{ list: TaughtName[]; admin: boolean } | null>(null);
+  const [removed, setRemoved] = useState<Record<number, string>>({});
+  const loadNames = useCallback(() => { void api<{ names: TaughtName[]; admin: boolean }>("/api/review/first-names", "GET").then((r) => { if (r.ok) setNames({ list: r.data.names, admin: r.data.admin }); }); }, []);
+  useEffect(() => { loadNames(); }, [loadNames]);
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null; run?: RtdRun | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
+  // round 263 (option 2): the other Wikipedias read
+  const langName = (l: string) => (l === "es" ? t("Spanish Wikipedia") : l === "de" ? t("German Wikipedia") : l === "fr" ? t("French Wikipedia") : l === "it" ? t("Italian Wikipedia") : l === "pt" ? t("Portuguese Wikipedia") : l);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
   const r = data.report;
@@ -89,7 +99,7 @@ export function RetirementCheck() {
       <section className={`space-y-2 rounded-xl border p-4 ${st === "finished" ? "border-line" : "border-gold/50"}`}>
         <h2 className="font-display text-2xl font-bold uppercase">{t("Last run")}</h2>
         <p className="text-sm">{t("Started {when}; {state}.", { when: when(run.startedAt), state })} <span className="text-muted" dir="ltr">rtd:check {run.args.join(" ")}</span></p>
-        {run.fetch && <p className="text-sm text-muted">{t("Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.", { c: run.fetch.checked, q: run.fetch.requests, e: run.fetch.exist, f: run.fetch.fetched, m: run.fetch.max, n: run.fetch.missingNew })}</p>}
+        {run.fetch && <p className="text-sm text-muted">{t("Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.", { c: run.fetch.checked, q: run.fetch.requests, e: run.fetch.exist, f: run.fetch.fetched, m: run.fetch.max, n: run.fetch.missingNew })}{run.fetch.guessStopped ? " " + t("Guessing stopped after requests in a row found nothing; {n} guessed titles are left for another run (add --keep-guessing to go on).", { n: run.fetch.guessStopped }) : ""}</p>}
         {run.lines.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("What the run printed ({n} lines)", { n: run.lines.length })}</summary>
           <ScrollRegion label={t("What the run printed")}><pre dir="ltr" className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap text-xs">{run.lines.join("\n")}</pre></ScrollRegion></details>}
       </section>
@@ -143,7 +153,8 @@ export function RetirementCheck() {
             <td className="py-2 pe-3 whitespace-nowrap">{held}</td>
             <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}
               {(f as StopFinding).articles !== undefined && (f as StopFinding).articles! >= 2 && <div className="text-xs font-normal text-muted">{t("{n} articles agree", { n: (f as StopFinding).articles! })}</div>}
-              {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}</td>
+              {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}
+              {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}</div>)}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
               <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>
@@ -232,7 +243,42 @@ export function RetirementCheck() {
     if (!window.confirm(t("Read boxes that call {fighter} \"{box}\" as this fighter from the next run on? Only if the article is about the same man.", { fighter: n.fighter, box: n.box }))) return;
     const res = await api<{ error?: string; added?: boolean }>("/api/review/first-names", "POST", { surname: n.surname, held: n.held, box: n.box });
     setTaught((d) => ({ ...d, [`${n.surname}|${n.held}|${n.box}`]: res.ok ? "✓ " + t("Taught: the next run reads it") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
+    if (res.ok) loadNames();
   };
+  const unteach = async (n: TaughtName) => {
+    if (!window.confirm(t("Stop reading \"{box}\" as {held} for the surname {surname}? From the next run the boxes show under \"Boxes set aside\" again.", { box: n.box, held: n.held, surname: n.surname }))) return;
+    const res = await api<{ error?: string }>(`/api/review/first-names?id=${n.id}`, "DELETE");
+    setRemoved((d) => ({ ...d, [n.id]: res.ok ? "✓ " + t("Removed: the next run no longer reads it") : t("Not removed: {why}", { why: String(res.data?.error ?? res.status) }) }));
+  };
+  const namesSection = names && (
+    <section className="space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{t("First names taught")}</h2>
+      <p className="text-sm text-muted">{t("A summary box's first name read as the fighter the site holds under another, for one surname ({n}). The check reads them from its next run.", { n: names.list.length })}</p>
+      {names.list.length ? <ScrollRegion label={t("First names taught")}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("First names taught")}</caption>
+          <thead><tr className="text-xs uppercase tracking-widest text-muted">
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Surname")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The box says")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Read as")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Taught")}</th>
+            {names.admin && <th scope="col" className="py-1 pe-3 text-start font-normal"><span className="sr-only">{t("Remove")}</span></th>}
+          </tr></thead>
+          <tbody>{names.list.map((n) => (
+            <tr key={n.id} className="border-t border-line align-top">
+              <th scope="row" className="py-2 pe-3 text-start font-normal" dir="ltr">{n.surname}</th>
+              <td className="py-2 pe-3" dir="ltr">{n.box}</td>
+              <td className="py-2 pe-3" dir="ltr">{n.held}</td>
+              <td className="py-2 pe-3 text-xs text-muted">{n.added_by ? t("by {who}, {when}", { who: n.added_by, when: n.added_at.slice(0, 16).replace("T", " ") + " UTC" }) : n.added_at.slice(0, 16).replace("T", " ") + " UTC"}</td>
+              {names.admin && <td className="py-2 pe-3">{removed[n.id]
+                ? <p role="status" className="text-xs">{removed[n.id]}</p>
+                : <button type="button" onClick={() => void unteach(n)} className="rounded-xl border border-line bg-panel2 px-3 py-1 text-xs hover:border-white/30">{t("Remove")}</button>}</td>}
+            </tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion> : <p className="text-sm text-muted">{t("None taught yet: \"the same fighter\" under \"Boxes set aside\" teaches one.")}</p>}
+    </section>
+  );
   const setAsideSection = (rows: SetAside[]) => (
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{t("Boxes set aside")}</h2>
@@ -317,6 +363,7 @@ export function RetirementCheck() {
         t("What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.", { w: data.stoppage.box.withText, a: data.stoppage.box.agree, d: data.stoppage.box.differ.length }),
         t("None: every summary box agrees with the site's winner and round."))}
       {data.stoppage?.setAside && setAsideSection(data.stoppage.setAside)}
+      {namesSection}
       {data.stoppage?.titles && listSection(data.stoppage.titles, "titles", t("Titles on the line"),
         t("The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. Ticking a row puts the box's words in as the fight's titles.", { w: data.stoppage.titles.withText, a: data.stoppage.titles.agree, d: data.stoppage.titles.differ.length }),
         t("None: every title the site holds is one the box names."))}

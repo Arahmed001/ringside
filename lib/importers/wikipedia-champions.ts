@@ -203,12 +203,12 @@ export function parseChampionList(wikitext: string, org: string, notes: ParseNot
 // ---- fetching: polite, cached, resumable -------------------------------------------------------------------------------------------------------
 
 const API = process.env.WIKIPEDIA_API_URL || "https://en.wikipedia.org/w/api.php"; // the override is for the tests, which serve a local copy
-export interface FetchOptions { cacheDir?: string; gapMs?: number; fetchImpl?: typeof fetch; sleep?: (ms: number) => Promise<void>; log?: (m: string) => void; refresh?: boolean }
+export interface FetchOptions { /** round 263: another Wikipedia's API (es, de, ...), for the other-language readers */ api?: string; cacheDir?: string; gapMs?: number; fetchImpl?: typeof fetch; sleep?: (ms: number) => Promise<void>; log?: (m: string) => void; refresh?: boolean }
 
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-async function call<T>(params: Record<string, string>, o: FetchOptions): Promise<T> {
+export async function call<T>(params: Record<string, string>, o: FetchOptions): Promise<T> {
   const f = o.fetchImpl ?? fetch, sleep = o.sleep ?? pause;
-  const url = `${API}?${new URLSearchParams({ format: "json", formatversion: "2", redirects: "1", ...params })}`;
+  const url = `${o.api ?? API}?${new URLSearchParams({ format: "json", formatversion: "2", redirects: "1", ...params })}`;
   for (let attempt = 0; attempt < 6; attempt++) {
     if (o.gapMs) await sleep(o.gapMs);
     const res = await f(url, { headers: { "User-Agent": userAgent(), "Accept-Encoding": "gzip" }, signal: AbortSignal.timeout(60_000) });
