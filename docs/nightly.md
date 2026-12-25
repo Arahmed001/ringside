@@ -285,3 +285,10 @@ fights with no referee held, then the rest (within each, the likeliest to have a
 2,000 (about 35 minutes at one request a second):
 
     fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run rtd:check -- --fetch --fetch-max 1500'"
+
+## Which titles exist, and the run record (round 261)
+
+Before fetching, the check asks Wikipedia which guessed titles exist, 50 to a request (at most 300 requests a run), and fetches only those; a title
+that only redirects to a fighter's article counts as missing. `--fetch-max N` now counts articles found, not titles tried. The run is written as it
+goes to `rtd-run.json` beside the accounts database (every 50 titles, at the end, and on Ctrl-C or a dropped connection), and shown on the Retirement
+rounds tab with what it printed.

@@ -4,6 +4,8 @@
  *
  * --fetch-max N (round 255): at most N fight article titles a run (500 by default), the retirements' first, then title fights, then fights between two
  *   fighters with articles, newest first; from round 257 the fights with an open question (retirement round, KO/TKO/DQ, a decision without scores) first. The titles the cached fighter articles link to come before any guess: those exist.
+ * Round 261: which titles exist is asked 50 a request before any is fetched, so a run of 500 is 500 articles found, not 500 titles tried; the run is
+ *   recorded as it goes in rtd-run.json beside the accounts database (shown on the Retirement rounds tab), finished or stopped.
  * --fetch (round 251): first fetches each retirement's own fight article ("A vs. B", either way round) into the page cache, one request a second; titles
  * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache) and not asked for again. Needs WIKIMEDIA_CONTACT.
  *
@@ -18,8 +20,8 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { FETCH_CAP, FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
-import { fetchPage } from "../lib/importers/wikipedia-champions";
+import { FETCH_CAP, FETCH_MAX, type RtdRun, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
+import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 
@@ -28,6 +30,16 @@ const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ri
 const db = new DatabaseSync(dbPath, { readOnly: true });
 const cacheDir = path.resolve(arg("cache-dir") ?? path.join(path.dirname(dbPath), "wikipedia-cache"));
 if (!fs.existsSync(cacheDir)) { console.error(`no page cache at ${cacheDir} (give --cache-dir)`); process.exit(2); }
+// round 261 (the owner's option 2): the run as it goes, beside the accounts database, so its outcome outlives the terminal
+const runFile = rtdRunPath(accountsPath());
+const run: RtdRun = { startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), state: "running", args: process.argv.slice(2), lines: [] };
+const saveRun = () => { run.updatedAt = new Date().toISOString(); try { const tmp = `${runFile}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify(run, null, 1)); fs.renameSync(tmp, runFile); } catch { /* the record is a convenience */ } };
+for (const k of ["log", "error"] as const) {
+  const orig = console[k].bind(console);
+  console[k] = (...xs: unknown[]) => { orig(...xs); for (const l of xs.map(String).join(" ").split("\n")) run.lines.push(l.slice(0, 400)); if (run.lines.length > 800) run.lines.splice(0, run.lines.length - 800); };
+}
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => { run.state = "stopped"; run.finishedAt = new Date().toISOString(); run.lines.push(`stopped (${sig})`); saveRun(); process.exit(130); });
+saveRun();
 void (async () => {
 let fetched: { found: number; missing: number } | undefined;
 if (process.argv.includes("--fetch")) {
@@ -39,13 +51,30 @@ if (process.argv.includes("--fetch")) {
   if (!Number.isInteger(max) || max < 0) { console.error("--fetch-max takes a whole number"); process.exit(2); }
   // round 260 (option 5): a larger run is allowed up to 2,000 (about 35 minutes at one a second); more is refused, to stay a polite client
   if (max > FETCH_CAP) { console.error(`--fetch-max is at most ${FETCH_CAP} a run (one request a second)`); process.exit(2); }
-  const todo = fightArticlesToFetch(db, cacheDir, missing, max);
-  console.log(`fetching up to ${todo.length} fight articles (one a second)…`);
-  let got = 0;
-  for (const title of todo) {
-    try { await fetchPage(title.replace(/ /g, "_"), { cacheDir, gapMs: 1000 }); got++; }
-    catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); else { console.error(`stopped: ${(e as Error).message}`); break; } }
+  // round 261 (the owner's option 1): which titles Wikipedia has is asked 50 at a time, and only those are fetched; most guessed titles do not exist, and
+  // one request a title for them made a run of 500 find two. The candidates go in the same order as before; the checking stops once `max` are fetched,
+  // or after CHECK_REQUESTS requests
+  const CHECK_REQUESTS = 300;
+  const candidates = fightArticlesToFetch(db, cacheDir, missing, Number.MAX_SAFE_INTEGER);
+  console.log(`checking which of up to ${Math.min(candidates.length, CHECK_REQUESTS * 50)} titles Wikipedia has (50 a request), then fetching up to ${max} (one a second)…`);
+  const prog = { max, checked: 0, exist: 0, fetched: 0, missingNew: 0, requests: 0 };
+  run.fetch = prog;
+  let got = 0, stopped = false;
+  for (let i = 0; i < candidates.length && got < max && prog.requests < CHECK_REQUESTS && !stopped; i += 50) {
+    const batch = candidates.slice(i, i + 50);
+    let have: Set<string>;
+    try { have = await existingTitles(batch, { gapMs: 1000 }); } catch (e) { console.error(`stopped: ${(e as Error).message}`); break; }
+    prog.requests++; prog.checked += batch.length; prog.exist += have.size;
+    for (const t of batch) if (!have.has(t)) { missing.add(t); prog.missingNew++; }
+    for (const title of batch) {
+      if (!have.has(title) || got >= max) continue;
+      try { await fetchPage(title.replace(/ /g, "_"), { cacheDir, gapMs: 1000 }); got++; prog.fetched = got; }
+      catch (e) { if (/has no page/.test((e as Error).message)) { missing.add(title); prog.missingNew++; } else { console.error(`stopped: ${(e as Error).message}`); stopped = true; break; } }
+    }
+    fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
+    saveRun();
   }
+  console.log(`checked ${prog.checked} titles in ${prog.requests} requests: ${prog.exist} exist, ${prog.missingNew} newly remembered as missing.`);
   fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
   forgetFightIndex(cacheDir); // the articles just fetched are read by the checks below
   fetched = { found: got, missing: missing.size };
@@ -107,4 +136,8 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);
 console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${st.titles!.differ.length} differ. Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ.`);
+// round 261 (option 3): the boxes set aside because a first name does not fit
+for (const x of (st.setAside ?? []).slice(0, 20)) console.log(`  SET ASIDE #${x.boutId} ${x.date} ${x.red} v ${x.blue}: the box names ${x.box}`);
+console.log(`Summary boxes set aside (the surnames fit, a first name does not): ${(st.setAside ?? []).length}.`);
+run.state = "finished"; run.finishedAt = new Date().toISOString(); saveRun();
 })();

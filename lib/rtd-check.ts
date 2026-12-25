@@ -228,7 +228,8 @@ export function aboutThisFight(wikitext: string, boutDate: string, red?: string,
 export function linkedFightTitles(cacheDir: string): string[] {
   const out = new Set<string>();
   let files: string[] = [];
-  try { files = fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json") && !f.startsWith("_")); } catch { return []; }
+  // round 261: only the cache's own lists are left out; a page whose title begins with an accent ("Érik Morales vs. …" -> _rik_…) is read
+  try { files = fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json") && !/^_(?:missing|search)/.test(f)); } catch { return []; }
   for (const f of files) {
     let w = "";
     try { w = (JSON.parse(fs.readFileSync(path.join(cacheDir, f), "utf8")) as { wikitext?: string }).wikitext ?? ""; } catch { continue; }
@@ -312,3 +313,21 @@ export const rtdCheckPath = (accounts: string) => path.join(path.dirname(account
 export function loadRtdReport(file: string): RtdReport | null {
   try { const r = JSON.parse(fs.readFileSync(file, "utf8")) as RtdReport; return r && Array.isArray(r.differ) ? r : null; } catch { return null; }
 }
+
+/**
+ * Round 261 (the owner's option 2): the last run of the check as it went, beside the accounts database (rtd-run.json): when it started and finished,
+ * whether it finished or was stopped, how far the fetching got, and what it printed, so its outcome is not lost with the terminal. Written at the start,
+ * every 50 titles while fetching, and at the end (or on Ctrl-C, or when the connection drops).
+ */
+export interface RtdRun {
+  startedAt: string; updatedAt: string; finishedAt?: string; state: "running" | "finished" | "stopped"; args: string[];
+  fetch?: { max: number; checked: number; exist: number; fetched: number; missingNew: number; requests: number };
+  lines: string[];
+}
+export const rtdRunPath = (accounts: string) => path.join(path.dirname(accounts), "rtd-run.json");
+export function loadRtdRun(file: string): RtdRun | null {
+  try { const r = JSON.parse(fs.readFileSync(file, "utf8")) as RtdRun; return r && typeof r.startedAt === "string" && Array.isArray(r.lines) ? r : null; } catch { return null; }
+}
+/** A run still marked running with no word for this long has stopped without saying so (the machine restarted, or it was killed). */
+export const RUN_SILENT_MS = 10 * 60_000;
+export const runState = (r: RtdRun, now = Date.now()): RtdRun["state"] | "silent" => (r.state === "running" && now - Date.parse(r.updatedAt) > RUN_SILENT_MS ? "silent" : r.state);

@@ -368,6 +368,12 @@
   ]
  },
  {
+  "key": "{kind}: {n}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{kos} knockouts in {wins} wins",
   "files": [
    "lib/records.ts"
@@ -3346,6 +3352,12 @@
   ]
  },
  {
+  "key": "Another body held is the likeliest mistake; no title held is mostly a gap the box can fill.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Answer",
   "files": [
    "components/AskResults.tsx"
@@ -4291,6 +4303,12 @@
   "key": "Boxers with no country on record",
   "files": [
    "app/[locale]/countries/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Boxes set aside",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -6140,6 +6158,12 @@
   ]
  },
  {
+  "key": "Each ticked place goes on the whole card: check the venue and city in the box first.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Early (R1–3)",
   "files": [
    "app/[locale]/people/page.tsx"
@@ -6797,6 +6821,12 @@
   ]
  },
  {
+  "key": "Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "few commissions record these",
   "files": [
    "lib/coverage.ts"
@@ -6838,7 +6868,13 @@
   ]
  },
  {
-  "key": "Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.",
+  "key": "Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500 found articles (which titles exist is asked 50 at a time first).",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too, and can be taught to the check.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -7515,6 +7551,12 @@
   "key": "FINISHED",
   "files": [
    "app/[locale]/analytics/page.tsx"
+  ]
+ },
+ {
+  "key": "finished {when}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -8812,6 +8854,7 @@
  {
   "key": "Kind",
   "files": [
+   "components/RetirementCheck.tsx",
    "components/VenueTable.tsx"
   ]
  },
@@ -9120,6 +9163,12 @@
   "key": "last on {date}",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Last run",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -10932,6 +10981,12 @@
   "key": "none yet",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "None: every box naming the two surnames fits the first names held.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14874,6 +14929,12 @@
   ]
  },
  {
+  "key": "Started {when}; {state}.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Starts long before the fighter’s first fight on record.",
   "files": [
    "components/ReviewQueue.tsx"
@@ -14920,6 +14981,12 @@
   "key": "Still going",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "still running (last word {when})",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14991,9 +15058,21 @@
   ]
  },
  {
+  "key": "stopped before the end, {when}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Stopped in round {r} of {n}",
   "files": [
    "lib/fight-score.ts"
+  ]
+ },
+ {
+  "key": "stopped without finishing: no word since {when} (the machine restarted, or the run was killed)",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15613,6 +15692,12 @@
   "key": "The body's page",
   "files": [
    "components/TitlesCheck.tsx"
+  ]
+ },
+ {
+  "key": "The box names",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16564,6 +16649,18 @@
   ]
  },
  {
+  "key": "The site holds another body",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The site holds no title",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The site is provided as it is, and may be unavailable or wrong at times.",
   "files": [
    "app/[locale]/terms/page.tsx"
@@ -16597,6 +16694,12 @@
   "key": "The site’s default predictions use the standard Elo scale.",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "The site's title names no body",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -18370,6 +18473,18 @@
  },
  {
   "key": "What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "What the run printed",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "What the run printed ({n} lines)",
   "files": [
    "components/RetirementCheck.tsx"
   ]

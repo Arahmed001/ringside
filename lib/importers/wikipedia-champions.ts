@@ -234,6 +234,25 @@ export async function fetchPage(page: string, o: FetchOptions = {}): Promise<Pag
   return r;
 }
 
+/**
+ * Round 261 (the owner's option 1): which of these titles Wikipedia has, 50 a request, instead of asking for each page in turn (most guessed "A vs. B"
+ * titles do not exist). A title that only redirects to a page whose title has no "vs" (a fighter's article) counts as missing: it is not a fight article.
+ * Returns the titles that exist, as given.
+ */
+export async function existingTitles(titles: string[], o: FetchOptions = {}): Promise<Set<string>> {
+  const out = new Set<string>();
+  const uniq = [...new Set(titles)];
+  for (let i = 0; i < uniq.length; i += 50) {
+    const batch = uniq.slice(i, i + 50);
+    const j = await call<{ query?: { pages?: { title: string; missing?: boolean; invalid?: boolean }[]; normalized?: { from: string; to: string }[]; redirects?: { from: string; to: string }[] } }>(
+      { action: "query", titles: batch.map((t) => t.replace(/_/g, " ")).join("|") }, o);
+    const have = new Set((j.query?.pages ?? []).filter((p) => !p.missing && !p.invalid).map((p) => p.title));
+    const hop = (t: string) => { let x = t; for (const n of j.query?.normalized ?? []) if (n.from === x) x = n.to; for (const r of j.query?.redirects ?? []) if (r.from === x) x = r.to; return x; };
+    for (const t of batch) { const to = hop(t.replace(/_/g, " ")); if (have.has(to) && / vs\.? /i.test(to)) out.add(t); }
+  }
+  return out;
+}
+
 /** Round 229: Wikipedia's own search for a boxer's name ("\"Name\" boxer"), up to five article titles, cached beside the pages; the search folds accents. */
 export async function searchTitles(name: string, o: FetchOptions = {}): Promise<string[]> {
   const file = o.cacheDir ? path.join(o.cacheDir, "_search", `${name.replace(/[^A-Za-z0-9_-]/g, "_")}.json`) : undefined;

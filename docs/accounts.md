@@ -228,6 +228,13 @@ card or more (Camacho v Chávez 1992, held 112-114 on all three), are listed fir
 check a second source. A township, a hamlet or a spelling one letter off counts as the same place (Richfield Township, Uniondale for Hempstead,
 Ledyard for Mashantucket, Kreuzberg). On the updates page referees come in two groups: from the summary box's referee field, and named in a sentence.
 
+**Round 261: the last run, boxes set aside, titles by kind.** The Retirement rounds tab opens with the last run of the check: when it started, whether
+it finished, was stopped (Ctrl-C, a dropped connection) or went silent (no word for ten minutes: the machine restarted), how far the fetching got, and
+what the run printed, so its outcome does not depend on the terminal. "Boxes set aside" lists fight articles whose summary box names both surnames but
+a first name that does not fit (KSI v Jake Paul for KSI v Logan Paul); short forms of English first names now fit (Bob and Robert). The titles list
+can be narrowed by kind (another body held, the most likely mistake; a title naming no body; no title held), the likely mistakes first; the places
+listed can be ticked together, each going on the whole card.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

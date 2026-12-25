@@ -4040,3 +4040,19 @@ The owner's options 1-5 after round 259's production run (option 6, reading the 
    the rest; `FETCH_CAP` 2,000 for `--fetch-max`; the tab says so. A fetch from the page itself was not built: a run of 25 minutes does not belong in
    a web request.
 6. Tests: tests/r260.test.ts (5); r258's Kreuzburg case now counts as the same place. Docs: accounts.md, nightly.md. Arabic for 8.
+
+## 389. Round 261: which titles exist, the last run, boxes set aside, titles by kind, places together
+
+The owner's options 1-5 after round 260 (option 6, reading the night's finds, after 03:30 UTC).
+1. **Which titles exist** (`existingTitles`, lib/importers/wikipedia-champions.ts): 50 titles a request before any fetch, at most 300 requests a run;
+   a redirect to a page whose title has no "vs" (a fighter's article) is missing. `--fetch-max` counts articles found. The links in pages whose title
+   begins with an accent (`_rik_Morales…`) were skipped by `linkedFightTitles` (it left out every file starting "_"): now only the cache's own lists
+   are; locally 35 linked titles appeared.
+2. **The last run** (`RtdRun`, rtd-run.json beside the accounts database): started, updated, finished or stopped (SIGINT, SIGTERM, SIGHUP), the
+   fetching's progress, and up to 800 printed lines; the tab shows it first, "stopped without finishing" after ten minutes without word.
+3. **Boxes set aside** (`firstNamesSetAside`, StopReport.setAside): the box names both surnames, a first name does not fit; listed on the tab and
+   printed. `givenFits` takes short forms of English first names (Bob/Robert, Jim/James …). Locally one: KSI v Logan Paul (the box's Jake Paul).
+4. **Titles by kind** (`titleKind`): another body held, a title naming no body, none held; a filter, counts, and the likely mistakes first. Locally all
+   92 are "none held".
+5. **Places together**: "Tick the N shown" for the places listed (each row was already tickable from round 257); each goes on the whole card.
+6. Tests: tests/r261.test.ts (5). Docs: accounts.md, nightly.md. Arabic for 20.

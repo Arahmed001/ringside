@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxField, boxIsThisFight, boxResult, ringNamesOf } from "./fight-infobox";
+import { boxField, boxIsThisFight, boxResult, firstNamesSetAside, ringNamesOf } from "./fight-infobox";
 /** Round 258: moved to lib/fight-infobox.ts (every reader of the fight articles uses them); kept here for the earlier rounds' callers. */
 export { boxField, boxIsThisFight };
 import { countryCode } from "./format";
@@ -71,10 +71,12 @@ export interface StopFinding {
   /** round 257 (options 1-3): for a listed title, place or scores row, what a correction sends (POST /api/review/correct) */
   set?: { title?: string; venue?: string; city?: string; country?: string; scores?: string };
 }
+/** Round 261 (the owner's option 3): a fight whose article's box names its two surnames, set aside because a first name does not fit. */
+export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string }
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
 const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
-export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart; /** round 257: held referees against the fight articles' (the same) */ referee?: MethodPart }
+export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart; /** round 257: held referees against the fight articles' (the same) */ referee?: MethodPart ; /** round 261 (option 3): fights whose box names both surnames but not the first names held, set aside */ setAside?: SetAside[] }
 
 /** Round 256 (option 2): the bodies a title text names ("WBC, WBO and The Ring lightweight titles" -> The Ring, WBC, WBO), sorted. */
 export function bodiesOf(text: string | null | undefined): string[] {
@@ -150,13 +152,21 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
     return pages.get(file)!;
   };
   const stop = empty(), dq = empty(), boxPart = empty(), titles = empty(), place = empty();
+  const setAside: SetAside[] = [];
   const finding = (b: (typeof bouts)[number], says: string, sentence: string, article: string, origin: Origin): StopFinding =>
     ({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, held: b.held, says, sentence: sentence.slice(0, 400), article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`, origin });
   const add = (part: MethodPart, f: StopFinding) => { part.withText++; part.bySource[f.origin]++; if (f.says === f.held) { part.agree++; part.agreed.push(f); } else part.differ.push(f); };
   for (const b of bouts) {
     const year = b.date.slice(0, 4);
     const fightPages: { title: string; text: string; sentences: string[] }[] = [];
-    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) { const p = read(file); if (p && aboutThisFight(p.text, b.date, b.red, b.blue, ringNamesOf(main))) fightPages.push({ title: article, ...p }); } // round 255: by surnames too
+    for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
+      const p = read(file);
+      if (!p) continue;
+      if (aboutThisFight(p.text, b.date, b.red, b.blue, ringNamesOf(main))) { fightPages.push({ title: article, ...p }); continue; } // round 255: by surnames too
+      // round 261 (option 3): the box of this date names the two surnames, but a first name does not fit: listed, so a ring name can be seen
+      const aside = aboutThisFight(p.text, b.date) ? firstNamesSetAside(p.text, b.red, b.blue, ringNamesOf(main)) : null;
+      if (aside && !setAside.some((x) => x.boutId === b.id)) setAside.push({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, box: aside, article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}` });
+    }
     const sources: { title: string; sentences: string[]; names: string[]; origin: Origin; any: boolean }[] = [];
     for (const [t, opp] of [[b.rt, b.blue], [b.ut, b.red]] as const) { if (!t) continue; const p = read(cacheFile(cacheDir, t)); if (p) sources.push({ title: t, sentences: p.sentences, names: [surname(opp)], origin: "fighter", any: false }); }
     for (const p of fightPages) sources.push({ title: p.title, sentences: p.sentences, names: [surname(b.red), surname(b.blue)], origin: "fight", any: true });
@@ -232,7 +242,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
       }
     }
   }
-  return { ...stop, dq, box: boxPart, titles, place };
+  return { ...stop, dq, box: boxPart, titles, place, setAside };
 }
 
 export const stoppagePath = (accounts: string) => path.join(path.dirname(accounts), "stoppage-check.json");

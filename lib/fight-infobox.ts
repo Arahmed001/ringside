@@ -91,6 +91,16 @@ export function boxIsThisFight(w: string, red: string, blue: string, ringNames?:
 }
 const SUFFIX = new Set(["jr", "sr", "ii", "iii", "iv"]);
 /**
+ * Round 261 (the owner's option 3): the short forms of English first names, which share no three letters with the full one (Bob and Robert
+ * Fitzsimmons): each group is one name.
+ */
+const SHORT_FORMS: string[][] = [["robert", "bob", "bobby", "rob", "robbie"], ["william", "bill", "billy", "will", "willie"], ["james", "jim", "jimmy", "jamie"], ["richard", "dick", "rick", "ricky", "rich"],
+  ["edward", "ted", "teddy", "ed", "eddie", "ned"], ["charles", "chuck", "charlie"], ["john", "jack", "johnny", "jackie"], ["henry", "harry", "hank"], ["anthony", "tony"], ["thomas", "tom", "tommy"],
+  ["michael", "mike", "mickey", "mick"], ["joseph", "joe", "joey"], ["patrick", "pat", "paddy"], ["francis", "frank", "frankie"], ["lawrence", "larry"], ["alexander", "alex", "sasha"],
+  ["daniel", "danny", "dan"], ["samuel", "sam", "sammy"], ["benjamin", "ben", "benny"], ["kenneth", "ken", "kenny"], ["ronald", "ron", "ronnie"], ["donald", "don", "donnie"], ["gerald", "gerry", "jerry"],
+  ["timothy", "tim"], ["stephen", "steve", "steven"], ["peter", "pete"], ["leonard", "leon", "len", "lenny"], ["vincent", "vinny", "vince"], ["nicholas", "nick", "nicky"], ["frederick", "fred", "freddie"]];
+const SHORT = new Map<string, number>(SHORT_FORMS.flatMap((g, i) => g.map((n) => [n, i] as [string, number])));
+/**
  * Round 259: whether the first names of a box's fighter and the site's fit: either gives none, or one word of each is the same, an initial of the other,
  * or begins the same three letters (Vasiliy and Vasyl Lomachenko, "Sugar Ray Leonard" and Ray Leonard); Jake and Logan Paul do not.
  */
@@ -99,7 +109,7 @@ export function givenFits(box: string, name: string, sur: string, ringNames?: Se
   // a ring name the site keeps as the first name (Canelo Álvarez, whom the boxes call Saúl) says nothing of the box's
   const a = given(box), c = given(name).filter((w) => !ringNames?.has(w));
   if (!a.length || !c.length) return true;
-  return a.some((x) => c.some((y) => x === y || (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y)) || (x.length >= 3 && y.length >= 3 && x.slice(0, 3) === y.slice(0, 3))));
+  return a.some((x) => c.some((y) => x === y || (SHORT.has(x) && SHORT.get(x) === SHORT.get(y)) || (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y)) || (x.length >= 3 && y.length >= 3 && x.slice(0, 3) === y.slice(0, 3))));
 }
 /**
  * Round 258 (the owner's option 1): the box names two fighters and they are not this fight's. An undercard fight with no article of its own has its title
@@ -127,4 +137,17 @@ export function ringNamesOf(main: { prepare(sql: string): { all(): unknown[] } }
   } catch { /* a database without nicknames */ }
   ringCache.set(main, s);
   return s;
+}
+/**
+ * Round 261 (the owner's option 3): the box names this fight's two surnames, but a first name does not fit, so its fight is set aside (KSI v Jake Paul for
+ * KSI v Logan Paul; or a ring name the site does not keep). The box's two fighters ("Jake Paul v KSI"), or null when the box is read or names others.
+ */
+export function firstNamesSetAside(w: string, red: string, blue: string, ringNames?: Set<string>): string | null {
+  if (!/\{\{\s*Infobox boxing match/i.test(w)) return null;
+  const rawOne = boxField(w, "fighter1"), rawTwo = boxField(w, "fighter2");
+  const one = foldName(rawOne), two = foldName(rawTwo);
+  if (!one || !two || boxIsThisFight(w, red, blue, ringNames)) return null;
+  const r = foldName(surname(red)), b = foldName(surname(blue));
+  const has = (x: string, n: string) => ` ${x} `.includes(` ${n} `);
+  return (has(one, r) && has(two, b)) || (has(one, b) && has(two, r)) ? `${rawOne} v ${rawTwo}` : null;
 }

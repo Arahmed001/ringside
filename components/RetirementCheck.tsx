@@ -5,8 +5,8 @@ import { ScrollRegion } from "@/components/ScrollRegion";
 import { useT } from "@/components/i18n";
 import { api } from "@/components/hooks/useAccount";
 import { quoteFor } from "@/lib/quote";
-import type { Origin, RtdFinding, RtdReport } from "@/lib/rtd-check";
-import type { BoxFinding, MethodPart, StopFinding, StopReport } from "@/lib/stoppage-check";
+import type { Origin, RtdFinding, RtdReport, RtdRun } from "@/lib/rtd-check";
+import type { BoxFinding, MethodPart, SetAside, StopFinding, StopReport } from "@/lib/stoppage-check";
 
 const surname = (name: string) => name.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? name;
 const quoteOf = (f: { sentence: string; red: string; blue: string }) => quoteFor(f.sentence, [surname(f.blue), surname(f.red)]);
@@ -38,6 +38,15 @@ export const TITLE_BODIES = BODIES.map(([, b]) => b);
 export const titleBody = (says: string): string => { let best = "", at = Infinity; for (const [re, b] of BODIES) { const m = re.exec(says); if (m && m.index < at) { at = m.index; best = b; } } return best; };
 /** Round 259: the fight's era for the titles filter: up to 1919 together, then by decade. */
 export const titleEra = (date: string): string => { const y = Number(date.slice(0, 4)); return y < 1920 ? "–1919" : `${Math.floor(y / 10) * 10}s`; };
+/**
+ * Round 261 (the owner's option 4): what kind of difference a titles row is. "other": the site holds a body the box does not name (most likely a real
+ * mistake); "unnamed": the site holds a title whose words name no body we know; "none": the site holds no title and the box names belts (mostly a gap).
+ */
+export type TitleKind = "other" | "unnamed" | "none";
+export const TITLE_KINDS: TitleKind[] = ["other", "unnamed", "none"];
+export const titleKind = (held: string): TitleKind => (!held || held === "—" ? "none" : /\b(WBA|WBC|IBF|WBO|IBO|Ring)\b/.test(held) ? "other" : "unnamed");
+/** Round 261 (option 2): a run still marked running with no word for ten minutes has stopped without saying so. */
+const runStateOf = (r: RtdRun, now: number) => (r.state === "running" && now - Date.parse(r.updatedAt) > 10 * 60_000 ? "silent" : r.state);
 export const listLink = (f: StopFinding) => `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", ...f.set, src: f.url, quote: f.sentence.slice(0, 300) }).toString()}#correct`;
 export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "box"): CorrectBody => ({
   boutId: f.boutId,
@@ -55,7 +64,7 @@ interface Row { key: string; f: RtdFinding | StopFinding; held: string; says: st
 /** Round 252 (the owner's option 2): the last retirement-round check, the differences first, each with a link to correct the fight. */
 export function RetirementCheck() {
   const t = useT();
-  const [data, setData] = useState<{ report: RtdReport | null; stoppage?: StopReport | null } | null>(null);
+  const [data, setData] = useState<{ report: RtdReport | null; stoppage?: StopReport | null; run?: RtdRun | null } | null>(null);
   const [err, setErr] = useState("");
   // round 254: ticked rows, and what each correction answered
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -64,11 +73,28 @@ export function RetirementCheck() {
   const [onlyBox, setOnlyBox] = useState(false); // round 255 (option 5): the summary boxes' rows only
   const [body, setBody] = useState(""); // round 259 (option 3): the titles list by body and era
   const [era, setEra] = useState("");
-  useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
+  const [kind, setKind] = useState(""); // round 261 (option 4): the titles list by kind of difference
+  useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null; run?: RtdRun | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
   const r = data.report;
-  if (!r) return <p className="text-muted">{t("No check has been run yet. It runs with the nightly job on Mondays; on the server: npm run rtd:check -- --fetch")}</p>;
+  // round 261 (the owner's option 2): the last run as it went: started, finished or stopped, the fetching, and what it printed
+  const run = data.run;
+  const runBox = run && (() => {
+    const st = runStateOf(run, Date.now()), when = (x: string) => x.slice(0, 16).replace("T", " ") + " UTC";
+    const state = st === "finished" ? t("finished {when}", { when: when(run.finishedAt ?? run.updatedAt) }) : st === "stopped" ? t("stopped before the end, {when}", { when: when(run.finishedAt ?? run.updatedAt) })
+      : st === "silent" ? t("stopped without finishing: no word since {when} (the machine restarted, or the run was killed)", { when: when(run.updatedAt) }) : t("still running (last word {when})", { when: when(run.updatedAt) });
+    return (
+      <section className={`space-y-2 rounded-xl border p-4 ${st === "finished" ? "border-line" : "border-gold/50"}`}>
+        <h2 className="font-display text-2xl font-bold uppercase">{t("Last run")}</h2>
+        <p className="text-sm">{t("Started {when}; {state}.", { when: when(run.startedAt), state })} <span className="text-muted" dir="ltr">rtd:check {run.args.join(" ")}</span></p>
+        {run.fetch && <p className="text-sm text-muted">{t("Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.", { c: run.fetch.checked, q: run.fetch.requests, e: run.fetch.exist, f: run.fetch.fetched, m: run.fetch.max, n: run.fetch.missingNew })}</p>}
+        {run.lines.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("What the run printed ({n} lines)", { n: run.lines.length })}</summary>
+          <ScrollRegion label={t("What the run printed")}><pre dir="ltr" className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap text-xs">{run.lines.join("\n")}</pre></ScrollRegion></details>}
+      </section>
+    );
+  })();
+  if (!r) return runBox ? <div className="space-y-6">{runBox}<p className="text-muted">{t("No check has been run yet. It runs with the nightly job on Mondays; on the server: npm run rtd:check -- --fetch")}</p></div> : <p className="text-muted">{t("No check has been run yet. It runs with the nightly job on Mondays; on the server: npm run rtd:check -- --fetch")}</p>;
   const origin = (o: Origin) => (o === "box" ? t("The fight article's summary box") : o === "fight" ? t("The fight's own article") : o === "list" ? t("A title-history list") : t("A fighter's article"));
 
   const rtdRows = (rows: RtdFinding[]): Row[] => rows.map((f) => ({ key: `rtd:${f.boutId}`, f, held: t("RTD {n}", { n: f.held }), says: t("RTD {n}", { n: f.says }), body: bulkBody(f, "rtd"), link: rtdCorrectLink(f), button: t("Correct this fight to RTD {n}", { n: f.says }) }));
@@ -149,7 +175,10 @@ export function RetirementCheck() {
   // round 257 (options 1-3): a listed row is ticked and corrected like the others, or opens the fight's form filled in with it
   const listSection = (part: MethodPart, key: "titles" | "place" | "scores" | "referee", title: string, intro: string, none: string) => {
     // round 259 (the owner's option 3): the titles list narrowed by the body the box names first and by era, and the rows shown ticked at once
-    const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era)) : part.differ;
+    // round 261 (the owner's option 4): and by kind of difference, the likely mistakes (another body held) first
+    const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era) && (!kind || titleKind(f.held) === kind))
+      .sort((a, b) => TITLE_KINDS.indexOf(titleKind(a.held)) - TITLE_KINDS.indexOf(titleKind(b.held))) : part.differ;
+    const kindName = (k: TitleKind) => (k === "other" ? t("The site holds another body") : k === "unnamed" ? t("The site's title names no body") : t("The site holds no title"));
     const canTick = key !== "scores" && part.differ.every((f) => !!f.set);
     // round 260 (the owner's option 2): held cards likely wrong (they do not give the result, or the article's are far wider) come first and are ticked
     const likely = key === "scores" ? part.differ.filter((f) => !!f.set) : [];
@@ -159,7 +188,10 @@ export function RetirementCheck() {
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
       <p className="text-sm text-muted">{intro}</p>
+      {key === "titles" && part.differ.length > 0 && <p className="text-xs text-muted">{TITLE_KINDS.map((k) => t("{kind}: {n}", { kind: kindName(k), n: part.differ.filter((f) => titleKind(f.held) === k).length })).join(" · ")}. {t("Another body held is the likeliest mistake; no title held is mostly a gap the box can fill.")}</p>}
       {key === "titles" && part.differ.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">{t("Kind")}<select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
+          <option value="">{t("All")}</option>{TITLE_KINDS.map((k) => <option key={k} value={k}>{kindName(k)}</option>)}</select></label>
         <label className="flex items-center gap-2">{t("Body named first")}<select value={body} onChange={(e) => setBody(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
           <option value="">{t("All")}</option>{TITLE_BODIES.map((b) => <option key={b} value={b}>{b}</option>)}<option value="none">{t("None of these")}</option></select></label>
         <label className="flex items-center gap-2">{t("Era")}<select value={era} onChange={(e) => setEra(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1">
@@ -167,6 +199,11 @@ export function RetirementCheck() {
         <span className="text-muted">{t("{n} of {m} shown", { n: shown.length, m: part.differ.length })}</span>
         {canTick && <button type="button" disabled={busy || !shownKeys.length} onClick={() => setTicked((cur) => new Set([...cur, ...shownKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Tick the {n} shown", { n: shownKeys.length })}</button>}
         {canTick && <button type="button" disabled={busy || !shownKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !shownKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>}
+      </div>}
+      {key === "place" && canTick && shownKeys.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+        <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...shownKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} shown", { n: shownKeys.length })}</button>
+        <button type="button" disabled={busy || !shownKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !shownKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
+        <span className="text-xs text-muted">{t("Each ticked place goes on the whole card: check the venue and city in the box first.")}</span>
       </div>}
       {likely.length > 0 && <><h3 className="font-semibold">{t("Held cards likely wrong ({n})", { n: likely.length })}</h3>
         <p className="text-xs text-muted">{t("The held cards do not give the result, or the article's are much wider. Check a second source, then tick to put the article's cards in.")}</p>
@@ -177,11 +214,35 @@ export function RetirementCheck() {
     );
   };
 
+  // round 261 (the owner's option 3): the summary boxes left unread because a first name does not fit (a ring name the site does not keep shows here)
+  const setAsideSection = (rows: SetAside[]) => (
+    <section className="space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{t("Boxes set aside")}</h2>
+      <p className="text-sm text-muted">{t("Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too, and can be taught to the check.", { n: rows.length })}</p>
+      {rows.length ? <ScrollRegion label={t("Boxes set aside")}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("Boxes set aside")}</caption>
+          <thead><tr className="text-xs uppercase tracking-widest text-muted">
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The box names")}</th>
+          </tr></thead>
+          <tbody>{rows.map((x) => (
+            <tr key={x.boutId} className="border-t border-line align-top">
+              <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${x.boutId}`} className="font-semibold underline decoration-dotted">{t.name(x.red)} v {t.name(x.blue)}</Link><div className="text-xs text-muted">{x.date}</div></th>
+              <td className="py-2 pe-3"><span dir="ltr">{x.box}</span><div className="text-xs text-muted"><a href={x.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{x.article.replace(/_/g, " ")}</a></div></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion> : <p className="text-sm text-muted">{t("None: every box naming the two surnames fits the first names held.")}</p>}
+    </section>
+  );
+
   return (
     <div className="space-y-6">
+      {runBox}
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
-      {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}{" " + t("Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).")}</p>}
+      {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500 found articles (which titles exist is asked 50 at a time first).", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}{" " + t("Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).")}</p>}
       {r.withdrawn && <p className="text-xs text-muted">{t("Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.", { f: r.withdrawn.fights, s: r.withdrawn.scores, r: r.withdrawn.referees })}</p>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyBox} onChange={(e) => setOnlyBox(e.target.checked)} />{t("Only what the fight articles' summary boxes say (the firmest source)")}</label>
       {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">
@@ -230,6 +291,7 @@ export function RetirementCheck() {
       {data.stoppage?.box && methodSection(data.stoppage.box, "box", t("Winner and round"),
         t("What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.", { w: data.stoppage.box.withText, a: data.stoppage.box.agree, d: data.stoppage.box.differ.length }),
         t("None: every summary box agrees with the site's winner and round."))}
+      {data.stoppage?.setAside && setAsideSection(data.stoppage.setAside)}
       {data.stoppage?.titles && listSection(data.stoppage.titles, "titles", t("Titles on the line"),
         t("The belts a fight article's summary box says were at stake, against the one the site holds: {w} fights read, {a} agree, {d} listed. The site keeps one body per fight, so a fight is listed only when it holds none or one the box does not name. Ticking a row puts the box's words in as the fight's titles.", { w: data.stoppage.titles.withText, a: data.stoppage.titles.agree, d: data.stoppage.titles.differ.length }),
         t("None: every title the site holds is one the box names."))}
