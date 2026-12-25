@@ -14,7 +14,7 @@ test("1. a row kept as the site has it: stored, audited, undone; the check leave
   const { siteRightKey, SITE_RIGHT_QUESTIONS } = await import("../lib/site-right");
   assert.equal(siteRightKey("stop", 365, "TKO"), siteRightKey("stop", 365, " tko "));
   assert.notEqual(siteRightKey("stop", 365, "TKO"), siteRightKey("stop", 365, "KO"), "the article's words changed: the row comes back");
-  assert.deepEqual([...SITE_RIGHT_QUESTIONS], ["rtd", "stop", "dq", "box", "titles", "place", "scores", "referee", "place-venue"]); // round 268 (option 3): a whole venue
+  assert.deepEqual([...SITE_RIGHT_QUESTIONS], ["rtd", "stop", "dq", "box", "titles", "place", "scores", "referee", "place-venue", "division"]); // round 268 (option 3): a whole venue
   const r = src("app/api/review/site-right/route.ts");
   assert.match(r, /POST[\s\S]*?if \(!isRole\(user, "admin"\)\)/);
   assert.match(r, /audit\(acc, user\.username, "site_right\.kept"/);

@@ -17,6 +17,7 @@ export function fieldLabel(t: T, field: string | null): string {
     case "title": return t("Titles on the line"); // round 257
     case "place": return t("Venue and city");
     case "scores": return t("Judges' scores");
+    case "weight_class": return t("Division"); // round 269
     case "other": return t("Something else");
     default: return field ?? "";
   }

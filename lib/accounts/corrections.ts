@@ -1,3 +1,4 @@
+import { DIVISION_NAMES } from "../divisions";
 import type { DatabaseSync } from "node:sqlite";
 import { accountsDb, accountsDbIfAny, audit, nowIso } from "./store";
 import { todayIso } from "../clock";
@@ -43,7 +44,8 @@ export const BOUT_FIELDS = ["result", "method", "end_round", "rounds", "other"] 
  * line (the fight's title text), the place (its card's venue, city and country, stored "venue|city|country") and the judges' three scores (red's first, as
  * JSON). Not in the public report form.
  */
-export const ADMIN_BOUT_FIELDS = ["title", "place", "scores"] as const;
+export const ADMIN_BOUT_FIELDS = ["title", "place", "scores", "weight_class"] as const;
+/** Round 269 (the owner's option 1): the fight's division, one of the canonical names (lib/divisions.ts), corrected by an administrator from a source. */
 export const FIELDS: Record<TargetType, readonly string[]> = { boxer: BOXER_FIELDS, bout: BOUT_FIELDS };
 /** Fields a correction can change. `other` is a report only: an editor looks into it, nothing is applied. */
 export const isApplicable = (field: string | null): boolean => !!field && field !== "other";
@@ -125,8 +127,8 @@ const toStr = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const resultOf = (b: { winner_id: number | null; red_id: number; blue_id: number; method: string | null }): string =>
   b.method === null ? "pending" : b.winner_id === b.red_id ? "red" : b.winner_id === b.blue_id ? "blue" : isDrawResult(b.method) ? "draw" : b.method === "NC" ? "nc" : "unknown";
 
-interface BoutRow { id: number; winner_id: number | null; red_id: number; blue_id: number; method: string | null; end_round: number | null; rounds: number | null; status: string | null; title: string | null; event_id: number; vendor_scores: string | null; venue: string | null; city: string | null; country: string | null }
-const getBout = (main: DatabaseSync, ext: string) => main.prepare(`SELECT b.id, b.winner_id, b.red_id, b.blue_id, b.method, b.end_round, b.rounds, b.status, b.title, b.event_id, b.vendor_scores, e.venue, e.city, e.country
+interface BoutRow { id: number; winner_id: number | null; red_id: number; blue_id: number; method: string | null; end_round: number | null; rounds: number | null; status: string | null; title: string | null; event_id: number; vendor_scores: string | null; venue: string | null; city: string | null; country: string | null; weight_class: string | null }
+const getBout = (main: DatabaseSync, ext: string) => main.prepare(`SELECT b.id, b.winner_id, b.red_id, b.blue_id, b.method, b.end_round, b.rounds, b.status, b.title, b.event_id, b.vendor_scores, b.weight_class, e.venue, e.city, e.country
   FROM bouts b LEFT JOIN events e ON e.id = b.event_id WHERE b.external_id = ?`).get(ext) as BoutRow | undefined;
 
 /** Round 257: the judges' scores as stored ("[\"115-113\",…]"), as one canonical text: "" for none. */
@@ -162,6 +164,7 @@ export function currentValue(main: DatabaseSync, t: TargetType, ext: string, fie
   if (field === "title") return toStr(b.title); // round 257
   if (field === "place") return placeText(b.venue, b.city, b.country);
   if (field === "scores") return scoresText(b.vendor_scores);
+  if (field === "weight_class") return toStr(b.weight_class); // round 269
   return null;
 }
 
@@ -185,6 +188,8 @@ function write(main: DatabaseSync, t: TargetType, ext: string, field: string, va
   // round 257: these change what a page shows, not a result: no ratings to work out again
   else if (field === "title") { main.prepare("UPDATE bouts SET title = ? WHERE id = ?").run(value === "" ? null : value, b.id); return false; }
   else if (field === "scores") { main.prepare("UPDATE bouts SET vendor_scores = ? WHERE id = ?").run(value === "" ? null : value, b.id); return false; }
+  // round 269 (option 1): the division changes where the fight counts in the divisions' rankings: worked out again
+  else if (field === "weight_class") { if (value) main.prepare("UPDATE bouts SET weight_class = ? WHERE id = ?").run(value, b.id); return true; }
   else if (field === "place") {
     const [venue, city, country] = value.split("|").map((x) => x || null);
     main.prepare("UPDATE events SET venue = ?, city = ?, country = ? WHERE id = ?").run(venue ?? null, city ?? null, country ?? null, b.event_id);
@@ -552,6 +557,8 @@ export interface AdminFightInput {
   result?: string; method?: string; endRound?: number | string; rounds?: number | string;
   /** round 257 (options 1-3): left out = unchanged; "" clears it. Scores are written red's first ("115-113, 116-112, 114-114"). */
   title?: string; venue?: string; city?: string; country?: string; scores?: string;
+  /** round 269 (option 1): the division, one of DIVISION_NAMES */
+  division?: string;
   sourceUrl: string; quote: string; reason: string;
 }
 export type AdminFightError = "forbidden" | "target_unknown" | "bout_not_finished" | "value_invalid" | "method_mismatch" | "no_change" | "url_invalid" | "quote_short" | "quote_long" | "note_short" | "note_long";
@@ -626,6 +633,12 @@ export function adminCorrectBout(admin: User | null, p: AdminFightInput, main: D
     }
     const v = list.length ? JSON.stringify(list) : "";
     if (v !== scoresText(b.vendor_scores)) want.push(["scores", v]);
+  }
+  // round 269 (the owner's option 1): the division, one of the canonical names; it cannot be cleared
+  if (p.division !== undefined && p.division !== null && p.division !== "") {
+    const v = DIVISION_NAMES.find((d) => d.toLowerCase() === clean(String(p.division)).toLowerCase());
+    if (!v) return err("value_invalid");
+    if (v !== toStr(b.weight_class)) want.push(["weight_class", v]);
   }
   if (!want.length) return err("no_change");
 

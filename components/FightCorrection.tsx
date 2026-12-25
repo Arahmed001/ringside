@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n";
 import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
 import { METHODS, METHOD_NAME, type Method } from "@/lib/methods";
+import { DIVISION_NAMES, divisionLabel } from "@/lib/divisions";
 
 const input = "w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-gold/60";
 const label = "mb-1 block text-xs uppercase tracking-widest text-muted";
@@ -12,9 +13,11 @@ export interface FightNow {
   id: number; result: "red" | "blue" | "draw" | "nc"; method: string; endRound: number | null; rounds: number | null; red: string; blue: string;
   /** round 257 (options 1-3): the titles on the line, the card's place and the judges' scores (red's first) */
   title?: string | null; venue?: string | null; city?: string | null; country?: string | null; scores?: string[] | null;
+  /** round 269 (option 1): the division */
+  division?: string | null;
 }
 /** Round 257: the fields of the second part of the form, sent only when changed from what the site shows. */
-const DETAILS = ["title", "venue", "city", "country", "scores"] as const;
+const DETAILS = ["title", "venue", "city", "country", "scores", "division"] as const;
 
 /**
  * Round 249: an administrator corrects a fight already on the site, from a source (the result, how it ended, the round it ended in, the scheduled rounds), with
@@ -36,7 +39,7 @@ export function FightCorrection({ now }: { now: FightNow }) {
     setPre(v);
   }, []);
   if (me?.role !== "admin") return null;
-  const held: Record<(typeof DETAILS)[number], string> = { title: now.title ?? "", venue: now.venue ?? "", city: now.city ?? "", country: now.country ?? "", scores: (now.scores ?? []).join(", ") };
+  const held: Record<(typeof DETAILS)[number], string> = { title: now.title ?? "", venue: now.venue ?? "", city: now.city ?? "", country: now.country ?? "", scores: (now.scores ?? []).join(", "), division: now.division ?? "" };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,7 +74,7 @@ export function FightCorrection({ now }: { now: FightNow }) {
           <input name="rounds" type="number" inputMode="numeric" min={1} max={99} defaultValue={pre?.rounds ?? now.rounds ?? ""} className={input} />
         </label>
         <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
-          <legend className="mb-2 text-xs text-muted">{t("Titles, place and judges' scores: change only what the source gives.")}</legend>
+          <legend className="mb-2 text-xs text-muted">{t("Titles, place, division and judges' scores: change only what the source gives.")}</legend>
           <label className="sm:col-span-2"><span className={label}>{t("Titles on the line")}</span>
             <input name="title" maxLength={160} defaultValue={pre?.title ?? held.title} className={input} dir="auto" />
           </label>
@@ -83,6 +86,9 @@ export function FightCorrection({ now }: { now: FightNow }) {
           </label>
           <label><span className={label}>{t("Country")}</span>
             <input name="country" maxLength={120} defaultValue={pre?.country ?? held.country} className={input} dir="auto" />
+          </label>
+          <label><span className={label}>{t("Division")}</span>
+            <select name="division" defaultValue={pre?.division ?? held.division} className={input}>{!held.division && <option value="">—</option>}{DIVISION_NAMES.map((d) => <option key={d} value={d}>{divisionLabel(d, "male", t)}</option>)}</select>
           </label>
           <label><span className={label}>{t("Judges' scores, {name}'s first", { name: now.red })}</span>
             <input name="scores" maxLength={60} placeholder="115-113, 116-112, 114-114" defaultValue={pre?.scores ?? held.scores} className={input} dir="ltr" />

@@ -9,6 +9,7 @@ import { venueSays } from "@/lib/site-right";
 import { divisionLabel } from "@/lib/divisions";
 import type { Origin, RtdFinding, RtdReport, RtdRun } from "@/lib/rtd-check";
 import type { BoxFinding, MethodPart, SetAside, StopFinding, StopReport } from "@/lib/stoppage-check";
+import type { DivisionFinding } from "@/lib/division-check";
 
 /** Round 266: a row kept as the site has it (GET /api/review/site-right). */
 interface KeptName { id: number; bout_id: number; question: string; says: string; label: string; added_at: string; added_by: string | null }
@@ -44,7 +45,7 @@ export const stopCorrectLink = (f: StopFinding) => {
 };
 
 /** Round 254 (the owner's option 2): what one ticked row sends to the administrators' correction (POST /api/review/correct). */
-export interface CorrectBody { boutId: number; method?: string; endRound?: number; result?: "red" | "blue"; title?: string; venue?: string; city?: string; country?: string; scores?: string; sourceUrl: string; quote: string; reason: string }
+export interface CorrectBody { boutId: number; method?: string; endRound?: number; result?: "red" | "blue"; title?: string; venue?: string; city?: string; country?: string; scores?: string; division?: string; sourceUrl: string; quote: string; reason: string }
 
 /** Round 257 (the owner's options 1-3): a listed title, place or scores row, as a correction: what the row's `set` says, citing its article. */
 export const listBody = (f: StopFinding, key: "titles" | "place" | "scores"): CorrectBody => ({
@@ -83,6 +84,20 @@ export const bulkBody = (f: RtdFinding | StopFinding, kind: "rtd" | "method" | "
     ? "From the Retirement rounds check: the fight article's summary box gives this result."
     : "From the Retirement rounds check: the article's words, beside the opponent's name, give this result.") + alsoReason(f),
 });
+
+/**
+ * Round 269 (the owner's option 1): a fight held in a division far from both fighters' own, with a source outside the site, as a row of the shared table:
+ * the source's division is what a tick corrects to, citing the source's words.
+ */
+export const divisionRow = (f: DivisionFinding): StopFinding | null => f.source ? {
+  boutId: f.boutId, date: f.date, red: f.red, blue: f.blue, held: f.held, says: f.source.division, sentence: f.source.quote,
+  article: decodeURIComponent(f.source.url.split("/wiki/")[1] ?? "").replace(/_/g, " "), url: f.source.url, origin: /record/.test(f.source.from) ? "fighter" : "box",
+} : null;
+export const divisionBody = (f: DivisionFinding): CorrectBody => ({
+  boutId: f.boutId, division: f.source!.division, sourceUrl: f.source!.url, quote: f.source!.quote,
+  reason: `From the Retirement rounds check: ${f.source!.from} gives the division (${f.source!.division}); the site held ${f.held}, far from both fighters' own (${f.usual.join(", ")}).`.slice(0, 600),
+});
+export const divisionLink = (f: DivisionFinding) => `/bouts/${f.boutId}?${new URLSearchParams({ correct: "1", division: f.source?.division ?? f.likely, ...(f.source ? { src: f.source.url, quote: f.source.quote, reason: divisionBody(f).reason } : {}) }).toString()}#correct`;
 
 interface Row { key: string; f: RtdFinding | StopFinding; held: string; says: string; body: CorrectBody; link: string; button: string }
 
@@ -145,9 +160,11 @@ export function RetirementCheck() {
   const keep = <T extends { origin: Origin }>(rows: T[]) => (onlyBox ? rows.filter((x) => x.origin === "box") : rows);
   const listRows = (key: "titles" | "place" | "scores" | "referee", rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${key}:${f.boutId}`, f, held: f.held, says: f.says, body: listBody(f, key === "referee" ? "titles" : key), link: f.set ? listLink(f) : `/bouts/${f.boutId}`, button: t("Open the correction form, filled in") }));
   const settable = (rows: StopFinding[] | undefined) => (rows ?? []).filter((f) => !!f.set);
+  // round 269 (the owner's option 1): the divisions with a source outside the site, ticked and corrected like the others
+  const divisionRows: Row[] = (data.stoppage?.divisions?.listed ?? []).flatMap((d) => { const f = divisionRow(d); return f ? [{ key: `division:${d.boutId}`, f, held: divisionLabel(d.held, "male", t), says: divisionLabel(f.says, "male", t), body: divisionBody(d), link: divisionLink(d), button: t("Open the correction form, filled in") }] : []; });
   const all = [...rtdRows(keep(r.differ)), ...methodRows("stop", keep(data.stoppage?.differ ?? [])), ...methodRows("dq", keep(data.stoppage?.dq?.differ ?? [])), ...methodRows("box", data.stoppage?.box?.differ ?? []),
     ...listRows("titles", settable(data.stoppage?.titles?.differ)), ...listRows("place", settable(data.stoppage?.place?.differ)),
-    ...listRows("scores", settable(data.stoppage?.scores?.differ))];  // round 258: the scores that differ are listed only; round 260: but those likely wrong
+    ...listRows("scores", settable(data.stoppage?.scores?.differ)), ...divisionRows];  // round 258: the scores that differ are listed only; round 260: but those likely wrong
   const chosen = all.filter((x) => ticked.has(x.key) && !done[x.key]?.startsWith("✓"));
 
   const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -481,9 +498,48 @@ export function RetirementCheck() {
     ...(st0?.place ? [{ id: "sec-place", label: t("Venue and city"), n: st0.place.differ.length }] : []),
     ...(st0?.scores ? [{ id: "sec-scores", label: t("Judges' scores"), n: st0.scores.differ.length }] : []),
     ...(st0?.referee ? [{ id: "sec-referee", label: t("Referee"), n: st0.referee.differ.length }] : []),
+    ...(st0?.divisions ? [{ id: "sec-divisions", label: t("Division"), n: st0.divisions.listed.length }] : []),
     ...(overview.length ? [{ id: "sec-overview", label: t("KO or TKO, by source"), n: overview.length }] : []),
     ...(keptList?.length ? [{ id: "sec-kept", label: t("Kept as the site has them"), n: keptList.length }] : []),
   ];
+  // round 269 (the owner's option 1): fights held in a division far from both fighters' own; those with a source are ticked, the rest opened one by one
+  const divisionSection = (dv: NonNullable<StopReport["divisions"]>) => {
+    const keys = divisionRows.filter((x) => !done[x.key]?.startsWith("✓")).map((x) => x.key), bare = dv.listed.filter((d) => !d.source);
+    return (
+      <section id="sec-divisions" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
+        <h2 className="font-display text-3xl font-bold uppercase">{t("Division")}</h2>
+        <p className="text-sm text-muted">{t("Fights held in a division two or more away from both fighters' own (their other fights within three years, and their profiles): {c} read, {n} listed, {s} with a source outside the site. The vendor sends some lighter fights as Light Heavyweight in its own data. A tick corrects to the division the source gives, citing it.", { c: dv.checked, n: dv.listed.length, s: divisionRows.length })}</p>
+        {dv.backed > 0 && <p className="text-xs text-muted">{t("{n} more were left out: a source gives the division the site holds.", { n: dv.backed })}</p>}
+        {keys.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...keys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} with a source", { n: keys.length })}</button>
+          <button type="button" disabled={busy || !keys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !keys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
+        </div>}
+        {divisionRows.length > 0 && table(divisionRows, t("Division: with a source"), true)}
+        {bare.length > 0 && <details><summary className="cursor-pointer text-sm font-semibold">{t("No source found yet ({n})", { n: bare.length })}</summary>
+          <p className="mt-2 text-xs text-muted">{t("The likely division is the fighters' own (the heavier of two neighbours). Find a source (a commission's or promoter's page, a record table) before correcting; the form opens with the likely division chosen.")}</p>
+          <ScrollRegion label={t("Division: no source found yet")}>
+            <table className="mt-2 w-full text-sm">
+              <caption className="sr-only">{t("Division: no source found yet")}</caption>
+              <thead><tr className="text-xs uppercase tracking-widest text-muted">
+                <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
+                <th scope="col" className="py-1 pe-3 text-start font-normal">{t("On the site")}</th>
+                <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Likely")}</th>
+                <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Their own divisions")}</th>
+              </tr></thead>
+              <tbody>{bare.map((d) => (
+                <tr key={d.boutId} className="border-t border-line align-top">
+                  <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={divisionLink(d)} className="font-semibold underline decoration-dotted">{t.name(d.red)} v {t.name(d.blue)}</Link><div className="text-xs text-muted">{d.date}</div></th>
+                  <td className="py-2 pe-3 whitespace-nowrap">{divisionLabel(d.held, "male", t)}</td>
+                  <td className="py-2 pe-3 whitespace-nowrap font-semibold text-gold">{divisionLabel(d.likely, "male", t)}</td>
+                  <td className="py-2 pe-3 text-xs text-muted">{d.usual.map((u) => divisionLabel(u, "male", t)).join(", ")}</td>
+                </tr>))}</tbody>
+            </table>
+          </ScrollRegion>
+        </details>}
+      </section>
+    );
+  };
+
   const summaryBox = (
     <nav aria-label={t("Sections of this page")} className="rounded-xl border border-line p-4">
       <h2 className="mb-2 text-xs uppercase tracking-widest text-muted">{t("On this page")}</h2>
@@ -562,6 +618,7 @@ export function RetirementCheck() {
       {data.stoppage?.referee && listSection(data.stoppage.referee, "referee", t("Referee"),
         t("The referee the fight's own article names, against the one held: {w} compared, {a} agree, {d} differ. Fights held without a referee are proposed in the approval queue instead (Updates, referees). A different referee is listed only: look at the article.", { w: data.stoppage.referee.withText, a: data.stoppage.referee.agree, d: data.stoppage.referee.differ.length }),
         t("None: every referee held is the article's."))}
+      {data.stoppage?.divisions && divisionSection(data.stoppage.divisions)}
       {overviewSection}
       {keptSection}
     </div>

@@ -4167,3 +4167,23 @@ The owner's options 1-5 after round 267, and a fix.
    Crawford v Burns and about 238 fights between two lighter fighters as Light Heavyweight (its own `division.name`, 175 lb), so the row says one of the
    two is wrong.
 6. Tests: tests/r268.test.ts (6); r266 and r267 source tests follow. Arabic for 9.
+
+## 397. Round 269: divisions far from both fighters', the distance's words in the queue, known ring names, whose cards look wrong
+
+The owner's options 1, 3, 4 and 5 after round 268.
+1. **Divisions** (lib/division-check.ts, the "Division" section of Retirement rounds; `weight_class` an administrator-only correction field, `division`
+   in POST /api/review/correct and the fight's form): a fight is listed when both fighters' other fights within three years are mostly in one division (two
+   or more each), those are the same or neighbours, and the held division is two or more away from both and from both profiles' divisions (Justin
+   Pauldo, a lightweight whose "Light Heavyweight" fights outnumber his right one, would otherwise have the right one listed). The likely division is the
+   fighters' (the heavier of two neighbours). Only a row with a source outside the site is ticked: the fight's own article's box (titles, or both weights
+   in one band) or a fighter's record-table notes for that night; a source giving the held division drops the row. On the local copy: 37,301 fights
+   read, 95 listed, 4 with a source (Mayweather v Castillo I, Crawford v Burns, Pacquiao v Díaz, Briedis v Perez). Earlier "about 238" counted fights
+   between two fighters whose profiles are lighter, a looser count.
+   "The site is right" works on these rows too (question "division").
+3. **The distance's words** (`scheduledWords`, evidence `roundsQuote`): a fight proposed from its own article shows the box line or the sentence that gave
+   the scheduled rounds; the queue had shown "one fighter's Wikipedia article" for these, now its own text, and the division from the box is named.
+4. **Known ring names** (`KNOWN_RING_NAMES` in lib/fight-infobox.ts): the six pairs production set aside on 2026-12-25 (Pipino/José Cuevas, Buster/James
+   Douglas, Buddy/James McGirt, John John/Juan Molina, Yori Boy/Luis Campas, Winky/Ronald Wright), by surname, either way round; never a guess.
+5. **Whose cards**: the console said "LIKELY WRONG: the article's cards are much wider", meaning the held cards; it now says "THE SITE'S CARDS LOOK WRONG"
+   (the page already said "Held cards likely wrong").
+6. Tests: tests/r269.test.ts (7); r260 follows. Arabic for 13.

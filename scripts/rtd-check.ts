@@ -24,6 +24,7 @@ import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, fightKey, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { checkDivisions } from "../lib/division-check";
 import { venueKey, siteRightKey } from "../lib/site-right";
 import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes, splitVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
@@ -109,7 +110,7 @@ try {
 } catch (e) { console.error(`other Wikipedias (queue): stopped: ${(e as Error).message}`); }
 const scStored = proposeScores(accountsDb(), sc);
 for (const f of sc.missing.slice(0, 20)) console.log(`  SCORES #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.says}`);
-for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}${f.likely ? ` — LIKELY WRONG: ${f.likely}` : ""}`);
+for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}${f.likely ? ` — THE SITE'S CARDS LOOK WRONG: ${f.likely}` : ""}`); // round 269 (option 5): whose cards
 console.log(`judges' scores: ${sc.missing.length} found for decisions held without them (${scStored.added} new in the queue); ${sc.agree.length + sc.differ.length} held compared, ${sc.differ.length} differ.`);
 // round 257 (option 5): referees of fights held without one, into the queue; a different held referee is listed
 const rfStored = proposeReferees(accountsDb(), rf);
@@ -162,6 +163,9 @@ for (const f of [...titleDiffer.filter((f) => !ringOnly(f)), ...ringRows].slice(
 // round 267 (option 2): the site's place broken first, then the rest, then the same venue with only the town differing
 const placeOrder = (f: { placeKind?: string }) => (f.placeKind === "broken" ? 0 : f.placeKind === "town" ? 2 : 1);
 for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(b)).slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}${f.placeKind === "broken" ? " — the site's place looks broken" : f.placeKind === "town" ? " — the same venue, only the town differs" : ""}`);
+// round 269 (the owner's option 1): the divisions, read before the rows kept as the site has them are left out
+const dv = checkDivisions(db, cacheDir);
+(listed as StopReport).divisions = dv;
 // round 266 (the owner's option 1): the rows an administrator kept as the site has them are left out (they come back if the article's words change)
 {
   const acc = accountsDbIfAny();
@@ -178,6 +182,7 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
   if (listed.place) listed.place.differ = drop("place", listed.place.differ).filter((f) => { const k = f.placeKind === "town" && keptVenues.has(venueKey(f.held, f.says)); if (k) n++; return !k; });
   listed.scores.differ = drop("scores", listed.scores.differ);
   listed.referee.differ = drop("referee", listed.referee.differ);
+  dv.listed = dv.listed.filter((f) => { const k = !!f.source && kept.has(siteRightKey("division", f.boutId, f.source.division)); if (k) n++; return !k; }); // round 269
   (listed as StopReport).kept = n;
   if (n) console.log(`kept as the site has them (an administrator's decision): ${n} rows left out.`);
 }
@@ -247,6 +252,9 @@ for (const f of [...st.place!.differ].sort((a, b) => placeOrder(a) - placeOrder(
   } catch (e) { console.error(`other Wikipedias: stopped: ${(e as Error).message}`); }
   fs.writeFileSync(file, JSON.stringify(r, null, 1)); // the retirements' votes too
 }
+// round 269 (the owner's option 1): fights held in a division far from both fighters' own (the vendor's lighter fights sent as Light Heavyweight)
+for (const f of dv.listed.filter((x) => x.source).slice(0, 20)) console.log(`  DIVISION #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.source!.from} says ${f.source!.division} (their own divisions: ${f.usual.join(", ")})`);
+console.log(`Divisions: ${dv.checked} fights read; ${dv.listed.length} held in a division far from both fighters' own (${dv.listed.filter((x) => x.source).length} with a source outside the site to correct from), ${dv.backed} where a source gives the held division.`);
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);
 console.log(`Titles on the line (summary boxes): ${st.titles!.withText} read, ${st.titles!.agree} agree, ${titleDiffer.length} differ (${ringRows.length} of them only The Ring, where the site holds no title). Place (summary boxes): ${st.place!.withText} read, ${st.place!.agree} agree, ${st.place!.differ.length} differ (${st.place!.differ.filter((f) => f.placeKind === "town").length} only the town, ${st.place!.differ.filter((f) => f.placeKind === "broken").length} the site's place broken).`);

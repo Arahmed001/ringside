@@ -99,6 +99,14 @@ const SHORT_FORMS: string[][] = [["robert", "bob", "bobby", "rob", "robbie"], ["
   ["michael", "mike", "mickey", "mick"], ["joseph", "joe", "joey"], ["patrick", "pat", "paddy"], ["francis", "frank", "frankie"], ["lawrence", "larry"], ["alexander", "alex", "sasha"],
   ["daniel", "danny", "dan"], ["samuel", "sam", "sammy"], ["benjamin", "ben", "benny"], ["kenneth", "ken", "kenny"], ["ronald", "ron", "ronnie"], ["donald", "don", "donnie"], ["gerald", "gerry", "jerry"],
   ["timothy", "tim"], ["stephen", "steve", "steven"], ["peter", "pete"], ["leonard", "leon", "len", "lenny"], ["vincent", "vinny", "vince"], ["nicholas", "nick", "nicky"], ["frederick", "fred", "freddie"]];
+/**
+ * Round 269 (the owner's option 4): ring names that are a fighter's known first name, by surname: "surname|one|other", folded, either way round. Only these
+ * listed fighters (the boxes production set aside on 2026-12-25: Pipino Cuevas, James "Buster" Douglas, James "Buddy" McGirt, Juan "John John" Molina, Luis
+ * Ramón "Yori Boy" Campas, Ronald "Winky" Wright), never a guess from the letters.
+ */
+const KNOWN_RING_NAMES = new Set(([["cuevas", "jose", "pipino"], ["douglas", "buster", "james"], ["mcgirt", "buddy", "james"], ["molina", "john", "juan"], ["campas", "yori", "luis"], ["wright", "winky", "ronald"]] as const)
+  .flatMap(([s, a, b]) => [`${s}|${a}|${b}`, `${s}|${b}|${a}`]));
+export const knownRingName = (sur: string, a: string, b: string) => KNOWN_RING_NAMES.has(`${sur}|${a}|${b}`);
 const SHORT = new Map<string, number>(SHORT_FORMS.flatMap((g, i) => g.map((n) => [n, i] as [string, number])));
 /** Round 262 (the owner's option 1): first names taught from "Boxes set aside" ("surname|held|box", folded), read from the accounts database by the check. */
 let taught = new Set<string>();
@@ -114,7 +122,7 @@ export function givenFits(box: string, name: string, sur: string, ringNames?: Se
   // a ring name the site keeps as the first name (Canelo Álvarez, whom the boxes call Saúl) says nothing of the box's
   const a = given(box), c = given(name).filter((w) => !ringNames?.has(w));
   if (!a.length || !c.length) return true;
-  return a.some((x) => c.some((y) => x === y || (SHORT.has(x) && SHORT.get(x) === SHORT.get(y)) || taught.has(`${sur}|${y}|${x}`) || (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y)) || (x.length >= 3 && y.length >= 3 && x.slice(0, 3) === y.slice(0, 3))));
+  return a.some((x) => c.some((y) => x === y || (SHORT.has(x) && SHORT.get(x) === SHORT.get(y)) || taught.has(`${sur}|${y}|${x}`) || KNOWN_RING_NAMES.has(`${sur}|${y}|${x}`) || (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y)) || (x.length >= 3 && y.length >= 3 && x.slice(0, 3) === y.slice(0, 3))));
 }
 /**
  * Round 258 (the owner's option 1): the box names two fighters and they are not this fight's. An undercard fight with no article of its own has its title

@@ -3794,5 +3794,18 @@
  "Only the wording differs: KO or TKO ({n})": "الاختلاف في التسمية فقط: KO أو TKO ({n})",
  "Right for every card at this venue": "صحيح لكل بطاقة في هذا المكان",
  "The site and the article both say the fight was stopped; one calls it a knockout, the other a technical knockout. The winner and the round are checked under Winner and round.": "يقول الموقع والمقالة كلاهما إن النزال أُوقف؛ أحدهما يسمّيه ضربة قاضية والآخر ضربة قاضية فنية. يُفحص الفائز والجولة تحت «الفائز والجولة».",
- "The box's belt is {box}, the site holds the fight at {fight}: one of them is wrong, so it is not ticked for you": "حزام الصندوق في {box}، والموقع يسجّل النزال في {fight}: أحدهما خطأ، لذا لا يُحدَّد تلقائيًا"
+ "The box's belt is {box}, the site holds the fight at {fight}: one of them is wrong, so it is not ticked for you": "حزام الصندوق في {box}، والموقع يسجّل النزال في {fight}: أحدهما خطأ، لذا لا يُحدَّد تلقائيًا",
+ "{n} more were left out: a source gives the division the site holds.": "استُبعد {n} أخرى: مصدر يذكر الفئة التي يسجّلها الموقع.",
+ "Division: no source found yet": "الفئة: لم يُعثر على مصدر بعد",
+ "Division: with a source": "الفئة: مع مصدر",
+ "Fights held in a division two or more away from both fighters' own (their other fights within three years, and their profiles): {c} read, {n} listed, {s} with a source outside the site. The vendor sends some lighter fights as Light Heavyweight in its own data. A tick corrects to the division the source gives, citing it.": "نزالات مسجّلة في فئة تبعد فئتين أو أكثر عن فئة كلا الملاكمين (نزالاتهما الأخرى خلال ثلاث سنوات، وملفاهما): قُرئ {c}، وأُدرج {n}، منها {s} مع مصدر خارج الموقع. يرسل المورّد بعض نزالات الأوزان الأخف على أنها وزن خفيف الثقيل في بياناته. التحديد يصحّح إلى الفئة التي يذكرها المصدر مع الاستشهاد به.",
+ "Likely": "المرجّح",
+ "No source found yet ({n})": "لم يُعثر على مصدر بعد ({n})",
+ "Single unofficial source: the fight's own Wikipedia article, with no fighter's record row giving the scheduled rounds; the distance comes from the article's own words.": "مصدر واحد غير رسمي: مقالة النزال نفسه في ويكيبيديا، دون صف في سجل أي ملاكم يذكر عدد الجولات المقررة؛ والمسافة مأخوذة من كلمات المقالة نفسها.",
+ "The division is the one both fighters' weights in the article's summary box fall in.": "الفئة هي التي يقع فيها وزنا الملاكمين في صندوق ملخص المقالة.",
+ "The division is the one the titles in the article's summary box are at.": "الفئة هي فئة الألقاب المذكورة في صندوق ملخص المقالة.",
+ "The likely division is the fighters' own (the heavier of two neighbours). Find a source (a commission's or promoter's page, a record table) before correcting; the form opens with the likely division chosen.": "الفئة المرجّحة هي فئة الملاكمين (الأثقل من فئتين متجاورتين). ابحث عن مصدر (صفحة هيئة أو مروّج، أو جدول سجل) قبل التصحيح؛ يُفتح النموذج والفئة المرجّحة مختارة.",
+ "Their own divisions": "فئتاهما",
+ "Tick the {n} with a source": "حدّد الـ{n} التي لها مصدر",
+ "Titles, place, division and judges' scores: change only what the source gives.": "الألقاب والمكان والفئة وبطاقات الحكام: غيّر فقط ما يذكره المصدر."
 }

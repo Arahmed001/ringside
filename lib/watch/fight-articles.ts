@@ -30,15 +30,23 @@ const WORD_N: Record<string, number> = { four: 4, five: 5, six: 6, eight: 8, ten
  * that went the distance; never a technical one), or the article saying "scheduled for 12 rounds" / "a 12-round bout" (every such phrase the same number).
  * Phrases like "the 8th round" or "in five rounds" say when it ended, not the distance (production showed Holyfield v Rahman read as 8 of 8 so).
  */
-export function scheduledFromText(boxLine: string, wikitext: string): number | null {
+export function scheduledFromText(boxLine: string, wikitext: string): number | null { return scheduledWords(boxLine, wikitext)?.rounds ?? null; }
+/** Round 269 (the owner's option 3): the same, with the words that gave the distance (the box's line, or the first sentence's phrase in its context). */
+export function scheduledWords(boxLine: string, wikitext: string): { rounds: number; words: string } | null {
   const n = (x: string) => (/^\d+$/.test(x) ? Number(x) : WORD_N[x.toLowerCase()] ?? null);
   const line = boxLine.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "");
-  if (!/technical/i.test(line)) { const m = /\b(\d{1,2}|ten|twelve|fifteen)[- ]round\s+(?:unanimous|split|majority)?\s*(?:decision|draw)\b/i.exec(line); if (m) return n(m[1]); }
+  if (!/technical/i.test(line)) { const m = /\b(\d{1,2}|ten|twelve|fifteen)[- ]round\s+(?:unanimous|split|majority)?\s*(?:decision|draw)\b/i.exec(line); const v = m ? n(m[1]) : null; if (v) return { rounds: v, words: `result: ${line.trim()}`.slice(0, 300) }; }
   const text = wikitext.replace(/\{\{[^{}]*\}\}/g, " ").replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/gi, " ").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1");
   const ns = new Set<number>();
+  let words = "";
   const NUM = "(\\d{1,2}|four|five|six|eight|ten|twelve|fifteen|twenty)";
-  for (const m of text.matchAll(new RegExp(`\\bscheduled\\s+(?:for\\s+)?${NUM}[- ]rounds?\\b|\\b${NUM}[- ]round\\s+(?:bout|fight|contest|title fight|championship(?: fight| bout)?|world title fight)\\b`, "gi"))) { const v = n(m[1] ?? m[2]); if (v) ns.add(v); }
-  return ns.size === 1 ? [...ns][0]! : null;
+  for (const m of text.matchAll(new RegExp(`\\bscheduled\\s+(?:for\\s+)?${NUM}[- ]rounds?\\b|\\b${NUM}[- ]round\\s+(?:bout|fight|contest|title fight|championship(?: fight| bout)?|world title fight)\\b`, "gi"))) {
+    const v = n(m[1] ?? m[2]);
+    if (!v) continue;
+    ns.add(v);
+    if (!words) { const from = Math.max(text.lastIndexOf(". ", m.index) + 2, m.index - 160), to = text.indexOf(".", m.index + m[0].length); words = text.slice(from, to < 0 ? m.index + m[0].length + 80 : Math.min(to + 1, m.index + m[0].length + 160)).replace(/'{2,}/g, "").replace(/\s+/g, " ").trim(); }
+  }
+  return ns.size === 1 ? { rounds: [...ns][0]!, words: words.slice(0, 300) } : null;
 }
 /**
  * Round 268 (option 1): the division from the article's box: the titles line naming one ("WBA Heavyweight Championship"), else both fighters' weights in the
@@ -108,9 +116,9 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
     }
     let fight = row ? fightOf(row, holder, opponent) : null;
     // round 268 (option 1): no record row, or one that does not give the distance exactly: the article's own words, when they give one distance
-    let alone = false;
+    let alone = false, roundsWords = "";
     if (!fight) {
-      const rounds = scheduledFromText(box.line, w), decision = ["UD", "SD", "MD"].includes(box.method ?? ""), draw = box.method === "D";
+      const said = scheduledWords(box.line, w), rounds = said?.rounds ?? null, decision = ["UD", "SD", "MD"].includes(box.method ?? ""), draw = box.method === "D";
       const endRound = decision || draw ? rounds : box.round;
       const why = !row ? "no fighter's record row for that night gives the scheduled rounds" : "the record row does not give the rounds exactly";
       if (!rounds) { out.refused.push({ fight: name, reason: `${why}, and the article's text gives no one distance` }); continue; }
@@ -119,6 +127,7 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
       if (!winner && !draw) { out.refused.push({ fight: name, reason: `${why}, and the article's box names no winner` }); continue; }
       fight = { winner, method: draw ? "DRAW" : box.method, endRound, rounds };
       alone = true;
+      roundsWords = said!.words;
       if (!row) { holder = a; opponent = b; }
     }
     const boxWinner = box.winner === null ? null : box.winner === "red" ? a : b; // boxResult's red/blue are fighter1/fighter2 here
@@ -149,7 +158,7 @@ export function fightArticleChanges(main: DatabaseSync, acc: DatabaseSync | null
       new: { method, winner: fight.winner?.name ?? null, endRound: fight.endRound, rounds: fight.rounds, division: div.division, card: cardName },
       evidence: {
         page: article, revision: "", url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`, quote: `result: ${box.line}`,
-        corroboration: alone ? FIGHT_ARTICLE_ONLY : FIGHT_ARTICLE_CORROBORATION, ...(alone ? { roundsFrom: "the article's text" } : { alsoPage: page, recordQuote: row!.quote }), divisionFrom: div.from,
+        corroboration: alone ? FIGHT_ARTICLE_ONLY : FIGHT_ARTICLE_CORROBORATION, ...(alone ? { roundsFrom: "the article's text", roundsQuote: roundsWords } : { alsoPage: page, recordQuote: row!.quote }), divisionFrom: div.from,
         apply: { eventExternalId: card.externalId, newCard: card, redExternalId: red.ext, blueExternalId: blue.ext, winnerExternalId: fight.winner?.ext ?? null, method, endRound: fight.endRound, rounds: fight.rounds, weightClass: div.division },
       },
     });

@@ -27,7 +27,7 @@ test("2. held cards likely wrong: they give another result, or the article's are
   assert.equal(heldLikelyWrong(["110-118", "111-117", "112-116"], ["118-110", "117-111", "116-112"], "UD"), null, "the other way round is the same cards");
   assert.equal(heldLikelyWrong(["115-113", "115-113"], ["120-108", "120-108", "119-109"], "UD"), null, "not three cards: no word");
   assert.match(src("lib/watch/fight-scores.ts"), /likely: why, set: \{ scores: scores\.join\(", "\) \}/);
-  assert.match(src("scripts/rtd-check.ts"), /LIKELY WRONG/);
+  assert.match(src("scripts/rtd-check.ts"), /THE SITE'S CARDS LOOK WRONG/); // round 269 (option 5): whose cards
   const c = src("components/RetirementCheck.tsx");
   assert.match(c, /listRows\("scores", settable\(data\.stoppage\?\.scores\?\.differ\)\)/, "a likely-wrong row can be ticked and corrected");
   assert.match(c, /t\("Held cards likely wrong \(\{n\}\)"/);

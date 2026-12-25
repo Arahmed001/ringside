@@ -854,6 +854,12 @@
   ]
  },
  {
+  "key": "{n} more were left out: a source gives the division the site holds.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{n} moves, Elo over six fights",
   "files": [
    "app/[locale]/trainers/page.tsx"
@@ -5985,12 +5991,15 @@
   "files": [
    "app/[locale]/compare/page.tsx",
    "components/EmbedBuilder.tsx",
+   "components/FightCorrection.tsx",
    "components/PhotoCoverage.tsx",
    "components/RecordsFilter.tsx",
+   "components/RetirementCheck.tsx",
    "components/StyleMap.tsx",
    "components/TitlesCheck.tsx",
    "components/UpdateQueue.tsx",
-   "lib/ask/tools.ts"
+   "lib/ask/tools.ts",
+   "lib/correction-text.ts"
   ]
  },
  {
@@ -6020,6 +6029,18 @@
  },
  {
   "key": "Division: {d}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Division: no source found yet",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Division: with a source",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -7461,6 +7482,12 @@
   "key": "Fights held by year",
   "files": [
    "components/CareerStrip.tsx"
+  ]
+ },
+ {
+  "key": "Fights held in a division two or more away from both fighters' own (their other fights within three years, and their profiles): {c} read, {n} listed, {s} with a source outside the site. The vendor sends some lighter fights as Light Heavyweight in its own data. A tick corrects to the division the source gives, citing it.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -9559,6 +9586,12 @@
   ]
  },
  {
+  "key": "Likely",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Likely goes the distance.",
   "files": [
    "lib/ai.ts"
@@ -11016,6 +11049,12 @@
   "key": "No single thing stood out; the score is a little of everything.",
   "files": [
    "components/Awards.tsx"
+  ]
+ },
+ {
+  "key": "No source found yet ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14951,6 +14990,12 @@
   ]
  },
  {
+  "key": "Single unofficial source: the fight's own Wikipedia article, with no fighter's record row giving the scheduled rounds; the distance comes from the article's own words.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Single unofficial source: the fight's own Wikipedia article. Check the referee is this fight's before approving.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -16270,7 +16315,19 @@
   ]
  },
  {
+  "key": "The division is the one both fighters' weights in the article's summary box fall in.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "The division is the one the title in the article's notes is at.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The division is the one the titles in the article's summary box are at.",
   "files": [
    "components/UpdateQueue.tsx"
   ]
@@ -16616,6 +16673,12 @@
   "key": "The likeliest upset: {name} has a {pct}% chance against {other}.",
   "files": [
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "The likely division is the fighters' own (the heavier of two neighbours). Find a source (a commission's or promoter's page, a record table) before correcting; the form opens with the likely division chosen.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -17394,6 +17457,12 @@
   ]
  },
  {
+  "key": "Their own divisions",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "their pages show the supplier's total and say the two disagree; lower is better",
   "files": [
    "lib/coverage.ts"
@@ -17748,6 +17817,12 @@
   ]
  },
  {
+  "key": "Tick the {n} with a source",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Tick the box to confirm you have the right to send this picture.",
   "files": [
    "components/PhotoSubmit.tsx"
@@ -17873,7 +17948,7 @@
   ]
  },
  {
-  "key": "Titles, place and judges' scores: change only what the source gives.",
+  "key": "Titles, place, division and judges' scores: change only what the source gives.",
   "files": [
    "components/FightCorrection.tsx"
   ]
