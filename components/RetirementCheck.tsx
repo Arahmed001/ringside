@@ -8,6 +8,9 @@ import { quoteFor } from "@/lib/quote";
 import type { Origin, RtdFinding, RtdReport, RtdRun } from "@/lib/rtd-check";
 import type { BoxFinding, MethodPart, SetAside, StopFinding, StopReport } from "@/lib/stoppage-check";
 
+/** Round 266: a row kept as the site has it (GET /api/review/site-right). */
+interface KeptName { id: number; bout_id: number; question: string; says: string; label: string; added_at: string; added_by: string | null }
+
 /** A first name taught (GET /api/review/first-names, round 263). */
 interface TaughtName { id: number; surname: string; held: string; box: string; added_at: string; added_by: string | null }
 
@@ -94,6 +97,11 @@ export function RetirementCheck() {
   const [removed, setRemoved] = useState<Record<number, string>>({});
   const loadNames = useCallback(() => { void api<{ names: TaughtName[]; admin: boolean }>("/api/review/first-names", "GET").then((r) => { if (r.ok) setNames({ list: r.data.names, admin: r.data.admin }); }); }, []);
   useEffect(() => { loadNames(); }, [loadNames]);
+  // round 266 (the owner's option 1): the rows kept as the site has them
+  const [keptList, setKeptList] = useState<KeptName[] | null>(null);
+  const [keptDone, setKeptDone] = useState<Record<string, string>>({});
+  const loadKept = useCallback(() => { void api<{ rows: KeptName[] }>("/api/review/site-right", "GET").then((r) => { if (r.ok) setKeptList(r.data.rows); }); }, []);
+  useEffect(() => { loadKept(); }, [loadKept]);
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null; run?: RtdRun | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   // round 263 (option 2): the other Wikipedias read
   const langName = (l: string) => (l === "es" ? t("Spanish Wikipedia") : l === "de" ? t("German Wikipedia") : l === "fr" ? t("French Wikipedia") : l === "it" ? t("Italian Wikipedia") : l === "pt" ? t("Portuguese Wikipedia") : l);
@@ -174,6 +182,9 @@ export function RetirementCheck() {
               {tick && (done[key]
                 ? <p role="status" className="mt-2 text-xs">{done[key]}</p>
                 : <Link href={link} className="mt-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{button}</Link>)}
+              {tick && names?.admin && !done[key]?.startsWith("✓") && (keptDone[key]
+                ? <p role="status" className="mt-2 text-xs">{keptDone[key]}</p>
+                : <button type="button" onClick={() => void keepSite(key, f)} className="mt-2 ms-2 inline-block rounded-xl border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-white/30">{t("The site is right")}</button>)}
             </td>
           </tr>
         ))}</tbody>
@@ -189,7 +200,7 @@ export function RetirementCheck() {
     // round 262 (the owner's option 2): the rows read from sentences that two different articles agree on, ticked together
     const twoKeys = key === "box" ? [] : differ.filter((f) => f.origin !== "box" && (f.articles ?? 0) >= 2 && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
-      <section className="space-y-3 border-t border-line pt-6">
+      <section id={`sec-${key}`} className="scroll-mt-24 space-y-3 border-t border-line pt-6">
         <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
         <p className="text-sm text-muted">{intro}</p>
         <p className="text-xs text-muted">{sources(part.bySource)}</p>
@@ -222,7 +233,7 @@ export function RetirementCheck() {
     const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown;
     const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
-    <section className="space-y-3 border-t border-line pt-6">
+    <section id={`sec-${key}`} className="scroll-mt-24 space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
       <p className="text-sm text-muted">{intro}</p>
       {key === "titles" && part.differ.length > 0 && <p className="text-xs text-muted">{TITLE_KINDS.map((k) => t("{kind}: {n}", { kind: kindName(k), n: part.differ.filter((f) => titleKind(f.held) === k).length })).join(" · ")}. {t("Another body held is the likeliest mistake; no title held is mostly a gap the box can fill.")}</p>}
@@ -258,13 +269,25 @@ export function RetirementCheck() {
     setTaught((d) => ({ ...d, [`${n.surname}|${n.held}|${n.box}`]: res.ok ? "✓ " + t("Taught: the next run reads it") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
     if (res.ok) loadNames();
   };
+  // round 266 (option 1): keep the site's value for a row; the next run leaves it out
+  const keepSite = async (key: string, f: { boutId: number; red: string; blue: string; date: string; says: string | number }) => {
+    const question = key.split(":")[0];
+    if (!window.confirm(t("Keep the site's value for {fight}? From the next run this row is left out, unless the article's words change.", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` }))) return;
+    const res = await api<{ error?: string }>("/api/review/site-right", "POST", { boutId: f.boutId, question, says: String(f.says), label: `${f.red} v ${f.blue}, ${f.date}` });
+    setKeptDone((d) => ({ ...d, [key]: res.ok ? "✓ " + t("Kept: the next run leaves it out") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
+    if (res.ok) loadKept();
+  };
+  const unkeep = async (k: KeptName) => {
+    const res = await api<{ error?: string }>(`/api/review/site-right?id=${k.id}`, "DELETE");
+    setKeptDone((d) => ({ ...d, [`undo:${k.id}`]: res.ok ? "✓ " + t("Undone: the next run lists it again") : t("Not undone: {why}", { why: String(res.data?.error ?? res.status) }) }));
+  };
   const unteach = async (n: TaughtName) => {
     if (!window.confirm(t("Stop reading \"{box}\" as {held} for the surname {surname}? From the next run the boxes show under \"Boxes set aside\" again.", { box: n.box, held: n.held, surname: n.surname }))) return;
     const res = await api<{ error?: string }>(`/api/review/first-names?id=${n.id}`, "DELETE");
     setRemoved((d) => ({ ...d, [n.id]: res.ok ? "✓ " + t("Removed: the next run no longer reads it") : t("Not removed: {why}", { why: String(res.data?.error ?? res.status) }) }));
   };
   const namesSection = names && (
-    <section className="space-y-3 border-t border-line pt-6">
+    <section id="sec-names" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{t("First names taught")}</h2>
       <p className="text-sm text-muted">{t("A summary box's first name read as the fighter the site holds under another, for one surname ({n}). The check reads them from its next run.", { n: names.list.length })}</p>
       {names.list.length ? <ScrollRegion label={t("First names taught")}>
@@ -293,7 +316,7 @@ export function RetirementCheck() {
     </section>
   );
   const setAsideSection = (rows: SetAside[]) => (
-    <section className="space-y-3 border-t border-line pt-6">
+    <section id="sec-setaside" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{t("Boxes set aside")}</h2>
       <p className="text-sm text-muted">{t("Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too: \"the same fighter\" teaches it to the check, from its next run.", { n: rows.length })}</p>
       {rows.length ? <ScrollRegion label={t("Boxes set aside")}>
@@ -321,9 +344,120 @@ export function RetirementCheck() {
     </section>
   );
 
+  // round 266 (the owner's option 1): the rows kept as the site has them, with who decided, and an undo
+  const keptSection = keptList && keptList.length > 0 && (
+    <section id="sec-kept" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{t("Kept as the site has them")}</h2>
+      <p className="text-sm text-muted">{t("Rows an administrator decided the site has right ({n}); the check leaves them out from its next run, unless the article's words change.", { n: keptList.length })}</p>
+      <ScrollRegion label={t("Kept as the site has them")}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("Kept as the site has them")}</caption>
+          <thead><tr className="text-xs uppercase tracking-widest text-muted">
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The article says")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Decided")}</th>
+            {names?.admin && <th scope="col" className="py-1 pe-3 text-start font-normal"><span className="sr-only">{t("Undo")}</span></th>}
+          </tr></thead>
+          <tbody>{keptList.map((k) => (
+            <tr key={k.id} className="border-t border-line align-top">
+              <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${k.bout_id}`} className="underline decoration-dotted" dir="ltr">{k.label}</Link></th>
+              <td className="py-2 pe-3" dir="ltr">{k.question}: {k.says}</td>
+              <td className="py-2 pe-3 text-xs text-muted">{k.added_by ? t("by {who}, {when}", { who: k.added_by, when: k.added_at.slice(0, 16).replace("T", " ") + " UTC" }) : k.added_at.slice(0, 16).replace("T", " ") + " UTC"}</td>
+              {names?.admin && <td className="py-2 pe-3">{keptDone[`undo:${k.id}`] ? <p role="status" className="text-xs">{keptDone[`undo:${k.id}`]}</p>
+                : <button type="button" onClick={() => void unkeep(k)} className="rounded-xl border border-line bg-panel2 px-3 py-1 text-xs hover:border-white/30">{t("Undo")}</button>}</td>}
+            </tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion>
+    </section>
+  );
+  // round 266 (the owner's option 3): fights whose English article gives no method, that other languages' fight articles describe otherwise
+  const only = data.stoppage?.otherOnly ?? [];
+  const onlySection = data.stoppage?.otherOnly && (
+    <section id="sec-only" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{t("Only in another language")}</h2>
+      <p className="text-sm text-muted">{t("Fights held as KO, TKO or DQ whose English fight article gives no method, where every other-language fight article read gives another ({n}). A single source in another language: open the article and check before correcting; nothing here is ticked.", { n: only.length })}</p>
+      {only.length ? <ScrollRegion label={t("Only in another language")}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("Only in another language")}</caption>
+          <thead><tr className="text-xs uppercase tracking-widest text-muted">
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("On the site")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Other languages give")}</th>
+          </tr></thead>
+          <tbody>{only.map((x) => (
+            <tr key={x.boutId} className="border-t border-line align-top">
+              <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${x.boutId}?${new URLSearchParams({ correct: "1", method: x.says, src: x.others[0].url }).toString()}#correct`} className="font-semibold underline decoration-dotted">{t.name(x.red)} v {t.name(x.blue)}</Link><div className="text-xs text-muted">{x.date}</div></th>
+              <td className="py-2 pe-3">{x.held}</td>
+              <td className="py-2 pe-3"><span className="font-semibold text-gold">{x.says}</span>{x.others.map((o) => <div key={o.lang} className="text-xs text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a></div>)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion> : <p className="text-sm text-muted">{t("None: no other-language fight article read describes a held stoppage otherwise.")}</p>}
+    </section>
+  );
+  // round 266 (the owner's option 5): how each source calls the knockouts it was compared on, so a source's habit shows (KO held, TKO said; and the reverse)
+  const stopAll = data.stoppage ? [...data.stoppage.differ, ...data.stoppage.agreed] : [];
+  const tally = (pairs: { held: string; says: string | null }[]) => ({ n: pairs.length, koTko: pairs.filter((p) => p.held === "KO" && p.says === "TKO").length, tkoKo: pairs.filter((p) => p.held === "TKO" && p.says === "KO").length, same: pairs.filter((p) => p.held === p.says).length });
+  const overview = stopAll.length > 0 ? [
+    { label: t("English summary boxes"), ...tally(stopAll.filter((f) => f.origin === "box").map((f) => ({ held: f.held, says: f.says }))) },
+    { label: t("English words"), ...tally(stopAll.filter((f) => f.origin !== "box").map((f) => ({ held: f.held, says: f.says }))) },
+    { label: t("Other-language fight articles"), ...tally(stopAll.flatMap((f) => (f.others ?? []).filter((o) => o.from !== "record").map((o) => ({ held: f.held, says: o.says })))) },
+    { label: t("Other-language record tables"), ...tally(stopAll.flatMap((f) => (f.others ?? []).filter((o) => o.from === "record").map((o) => ({ held: f.held, says: o.says })))) },
+  ].filter((x) => x.n > 0) : [];
+  const overviewSection = overview.length > 0 && (
+    <section id="sec-overview" className="scroll-mt-24 space-y-3 border-t border-line pt-6">
+      <h2 className="font-display text-3xl font-bold uppercase">{t("KO or TKO, by source")}</h2>
+      <p className="text-sm text-muted">{t("How each source calls the knockouts it was compared on. A source that says TKO for nearly every KO held may have a habit, not a list of mistakes.")}</p>
+      <ScrollRegion label={t("KO or TKO, by source")}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("KO or TKO, by source")}</caption>
+          <thead><tr className="text-xs uppercase tracking-widest text-muted">
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Source")}</th>
+            <th scope="col" className="py-1 pe-3 text-end font-normal">{t("Compared")}</th>
+            <th scope="col" className="py-1 pe-3 text-end font-normal">{t("Same as the site")}</th>
+            <th scope="col" className="py-1 pe-3 text-end font-normal">{t("KO held, TKO said")}</th>
+            <th scope="col" className="py-1 pe-3 text-end font-normal">{t("TKO held, KO said")}</th>
+          </tr></thead>
+          <tbody>{overview.map((x) => (
+            <tr key={x.label} className="border-t border-line">
+              <th scope="row" className="py-2 pe-3 text-start font-normal">{x.label}</th>
+              <td className="py-2 pe-3 text-end">{x.n}</td><td className="py-2 pe-3 text-end">{x.same}</td><td className="py-2 pe-3 text-end">{x.koTko}</td><td className="py-2 pe-3 text-end">{x.tkoKo}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion>
+    </section>
+  );
+  // round 266 (the owner's option 4): every section, how many rows differ, and a link to it
+  const st0 = data.stoppage;
+  const summary: { id: string; label: string; n: number }[] = [
+    { id: "sec-rtd", label: t("Retirement rounds"), n: keep(r.differ).length },
+    ...(st0 ? [{ id: "sec-stop", label: t("KO or TKO"), n: keep(st0.differ).length }] : []),
+    ...(st0?.dq ? [{ id: "sec-dq", label: t("Disqualifications"), n: keep(st0.dq.differ).length }] : []),
+    ...(st0?.box ? [{ id: "sec-box", label: t("Winner and round"), n: st0.box.differ.length }] : []),
+    ...(st0?.otherOnly ? [{ id: "sec-only", label: t("Only in another language"), n: only.length }] : []),
+    ...(st0?.setAside ? [{ id: "sec-setaside", label: t("Boxes set aside"), n: st0.setAside.length }] : []),
+    ...(names ? [{ id: "sec-names", label: t("First names taught"), n: names.list.length }] : []),
+    ...(st0?.titles ? [{ id: "sec-titles", label: t("Titles on the line"), n: st0.titles.differ.length }] : []),
+    ...(st0?.place ? [{ id: "sec-place", label: t("Venue and city"), n: st0.place.differ.length }] : []),
+    ...(st0?.scores ? [{ id: "sec-scores", label: t("Judges' scores"), n: st0.scores.differ.length }] : []),
+    ...(st0?.referee ? [{ id: "sec-referee", label: t("Referee"), n: st0.referee.differ.length }] : []),
+    ...(overview.length ? [{ id: "sec-overview", label: t("KO or TKO, by source"), n: overview.length }] : []),
+    ...(keptList?.length ? [{ id: "sec-kept", label: t("Kept as the site has them"), n: keptList.length }] : []),
+  ];
+  const summaryBox = (
+    <nav aria-label={t("Sections of this page")} className="rounded-xl border border-line p-4">
+      <h2 className="mb-2 text-xs uppercase tracking-widest text-muted">{t("On this page")}</h2>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">{summary.map((x) => <li key={x.id}><a href={`#${x.id}`} className="underline decoration-dotted hover:text-ink">{x.label}</a> <span className="text-muted">({x.n})</span></li>)}</ul>
+      {(st0?.kept ?? 0) > 0 && <p className="mt-2 text-xs text-muted">{t("{n} rows were left out by the last run, kept as the site has them.", { n: st0!.kept! })}</p>}
+    </nav>
+  );
+
   return (
     <div className="space-y-6">
       {runBox}
+      {summaryBox}
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
       {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500 found articles (which titles exist is asked 50 at a time first).", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}{" " + t("Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).")}</p>}
@@ -355,7 +489,7 @@ export function RetirementCheck() {
           </table>
         </ScrollRegion>
       </section>}
-      <section className="space-y-2">
+      <section id="sec-rtd" className="scroll-mt-24 space-y-2">
         <h2 className="font-display text-2xl font-bold uppercase">{t("Differ")}</h2>
         {keep(r.differ).length ? <>
           <p className="text-sm text-muted">{t("Read the sentence before correcting: the check reads words, and can misread a sentence that names more than one round.")}</p>
@@ -375,6 +509,7 @@ export function RetirementCheck() {
       {data.stoppage?.box && methodSection(data.stoppage.box, "box", t("Winner and round"),
         t("What the fight articles' summary boxes say about who won, and the round a KO, TKO or disqualification ended in, against the site: {w} fights read, {a} agree, {d} differ. A corner retirement's round is the retirement check's above.", { w: data.stoppage.box.withText, a: data.stoppage.box.agree, d: data.stoppage.box.differ.length }),
         t("None: every summary box agrees with the site's winner and round."))}
+      {onlySection}
       {data.stoppage?.setAside && setAsideSection(data.stoppage.setAside)}
       {namesSection}
       {data.stoppage?.titles && listSection(data.stoppage.titles, "titles", t("Titles on the line"),
@@ -389,6 +524,8 @@ export function RetirementCheck() {
       {data.stoppage?.referee && listSection(data.stoppage.referee, "referee", t("Referee"),
         t("The referee the fight's own article names, against the one held: {w} compared, {a} agree, {d} differ. Fights held without a referee are proposed in the approval queue instead (Updates, referees). A different referee is listed only: look at the article.", { w: data.stoppage.referee.withText, a: data.stoppage.referee.agree, d: data.stoppage.referee.differ.length }),
         t("None: every referee held is the article's."))}
+      {overviewSection}
+      {keptSection}
     </div>
   );
 }

@@ -35,6 +35,7 @@ export const HELD: Record<string, { columns: string[]; what: string }> = {
   licensed_images: { columns: ["id", "boxer_slug", "image_url", "licence", "licence_url", "credit", "source_url", "evidence", "added_by", "added_at"], what: msg("the pictures an editor recorded, each with its licence or permission, credit and source, and which editor added it (nothing about visitors)") },
   watch_rules: { columns: ["id", "source", "field", "condition", "amount", "note", "created_by", "created_at", "last_used", "used_count"], what: msg("standing rules an administrator made for changes to our data from a source, such as “accept height changes of 3 cm or less”: what each rule covers, who made it and when, and how often it has been used (nothing a reader wrote)") },
   first_names: { columns: ["id", "surname", "held", "box", "added_by", "added_at"], what: msg("first names a fight article's summary box uses for a fighter the site holds under another, and which administrator taught them (nothing about visitors)") },
+  site_right: { columns: ["id", "bout_id", "question", "says", "label", "added_by", "added_at"], what: msg("fights where an administrator decided the site's value is right against what an article says, so the retirement check stops listing them, and who decided (nothing about visitors)") },
   audit: { columns: ["id", "at", "actor", "action", "target", "detail"], what: msg("a log of account and review actions (sign-ups, password changes, decisions on proposals and reports), naming the people involved") },
 };
 

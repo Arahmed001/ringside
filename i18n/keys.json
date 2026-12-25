@@ -1003,6 +1003,12 @@
   ]
  },
  {
+  "key": "{n} rows were left out by the last run, kept as the site has them.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{n} still to come",
   "files": [
    "components/MyPicks.tsx"
@@ -5163,6 +5169,12 @@
   ]
  },
  {
+  "key": "Compared",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "completed",
   "files": [
    "lib/i18n/dynamic-keys.ts"
@@ -5703,6 +5715,12 @@
   "key": "Days as champion of one belt in one reign. A reign that is still running counts up to today.",
   "files": [
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "Decided",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -6431,6 +6449,18 @@
   "key": "Ended in round",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "English summary boxes",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "English words",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -7398,6 +7428,12 @@
   ]
  },
  {
+  "key": "Fights held as KO, TKO or DQ whose English fight article gives no method, where every other-language fight article read gives another ({n}). A single source in another language: open the article and check before correcting; nothing here is ticked.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Fights held by year",
   "files": [
    "components/CareerStrip.tsx"
@@ -7480,6 +7516,12 @@
   "key": "Fights we do not hold, from the fight's own Wikipedia article, matching a fighter's record (a new card is written)",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "fights where an administrator decided the site's value is right against what an article says, so the retirement check stops listing them, and who decided (nothing about visitors)",
+  "files": [
+   "lib/privacy.ts"
   ]
  },
  {
@@ -8425,6 +8467,12 @@
   ]
  },
  {
+  "key": "How each source calls the knockouts it was compared on. A source that says TKO for nearly every KO held may have a habit, not a list of mistakes.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "How each year's fights ended",
   "files": [
    "components/OutcomesByYear.tsx"
@@ -8935,9 +8983,27 @@
   ]
  },
  {
+  "key": "Keep the site's value for {fight}? From the next run this row is left out, unless the article's words change.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Kept as the site has them",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Kept hidden.",
   "files": [
    "components/ForumQueue.tsx"
+  ]
+ },
+ {
+  "key": "Kept: the next run leaves it out",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -9032,7 +9098,19 @@
   ]
  },
  {
+  "key": "KO held, TKO said",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "KO or TKO",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "KO or TKO, by source",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -11151,6 +11229,12 @@
   ]
  },
  {
+  "key": "None: no other-language fight article read describes a held stoppage otherwise.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "None: the vendor tells every handed-over fight as it was approved.",
   "files": [
    "components/HandoverList.tsx"
@@ -11284,6 +11368,12 @@
   "key": "Not signed in? Write to",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Not undone: {why}",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -11660,7 +11750,8 @@
   "key": "On this page",
   "files": [
    "app/[locale]/learn/page.tsx",
-   "components/JumpNav.tsx"
+   "components/JumpNav.tsx",
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -11770,6 +11861,12 @@
   "key": "Only fighters who changed trainer tell a trainer’s effect apart from their fighters’ ability. A trainer whose fighters never left is pulled toward zero, however good the results.",
   "files": [
    "app/[locale]/trainers/page.tsx"
+  ]
+ },
+ {
+  "key": "Only in another language",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -11909,6 +12006,12 @@
   ]
  },
  {
+  "key": "Other languages give",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -11918,6 +12021,18 @@
   "key": "Other years",
   "files": [
    "app/[locale]/fight-of-the-year/[year]/page.tsx"
+  ]
+ },
+ {
+  "key": "Other-language fight articles",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Other-language record tables",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -13684,6 +13799,7 @@
    "app/[locale]/review/handover/page.tsx",
    "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/updates/page.tsx",
+   "components/RetirementCheck.tsx",
    "components/RetirementNotice.tsx"
   ]
  },
@@ -13885,6 +14001,12 @@
   ]
  },
  {
+  "key": "Rows an administrator decided the site has right ({n}); the check leaves them out from its next run, unless the article's words change.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Rows read from sentences where a second article gives the same method; a row only one article gives stays for you to read.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -13918,6 +14040,12 @@
   "key": "said {bucket}",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Same as the site",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14194,6 +14322,12 @@
   "key": "Seats about {n} (general figure)",
   "files": [
    "app/[locale]/events/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Sections of this page",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -14936,6 +15070,7 @@
   "key": "Source",
   "files": [
    "app/[locale]/data/page.tsx",
+   "components/RetirementCheck.tsx",
    "components/UpdateQueue.tsx"
   ]
  },
@@ -15832,6 +15967,12 @@
   "key": "The Arabic on this site was written by a machine. A string counts as reviewed only when a native speaker approved or edited it, and only for the exact wording they saw: if the text changes afterwards it goes back to unchecked. Expect mistakes in anything not yet reviewed.",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "The article says",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16903,6 +17044,12 @@
   ]
  },
  {
+  "key": "The site is right",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The site sees your network address when you make a request. It is used in memory to limit how fast one visitor can ask for things (and how often the AI features are used) and is not written down by this software. Whoever hosts the site may keep ordinary access logs of their own.",
   "files": [
    "app/[locale]/privacy/page.tsx"
@@ -17625,6 +17772,12 @@
   ]
  },
  {
+  "key": "TKO held, KO said",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "To",
   "files": [
    "components/TrainerImpactCard.tsx"
@@ -18122,6 +18275,12 @@
   ]
  },
  {
+  "key": "Undo",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Undo it",
   "files": [
    "components/ReportQueue.tsx"
@@ -18131,6 +18290,12 @@
   "key": "Undone: the feed’s value is back.",
   "files": [
    "components/ReportQueue.tsx"
+  ]
+ },
+ {
+  "key": "Undone: the next run lists it again",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

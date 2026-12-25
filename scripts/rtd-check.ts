@@ -21,9 +21,10 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
+import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, fightKey, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
-import { type StopFinding, checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { siteRightKey } from "../lib/site-right";
 import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
@@ -156,6 +157,23 @@ const scParts = asPart(sc.agree, [...sc.differ.filter((f) => f.likely), ...sc.di
 const listed = { ...st, scores: scParts, referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
+// round 266 (the owner's option 1): the rows an administrator kept as the site has them are left out (they come back if the article's words change)
+{
+  const acc = accountsDbIfAny();
+  const kept = new Set(acc ? (acc.prepare("SELECT bout_id, question, says FROM site_right").all() as { bout_id: number; question: string; says: string }[]).map((x) => siteRightKey(x.question, x.bout_id, x.says)) : []);
+  let n = 0;
+  const drop = <T extends { boutId: number; says: string | number }>(q: string, rows: T[]) => rows.filter((f) => { const k = kept.has(siteRightKey(q, f.boutId, f.says)); if (k) n++; return !k; });
+  r.differ = drop("rtd", r.differ);
+  listed.differ = drop("stop", listed.differ);
+  if (listed.dq) listed.dq.differ = drop("dq", listed.dq.differ);
+  if (listed.box) listed.box.differ = drop("box", listed.box.differ);
+  if (listed.titles) listed.titles.differ = drop("titles", listed.titles.differ);
+  if (listed.place) listed.place.differ = drop("place", listed.place.differ);
+  listed.scores.differ = drop("scores", listed.scores.differ);
+  listed.referee.differ = drop("referee", listed.referee.differ);
+  (listed as StopReport).kept = n;
+  if (n) console.log(`kept as the site has them (an administrator's decision): ${n} rows left out.`);
+}
 // round 263 (the owner's option 2): the same fight's article in other Wikipedias, for the KO, TKO and DQ rows and the held cards likely wrong; pages already
 // held are always read, new ones fetched with --fetch (not with --no-other-wikis), up to OTHER_MAX a run. Round 264: a fighter's article too, by the record
 // row naming the opponent and year (option 1); the corner retirements' rounds (option 3); the held method backed (option 2); the run's numbers (option 4)
@@ -164,6 +182,17 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
   const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely) as StopFinding[];
   const rtdRows = r.differ;
   const refRows = listed.referee.differ as unknown as (StopFinding & { name?: string })[]; // round 265 (option 2): the referees that differ
+  const titleRows = listed.titles?.differ ?? []; // round 266 (option 2): the titles on the line
+  // round 266 (option 3): fights held as KO, TKO or DQ whose English fight article is held but gave no method: what other languages' fight articles say
+  const described = new Set([...listed.differ, ...listed.agreed, ...(listed.dq?.differ ?? []), ...(listed.dq?.agreed ?? [])].map((f) => f.boutId));
+  const ix = fightIndex(cacheDir), pairs = new Map<string, number>();
+  const onlyRows: { boutId: number; date: string; red: string; blue: string; held: string; article: string }[] = [];
+  for (const b of db.prepare("SELECT b.id, r.name red, u.name blue, e.date, b.method FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL ORDER BY e.date, b.id").all() as { id: number; red: string; blue: string; date: string; method: string }[]) {
+    const pair = fightKey(b.red, b.blue, 0), nth = (pairs.get(pair) ?? 0) + 1; pairs.set(pair, nth);
+    if (!["KO", "TKO", "DQ"].includes(b.method) || described.has(b.id)) continue;
+    const a = ix.get(fightKey(b.red, b.blue, nth));
+    if (a) onlyRows.push({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, held: b.method, article: a.article });
+  }
   // a fighter's article: the other fighter is the opponent in its record table
   const rowOf = (f: { article: string; red: string; blue: string; date: string; origin: string }) => {
     if (f.origin !== "fighter") return undefined;
@@ -177,6 +206,8 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
     ...cardRows.map((f) => ({ article: f.article, kind: "card" as const, says: (f as { scores?: string[] }).scores ?? f.says.split(/,\s*/), held: f.held.split(/,\s*/) })),
     ...rtdRows.map((f) => ({ article: f.article, kind: "rtd" as const, says: f.says, held: f.held, row: rowOf(f) })),
     ...refRows.map((f) => ({ article: f.article, kind: "referee" as const, says: f.name ?? f.says, held: f.held })),
+    ...titleRows.map((f) => ({ article: f.article, kind: "titles" as const, says: f.says, held: f.held })),
+    ...onlyRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.held, held: f.held })), // "agrees" here: gives what the site holds
   ];
   const fetchNew = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
   try {
@@ -184,6 +215,7 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
     const rows: { f: StopFinding | RtdFinding; kind: string; held: string }[] = [
       ...methodRows.map((f) => ({ f, kind: f.says, held: f.held })), ...cardRows.map((f) => ({ f, kind: "the card", held: f.held })), ...rtdRows.map((f) => ({ f, kind: `RTD ${f.says}`, held: String(f.held) })),
       ...refRows.map((f) => ({ f, kind: "the referee", held: f.held })),
+      ...titleRows.map((f) => ({ f, kind: "the titles", held: f.held })),
     ];
     rows.forEach(({ f, kind, held }, i) => {
       const v = ov.votes[i]; if (!v) return;
@@ -191,6 +223,13 @@ for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId}
       const backed = heldBacked(v, held); if (backed) f.heldBacked = backed;
       console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind}): ${v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ")}${backed ? " — the other Wikipedias side with the site" : ""}`);
     });
+    // round 266 (option 3): the fights only another language describes otherwise: every vote gives another method than the site holds
+    const offset = rows.length;
+    const only: OtherOnly[] = [];
+    onlyRows.forEach((f, i) => { const v = ov.votes[offset + i]; if (v?.length && v.every((x) => !x.agrees) && v.every((x) => x.says === v[0].says)) only.push({ ...f, says: v[0].says!, others: v }); });
+    (listed as StopReport).otherOnly = only;
+    for (const f of only.slice(0, 20)) console.log(`  ONLY IN ANOTHER LANGUAGE #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; ${f.others.map((x) => x.lang).join(", ")} give ${f.says}`);
+    console.log(`fights whose English article gives no method: ${onlyRows.length} asked of other languages; ${only.length} described otherwise there.`);
     // round 265: the queue's part and this part, as one run
     run.other = queueRun ? { ...ov.run, questions: ov.run.questions + queueRun.questions, linked: ov.run.linked + queueRun.linked, answered: ov.run.answered + queueRun.answered, pages: ov.run.pages + queueRun.pages, max: OTHER_MAX, waiting: ov.run.waiting + queueRun.waiting, refreshed: (ov.run.refreshed ?? 0) + (queueRun.refreshed ?? 0) } : ov.run;
     console.log(`other Wikipedias: ${ov.run.questions} questions; ${ov.run.linked} articles have a Spanish, German, French, Italian or Portuguese page; ${ov.run.answered} give an answer (${ov.run.pages} of up to ${ov.run.max} pages fetched this run${fetchNew ? "" : ", none asked for: --fetch fetches them"}; ${ov.run.waiting} left for another run).`);

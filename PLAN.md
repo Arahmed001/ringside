@@ -4111,3 +4111,15 @@ The owner's options 1-5 after round 264.
 4. **Asked again** (`LINKS_RECHECK_DAYS` 30, `PAGE_RECHECK_DAYS` 90; `OtherRun.refreshed`).
 5. **In corrections** (`alsoReason`): the agreeing pages in the reason of a ticked or opened correction; the form takes `reason` from the address.
 6. Tests: tests/r265.test.ts (5); r263 and r264 source tests follow. Docs: accounts.md, nightly.md. Arabic for 4.
+
+## 394. Round 266: the site is right, titles in other languages, only in another language, the tab's summary, KO or TKO by source
+
+The owner's options 1-5 after round 265.
+1. **The site is right** (`site_right` in the accounts database, lib/site-right.ts `siteRightKey`; /api/review/site-right POST, GET, DELETE; audited):
+   the check leaves the row out while the article says the same; "Kept as the site has them" with Undo; `StopReport.kept`.
+2. **Titles** (question kind "titles"; `bodiesOf` on the opening): agreeing when every body the box names is there.
+3. **Only in another language** (`StopReport.otherOnly`, `OtherOnly`): held KO, TKO or DQ, the English fight article held but giving no method, every
+   other-language fight article giving the same other method; listed, not ticked.
+4. **The tab's summary** ("On this page": every section, its count, a link; sections carry ids).
+5. **KO or TKO by source** (English boxes, English words, other-language fight articles, record tables: compared, same, KO held TKO said, the reverse).
+6. Tests: tests/r266.test.ts (4). The privacy page declares site_right. Docs: accounts.md. Arabic for 27.

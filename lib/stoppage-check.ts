@@ -85,7 +85,9 @@ export interface SetAside { boutId: number; date: string; red: string; blue: str
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
 const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
-export interface StopReport extends MethodPart { at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart; /** round 257: held referees against the fight articles' (the same) */ referee?: MethodPart ; /** round 261 (option 3): fights whose box names both surnames but not the first names held, set aside */ setAside?: SetAside[] }
+/** Round 266 (the owner's option 3): a fight held as KO, TKO or DQ whose English fight article gives no method, and which other languages' articles describe otherwise. */
+export interface OtherOnly { boutId: number; date: string; red: string; blue: string; held: string; says: string; article: string; others: OtherVote[] }
+export interface StopReport extends MethodPart { /** round 266 (option 1): rows left out, kept as the site has them */ kept?: number; /** round 266 (option 3) */ otherOnly?: OtherOnly[]; at?: string; dq?: MethodPart; box?: MethodPart; titles?: MethodPart; place?: MethodPart; /** round 256: held judges' scores against the fight articles' (written by scripts/rtd-check.ts) */ scores?: MethodPart; /** round 257: held referees against the fight articles' (the same) */ referee?: MethodPart ; /** round 261 (option 3): fights whose box names both surnames but not the first names held, set aside */ setAside?: SetAside[] }
 
 /** Round 256 (option 2): the bodies a title text names ("WBC, WBO and The Ring lightweight titles" -> The Ring, WBC, WBO), sorted. */
 export function bodiesOf(text: string | null | undefined): string[] {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { call, fetchPage, type FetchOptions } from "./importers/wikipedia-champions";
+import { bodiesOf } from "./stoppage-check"; // round 266 (option 2): WBA, WBC, IBF, WBO, IBO and The Ring are written alike in every language
 
 /**
  * Round 263 (the owner's option 2): a second source from the other Wikipedias. For a KO, TKO or DQ the site holds otherwise, and a held card the English
@@ -190,7 +191,7 @@ export function refereeIn(lang: OtherLang, text: string, says: string, held: str
 }
 
 export interface OtherQuestion {
-  article: string; kind: "method" | "card" | "rtd" | "referee";
+  article: string; kind: "method" | "card" | "rtd" | "referee" | "titles";
   /** the method the English article gives, its scores, or the retirement's round */ says: string | string[] | number;
   /** what the site holds: the method, the scores, or the round */ held?: string | string[] | number;
   /** round 264 (option 1): a fighter's article: read the record row naming this opponent and year (a fight article is read by its opening) */
@@ -246,6 +247,7 @@ export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fet
       if (part === null) continue;
       const vote = (says: string | null, agrees: boolean) => out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says, agrees, from: q.row ? "record" : "opening" });
       if (q.kind === "method") { const m = methodInText(lang, part); if (m) vote(m, m === q.says); }
+      else if (q.kind === "titles") { const got = bodiesOf(part); if (got.length) { const want = bodiesOf(String(q.says)); vote(got.join(", "), want.length > 0 && want.every((b) => got.includes(b))); } }
       else if (q.kind === "referee") { const who = refereeIn(lang, part, String(q.says), typeof q.held === "string" ? q.held : null); if (who) vote(who === "says" ? String(q.says) : String(q.held), who === "says"); }
       else if (q.kind === "rtd") { const n = rtdRoundIn(lang, part, !!q.row); if (n !== null) vote(String(n), n === q.says); }
       else if (cardIn(part, q.says as string[])) vote((q.says as string[]).join(", "), true);

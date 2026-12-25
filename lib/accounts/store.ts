@@ -116,6 +116,10 @@ CREATE TABLE IF NOT EXISTS first_names (
   id INTEGER PRIMARY KEY, surname TEXT NOT NULL, held TEXT NOT NULL, box TEXT NOT NULL, added_by INTEGER REFERENCES users(id) ON DELETE SET NULL, added_at TEXT NOT NULL,
   UNIQUE (surname, held, box)
 );
+CREATE TABLE IF NOT EXISTS site_right (
+  id INTEGER PRIMARY KEY, bout_id INTEGER NOT NULL, question TEXT NOT NULL, says TEXT NOT NULL, label TEXT NOT NULL, added_by INTEGER REFERENCES users(id) ON DELETE SET NULL, added_at TEXT NOT NULL,
+  UNIQUE (bout_id, question, says)
+);
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT, action TEXT NOT NULL, target TEXT, detail TEXT
 );

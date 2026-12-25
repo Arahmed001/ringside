@@ -263,6 +263,13 @@ judges' scores and referees going to the queue are checked first: a proposal ano
 unofficial source" otherwise), and a proposal already waiting gets the new evidence. A correction opened or ticked from a row the other Wikipedias agree
 with names them in its reason ("Also: Spanish Wikipedia …"), so the activity log shows both sources.
 
+**Round 266: the site is right, titles, only in another language, the page's summary.** Each row that can be corrected also has "The site is right"
+(administrators): the decision is kept in the accounts database (`site_right`, audited as `site_right.kept`; Undo writes `site_right.undone`) and the
+check leaves that row out from its next run, unless the article comes to say something else. "Kept as the site has them" lists the decisions. Title
+rows show which sanctioning bodies the other Wikipedias' fight articles name. "Only in another language" lists fights held as KO, TKO or DQ whose
+English fight article gives no method and where every other-language fight article read gives another; it is a single source, nothing there is ticked.
+The top of the tab lists every section with its count and a link; "KO or TKO, by source" counts how each source calls the knockouts it was compared on.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`
