@@ -511,6 +511,12 @@
   ]
  },
  {
+  "key": "{n} came in with the last load, which marked them; they are listed first.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{n} cards",
   "plural": "{n} card",
   "files": [
@@ -3263,6 +3269,12 @@
   ]
  },
  {
+  "key": "All such fights",
+  "files": [
+   "components/DivisionNote.tsx"
+  ]
+ },
+ {
   "key": "All three judges pick the same fighter.",
   "files": [
    "app/[locale]/learn/page.tsx"
@@ -6009,6 +6021,12 @@
   ]
  },
  {
+  "key": "Division likely wrong",
+  "files": [
+   "components/DivisionNote.tsx"
+  ]
+ },
+ {
   "key": "Division not known",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -8376,6 +8394,12 @@
   ]
  },
  {
+  "key": "Held at {held}; both fighters' own divisions around then are {a} and {b}, so likely {likely}. Correct it from a source in the form below.",
+  "files": [
+   "components/DivisionNote.tsx"
+  ]
+ },
+ {
   "key": "Held cards likely wrong ({n})",
   "files": [
    "components/RetirementCheck.tsx"
@@ -10520,6 +10544,12 @@
   "key": "New fighter profile: {name} (against {opponent})",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "New in the last load",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

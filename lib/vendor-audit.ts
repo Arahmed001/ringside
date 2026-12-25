@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { DIVISION_NAMES } from "./divisions";
+import { farDivisionFights } from "./division-far";
 import { canonicalCountry, flag } from "./format";
 import { AMATEUR_EVENT } from "./providers/boxing-data-api";
 import { latestUpdate } from "./freshness";
@@ -92,6 +93,12 @@ export function auditDatabase(db: DatabaseSync, today: string): Check[] {
   const odd = db.prepare(`SELECT weight_class w, COUNT(*) n FROM boxers WHERE weight_class NOT IN (${known}) GROUP BY weight_class ORDER BY n DESC`).all() as { w: string; n: number }[];
   const oddN = odd.reduce((s, r) => s + r.n, 0);
   add("divisions", oddN === 0 ? "pass" : oddN / Math.max(1, boxers) > 0.01 ? "fail" : "warn", "every fighter has a division the app knows", oddN === 0 ? "all placed" : `${oddN} fighter(s) (${pctOf(oddN, boxers)}) in: ${sample(odd.map((r) => `${r.w || "(none)"} ${r.n}`))}`);
+  // round 270 (the owner's option 2): fights held in a division far from both fighters' own (the vendor sends some lighter fights as Light Heavyweight in its
+  // own data); a warning to look at, never a failure: correct them from a source on Retirement rounds, Division
+  const far = farDivisionFights(db);
+  add("fight-divisions", far.fights.length ? "warn" : "pass", "every fight's division is near its fighters'", far.fights.length
+    ? `${far.fights.length.toLocaleString("en-US")} of ${far.checked.toLocaleString("en-US")} fight(s) (${pctOf(far.fights.length, far.checked)}) held in a division two or more away from both fighters' own: ${sample(far.fights.map((f) => `${f.red} v ${f.blue} ${f.date} (${f.wc}, likely ${f.likely})`))}; correct from a source on Retirement rounds, Division`
+    : `${far.checked.toLocaleString("en-US")} fights read, none far from both fighters' divisions`);
   const orphans = count(db, "SELECT COUNT(*) n FROM bouts b WHERE NOT EXISTS (SELECT 1 FROM boxers x WHERE x.id = b.red_id) OR NOT EXISTS (SELECT 1 FROM boxers x WHERE x.id = b.blue_id) OR NOT EXISTS (SELECT 1 FROM events e WHERE e.id = b.event_id)");
   add("no-orphans", orphans ? "fail" : "pass", "every bout has its fighters and its event", orphans ? `${orphans} bout(s) point at a missing row` : "none");
   return out;

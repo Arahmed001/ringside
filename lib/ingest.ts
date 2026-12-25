@@ -9,6 +9,7 @@ import { licensedProvider } from "./providers/licensed";
 import { fileProvider } from "./providers/file";
 import type { DataProvider } from "./providers";
 import { normalizeDivision } from "./divisions";
+import { DIVISION_ISSUE, farDivisionFights } from "./division-far";
 import { isStoppage } from "./methods";
 import { nowMs, todayIso } from "./clock";
 import { loadFeed } from "./feed";
@@ -69,6 +70,9 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   const { boxers, events, bouts, people, orgs, stints, weighIns, officials, scorecards, corners, punches, financials, purses, broadcasts, earnings, officialRankings } = feed;
   const src = (s?: string) => s ?? `provider:${provider.name}`;
 
+  // round 270 (option 3): the fights this load adds (a fight already held keeps its division: the upsert does not change it)
+  const lastBout = (db.prepare("SELECT COALESCE(MAX(id), 0) m FROM bouts").get() as { m: number }).m;
+  let added: number[] = [];
   db.exec("BEGIN IMMEDIATE"); // the write lock first, so another writer is waited for (busy_timeout) rather than failing on a snapshot that went stale while this one read
   try {
     opts.gate?.before(db, feed); // the vendor update gate (docs/vendor-gate-plan.md): it copies the rows this feed touches, to compare them after the writes below
@@ -155,6 +159,7 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
       for (const w of weighIns) ins.run(bo.get(w.boutExternalId)!, bx.get(w.boxerExternalId)!, num(w.officialLb), num(w.fightNightLb), num(w.limitLb), w.madeWeight === undefined ? null : w.madeWeight ? 1 : 0, src(w.source));
     }
     const boutIds = [...bo.values()];
+    added = boutIds.filter((id) => id > lastBout);
     const wipe = (table: "officials" | "scorecards" | "corners" | "punch_stats") => {
       const del = db.prepare(`DELETE FROM ${table} WHERE bout_id = ?`);
       for (const id of boutIds) del.run(id);
@@ -228,6 +233,16 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { const { dropOnlineFixtures } = await import("./watch/fixtures"); const r = dropOnlineFixtures(db); if (r.vendor || r.past) console.log(`[fixtures] coming fights from the online schedules removed: ${r.vendor} now the vendor's, ${r.past} past their date`); } catch (e) { console.error("online fixtures not tidied:", (e as Error).message); }
   // round 235: a fighter added from Wikidata whom the vendor now seems to hold too is reported for a merge decision (never merged here)
   try { const { wikidataTwins } = await import("./watch/new-boxers"); for (const t of wikidataTwins(db)) console.warn(`[wikidata] ${t.added} may be the vendor's ${t.vendor}: decide a merge in the fighter corrections`); } catch (e) { console.error("Wikidata fighters not compared:", (e as Error).message); }
+  // round 270 (the owner's option 3): a fight this load added in a division far from both fighters' own is kept as sent, and marked: an issue of the run,
+  // shown first on Retirement rounds, Division, until a source corrects it
+  let farNew = 0;
+  try {
+    const far = farDivisionFights(db, new Set(added)).fights;
+    for (const f of far.slice(0, 200)) issues.push({ severity: "warning", code: DIVISION_ISSUE, entity: "bout", ref: f.ext ?? String(f.id), message: `${f.red} v ${f.blue} (${f.date}) sent as ${f.wc}; both fighters' own divisions are ${f.usual.join(" and ")}: likely ${f.likely}` });
+    farNew = Math.min(far.length, 200);
+    if (far.length) console.warn(`[divisions] ${far.length} fight(s) in this load sent in a division far from both fighters' own: kept as sent and marked (Retirement rounds, Division)`);
+  } catch (e) { console.error("divisions not checked:", (e as Error).message); }
+  sev.warnings += farNew;
   recomputeRatings(db);
 
   // ----- record the run: what came in, what was dropped, and the issues found -----

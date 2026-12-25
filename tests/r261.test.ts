@@ -26,7 +26,7 @@ test("1. which titles exist is asked 50 a request; a redirect to a fighter's art
   assert.deepEqual([...have].sort(), ["Hagler vs. Hearns II", "Ward vs. Gatti"]);
   assert.deepEqual(asked.map((a) => a.length), [50, 14], "50 titles a request");
   const s = src("scripts/rtd-check.ts");
-  assert.ok(s.indexOf("existingTitles(batch") < s.indexOf("fetchPage(title"), "the existence check comes before any fetch");
+  assert.ok(s.indexOf("existingTitles(batch") < s.lastIndexOf("fetchPage(title"), "the existence check comes before any fight article is fetched"); // round 270: the fighters' own profile titles are fetched first, without one
   assert.match(s, /missing\.add\(t\); prog\.missingNew\+\+/);
 
   const { linkedFightTitles } = await import("../lib/rtd-check");

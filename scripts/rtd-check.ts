@@ -2,6 +2,8 @@
  * npm run rtd:check [-- --cache-dir DIR] [--fetch]   corner retirements whose round Wikipedia's prose counts differently (round 250, option 5; round 251, option 4),
  *                                                    and from round 253 KO or TKO as the words tell it (stoppage-check.json beside it)
  *
+ * --fighter-max N (round 270): with --fetch, first up to N fighters' own articles (200 by default, at most 1,000) for the open rows: the corner retirements and
+ *   titles rows the last run listed, then the fights held in a division far from both fighters' own that have no source yet. Profile titles only.
  * --fetch-max N (round 255): at most N fight article titles a run (500 by default), the retirements' first, then title fights, then fights between two
  *   fighters with articles, newest first; from round 257 the fights with an open question (retirement round, KO/TKO/DQ, a decision without scores) first. The titles the cached fighter articles link to come before any guess: those exist.
  * Round 261: which titles exist is asked 50 a request before any is fetched, so a run of 500 is 500 articles found, not 500 titles tried; the run is
@@ -23,7 +25,8 @@ import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
 import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, fightKey, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
-import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, stoppagePath } from "../lib/stoppage-check";
+import { type OtherOnly, type StopFinding, type StopReport, checkStoppages, loadStopReport, stoppagePath } from "../lib/stoppage-check";
+import { FIGHTER_FETCH_CAP, FIGHTER_FETCH_MAX, fighterArticlesToFetch } from "../lib/fighter-fetch";
 import { checkDivisions } from "../lib/division-check";
 import { venueKey, siteRightKey } from "../lib/site-right";
 import { OTHER_MAX, type OtherQuestion, type OtherRun, type OtherVote, countedAgreeing, fold, heldBacked, otherVotes, splitVotes } from "../lib/other-wikis";
@@ -62,6 +65,20 @@ if (process.argv.includes("--fetch")) {
   // round 261 (the owner's option 1): which titles Wikipedia has is asked 50 at a time, and only those are fetched; most guessed titles do not exist, and
   // one request a title for them made a run of 500 find two. The candidates go in the same order as before; the checking stops once `max` are fetched,
   // or after CHECK_REQUESTS requests
+  // round 270 (the owner's options 1 and 4): the fighters' own articles first, for the record-table rows beside the open questions (--fighter-max, 200 by default)
+  const fmax = arg("fighter-max") !== undefined ? Number(arg("fighter-max")) : FIGHTER_FETCH_MAX;
+  if (!Number.isInteger(fmax) || fmax < 0 || fmax > FIGHTER_FETCH_CAP) { console.error(`--fighter-max takes a whole number up to ${FIGHTER_FETCH_CAP} (one request a second)`); process.exit(2); }
+  {
+    const want = fighterArticlesToFetch(db, cacheDir, loadStopReport(stoppagePath(accountsPath())), missing);
+    console.log(`fighters' own articles: ${want.titles.length} to fetch (corner retirements ${want.why.corner}, titles ${want.why.titles}, divisions without a source ${want.why.division}); fetching up to ${fmax} (one a second)…`);
+    let fgot = 0, fmissing = 0;
+    for (const title of want.titles.slice(0, fmax)) {
+      try { await fetchPage(title.replace(/ /g, "_"), { cacheDir, gapMs: 1000 }); fgot++; }
+      catch (e) { if (/has no page/.test((e as Error).message)) { missing.add(title); fmissing++; } else { console.error(`fighters' articles stopped: ${(e as Error).message}`); break; } }
+    }
+    saveMissing(cacheDir, missing, since);
+    console.log(`fighters' own articles: ${fgot} fetched, ${fmissing} not on Wikipedia (remembered), ${Math.max(0, want.titles.length - fmax)} left for another run.`);
+  }
   const CHECK_REQUESTS = 300;
   const counts: { linked: number } = { linked: 0 };
   const candidates = fightArticlesToFetch(db, cacheDir, missing, Number.MAX_SAFE_INTEGER, counts);

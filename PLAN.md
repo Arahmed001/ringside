@@ -4187,3 +4187,23 @@ The owner's options 1, 3, 4 and 5 after round 268.
 5. **Whose cards**: the console said "LIKELY WRONG: the article's cards are much wider", meaning the held cards; it now says "THE SITE'S CARDS LOOK WRONG"
    (the page already said "Held cards likely wrong").
 6. Tests: tests/r269.test.ts (7); r260 follows. Arabic for 13.
+
+## 398. Round 270: the fighters' own articles first, divisions in the audit, marked at load, and on the fight's page
+
+The owner's options 1-5 after round 269. The division test of round 269 is now one database-only part (lib/division-far.ts: `farDivisionFights`,
+`farDivisionOf`), shared by the check (which adds the sources), the audit, the load and the fight's page.
+1. and 4. **The fighters' own articles first** (lib/fighter-fetch.ts, `--fighter-max N`, 200 by default, at most 1,000): with `--fetch`, before the fight
+   articles, the profile titles (`wikipedia_title`, never a guess) of the corner retirements and titles rows the last run listed, then of the fights held
+   far from both fighters' divisions with no source yet, one a second; cached and remembered-missing titles are left out. Their record tables back the
+   corner retirements (round 268) and their notes can give a division a source.
+   On the local copy one run fetched 165 (corner 8, titles 79, divisions 78), none missing, and the division rows with a source went from 4 to 36 of 95
+   (the notes: "Won vacant WBC interim lightweight title", "Retained IBF and The Ring cruiserweight titles"). The vendor's mistakes run in pairs of
+   names: Lightweight sent as Light Heavyweight, Cruiserweight as Middleweight or Super Middleweight, Super Flyweight as Super Featherweight.
+2. **The audit** (`fight-divisions` in lib/vendor-audit.ts): the count and examples of fights held two or more divisions from both fighters' own; a warning,
+   never a failure, so the guided load is not stopped by the vendor's own data.
+3. **Marked at load** (lib/ingest.ts): a fight a load adds (an id above the highest before it: a fight already held keeps its division, the upsert does not
+   change it) far from both fighters' divisions is kept as sent and recorded as a warning of the run (`division_far`); the Division section lists the last
+   load's first, "New in the last load".
+5. **The fight's page** (components/DivisionNote.tsx): administrators see "Division likely wrong", the fighters' own divisions and the likely one, above
+   the correction form.
+6. Tests: tests/r270.test.ts (5); the r269 fixture gains `external_id`; r261's order test now looks at the fight-article fetch. Arabic for 5.

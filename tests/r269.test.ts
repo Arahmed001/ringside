@@ -34,9 +34,9 @@ test("1b. the check: a source outside the site (the fight's box) makes a row tic
   const { checkDivisions } = await import("../lib/division-check");
   const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, name TEXT, wikipedia_title TEXT, weight_class TEXT);
-    CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT); CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INTEGER, red_id INTEGER, blue_id INTEGER, weight_class TEXT, status TEXT);
+    CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT); CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INTEGER, red_id INTEGER, blue_id INTEGER, weight_class TEXT, status TEXT, external_id TEXT);
     INSERT INTO boxers VALUES (1, 'Floyd Mayweather', NULL, 'Welterweight'), (2, 'José Luis Castillo', NULL, 'Welterweight'), (3, 'Al One', NULL, NULL), (4, 'Bo Two', NULL, NULL);`);
-  const fight = (id: number, date: string, r: number, b: number, wc: string) => { db.prepare("INSERT INTO events VALUES (?, ?)").run(id, date); db.prepare("INSERT INTO bouts VALUES (?, ?, ?, ?, ?, NULL)").run(id, id, r, b, wc); };
+  const fight = (id: number, date: string, r: number, b: number, wc: string) => { db.prepare("INSERT INTO events VALUES (?, ?)").run(id, date); db.prepare("INSERT INTO bouts VALUES (?, ?, ?, ?, ?, NULL, ?)").run(id, id, r, b, wc, `x${id}`); };
   fight(1, "2002-04-20", 1, 2, "Light Heavyweight");
   let n = 10; for (const who of [1, 2]) for (const d of ["2001-05-01", "2001-11-01", "2003-01-01"]) fight(n++, d, who, 3, "Lightweight");
   fight(2, "2002-06-01", 3, 4, "Heavyweight"); // Al One and Bo Two: lighter, but a box gives the held division

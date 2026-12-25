@@ -3807,5 +3807,10 @@
  "The likely division is the fighters' own (the heavier of two neighbours). Find a source (a commission's or promoter's page, a record table) before correcting; the form opens with the likely division chosen.": "الفئة المرجّحة هي فئة الملاكمين (الأثقل من فئتين متجاورتين). ابحث عن مصدر (صفحة هيئة أو مروّج، أو جدول سجل) قبل التصحيح؛ يُفتح النموذج والفئة المرجّحة مختارة.",
  "Their own divisions": "فئتاهما",
  "Tick the {n} with a source": "حدّد الـ{n} التي لها مصدر",
- "Titles, place, division and judges' scores: change only what the source gives.": "الألقاب والمكان والفئة وبطاقات الحكام: غيّر فقط ما يذكره المصدر."
+ "Titles, place, division and judges' scores: change only what the source gives.": "الألقاب والمكان والفئة وبطاقات الحكام: غيّر فقط ما يذكره المصدر.",
+ "{n} came in with the last load, which marked them; they are listed first.": "وصل {n} مع آخر تحميل، وقد علّمها؛ وهي مدرجة أولًا.",
+ "All such fights": "كل النزالات المماثلة",
+ "Division likely wrong": "الفئة خطأ على الأرجح",
+ "Held at {held}; both fighters' own divisions around then are {a} and {b}, so likely {likely}. Correct it from a source in the form below.": "مسجّل في {held}؛ وفئتا الملاكمين في تلك الفترة {a} و{b}، فالأرجح {likely}. صحّحه من مصدر في النموذج أدناه.",
+ "New in the last load": "جديد في آخر تحميل"
 }

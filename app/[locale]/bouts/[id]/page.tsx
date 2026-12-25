@@ -6,6 +6,8 @@ import { getWorld, recordStr } from "@/lib/world";
 import { boutPageNotes } from "@/lib/accounts/corrections";
 import { CorrectionNotes } from "@/components/CorrectionNotes";
 import { FightCorrection } from "@/components/FightCorrection";
+import { DivisionNote } from "@/components/DivisionNote";
+import { farDivisionOf } from "@/lib/division-far";
 import { Headshot } from "@/components/Portrait";
 import { ScoreCards } from "@/components/ScoreCards";
 import { PunchStats } from "@/components/PunchStats";
@@ -143,6 +145,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
             </div>
           )}
           <CorrectionNotes rows={boutPageNotes(db, b.id).map((n) => ({ ...n, names: [t.name(red.name), t.name(blue.name)] as [string, string] }))} />
+          {(() => { const far = b.method && b.status !== "cancelled" ? farDivisionOf(db, b.id) : null; return far ? <DivisionNote held={far.wc} likely={far.likely} usual={far.usual} sex={red.sex} /> : null; })() /* round 270 (option 5) */}
           {b.method && b.status !== "cancelled" && <FightCorrection now={{ id: b.id, result: winner ? (winner.id === red.id ? "red" : "blue") : b.method === "NC" ? "nc" : "draw", method: b.method, endRound: b.endRound ?? null, rounds: b.rounds ?? null, red: t.name(red.name), blue: t.name(blue.name), title: b.title ?? null, venue: ev.venue ?? null, city: ev.city ?? null, country: ev.country ?? null, scores: b.vendorScores ?? null, division: b.weightClass ?? null }} />}
           {b.method && <p className="mt-2 text-center text-xs text-muted"><Link href={`/report?bout=${b.id}`} className="inline-block py-1 underline decoration-dotted hover:text-ink">{t("Report a mistake in this result")}</Link></p>}
         </div>

@@ -510,6 +510,7 @@ export function RetirementCheck() {
         <h2 className="font-display text-3xl font-bold uppercase">{t("Division")}</h2>
         <p className="text-sm text-muted">{t("Fights held in a division two or more away from both fighters' own (their other fights within three years, and their profiles): {c} read, {n} listed, {s} with a source outside the site. The vendor sends some lighter fights as Light Heavyweight in its own data. A tick corrects to the division the source gives, citing it.", { c: dv.checked, n: dv.listed.length, s: divisionRows.length })}</p>
         {dv.backed > 0 && <p className="text-xs text-muted">{t("{n} more were left out: a source gives the division the site holds.", { n: dv.backed })}</p>}
+        {dv.listed.some((d) => d.fresh) && <p className="text-sm font-semibold text-gold">{t("{n} came in with the last load, which marked them; they are listed first.", { n: dv.listed.filter((d) => d.fresh).length })}</p>}
         {keys.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
           <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...keys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} with a source", { n: keys.length })}</button>
           <button type="button" disabled={busy || !keys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !keys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
@@ -528,7 +529,7 @@ export function RetirementCheck() {
               </tr></thead>
               <tbody>{bare.map((d) => (
                 <tr key={d.boutId} className="border-t border-line align-top">
-                  <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={divisionLink(d)} className="font-semibold underline decoration-dotted">{t.name(d.red)} v {t.name(d.blue)}</Link><div className="text-xs text-muted">{d.date}</div></th>
+                  <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={divisionLink(d)} className="font-semibold underline decoration-dotted">{t.name(d.red)} v {t.name(d.blue)}</Link><div className="text-xs text-muted">{d.date}</div>{d.fresh && <div className="text-xs font-semibold text-gold">{t("New in the last load")}</div>}</th>
                   <td className="py-2 pe-3 whitespace-nowrap">{divisionLabel(d.held, "male", t)}</td>
                   <td className="py-2 pe-3 whitespace-nowrap font-semibold text-gold">{divisionLabel(d.likely, "male", t)}</td>
                   <td className="py-2 pe-3 text-xs text-muted">{d.usual.map((u) => divisionLabel(u, "male", t)).join(", ")}</td>

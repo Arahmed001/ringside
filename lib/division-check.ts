@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { DIVISIONS } from "./divisions";
+import { farDivisionFights, freshDivisionRefs } from "./division-far";
 import { aboutThisFight, cacheFile, fightArticleFiles } from "./rtd-check";
 import { boxDivision } from "./watch/fight-articles";
 import { noteDivision } from "./watch/fights";
@@ -25,52 +25,23 @@ export interface DivisionFinding {
   likely: string;
   /** a source outside the site for the division, when one is found */
   source?: { division: string; url: string; quote: string; from: string };
+  /** round 270 (option 3): marked by the last load (it came in far from both fighters' divisions) */
+  fresh?: boolean;
 }
 export interface DivisionReport { at?: string; checked: number; listed: DivisionFinding[]; backed: number }
 
-const idx = new Map(DIVISIONS.map((d, i) => [d.name, i]));
-const yearsApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / (365.25 * 86_400_000);
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const surname = (n: string) => n.replace(/\s+(?:jr\.?|sr\.?|ii|iii|iv)$/i, "").trim().split(/\s+/).pop() ?? n;
-
-/** The division most of a fighter's other fights within three years are in (at least two), or null. */
-export function usualDivision(fights: { id: number; date: string; wc: string | null }[], except: number, date: string): string | null {
-  const n = new Map<string, number>();
-  for (const f of fights) if (f.id !== except && f.wc && idx.has(f.wc) && yearsApart(f.date, date) <= 3) n.set(f.wc, (n.get(f.wc) ?? 0) + 1);
-  const [best, second] = [...n.entries()].sort((a, b) => b[1] - a[1]);
-  if (!best || best[1] < 2 || (second && second[1] === best[1])) return null;
-  return best[0];
-}
-
-/**
- * Whether a held division is far from both fighters' own, and the likely one; null when it is not listed. `stored` are the divisions the site keeps on
- * each fighter's profile: the held division must be far from those too, because a fighter whose wrongly labelled fights outnumber the right ones would
- * otherwise have the one right fight listed (Justin Pauldo, a lightweight, with three "Light Heavyweight" fights). The likely division is not held to the
- * profile's: a profile keeps the latest division (Mayweather and Castillo are both kept at Welterweight; their 2002 fight was at Lightweight).
- */
-export function farDivision(held: string, a: string | null, b: string | null, stored: [string | null, string | null] = [null, null]): string | null {
-  const h = idx.get(held), i = a ? idx.get(a) : undefined, j = b ? idx.get(b) : undefined;
-  if (h === undefined || i === undefined || j === undefined || Math.abs(i - j) > 1) return null;
-  if (Math.abs(h - i) < 2 || Math.abs(h - j) < 2) return null;
-  const s = stored.map((x) => (x ? idx.get(x) : undefined)).filter((x): x is number => x !== undefined);
-  if (s.some((x) => Math.abs(h - x) < 2)) return null;
-  return DIVISIONS[Math.max(i, j)]!.name;
-}
+export { usualDivision, farDivision } from "./division-far";
 
 export function checkDivisions(main: DatabaseSync, cacheDir: string): DivisionReport {
-  const rows = main.prepare(`SELECT b.id, e.date, b.red_id, b.blue_id, r.name red, u.name blue, r.wikipedia_title rt, u.wikipedia_title ut, b.weight_class wc, r.weight_class rw, u.weight_class uw
-    FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
-    WHERE COALESCE(b.status, '') <> 'cancelled'`).all() as { id: number; date: string; red_id: number; blue_id: number; red: string; blue: string; rt: string | null; ut: string | null; wc: string | null; rw: string | null; uw: string | null }[];
-  const by = new Map<number, { id: number; date: string; wc: string | null }[]>();
-  for (const r of rows) for (const x of [r.red_id, r.blue_id]) { const l = by.get(x) ?? []; l.push({ id: r.id, date: r.date, wc: r.wc }); by.set(x, l); }
   const out: DivisionReport = { checked: 0, listed: [], backed: 0 };
+  const far = farDivisionFights(main);
+  out.checked = far.checked;
+  const fresh = freshDivisionRefs(main);
   const read = (file: string): string | null => { try { return (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; } catch { return null; } };
-  for (const r of rows) {
-    if (!r.wc || !idx.has(r.wc)) continue;
-    out.checked++;
-    const a = usualDivision(by.get(r.red_id) ?? [], r.id, r.date), b = usualDivision(by.get(r.blue_id) ?? [], r.id, r.date);
-    const likely = farDivision(r.wc, a, b, [r.rw, r.uw]);
-    if (!likely) continue;
+  for (const r of far.fights) {
+    const { likely, usual: [a, b] } = r;
     let source: DivisionFinding["source"];
     // the fight's own article: its box's titles line, or both weights in one band
     for (const { file, article } of fightArticleFiles(cacheDir, r.red, r.blue)) {
@@ -91,9 +62,9 @@ export function checkDivisions(main: DatabaseSync, cacheDir: string): DivisionRe
       }
     }
     if (source?.division === r.wc) { out.backed++; continue; } // a source outside the site gives the held division: the site is right
-    out.listed.push({ boutId: r.id, date: r.date, red: r.red, blue: r.blue, held: r.wc, usual: [a!, b!], likely, ...(source ? { source } : {}) });
+    out.listed.push({ boutId: r.id, date: r.date, red: r.red, blue: r.blue, held: r.wc, usual: [a, b], likely, ...(source ? { source } : {}), ...(r.ext && fresh.has(r.ext) ? { fresh: true } : {}) });
   }
-  out.listed.sort((x, y) => Number(!!y.source) - Number(!!x.source) || y.date.localeCompare(x.date));
+  out.listed.sort((x, y) => Number(!!y.fresh) - Number(!!x.fresh) || Number(!!y.source) - Number(!!x.source) || y.date.localeCompare(x.date));
   return out;
 }
 
