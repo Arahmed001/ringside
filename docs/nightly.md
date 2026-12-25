@@ -309,3 +309,6 @@ read). The nightly history records a night whose update was refused or not asked
 "failed in a row" passes over such nights; the refused nights written before round 263 (update exit 2) are taken the same way while the latest night
 says the allowance is used up.
 
+Round 264: the other Wikipedias are also read for rows from fighters' articles (the record table's row for the opponent and year) and for corner
+retirements' rounds; one page answers every question about that fighter, and the 200-page budget counts pages, not questions.
+

@@ -86,12 +86,7 @@ const DQ: Record<OtherLang, RegExp> = { es: /descalifica/i, de: /disqualifi/i, f
 
 /** The one way of ending a page's opening names (KO, TKO or DQ), or null when it names none or more than one. */
 export function methodIn(lang: OtherLang, wikitext: string): "KO" | "TKO" | "DQ" | null {
-  const text = opening(wikitext);
-  const tko = new RegExp(TKO[lang].source, "i").test(text);
-  const ko = KO[lang].test(text.replace(TKO[lang], " "));
-  const dq = DQ[lang].test(text);
-  const found = [ko && "KO", tko && "TKO", dq && "DQ"].filter(Boolean) as ("KO" | "TKO" | "DQ")[];
-  return found.length === 1 ? found[0] : null;
+  return methodInText(lang, opening(wikitext));
 }
 
 /** The judges' scores a page gives ("116–112"), as "116-112", in the order written. */
@@ -110,35 +105,128 @@ export function cardIn(wikitext: string, want: string[]): boolean {
   return want.length > 0;
 }
 
-export interface OtherQuestion { article: string; kind: "method" | "card"; /** the method the English article gives, or its scores */ says: string | string[]; /** for a card, the held scores */ held?: string[] }
+/** Letters without accents, lower case: "Nápoles" -> "napoles". */
+export const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /**
- * The other-language votes for each question, by English article. Pages already in the cache are always read; with `fetchNew`, the language links and up to
- * `max` new pages are asked for (one a second). `pages` counts the pages fetched this time.
+ * Round 264 (the owner's option 1): the one row of a fighter's record table (any table on the page) that names the opponent's surname and the year; null
+ * when none does, or more than one (a rematch the same year).
  */
-export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fetchNew: boolean; max?: number; gapMs?: number; log?: (m: string) => void } & Pick<FetchOptions, "fetchImpl" | "sleep">): Promise<{ votes: Map<string, OtherVote[]>; pages: number; linked: number }> {
-  const fightQs = qs.filter((q) => /_vs\.?_|\svs\.?\s/i.test(q.article));
-  const links = await langLinks(fightQs.map((q) => q.article), { cacheDir: o.cacheDir, fetchNew: o.fetchNew, gapMs: o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep });
-  const votes = new Map<string, OtherVote[]>();
-  let pages = 0, linked = 0;
+export function recordRow(wikitext: string, opponent: string, year: string): string | null {
+  const sur = fold(opponent.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? opponent);
+  const rows: string[] = [];
+  for (const table of wikitext.split(/\n\{\|/).slice(1)) {
+    for (const row of table.split(/\n\|\}/)[0].split(/\n\|-[^\n]*/)) {
+      const f = fold(row);
+      if (f.includes(sur) && new RegExp(`\\b${year}\\b`).test(f)) rows.push(row);
+    }
+  }
+  return rows.length === 1 ? rows[0] : null;
+}
+
+/** Round 264: the one way of ending a piece of text names (KO, TKO or DQ), or null; methodIn reads a page's opening with it. */
+export function methodInText(lang: OtherLang, text: string): "KO" | "TKO" | "DQ" | null {
+  const tko = new RegExp(TKO[lang].source, "i").test(text);
+  const ko = KO[lang].test(text.replace(TKO[lang], " "));
+  const dq = DQ[lang].test(text);
+  const found = [ko && "KO", tko && "TKO", dq && "DQ"].filter(Boolean) as ("KO" | "TKO" | "DQ")[];
+  return found.length === 1 ? found[0] : null;
+}
+
+// round 264 (the owner's option 3): a corner retirement, and a round's number, in each language
+const RTD: Record<OtherLang, RegExp> = {
+  es: /\brtd\b|abandon[oó]|se retir[oó]|retiro/i, de: /\brtd\b|aufgabe|gab .{0,30}auf/i, fr: /\brtd\b|abandon/i,
+  it: /\brtd\b|ritiro|abbandon/i, pt: /\brtd\b|desist[eê]ncia|abandono|desistiu/i,
+};
+const ROUND: Record<OtherLang, RegExp> = {
+  es: /(\d{1,2})\s*(?:\.?\s*[ºo°]|\.ª)?\s*(?:asalto|round)|(?:asalto|round)\s*(\d{1,2})\b/gi,
+  de: /(\d{1,2})\.\s*runde|runde\s*(\d{1,2})\b/gi,
+  fr: /(\d{1,2})\s*(?:e|ème|eme|er|re)\s*(?:round|reprise)|(?:round|reprise)\s*(\d{1,2})\b/gi,
+  it: /(\d{1,2})\s*(?:[°ºª]|\.)?\s*(?:round|ripresa)|(?:round|ripresa)\s*(\d{1,2})\b/gi,
+  pt: /(\d{1,2})\s*(?:\.?\s*[ºo°]|\.ª)?\s*(?:assalto|round)|(?:assalto|round)\s*(\d{1,2})\b/gi,
+};
+/**
+ * Round 264: a corner retirement's round in a page's opening or a record row: the text must name a retirement; the round is the one number a round word
+ * gives, or in a record row the first number in the cell after the retirement's. Null when it gives none or more than one.
+ */
+export function rtdRoundIn(lang: OtherLang, text: string, row: boolean): number | null {
+  if (!RTD[lang].test(text)) return null;
+  if (row) {
+    const cells = text.split(/\n\||\|\|/).map((c) => c.trim());
+    const at = cells.findIndex((c) => RTD[lang].test(c));
+    const next = at >= 0 ? cells[at + 1]?.match(/^\{?\{?[^0-9]{0,6}(\d{1,2})\b/) : null;
+    if (next) return Number(next[1]);
+  }
+  const ns = new Set([...text.matchAll(ROUND[lang])].map((m) => Number(m[1] ?? m[2])).filter((n) => n >= 1 && n <= 15));
+  return ns.size === 1 ? [...ns][0] : null;
+}
+
+export interface OtherQuestion {
+  article: string; kind: "method" | "card" | "rtd";
+  /** the method the English article gives, its scores, or the retirement's round */ says: string | string[] | number;
+  /** what the site holds: the method, the scores, or the round */ held?: string | string[] | number;
+  /** round 264 (option 1): a fighter's article: read the record row naming this opponent and year (a fight article is read by its opening) */
+  row?: { opponent: string; year: string };
+}
+export interface OtherRun { questions: number; linked: number; answered: number; pages: number; max: number; /** pages left for another run, the budget spent */ waiting: number }
+
+const isFightArticle = (a: string) => /_vs\.?_|\svs\.?\s/i.test(a);
+
+/**
+ * The other-language votes for each question (in the same order; undefined where none). Pages already in the cache are always read; with `fetchNew`, the
+ * language links and up to `max` new pages are asked for (one a second). A fight's article is read by its opening; a fighter's only by the record row for
+ * the question's opponent and year.
+ */
+export async function otherVotes(qs: OtherQuestion[], o: { cacheDir: string; fetchNew: boolean; max?: number; gapMs?: number; log?: (m: string) => void } & Pick<FetchOptions, "fetchImpl" | "sleep">): Promise<{ votes: (OtherVote[] | undefined)[]; run: OtherRun }> {
+  const usable = (q: OtherQuestion) => isFightArticle(q.article) || !!q.row;
+  const links = await langLinks(qs.filter(usable).map((q) => q.article), { cacheDir: o.cacheDir, fetchNew: o.fetchNew, gapMs: o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep });
   const max = o.max ?? OTHER_MAX;
-  for (const q of fightQs) {
+  const run: OtherRun = { questions: qs.length, linked: 0, answered: 0, pages: 0, max, waiting: 0 };
+  const texts = new Map<string, string | null>(); // lang:title -> the page (null: could not be had)
+  const waiting = new Set<string>();
+  const page = async (lang: OtherLang, title: string): Promise<string | null> => {
+    const key = `${lang}:${title}`;
+    if (texts.has(key)) return texts.get(key)!;
+    const dir = path.join(otherDir(o.cacheDir), lang);
+    const cached = fs.existsSync(path.join(dir, `${title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`));
+    if (!cached && (!o.fetchNew || run.pages >= max)) { waiting.add(key); return null; }
+    try {
+      const t = (await fetchPage(title.replace(/ /g, "_"), { cacheDir: dir, api: apiOf(lang), gapMs: cached ? 0 : o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep })).wikitext;
+      if (!cached) run.pages++;
+      texts.set(key, t); return t;
+    } catch (e) { o.log?.(`  ${lang}: ${title}: ${(e as Error).message}`); texts.set(key, null); return null; }
+  };
+  const votes: (OtherVote[] | undefined)[] = [];
+  for (const q of qs) {
+    if (!usable(q)) { votes.push(undefined); continue; }
     const ls = links[q.article.replace(/_/g, " ")] ?? [];
-    if (ls.length) linked++;
+    if (ls.length) run.linked++;
     const out: OtherVote[] = [];
     for (const l of ls) {
-      const lang = l.lang as OtherLang, dir = path.join(otherDir(o.cacheDir), lang);
-      const file = path.join(dir, `${l.title.replace(/ /g, "_").replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
-      const cached = fs.existsSync(file);
-      if (!cached && (!o.fetchNew || pages >= max)) continue;
-      let text: string;
-      try { text = (await fetchPage(l.title.replace(/ /g, "_"), { cacheDir: dir, api: apiOf(lang), gapMs: cached ? 0 : o.gapMs ?? 1000, fetchImpl: o.fetchImpl, sleep: o.sleep })).wikitext; if (!cached) pages++; }
-      catch (e) { o.log?.(`  ${lang}: ${l.title}: ${(e as Error).message}`); continue; }
-      if (q.kind === "method") { const m = methodIn(lang, text); if (m) out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says: m, agrees: m === q.says }); }
-      else if (cardIn(text, q.says as string[])) out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says: (q.says as string[]).join(", "), agrees: true });
-      else if (q.held?.length && cardIn(text, q.held)) out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says: q.held.join(", "), agrees: false }); // it gives the held card
+      const lang = l.lang as OtherLang;
+      const text = await page(lang, l.title);
+      if (text === null) continue;
+      const part = q.row ? recordRow(text, q.row.opponent, q.row.year) : opening(text);
+      if (part === null) continue;
+      const vote = (says: string | null, agrees: boolean) => out.push({ lang, title: l.title, url: otherUrl(lang, l.title), says, agrees });
+      if (q.kind === "method") { const m = methodInText(lang, part); if (m) vote(m, m === q.says); }
+      else if (q.kind === "rtd") { const n = rtdRoundIn(lang, part, !!q.row); if (n !== null) vote(String(n), n === q.says); }
+      else if (cardIn(part, q.says as string[])) vote((q.says as string[]).join(", "), true);
+      else if (Array.isArray(q.held) && q.held.length && cardIn(part, q.held)) vote(q.held.join(", "), false); // it gives the held card
     }
-    if (out.length) votes.set(q.article, out);
+    if (out.length) run.answered++;
+    votes.push(out.length ? out : undefined);
   }
-  return { votes, pages, linked };
+  run.waiting = waiting.size;
+  return { votes, run };
+}
+
+/**
+ * Round 264 (the owner's option 2): how many other Wikipedias give what the site holds, when none gives what the English article says: two or more, and the
+ * row is marked "the other Wikipedias side with the site" (sorted last, left out of the ticks that pick rows for you). 0 otherwise.
+ */
+export function heldBacked(votes: OtherVote[] | undefined, held: string): number {
+  if (!votes?.length || votes.some((v) => v.agrees)) return 0;
+  const n = votes.filter((v) => v.says !== null && fold(v.says) === fold(held)).length;
+  return n >= 2 ? n : 0;
 }

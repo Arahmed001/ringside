@@ -30,7 +30,9 @@ export async function GET(req: Request) {
   // round 251 (option 5): what last night's watch found, by source, for the top of the page
   const night = st === "pending" ? lastNightly(undefined, nowMs()) : null;
   const lastNight = night ? lastNightFound(acc, await getDb(), night) : null;
-  return json({ lastNight, groups, counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
+  // round 264 (the owner's option 5): last night did not load from the vendor because its allowance is used up: said beside "Found last night"
+  const vendorWait = night?.cause === "vendor-allowance" ? { until: night.allowanceResetsAt ?? null, asked: typeof night.steps.update === "number", at: night.startedAt } : null;
+  return json({ lastNight, vendorWait, groups, counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
 }
 
 /**

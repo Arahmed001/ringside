@@ -8781,6 +8781,12 @@
   ]
  },
  {
+  "key": "it was not asked",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "It was renewed at {when} UTC. The next nightly job ({next} UTC) asks the vendor again and loads the fights missed meanwhile; nothing needs doing.",
   "files": [
    "components/NightlyWarning.tsx"
@@ -9223,6 +9229,18 @@
   "key": "last known champion, since {date}",
   "files": [
    "app/[locale]/titles/page.tsx"
+  ]
+ },
+ {
+  "key": "Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up until {until} UTC, so {how}. Nightly loads start again by themselves after that; the other sources below were checked as usual.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up. Nightly loads start again by themselves once it resets; the other sources below were checked as usual.",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -11877,6 +11895,12 @@
   "key": "Orthodox win rate",
   "files": [
    "app/[locale]/analytics/page.tsx"
+  ]
+ },
+ {
+  "key": "Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -16556,6 +16580,12 @@
   ]
  },
  {
+  "key": "The other Wikipedias side with the site ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The pages show it within a few minutes.",
   "files": [
    "components/UpdateGroups.tsx",
@@ -16954,6 +16984,12 @@
   "key": "The vacant {belt} is on the line.",
   "files": [
    "lib/preview.ts"
+  ]
+ },
+ {
+  "key": "the vendor refused when asked",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {

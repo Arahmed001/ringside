@@ -10,7 +10,7 @@ import type { Rule } from "@/lib/watch/rules";
 import type { NightFound } from "@/lib/watch/last-night";
 
 type T = ReturnType<typeof useT>;
-interface Loaded { groups: GroupView[]; rules: Rule[]; lastNight?: NightFound | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
+interface Loaded { groups: GroupView[]; rules: Rule[]; lastNight?: NightFound | null; /** round 264 (option 5) */ vendorWait?: { until: string | null; asked: boolean; at: string } | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
 /** Round 250: the words for a fight group's summary ("new card", "held card", a decade). */
@@ -124,6 +124,10 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
     <div className="space-y-8">
       {data.machine?.matches === false && <p role="status" className="rounded-lg border border-gold/40 bg-panel2 p-3 text-sm text-muted">{t("The server is not the size it was set to: it has {cpus} CPU(s) and {mem} MB, where fly.toml says {ecpus} CPU(s) and {emem} MB. Someone has scaled it since; the next deploy will refuse until fly.toml and the machine agree.", { cpus: data.machine.cpus, mem: data.machine.memoryMb ?? "?", ecpus: data.machine.expected.cpus ?? "?", emem: data.machine.expected.memoryMb ?? "?" })}</p>}
       {(data.cpu?.short || data.cleaning) && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.cpu?.short ? t("The server is short of processor time right now (the host is holding it back, {pct}% of the time), so pages and approvals may be slow. Nothing is wrong with the data.", { pct: data.cpu.stealPct }) : ""}{data.cpu?.short && data.cleaning ? " " : ""}{data.cleaning ? t("The last approval is still being tidied up (ratings and corrections); the pages show it within a few minutes.") : ""}</p>}
+      {/* round 264 (the owner's option 5): no vendor finds last night because its allowance is used up, not a fault */}
+      {data.vendorWait && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.vendorWait.until
+        ? t("Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up until {until} UTC, so {how}. Nightly loads start again by themselves after that; the other sources below were checked as usual.", { date: data.vendorWait.at.slice(0, 16).replace("T", " "), until: data.vendorWait.until.slice(0, 16).replace("T", " "), how: data.vendorWait.asked ? t("the vendor refused when asked") : t("it was not asked") })
+        : t("Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up. Nightly loads start again by themselves once it resets; the other sources below were checked as usual.", { date: data.vendorWait.at.slice(0, 16).replace("T", " ") })}</p>}
       {/* round 251 (the owner's option 5): what last night's watch found, at a glance */}
       {data.lastNight && (
         <section aria-labelledby="last-night" className="rounded-xl border border-line bg-panel2 p-4 text-sm">

@@ -49,12 +49,12 @@ test("2. the other Wikipedias: one way of ending in the opening counts, two do n
   process.env.WIKIMEDIA_CONTACT = "tests@example.invalid";
   const qs = [{ article: "Julio_César_Chávez_vs._Meldrick_Taylor", kind: "method" as const, says: "TKO" }, { article: "A_vs._B", kind: "method" as const, says: "KO" }, { article: "Some_Boxer", kind: "method" as const, says: "KO" }];
   const ov = await otherVotes(qs, { cacheDir: dir, fetchNew: true, fetchImpl, sleep: async () => {} }).finally(() => { if (before === undefined) delete process.env.WIKIMEDIA_CONTACT; else process.env.WIKIMEDIA_CONTACT = before; });
-  assert.deepEqual(ov.votes.get("Julio_César_Chávez_vs._Meldrick_Taylor")?.map((v) => [v.lang, v.says, v.agrees]), [["es", "TKO", true]]);
-  assert.equal(ov.pages, 1);
-  assert.equal(ov.votes.size, 1, "a fighter's article is not looked up; a fight with no other page gives nothing");
+  assert.deepEqual(ov.votes[0]?.map((v) => [v.lang, v.says, v.agrees]), [["es", "TKO", true]]);
+  assert.equal(ov.run.pages, 1);
+  assert.equal(ov.votes.filter(Boolean).length, 1, "a fighter's article without a record row to read is not looked up; a fight with no other page gives nothing");
   // the second run reads the cache, asking nothing
   const again = await otherVotes(qs, { cacheDir: dir, fetchNew: false, fetchImpl: (() => { throw new Error("asked"); }) as unknown as typeof fetch });
-  assert.equal(again.votes.size, 1);
+  assert.equal(again.votes.filter(Boolean).length, 1);
   assert.ok(!fs.readdirSync(dir).some((f) => f.endsWith(".json")), "kept in a folder the English readers skip");
   fs.rmSync(dir, { recursive: true });
   const s = src("scripts/rtd-check.ts");

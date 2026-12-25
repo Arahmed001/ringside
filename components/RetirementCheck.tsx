@@ -100,6 +100,7 @@ export function RetirementCheck() {
         <h2 className="font-display text-2xl font-bold uppercase">{t("Last run")}</h2>
         <p className="text-sm">{t("Started {when}; {state}.", { when: when(run.startedAt), state })} <span className="text-muted" dir="ltr">rtd:check {run.args.join(" ")}</span></p>
         {run.fetch && <p className="text-sm text-muted">{t("Fetching: {c} titles checked in {q} requests, {e} exist; {f} of up to {m} articles fetched; {n} newly remembered as missing.", { c: run.fetch.checked, q: run.fetch.requests, e: run.fetch.exist, f: run.fetch.fetched, m: run.fetch.max, n: run.fetch.missingNew })}{run.fetch.guessStopped ? " " + t("Guessing stopped after requests in a row found nothing; {n} guessed titles are left for another run (add --keep-guessing to go on).", { n: run.fetch.guessStopped }) : ""}</p>}
+        {run.other && <p className="text-sm text-muted">{t("Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.", { q: run.other.questions, l: run.other.linked, a: run.other.answered, p: run.other.pages, m: run.other.max, w: run.other.waiting })}</p>}
         {run.lines.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("What the run printed ({n} lines)", { n: run.lines.length })}</summary>
           <ScrollRegion label={t("What the run printed")}><pre dir="ltr" className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap text-xs">{run.lines.join("\n")}</pre></ScrollRegion></details>}
       </section>
@@ -146,7 +147,7 @@ export function RetirementCheck() {
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The words give")}</th>
           <th scope="col" className="py-1 pe-3 text-start font-normal">{t("What the article says")}</th>
         </tr></thead>
-        <tbody>{rows.map(({ key, f, held, says, link, button }) => (
+        <tbody>{[...rows].sort((a, b) => Number(!!a.f.heldBacked) - Number(!!b.f.heldBacked)).map(({ key, f, held, says, link, button }) => ( // round 264 (option 2): the rows other Wikipedias contradict last
           <tr key={key} className="border-t border-line align-top">
             {tick && <td className="py-2 pe-2"><input type="checkbox" checked={ticked.has(key)} disabled={busy || !!done[key]?.startsWith("✓")} onChange={() => toggle(key)} aria-label={t("Tick {fight} to correct", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` })} /></td>}
             <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${f.boutId}`} className="font-semibold underline decoration-dotted">{t.name(f.red)} v {t.name(f.blue)}</Link><div className="text-xs text-muted">{f.date}</div></th>
@@ -154,6 +155,7 @@ export function RetirementCheck() {
             <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}
               {(f as StopFinding).articles !== undefined && (f as StopFinding).articles! >= 2 && <div className="text-xs font-normal text-muted">{t("{n} articles agree", { n: (f as StopFinding).articles! })}</div>}
               {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}
+              {f.heldBacked ? <div className="text-xs font-semibold text-gold">{t("The other Wikipedias side with the site ({n})", { n: f.heldBacked })}</div> : null}
               {(f as StopFinding).others?.map((o) => <div key={o.lang} className="text-xs font-normal text-muted"><a href={o.url} target="_blank" rel="noopener noreferrer" lang={o.lang} className="underline decoration-dotted">{langName(o.lang)}</a>: {o.agrees ? t("agrees") : t("gives {x}", { x: o.says ?? "?" })}</div>)}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
@@ -174,7 +176,7 @@ export function RetirementCheck() {
     // round 260 (the owner's option 1): the rows a summary box gives (its own "result:" line, the firmest source) ticked together; prose rows one by one
     const boxKeys = key === "box" ? [] : differ.filter((f) => f.origin === "box" && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     // round 262 (the owner's option 2): the rows read from sentences that two different articles agree on, ticked together
-    const twoKeys = key === "box" ? [] : differ.filter((f) => f.origin !== "box" && (f.articles ?? 0) >= 2 && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    const twoKeys = key === "box" ? [] : differ.filter((f) => f.origin !== "box" && (f.articles ?? 0) >= 2 && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
       <section className="space-y-3 border-t border-line pt-6">
         <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
@@ -207,7 +209,7 @@ export function RetirementCheck() {
     // round 260 (the owner's option 2): held cards likely wrong (they do not give the result, or the article's are far wider) come first and are ticked
     const likely = key === "scores" ? part.differ.filter((f) => !!f.set) : [];
     const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown;
-    const shownKeys = shown.filter((f) => !!f.set && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    const shownKeys = shown.filter((f) => !!f.set && !f.heldBacked && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>

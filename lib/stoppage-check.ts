@@ -77,6 +77,8 @@ export interface StopFinding {
   card?: number;
   /** round 263 (option 2): what the same fight's article in other Wikipedias gives (only those that give one); those agreeing are counted in `articles` */
   others?: OtherVote[];
+  /** round 264 (option 2): other Wikipedias giving what the site holds, none what the English article says */
+  heldBacked?: number;
 }
 /** Round 261 (the owner's option 3): a fight whose article's box names its two surnames, set aside because a first name does not fit. */
 export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string; /** round 262: the misfitting first names, to teach */ names?: MisfitName[] }

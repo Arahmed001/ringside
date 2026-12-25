@@ -3738,5 +3738,11 @@
  "Stop reading \"{box}\" as {held} for the surname {surname}? From the next run the boxes show under \"Boxes set aside\" again.": "التوقف عن قراءة «{box}» على أنه {held} لاسم العائلة {surname}؟ من التشغيل التالي تظهر الصناديق تحت «صناديق مستبعدة» مجددًا.",
  "Surname": "اسم العائلة",
  "Taught": "عُلِّم",
- "The box says": "يذكر الصندوق"
+ "The box says": "يذكر الصندوق",
+ "it was not asked": "لم يُسأل",
+ "Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up until {until} UTC, so {how}. Nightly loads start again by themselves after that; the other sources below were checked as usual.": "لم تُحمِّل الليلة الماضية ({date} UTC) شيئًا من المزوّد: حصة طلباته مستنفدة حتى {until} UTC، لذلك {how}. تعود التحميلات الليلية من تلقاء نفسها بعد ذلك؛ وفُحصت المصادر الأخرى أدناه كالمعتاد.",
+ "Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up. Nightly loads start again by themselves once it resets; the other sources below were checked as usual.": "لم تُحمِّل الليلة الماضية ({date} UTC) شيئًا من المزوّد: حصة طلباته مستنفدة. تعود التحميلات الليلية من تلقاء نفسها عند تجددها؛ وفُحصت المصادر الأخرى أدناه كالمعتاد.",
+ "Other Wikipedias: {q} questions; {l} articles have a Spanish, German, French, Italian or Portuguese page; {a} gave an answer. {p} of up to {m} pages fetched; {w} left for the next run.": "ويكيبيديات أخرى: {q} سؤالًا؛ {l} مقالة لها صفحة بالإسبانية أو الألمانية أو الفرنسية أو الإيطالية أو البرتغالية؛ {a} أعطت جوابًا. جُلبت {p} من أصل {m} صفحة كحد أقصى؛ بقي {w} للتشغيل التالي.",
+ "The other Wikipedias side with the site ({n})": "ويكيبيديات أخرى تؤيد ما في الموقع ({n})",
+ "the vendor refused when asked": "رفض المزوّد عندما سُئل"
 }

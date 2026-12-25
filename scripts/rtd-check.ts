@@ -21,10 +21,10 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
+import { DRY_REQUESTS, FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdFinding, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { type StopFinding, checkStoppages, stoppagePath } from "../lib/stoppage-check";
-import { type OtherQuestion, otherVotes } from "../lib/other-wikis";
+import { type OtherQuestion, fold, heldBacked, otherVotes } from "../lib/other-wikis";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
 import { setFirstNames } from "../lib/fight-infobox";
 
@@ -146,27 +146,41 @@ const listed = { ...st, scores: scParts, referee: { ...asPart(rf.agree as unknow
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 // round 263 (the owner's option 2): the same fight's article in other Wikipedias, for the KO, TKO and DQ rows and the held cards likely wrong; pages already
-// held are always read, new ones fetched with --fetch (not with --no-other-wikis), up to OTHER_MAX a run
+// held are always read, new ones fetched with --fetch (not with --no-other-wikis), up to OTHER_MAX a run. Round 264: a fighter's article too, by the record
+// row naming the opponent and year (option 1); the corner retirements' rounds (option 3); the held method backed (option 2); the run's numbers (option 4)
 {
   const methodRows = [...listed.differ, ...(listed.dq?.differ ?? [])];
-  const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely);
+  const cardRows = listed.scores.differ.filter((f) => (f as { likely?: string }).likely) as StopFinding[];
+  const rtdRows = r.differ;
+  // a fighter's article: the other fighter is the opponent in its record table
+  const rowOf = (f: { article: string; red: string; blue: string; date: string; origin: string }) => {
+    if (f.origin !== "fighter") return undefined;
+    const sur = (n: string) => fold(n.trim().split(/\s+/).filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() ?? n);
+    const a = fold(f.article.replace(/_/g, " "));
+    const opponent = a.includes(sur(f.red)) && !a.includes(sur(f.blue)) ? f.blue : a.includes(sur(f.blue)) && !a.includes(sur(f.red)) ? f.red : null;
+    return opponent ? { opponent, year: f.date.slice(0, 4) } : undefined;
+  };
   const qs: OtherQuestion[] = [
-    ...methodRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.says })),
+    ...methodRows.map((f) => ({ article: f.article, kind: "method" as const, says: f.says, held: f.held, row: rowOf(f) })),
     ...cardRows.map((f) => ({ article: f.article, kind: "card" as const, says: (f as { scores?: string[] }).scores ?? f.says.split(/,\s*/), held: f.held.split(/,\s*/) })),
+    ...rtdRows.map((f) => ({ article: f.article, kind: "rtd" as const, says: f.says, held: f.held, row: rowOf(f) })),
   ];
   const fetchNew = process.argv.includes("--fetch") && !process.argv.includes("--no-other-wikis");
   try {
     const ov = await otherVotes(qs, { cacheDir, fetchNew, log: (m) => console.log(m) });
-    const tag = (f: StopFinding, kind: "method" | "card") => {
-      const v = ov.votes.get(f.article); if (!v) return;
+    const rows: { f: StopFinding | RtdFinding; kind: string; held: string }[] = [
+      ...methodRows.map((f) => ({ f, kind: f.says, held: f.held })), ...cardRows.map((f) => ({ f, kind: "the card", held: f.held })), ...rtdRows.map((f) => ({ f, kind: `RTD ${f.says}`, held: String(f.held) })),
+    ];
+    rows.forEach(({ f, kind, held }, i) => {
+      const v = ov.votes[i]; if (!v) return;
       f.others = v; f.articles = (f.articles ?? 1) + v.filter((x) => x.agrees).length;
-      const say = v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ");
-      console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind === "card" ? "the card" : f.says}): ${say}`);
-    };
-    for (const f of methodRows) tag(f, "method");
-    for (const f of cardRows) tag(f as StopFinding, "card");
-    console.log(`other Wikipedias: ${qs.length} questions; ${ov.linked} fight articles have a Spanish, German, French, Italian or Portuguese page; ${ov.votes.size} give an answer (${ov.pages} pages fetched this run${fetchNew ? "" : ", none asked for: --fetch fetches them"}).`);
+      const backed = heldBacked(v, held); if (backed) f.heldBacked = backed;
+      console.log(`  OTHER WIKIS #${f.boutId} ${f.red} v ${f.blue} (${kind}): ${v.map((x) => `${x.lang} ${x.agrees ? "agrees" : `gives ${x.says}`}`).join(", ")}${backed ? " — the other Wikipedias side with the site" : ""}`);
+    });
+    run.other = ov.run;
+    console.log(`other Wikipedias: ${ov.run.questions} questions; ${ov.run.linked} articles have a Spanish, German, French, Italian or Portuguese page; ${ov.run.answered} give an answer (${ov.run.pages} of up to ${ov.run.max} pages fetched this run${fetchNew ? "" : ", none asked for: --fetch fetches them"}; ${ov.run.waiting} left for another run).`);
   } catch (e) { console.error(`other Wikipedias: stopped: ${(e as Error).message}`); }
+  fs.writeFileSync(file, JSON.stringify(r, null, 1)); // the retirements' votes too
 }
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));
 console.log(`\n${r.checked} corner retirements with a round; ${r.withText} described in prose (fighters' articles ${r.bySource.fighter}, fight articles ${r.bySource.fight}, title lists ${r.bySource.list}); ${r.agree} agree, ${r.differ.length} differ. KO or TKO: ${st.withText} of ${st.checked} described, ${st.agree} agree, ${st.differ.length} differ. Disqualifications: ${dq.withText} described, ${dq.agree} agree, ${dq.differ.length} differ. Winner and round (summary boxes): ${bx.withText} read, ${bx.agree} agree, ${bx.differ.length} differ. Summary boxes read: retirements ${r.bySource.box}, KO or TKO ${st.bySource.box}, DQ ${dq.bySource.box}. Saved to ${file}. Nothing was changed.`);

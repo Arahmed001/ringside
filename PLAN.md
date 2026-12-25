@@ -4088,3 +4088,15 @@ The owner's options 1-5 after round 262 (option 6, reading the night's finds, af
 5. **The allowance in the history** (`HistoryEntry.cause`, `withLegacyCause`): "failed in a row" passes over nights refused only for the vendor's
    allowance; production's 12-23 and 12-24 nights (update exit 2) are taken the same way while the latest night says the allowance.
 6. Tests: tests/r263.test.ts (4). Docs: accounts.md, nightly.md. Arabic for 19.
+
+## 392. Round 264: record tables in other languages, the site backed, retirement rounds, the run's numbers, the vendor's wait beside last night
+
+The owner's options 1-5 after round 263.
+1. **Record tables** (`recordRow`, `methodInText`; `OtherQuestion.row`): a row from a fighter's article is read in the other Wikipedias' article on that
+   fighter, by the one record-table row naming the opponent's surname and the year. `otherVotes` now answers per question (one page serves many).
+2. **The site backed** (`heldBacked`; `StopFinding.heldBacked`, `RtdFinding.heldBacked`): two or more other Wikipedias giving the held value and none
+   the English one: marked, sorted last, out of the bulk ticks.
+3. **Retirement rounds** (`rtdRoundIn`; `RtdFinding.others`, `articles`): a retirement named and one round (or the cell after it in a record row).
+4. **The run's numbers** (`RtdRun.other`, `OtherRun`): questions, articles with a page, answers, pages fetched, pages waiting.
+5. **The vendor's wait** (`vendorWait` from GET /api/review/updates/groups): beside "Found last night" while the allowance is used up.
+6. Tests: tests/r264.test.ts (5); r263's otherVotes test takes the per-question answers. Docs: accounts.md, nightly.md. Arabic for 6.

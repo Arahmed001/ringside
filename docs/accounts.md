@@ -249,6 +249,13 @@ the English article's language links). A method counts only when the page's open
 is there. Each page that gives an answer is shown under the row ("Spanish Wikipedia: agrees", or what it gives instead), and those agreeing count
 towards "N articles agree". Nothing is corrected by them.
 
+**Round 264: record tables, the site backed, retirement rounds.** A row read from a fighter's article is checked in the other Wikipedias' article on
+the same fighter, by the one row of its record table naming the opponent and the year (none, or two in one year, give nothing). Corner retirements are
+checked the same way for their round. When two or more other Wikipedias give what the site holds and none gives what the English article says, the row
+says "The other Wikipedias side with the site", sorts last, and is left out of "Tick the N two articles agree on" and "Tick the N shown". The "Last run"
+box says how many questions the other Wikipedias were asked, how many answered, and how many pages wait for the next run. While the vendor's allowance
+is used up, the Source updates page says beside "Found last night" that nothing was loaded from the vendor and when loads start again.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

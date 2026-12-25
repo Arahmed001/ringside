@@ -93,7 +93,13 @@ export function dateFits(sentence: string, boutDate: string, pairInYear = 1): bo
 
 /** Round 251 (the owner's option 4): where the words came from: a fighter's article, the fight's own article, or a title-history list. */
 export type Origin = "fighter" | "fight" | "list" | "box"; // round 254: "box" = the fight article's summary box (its result line)
-export interface RtdFinding { boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin }
+export interface RtdFinding {
+  boutId: number; date: string; red: string; blue: string; winner: string | null; held: number; says: number; sentence: string; article: string; url: string; origin: Origin;
+  /** round 264 (option 3): what other Wikipedias give for the round, and how many articles agree (the English one counted) */
+  others?: import("./other-wikis").OtherVote[]; articles?: number;
+  /** round 264 (option 2): other Wikipedias giving the held round, none the English one's */
+  heldBacked?: number;
+}
 /** Round 252: `agreed` lists the fights whose words agree too (for the Retirement rounds tab); a report saved before round 252 has none. */
 export interface RtdReport { at: string; checked: number; withText: number; agree: number; differ: RtdFinding[]; agreed?: RtdFinding[]; bySource: Record<Origin, number>; fetched?: { found: number; missing: number }; /** round 256 (option 5): fight articles cached, and still to fetch (linked ones first) */ articles?: { cached: number; linkedLeft: number; guessedLeft: number; /** round 257: guesses no longer asked for (the pair missed twice) */ dropped?: number }; /** round 258 (option 2): corrections made from another fight's box (lib/correction-audit.ts) */ recheck?: import("./correction-audit").RecheckRow[]; /** round 259 (option 5): waiting proposals this run withdrew, the readers no longer giving them */ withdrawn?: { fights: number; scores: number; referees: number } }
 
@@ -328,6 +334,8 @@ export function loadRtdReport(file: string): RtdReport | null {
 export interface RtdRun {
   startedAt: string; updatedAt: string; finishedAt?: string; state: "running" | "finished" | "stopped"; args: string[];
   fetch?: { max: number; checked: number; exist: number; fetched: number; missingNew: number; requests: number; linked?: number; guessStopped?: number };
+  /** round 264 (option 4): the other Wikipedias' part of the run */
+  other?: import("./other-wikis").OtherRun;
   lines: string[];
 }
 export const rtdRunPath = (accounts: string) => path.join(path.dirname(accounts), "rtd-run.json");
