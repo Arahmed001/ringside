@@ -3707,5 +3707,17 @@
  "The site holds no title": "الموقع لا يسجل لقبًا",
  "The site's title names no body": "لقب الموقع لا يذكر هيئة",
  "What the run printed": "ما طبعه التشغيل",
- "What the run printed ({n} lines)": "ما طبعه التشغيل ({n} سطرًا)"
+ "What the run printed ({n} lines)": "ما طبعه التشغيل ({n} سطرًا)",
+ "{box} is {held}: the same fighter": "{box} هو {held}: الملاكم نفسه",
+ "{n} articles agree": "تتفق {n} مقالات",
+ "Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too: \"the same fighter\" teaches it to the check, from its next run.": "مقالات نزالات يذكر صندوقها الملخص اسمي العائلة كليهما لكن باسم أول لا يطابق المسجل، فلم يُقرأ منها شيء ({n}). معظمها نزال آخر بين ملاكمين بالاسمين نفسيهما؛ ويظهر هنا أيضًا اسم الحلبة أو تهجئة أخرى للاسم الأول: زر \"الملاكم نفسه\" يعلّمه للفحص ابتداءً من تشغيله التالي.",
+ "goes on {n} fights": "يُطبَّق على {n} نزالات",
+ "Not saved: {why}": "لم يُحفظ: {why}",
+ "Read boxes that call {fighter} \"{box}\" as this fighter from the next run on? Only if the article is about the same man.": "هل تُقرأ الصناديق التي تسمي {fighter} \"{box}\" على أنها لهذا الملاكم ابتداءً من التشغيل التالي؟ فقط إن كانت المقالة عن الرجل نفسه.",
+ "Rows read from sentences where a second article gives the same method; a row only one article gives stays for you to read.": "صفوف مقروءة من جمل تذكر فيها مقالة ثانية الطريقة نفسها؛ أما الصف الذي تذكره مقالة واحدة فيبقى لتقرأه بنفسك.",
+ "Same fighter?": "الملاكم نفسه؟",
+ "Taught: the next run reads it": "تم التعليم: يقرؤه التشغيل التالي",
+ "The places ticked go on {m} fights in all (each on its whole card).": "الأماكن المؤشَّرة تُطبَّق على {m} نزالًا في المجموع (كل منها على بطاقته كاملة).",
+ "Tick the {n} two articles agree on": "أشّر على الـ{n} التي تتفق عليها مقالتان",
+ "first names a fight article's summary box uses for a fighter the site holds under another, and which administrator taught them (nothing about visitors)": "الأسماء الأولى التي يستخدمها الصندوق الملخص لمقالة نزال لملاكم يسجله الموقع باسم آخر، ومن علّمها من المديرين (لا شيء عن الزوار)"
 }

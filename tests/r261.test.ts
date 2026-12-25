@@ -66,7 +66,7 @@ test("3. boxes set aside by a first name are listed; short forms of a first name
   assert.equal(firstNamesSetAside(box("KSI", "Jake Paul"), "KSI", "Logan Paul"), "KSI v Jake Paul");
   assert.equal(firstNamesSetAside(box("KSI", "Logan Paul"), "KSI", "Logan Paul"), null, "read: not set aside");
   assert.equal(firstNamesSetAside(box("Mike Tyson", "Buster Douglas"), "KSI", "Logan Paul"), null, "another fight's box: not this list");
-  assert.match(src("lib/stoppage-check.ts"), /firstNamesSetAside\(p\.text, b\.red, b\.blue, ringNamesOf\(main\)\)/);
+  assert.match(src("lib/stoppage-check.ts"), /firstNamesSetAside(?:With)?\(p\.text, b\.red, b\.blue, ringNamesOf\(main\)\)/); // round 262: With
   assert.match(src("components/RetirementCheck.tsx"), /t\("Boxes set aside"\)/);
 });
 

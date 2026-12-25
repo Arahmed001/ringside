@@ -7,7 +7,8 @@
  * Round 261: which titles exist is asked 50 a request before any is fetched, so a run of 500 is 500 articles found, not 500 titles tried; the run is
  *   recorded as it goes in rtd-run.json beside the accounts database (shown on the Retirement rounds tab), finished or stopped.
  * --fetch (round 251): first fetches each retirement's own fight article ("A vs. B", either way round) into the page cache, one request a second; titles
- * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache) and not asked for again. Needs WIKIMEDIA_CONTACT.
+ * Wikipedia does not have are remembered (_missing-fight-articles.json in the cache, the day beside it in _missing-since.json) and not asked for again
+ * for 90 days (round 262). Needs WIKIMEDIA_CONTACT.
  *
  * Reads the articles from the page cache only (no network: the nightly history and results runs keep it filled), prints the fights where the round just
  * finished, as the article's prose tells it, differs from the round held, and saves the list beside the accounts database (rtd-check.json). It changes
@@ -20,10 +21,11 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { FETCH_CAP, FETCH_MAX, type RtdRun, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
+import { FETCH_CAP, FETCH_MAX, MISSING_RECHECK_DAYS, type RtdRun, loadMissing, saveMissing, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath, rtdRunPath } from "../lib/rtd-check";
 import { existingTitles, fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
+import { setFirstNames } from "../lib/fight-infobox";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
 const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
@@ -40,12 +42,15 @@ for (const k of ["log", "error"] as const) {
 }
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => { run.state = "stopped"; run.finishedAt = new Date().toISOString(); run.lines.push(`stopped (${sig})`); saveRun(); process.exit(130); });
 saveRun();
+// round 262 (the owner's option 1): the first names taught from "Boxes set aside", before any reader runs
+{ const acc = accountsDbIfAny(); if (acc) setFirstNames(acc.prepare("SELECT surname, held, box FROM first_names").all() as { surname: string; held: string; box: string }[]); }
 void (async () => {
 let fetched: { found: number; missing: number } | undefined;
 if (process.argv.includes("--fetch")) {
   if (!process.env.WIKIMEDIA_CONTACT) { console.error("--fetch needs WIKIMEDIA_CONTACT (sent to Wikimedia with every request)"); process.exit(2); }
-  const missingFile = path.join(cacheDir, "_missing-fight-articles.json");
-  const missing = new Set<string>((() => { try { return JSON.parse(fs.readFileSync(missingFile, "utf8")) as string[]; } catch { return []; } })());
+  // round 262 (the owner's option 3): a title missing for more than 90 days is asked again
+  const { missing, since, expired } = loadMissing(cacheDir);
+  if (expired) console.log(`${expired} titles missing for more than ${MISSING_RECHECK_DAYS} days are asked again.`);
   // round 255 (option 3): beyond the retirements, at most --fetch-max titles a run (500 by default: under ten minutes at one a second)
   const max = arg("fetch-max") !== undefined ? Number(arg("fetch-max")) : FETCH_MAX;
   if (!Number.isInteger(max) || max < 0) { console.error("--fetch-max takes a whole number"); process.exit(2); }
@@ -71,11 +76,11 @@ if (process.argv.includes("--fetch")) {
       try { await fetchPage(title.replace(/ /g, "_"), { cacheDir, gapMs: 1000 }); got++; prog.fetched = got; }
       catch (e) { if (/has no page/.test((e as Error).message)) { missing.add(title); prog.missingNew++; } else { console.error(`stopped: ${(e as Error).message}`); stopped = true; break; } }
     }
-    fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
+    saveMissing(cacheDir, missing, since);
     saveRun();
   }
   console.log(`checked ${prog.checked} titles in ${prog.requests} requests: ${prog.exist} exist, ${prog.missingNew} newly remembered as missing.`);
-  fs.writeFileSync(missingFile, JSON.stringify([...missing].sort()));
+  saveMissing(cacheDir, missing, since);
   forgetFightIndex(cacheDir); // the articles just fetched are read by the checks below
   fetched = { found: got, missing: missing.size };
   console.log(`${got} fight articles found; ${missing.size} titles Wikipedia does not have (remembered).`);
@@ -100,7 +105,7 @@ for (const x of fa.refused.slice(0, 10)) console.log(`  not proposed: ${x.fight}
 console.log(`fight articles: ${fa.read} read; ${fa.changes.length} fights we do not hold proposed${faStored ? ` (${faStored.added} new, ${faStored.unchanged + faStored.updated} already waiting)` : ""}; ${fa.refused.length} not proposed.`);
 // round 256 (option 5): how far the fetching has got: fight articles cached, and linked and guessed titles still to fetch
 const left: { linked: number; dropped?: number } = { linked: 0 };
-const leftAll = fightArticlesToFetch(db, cacheDir, new Set<string>((() => { try { return JSON.parse(fs.readFileSync(path.join(cacheDir, "_missing-fight-articles.json"), "utf8")) as string[]; } catch { return []; } })()), Number.MAX_SAFE_INTEGER, left);
+const leftAll = fightArticlesToFetch(db, cacheDir, loadMissing(cacheDir).missing, Number.MAX_SAFE_INTEGER, left);
 const articles = { cached: fightIndex(cacheDir).size, linkedLeft: left.linked, guessedLeft: leftAll.length - left.linked, dropped: left.dropped ?? 0 };
 console.log(`fight articles cached: ${articles.cached}; still to fetch: ${articles.linkedLeft} linked, ${articles.guessedLeft} guessed (open questions first); ${articles.dropped} guesses dropped (the pair missed twice).`);
 // round 258 (option 2): corrections already made from a box that was another fight's

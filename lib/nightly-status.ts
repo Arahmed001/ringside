@@ -118,7 +118,7 @@ export interface PublicNightly {
 /** How long after its due time a start may take before it counts as missed: a start writes its status at once, so an hour is generous. */
 export const MISSED_GRACE_HOURS = 1;
 /** The vendor's own words for a used-up allowance, as the update's last line repeats them ("Boxing Data API quota used up on /v2/fights/: You have exceeded the MONTHLY quota…"). */
-const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota|allowance is used up/i;
+export const ALLOWANCE_USED = /quota used up|exceeded the (?:monthly|daily|weekly) quota|allowance is used up/i;
 /** Round 232: the update's own words for when the allowance resets ("The allowance resets at 2027-01-05T14:12Z"), from the gateway's header. */
 export const ALLOWANCE_RESETS = /allowance resets at (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)/;
 export function publicNightly(s: NightlyStatus | null, nowMs = Date.now()): PublicNightly | null {

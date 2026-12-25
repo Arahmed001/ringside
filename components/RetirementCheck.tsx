@@ -74,6 +74,7 @@ export function RetirementCheck() {
   const [body, setBody] = useState(""); // round 259 (option 3): the titles list by body and era
   const [era, setEra] = useState("");
   const [kind, setKind] = useState(""); // round 261 (option 4): the titles list by kind of difference
+  const [taught, setTaught] = useState<Record<string, string>>({}); // round 262 (option 1): first names taught, and what the server answered
   useEffect(() => { void api<{ report: RtdReport | null; stoppage?: StopReport | null; run?: RtdRun | null }>("/api/review/retirements", "GET").then((r) => { if (r.ok) setData(r.data); else setErr(r.status === 401 ? t("Sign in as an administrator or editor to see this.") : t("Not allowed.")); }); }, [t]);
   if (err) return <p className="text-muted">{err}</p>;
   if (!data) return <p className="text-muted">{t("Loading…")}</p>;
@@ -111,7 +112,10 @@ export function RetirementCheck() {
 
   const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const correctTicked = async () => {
-    if (!chosen.length || !window.confirm(t("Correct {n} fights as the ticked rows say? Each cites its own article; read the sentences first.", { n: chosen.length }))) return;
+    // round 262 (the owner's option 5): a place goes on its whole card, so the fights it changes are counted too
+    const placeFights = chosen.filter((x) => x.key.startsWith("place:")).reduce((n, x) => n + ((x.f as StopFinding).card ?? 1), 0);
+    const ask = t("Correct {n} fights as the ticked rows say? Each cites its own article; read the sentences first.", { n: chosen.length }) + (placeFights ? " " + t("The places ticked go on {m} fights in all (each on its whole card).", { m: placeFights }) : "");
+    if (!chosen.length || !window.confirm(ask)) return;
     setBusy(true);
     for (const x of chosen) { // one at a time: each is its own accepted correction, audited
       const res = await api<{ error?: string }>("/api/review/correct", "POST", x.body);
@@ -137,7 +141,9 @@ export function RetirementCheck() {
             {tick && <td className="py-2 pe-2"><input type="checkbox" checked={ticked.has(key)} disabled={busy || !!done[key]?.startsWith("✓")} onChange={() => toggle(key)} aria-label={t("Tick {fight} to correct", { fight: `${t.name(f.red)} v ${t.name(f.blue)}` })} /></td>}
             <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${f.boutId}`} className="font-semibold underline decoration-dotted">{t.name(f.red)} v {t.name(f.blue)}</Link><div className="text-xs text-muted">{f.date}</div></th>
             <td className="py-2 pe-3 whitespace-nowrap">{held}</td>
-            <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}</td>
+            <td className={`py-2 pe-3 whitespace-nowrap ${differ ? "font-semibold text-gold" : ""}`}>{says}
+              {(f as StopFinding).articles !== undefined && (f as StopFinding).articles! >= 2 && <div className="text-xs font-normal text-muted">{t("{n} articles agree", { n: (f as StopFinding).articles! })}</div>}
+              {(f as StopFinding).card !== undefined && <div className="text-xs font-normal text-muted">{t("goes on {n} fights", { n: (f as StopFinding).card! })}</div>}</td>
             <td className="py-2 pe-3">
               <blockquote className="border-s-2 border-gold/50 ps-3 text-ink/90">“{f.sentence}”</blockquote>
               <div className="mt-1 text-xs text-muted">{origin(f.origin)}: <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{f.article.replace(/_/g, " ")}</a></div>
@@ -156,6 +162,8 @@ export function RetirementCheck() {
     const differ = keep(part.differ), agreed = keep(part.agreed);
     // round 260 (the owner's option 1): the rows a summary box gives (its own "result:" line, the firmest source) ticked together; prose rows one by one
     const boxKeys = key === "box" ? [] : differ.filter((f) => f.origin === "box" && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
+    // round 262 (the owner's option 2): the rows read from sentences that two different articles agree on, ticked together
+    const twoKeys = key === "box" ? [] : differ.filter((f) => f.origin !== "box" && (f.articles ?? 0) >= 2 && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
       <section className="space-y-3 border-t border-line pt-6">
         <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
@@ -165,6 +173,11 @@ export function RetirementCheck() {
           <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...boxKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} a summary box gives", { n: boxKeys.length })}</button>
           <button type="button" disabled={busy || !boxKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !boxKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
           <span className="text-xs text-muted">{t("Read a few of the box lines first; the rows from an article's sentences are ticked one by one.")}</span>
+        </div>}
+        {twoKeys.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...twoKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} two articles agree on", { n: twoKeys.length })}</button>
+          <button type="button" disabled={busy || !twoKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !twoKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
+          <span className="text-xs text-muted">{t("Rows read from sentences where a second article gives the same method; a row only one article gives stays for you to read.")}</span>
         </div>}
         {differ.length ? table(methodRows(key, differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
         {agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: agreed.length })}</summary><div className="mt-2">{table(methodRows(key, agreed), t("{title}: agree", { title }), false)}</div></details>}
@@ -215,21 +228,33 @@ export function RetirementCheck() {
   };
 
   // round 261 (the owner's option 3): the summary boxes left unread because a first name does not fit (a ring name the site does not keep shows here)
+  const teach = async (n: { fighter: string; surname: string; held: string; box: string }) => {
+    if (!window.confirm(t("Read boxes that call {fighter} \"{box}\" as this fighter from the next run on? Only if the article is about the same man.", { fighter: n.fighter, box: n.box }))) return;
+    const res = await api<{ error?: string; added?: boolean }>("/api/review/first-names", "POST", { surname: n.surname, held: n.held, box: n.box });
+    setTaught((d) => ({ ...d, [`${n.surname}|${n.held}|${n.box}`]: res.ok ? "✓ " + t("Taught: the next run reads it") : t("Not saved: {why}", { why: String(res.data?.error ?? res.status) }) }));
+  };
   const setAsideSection = (rows: SetAside[]) => (
     <section className="space-y-3 border-t border-line pt-6">
       <h2 className="font-display text-3xl font-bold uppercase">{t("Boxes set aside")}</h2>
-      <p className="text-sm text-muted">{t("Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too, and can be taught to the check.", { n: rows.length })}</p>
+      <p className="text-sm text-muted">{t("Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too: \"the same fighter\" teaches it to the check, from its next run.", { n: rows.length })}</p>
       {rows.length ? <ScrollRegion label={t("Boxes set aside")}>
         <table className="w-full text-sm">
           <caption className="sr-only">{t("Boxes set aside")}</caption>
           <thead><tr className="text-xs uppercase tracking-widest text-muted">
             <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Fight")}</th>
             <th scope="col" className="py-1 pe-3 text-start font-normal">{t("The box names")}</th>
+            <th scope="col" className="py-1 pe-3 text-start font-normal">{t("Same fighter?")}</th>
           </tr></thead>
           <tbody>{rows.map((x) => (
             <tr key={x.boutId} className="border-t border-line align-top">
               <th scope="row" className="py-2 pe-3 text-start font-normal"><Link href={`/bouts/${x.boutId}`} className="font-semibold underline decoration-dotted">{t.name(x.red)} v {t.name(x.blue)}</Link><div className="text-xs text-muted">{x.date}</div></th>
               <td className="py-2 pe-3"><span dir="ltr">{x.box}</span><div className="text-xs text-muted"><a href={x.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{x.article.replace(/_/g, " ")}</a></div></td>
+              <td className="py-2 pe-3">{(x.names ?? []).map((n) => {
+                const k = `${n.surname}|${n.held}|${n.box}`;
+                return <div key={k} className="mb-1">{taught[k]
+                  ? <p role="status" className="text-xs">{taught[k]}</p>
+                  : <button type="button" onClick={() => void teach(n)} className="rounded-xl border border-line bg-panel2 px-3 py-1 text-xs hover:border-white/30">{t("{box} is {held}: the same fighter", { box: n.box, held: n.held })}</button>}</div>;
+              })}</td>
             </tr>
           ))}</tbody>
         </table>

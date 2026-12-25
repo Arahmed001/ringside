@@ -4056,3 +4056,19 @@ The owner's options 1-5 after round 260 (option 6, reading the night's finds, af
    92 are "none held".
 5. **Places together**: "Tick the N shown" for the places listed (each row was already tickable from round 257); each goes on the whole card.
 6. Tests: tests/r261.test.ts (5). Docs: accounts.md, nightly.md. Arabic for 20.
+
+## 390. Round 262: a first name taught, two articles agree, missing titles asked again, the allowance a warning, fights on a card
+
+The owner's options 1-5 after round 261 (option 6, reading the night's finds, after 03:30 UTC). Round 261's first production run checked 10,554
+guessed titles in 212 requests and found 4: guessing has all but run dry.
+1. **A first name taught** (`first_names` in the accounts database; POST /api/review/first-names, administrators, audited; `setFirstNames`,
+   `firstNamesSetAsideWith`): each set-aside row names the misfitting first names; "the same fighter" teaches them for that surname, read by the next
+   run (scripts/rtd-check.ts loads them before any reader).
+2. **Two articles agree** (`StopFinding.articles`): the different articles giving the same KO, TKO or DQ (the box counts as its article); prose rows two
+   agree on are ticked together. Locally 8 of 124 KO or TKO rows have two or more, one of them read from sentences.
+3. **Missing titles asked again** (`loadMissing`, `saveMissing`, `MISSING_RECHECK_DAYS` 90; `_missing-since.json`).
+4. **The allowance a warning** (lib/nightly.ts): an update refused only for the vendor's allowance, the backup good, ends "warning", exit 0;
+   describeNightly and the doctor say it loaded nothing when asked. Production's 12-23 and 12-24 nights stay "failed" in the history.
+5. **Fights on a card** (`StopFinding.card`): "goes on N fights" on a place row; the confirmation adds up the places' fights.
+6. Tests: tests/r262.test.ts (5); r261's set-aside source test takes `firstNamesSetAsideWith`. The privacy page declares first_names. Docs: accounts.md, nightly.md. Arabic for 12.
+

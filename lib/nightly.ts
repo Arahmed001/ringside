@@ -5,7 +5,7 @@ import path from "node:path";
 import { pingMonitor } from "./nightly-ping";
 import { backupDatabases, pictureFolders, pruneBackups, verifyBackup } from "./backup";
 import {
-  ALLOWANCE_LINE, ALLOWANCE_RESETS, allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
+  ALLOWANCE_LINE, ALLOWANCE_RESETS, ALLOWANCE_USED as ALLOWANCE_USED_TEXT, allowanceWait, appendHistory, exitMeaning, historyPath, nextSlot, parseSchedule, publicNightly, readStatus, statusPath, writeStatus,
   type NightlyEnv, type NightlyResult, type NightlyStatus, type StepName, type StepResult, type VendorAllowance,
 } from "./nightly-status";
 import { isDue, parseWatchSources, type WatchPlan } from "./watch/schedule";
@@ -427,6 +427,10 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
     const interrupted = aborted();
     let exitCode = 0, result: NightlyResult = "ok";
     if (interrupted) { exitCode = 130; result = "interrupted"; }
+    // round 262 (the owner's option 4): an update the vendor refused only because its allowance is used up is not a failure of the job: nothing could be
+    // loaded, the backup and the other steps ran, and the next nights wait for the reset (round 242); it counts as a warning, so "failed in a row" means
+    // something went wrong
+    else if (upd && !upd.ok && ALLOWANCE_USED_TEXT.test(upd.message ?? "") && (!bak || bak.ok)) result = "warning";
     else if (upd && !upd.ok) { exitCode = upd.exitCode ?? 1; result = "failed"; }
     else if (bak && !bak.ok) { exitCode = 1; result = "failed"; }
     // an update that went in but could not fetch days the vendor's plan does not cover: the site moves on, and the gap is a thing to look at
@@ -450,7 +454,8 @@ export function describeNightly(s: ReturnType<typeof publicNightly>): string | n
   // round 230: a start that was due and never happened comes first, so the older result is not read as last night's
   const missed = s.missed ? `The nightly job due ${s.missed.due.slice(0, 16).replace("T", " ")} UTC has not started (${s.missed.hoursLate} hours late). Before that: ` : "";
   // round 242: a night that did not ask the vendor, its allowance being used up, finished everything else
-  if (s.result !== "failed" && s.result !== "running" && s.cause === "vendor-allowance") return missed + `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) did everything but the update: the vendor's request allowance is used up${s.allowanceResetsAt ? ` until ${s.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC` : ""}, so it was not asked. The site keeps its data until then.`;
+  // round 262: a night that asked and was told so (its update step has an exit code) did everything else too
+  if (s.result !== "failed" && s.result !== "running" && s.cause === "vendor-allowance") return missed + `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) did everything but the update: the vendor's request allowance is used up${s.allowanceResetsAt ? ` until ${s.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC` : ""}, so ${typeof s.steps.update === "number" ? "it loaded nothing (the vendor said so when asked)" : "it was not asked"}. The site keeps its data until then.`;
   return missed + (s.result === "ok" ? `The last nightly job finished ${when.slice(0, 16).replace("T", " ")} UTC with everything done.`
     : s.result === "running" ? `A nightly job started ${when.slice(0, 16).replace("T", " ")} UTC and has not finished.`
     : s.cause === "vendor-allowance" ? `The last nightly job (${when.slice(0, 16).replace("T", " ")} UTC) loaded nothing: the vendor's request allowance is used up. The site keeps its data; the update works again once the allowance resets${s.allowanceResetsAt ? ` (${s.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC, the gateway says)` : ""} or the plan is upgraded (the RapidAPI dashboard shows which).`

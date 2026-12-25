@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { boxField, boxIsThisFight, boxResult, firstNamesSetAside, ringNamesOf } from "./fight-infobox";
+import { type MisfitName, boxField, boxIsThisFight, boxResult, firstNamesSetAsideWith, ringNamesOf } from "./fight-infobox";
 /** Round 258: moved to lib/fight-infobox.ts (every reader of the fight articles uses them); kept here for the earlier rounds' callers. */
 export { boxField, boxIsThisFight };
 import { countryCode } from "./format";
@@ -70,9 +70,13 @@ export interface StopFinding {
   boutId: number; date: string; red: string; blue: string; held: string; says: string; sentence: string; article: string; url: string; origin: Origin;
   /** round 257 (options 1-3): for a listed title, place or scores row, what a correction sends (POST /api/review/correct) */
   set?: { title?: string; venue?: string; city?: string; country?: string; scores?: string };
+  /** round 262 (option 2): how many different articles give the same method (the summary box counts as its article) */
+  articles?: number;
+  /** round 262 (option 5): for a place row, how many fights the card holds (a place correction goes on all of them) */
+  card?: number;
 }
 /** Round 261 (the owner's option 3): a fight whose article's box names its two surnames, set aside because a first name does not fit. */
-export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string }
+export interface SetAside { boutId: number; date: string; red: string; blue: string; box: string; article: string; url: string; /** round 262: the misfitting first names, to teach */ names?: MisfitName[] }
 export interface MethodPart { checked: number; withText: number; agree: number; differ: StopFinding[]; agreed: StopFinding[]; bySource: Record<Origin, number> }
 const STOPPED = new Set(["KO", "TKO", "DQ"]);
 /** KO or TKO at the top (round 253's shape, so a report saved then still reads); `dq` from round 254. */
@@ -141,11 +145,12 @@ const empty = (): MethodPart => ({ checked: 0, withText: 0, agree: 0, differ: []
 export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport {
   const has = (table: string, col: string) => (main.prepare(`SELECT name FROM pragma_table_info('${table}')`).all() as { name: string }[]).some((c) => c.name === col);
   const bouts = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method held, r.wikipedia_title rt, u.wikipedia_title ut, ${NTH} nth, ${SAMEYEAR} pairs,
+      (SELECT COUNT(*) FROM bouts c WHERE c.event_id = b.event_id AND COALESCE(c.status, '') <> 'cancelled') card,
       CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side, b.end_round round,
       ${has("bouts", "title") ? "b.title" : "NULL"} title, ${has("events", "venue") ? "e.venue" : "NULL"} venue, ${has("events", "city") ? "e.city" : "NULL"} city, ${has("events", "country") ? "e.country" : "NULL"} country
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE b.method IS NOT NULL AND COALESCE(b.status, '') <> 'cancelled' AND (r.wikipedia_title IS NOT NULL OR u.wikipedia_title IS NOT NULL OR b.method IN ('KO', 'TKO', 'DQ'))
-    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number; pairs: number; side: "red" | "blue" | null; round: number | null; title: string | null; venue: string | null; city: string | null; country: string | null }[];
+    ORDER BY e.date`).all() as { id: number; date: string; red: string; blue: string; held: string; rt: string | null; ut: string | null; nth: number; pairs: number; side: "red" | "blue" | null; round: number | null; title: string | null; venue: string | null; city: string | null; country: string | null; card: number }[];
   const pages = new Map<string, { sentences: string[]; text: string } | null>();
   const read = (file: string) => {
     if (!pages.has(file)) { try { const w = (JSON.parse(fs.readFileSync(file, "utf8")) as { wikitext: string }).wikitext; pages.set(file, { sentences: sentencesOf(w), text: w }); } catch { pages.set(file, null); } }
@@ -164,8 +169,8 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
       if (!p) continue;
       if (aboutThisFight(p.text, b.date, b.red, b.blue, ringNamesOf(main))) { fightPages.push({ title: article, ...p }); continue; } // round 255: by surnames too
       // round 261 (option 3): the box of this date names the two surnames, but a first name does not fit: listed, so a ring name can be seen
-      const aside = aboutThisFight(p.text, b.date) ? firstNamesSetAside(p.text, b.red, b.blue, ringNamesOf(main)) : null;
-      if (aside && !setAside.some((x) => x.boutId === b.id)) setAside.push({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, box: aside, article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}` });
+      const aside = aboutThisFight(p.text, b.date) ? firstNamesSetAsideWith(p.text, b.red, b.blue, ringNamesOf(main)) : null;
+      if (aside && !setAside.some((x) => x.boutId === b.id)) setAside.push({ boutId: b.id, date: b.date, red: b.red, blue: b.blue, box: aside.box, article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`, names: aside.names });
     }
     const sources: { title: string; sentences: string[]; names: string[]; origin: Origin; any: boolean }[] = [];
     for (const [t, opp] of [[b.rt, b.blue], [b.ut, b.red]] as const) { if (!t) continue; const p = read(cacheFile(cacheDir, t)); if (p) sources.push({ title: t, sentences: p.sentences, names: [surname(opp)], origin: "fighter", any: false }); }
@@ -184,18 +189,31 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
       }
       return null;
     };
+    // round 262 (the owner's option 2): the different articles giving the same method, the box's article counted once with its own sentences
+    const agreeing = (near: typeof stoppageNear | typeof dqNear, says: string, boxArticle: string | null) => {
+      const titles = new Set<string>(boxArticle ? [boxArticle] : []);
+      for (const src of sources) {
+        if (titles.has(src.title.replace(/ /g, "_"))) continue;
+        for (const s of src.sentences) {
+          if (!src.any && (!s.includes(year) || !dateFits(s, b.date, b.pairs))) continue;
+          if (src.any && near === dqNear && !src.names.every((n) => s.includes(n))) continue;
+          if (src.names.map((n) => near(s, n)).find(Boolean)?.method === says) { titles.add(src.title.replace(/ /g, "_")); break; }
+        }
+      }
+      return titles.size;
+    };
     // KO or TKO: the fights held as either
     if (b.held === "KO" || b.held === "TKO") {
       stop.checked++;
       const fromBox = box && (box.r!.method === "KO" || box.r!.method === "TKO") ? { says: box.r!.method as string, sentence: `result: ${box.r!.line}`, article: box.p.title.replace(/ /g, "_"), origin: "box" as Origin } : null;
       const f = fromBox ?? words(stoppageNear);
-      if (f) add(stop, finding(b, f.says, f.sentence, f.article, f.origin));
+      if (f) add(stop, { ...finding(b, f.says, f.sentence, f.article, f.origin), articles: agreeing(stoppageNear, f.says, fromBox ? fromBox.article : null) });
     }
     // disqualifications: a fight the words say ended in one, held as anything else, and a DQ the summary box gives another way
     dq.checked++;
     const fromBox = box ? { says: box.r!.method === "DQ" ? "DQ" : b.held === "DQ" ? box.r!.method! : null, sentence: `result: ${box.r!.line}`, article: box.p.title.replace(/ /g, "_"), origin: "box" as Origin } : null;
     const f = fromBox?.says ? fromBox : words(dqNear);
-    if (f?.says) add(dq, finding(b, f.says, f.sentence, f.article, f.origin));
+    if (f?.says) add(dq, { ...finding(b, f.says, f.sentence, f.article, f.origin), articles: agreeing(dqNear, f.says, fromBox?.says ? fromBox.article : null) });
     // round 255 (option 4): the box's winner, and the round a KO, TKO or DQ ended in (a corner retirement's round is the retirement check's)
     if (box) {
       const x = box.r!;
@@ -235,7 +253,7 @@ export function checkStoppages(main: DatabaseSync, cacheDir: string): StopReport
         const show = (...xs: (string | null)[]) => xs.filter(Boolean).join(", ") || "—";
         // round 257: the city as the site keeps it, without the state or nation after it ("Paradise, Nevada" -> Paradise)
         const fix = { venue: p.venue ?? "", city: (p.city ?? "").split(",")[0].trim(), country: isCountry(p.country) ? p.country! : b.country ?? "" };
-        const f = { ...finding(b, show(fix.venue, fix.city, fix.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country), set: fix };
+        const f = { ...finding(b, show(fix.venue, fix.city, fix.country), `location: ${loc}`, art, "box"), held: show(b.venue, b.city, b.country), set: fix, card: b.card };
         // a box often ends with a state, not a country ("Paradise, Nevada"): listed only when the site has no place, or its city is nowhere in the box's
         const known = samePlace(b.city, b.venue, loc);
         if ((!b.city && !b.venue) || (!!b.city && !known)) place.differ.push(f); else { place.agree++; place.agreed.push(f); }

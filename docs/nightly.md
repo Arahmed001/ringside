@@ -292,3 +292,10 @@ Before fetching, the check asks Wikipedia which guessed titles exist, 50 to a re
 that only redirects to a fighter's article counts as missing. `--fetch-max N` now counts articles found, not titles tried. The run is written as it
 goes to `rtd-run.json` beside the accounts database (every 50 titles, at the end, and on Ctrl-C or a dropped connection), and shown on the Retirement
 rounds tab with what it printed.
+
+## Missing titles asked again; the vendor's allowance is a warning (round 262)
+
+A title Wikipedia did not have is asked again after 90 days (`_missing-since.json` beside the list holds the day; a title on the list from before
+counts from the first run that reads it). A night whose update the vendor refused only because its request allowance is used up ends as a warning,
+not a failure (exit 0): the backup and the other steps ran, the following nights do not ask until the reset, and "failed in a row" counts real failures.
+

@@ -209,6 +209,12 @@
   ]
  },
  {
+  "key": "{box} is {held}: the same fighter",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{city}, {country}",
   "files": [
    "app/[locale]/orgs/[slug]/page.tsx"
@@ -450,6 +456,12 @@
   "key": "{n} already on the site (the vendor or an earlier approval has them)",
   "files": [
    "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "{n} articles agree",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -6874,7 +6886,7 @@
   ]
  },
  {
-  "key": "Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too, and can be taught to the check.",
+  "key": "Fight articles whose summary box names both surnames but a first name that does not fit the one held, so nothing was read from them ({n}). Most are another fight between fighters of the same surnames; a ring name or another spelling of a first name shows here too: \"the same fighter\" teaches it to the check, from its next run.",
   "files": [
    "components/RetirementCheck.tsx"
   ]
@@ -7572,6 +7584,12 @@
   ]
  },
  {
+  "key": "first names a fight article's summary box uses for a fighter the site holds under another, and which administrator taught them (nothing about visitors)",
+  "files": [
+   "lib/privacy.ts"
+  ]
+ },
+ {
   "key": "First seen {date}",
   "files": [
    "components/UpdateQueue.tsx"
@@ -7876,6 +7894,12 @@
   "key": "Generated, no rights issues",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "goes on {n} fights",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -11156,6 +11180,12 @@
   ]
  },
  {
+  "key": "Not saved: {why}",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Not signed in? Write to",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -12939,6 +12969,12 @@
   ]
  },
  {
+  "key": "Read boxes that call {fighter} \"{box}\" as this fighter from the next run on? Only if the article is about the same man.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Read from a sentence of the fighter's own article, which can be about someone else (an opponent's trainer, a former one): approve it only if the sentence says it.",
   "files": [
    "components/UpdateQueue.tsx"
@@ -13722,6 +13758,12 @@
   ]
  },
  {
+  "key": "Rows read from sentences where a second article gives the same method; a row only one article gives stays for you to read.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "RTD",
   "files": [
    "lib/i18n/dynamic-keys.ts"
@@ -13749,6 +13791,12 @@
   "key": "said {bucket}",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Same fighter?",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {
@@ -15282,6 +15330,12 @@
   ]
  },
  {
+  "key": "Taught: the next run reads it",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "TBA",
   "files": [
    "components/ui.tsx"
@@ -16454,6 +16508,12 @@
   ]
  },
  {
+  "key": "The places ticked go on {m} fights in all (each on its whole card).",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The public API and the embeds are not available on this site.",
   "files": [
    "app/[locale]/developers/page.tsx"
@@ -17234,6 +17294,12 @@
  },
  {
   "key": "Tick the {n} shown",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Tick the {n} two articles agree on",
   "files": [
    "components/RetirementCheck.tsx"
   ]

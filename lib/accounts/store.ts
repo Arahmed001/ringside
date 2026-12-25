@@ -110,6 +110,12 @@ CREATE TABLE IF NOT EXISTS photo_submissions (
   created_at TEXT NOT NULL, reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL, reviewed_at TEXT, review_note TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_photo_sub_status ON photo_submissions(status, boxer_slug);
+-- Round 261 (the owner's option 1, round 262): a first name a fight article's summary box uses for a fighter the site holds under another (a ring name, another
+-- spelling), taught from the Retirement rounds tab's "Boxes set aside"; all three folded (no accents, lower case). Read by the fight-article readers.
+CREATE TABLE IF NOT EXISTS first_names (
+  id INTEGER PRIMARY KEY, surname TEXT NOT NULL, held TEXT NOT NULL, box TEXT NOT NULL, added_by INTEGER REFERENCES users(id) ON DELETE SET NULL, added_at TEXT NOT NULL,
+  UNIQUE (surname, held, box)
+);
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT, action TEXT NOT NULL, target TEXT, detail TEXT
 );

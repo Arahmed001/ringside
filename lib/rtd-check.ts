@@ -331,3 +331,33 @@ export function loadRtdRun(file: string): RtdRun | null {
 /** A run still marked running with no word for this long has stopped without saying so (the machine restarted, or it was killed). */
 export const RUN_SILENT_MS = 10 * 60_000;
 export const runState = (r: RtdRun, now = Date.now()): RtdRun["state"] | "silent" => (r.state === "running" && now - Date.parse(r.updatedAt) > RUN_SILENT_MS ? "silent" : r.state);
+
+/**
+ * Round 262 (the owner's option 3): the titles Wikipedia did not have, each with the day it was last found missing (_missing-since.json beside the list),
+ * so a title is asked again after MISSING_RECHECK_DAYS: Wikipedia keeps adding fight articles, and asking is cheap (50 titles a request, round 261). A
+ * title on the list from before round 262 counts from the first run that reads it.
+ */
+export const MISSING_RECHECK_DAYS = 90;
+const missingFiles = (cacheDir: string) => ({ list: path.join(cacheDir, "_missing-fight-articles.json"), since: path.join(cacheDir, "_missing-since.json") });
+export function loadMissing(cacheDir: string, now = Date.now()): { missing: Set<string>; since: Record<string, string>; expired: number } {
+  const f = missingFiles(cacheDir);
+  const read = <T>(file: string, empty: T): T => { try { return JSON.parse(fs.readFileSync(file, "utf8")) as T; } catch { return empty; } };
+  const list = read<string[]>(f.list, []), saved = read<Record<string, string>>(f.since, {});
+  const today = new Date(now).toISOString().slice(0, 10), cut = now - MISSING_RECHECK_DAYS * 86_400_000;
+  const missing = new Set<string>(), since: Record<string, string> = {};
+  let expired = 0;
+  for (const t of Array.isArray(list) ? list : []) {
+    const d = typeof saved[t] === "string" && Number.isFinite(Date.parse(saved[t])) ? saved[t] : today;
+    if (Date.parse(d) < cut) { expired++; continue; }
+    missing.add(t); since[t] = d;
+  }
+  return { missing, since, expired };
+}
+/** Writes the list and the days back: a title new to the list is dated today; one asked again and missing again is dated today too. */
+export function saveMissing(cacheDir: string, missing: Set<string>, since: Record<string, string>, now = Date.now(), again: Set<string> = new Set()): void {
+  const f = missingFiles(cacheDir), today = new Date(now).toISOString().slice(0, 10);
+  const days: Record<string, string> = {};
+  for (const t of [...missing].sort()) days[t] = again.has(t) || !since[t] ? today : since[t];
+  fs.writeFileSync(f.list, JSON.stringify(Object.keys(days)));
+  fs.writeFileSync(f.since, JSON.stringify(days));
+}

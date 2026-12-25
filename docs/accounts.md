@@ -235,6 +235,12 @@ a first name that does not fit (KSI v Jake Paul for KSI v Logan Paul); short for
 can be narrowed by kind (another body held, the most likely mistake; a title naming no body; no title held), the likely mistakes first; the places
 listed can be ticked together, each going on the whole card.
 
+**Round 262: teaching a first name, two articles, cards.** A row under "Boxes set aside" has a button for each fighter whose first name does not fit
+("kid is gerardo: the same fighter", administrators only): it is kept in the accounts database (`first_names`, audited) and the next run of the check
+reads such boxes as that fighter. Only where the article is about the same man; a box of another fight between the same surnames stays set aside. In
+KO or TKO and disqualifications, rows read from sentences that a second article agrees on say so and can be ticked together ("Tick the N two articles
+agree on"). A place row says how many fights its card holds, and the confirmation adds up the fights the ticked places change.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`
