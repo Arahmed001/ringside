@@ -2024,6 +2024,12 @@
   ]
  },
  {
+  "key": "{title}: likely wrong",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "{title}: listed",
   "files": [
    "components/RetirementCheck.tsx"
@@ -8153,6 +8159,12 @@
   ]
  },
  {
+  "key": "Held cards likely wrong ({n})",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Held in part: an opponent missing here may be a fight Ringside does not hold.",
   "files": [
    "app/[locale]/compare/page.tsx"
@@ -12860,6 +12872,12 @@
   ]
  },
  {
+  "key": "Read a few of the box lines first; the rows from an article's sentences are ticked one by one.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Read at <o>{name}</o>",
   "files": [
    "components/NewsList.tsx"
@@ -13087,6 +13105,18 @@
  },
  {
   "key": "Referees from the fights' own Wikipedia articles, for fights we hold without one",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Referees from the summary box of the fight's own Wikipedia article (its referee field), for fights we hold without one",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Referees named in a sentence of the fight's own Wikipedia article (read each: the check reads words)",
   "files": [
    "components/UpdateGroups.tsx"
   ]
@@ -15995,6 +16025,12 @@
   ]
  },
  {
+  "key": "The held cards do not give the result, or the article's are much wider. Check a second source, then tick to put the article's cards in.",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "The highest fight scores in the data: knockdowns, a close or late finish, plenty of action, evenly matched fighters, an upset, a title on the line, a comeback. The same score that picks each year’s fight of the year.",
   "files": [
    "lib/records.ts"
@@ -17088,6 +17124,12 @@
   ]
  },
  {
+  "key": "Tick the {n} a summary box gives",
+  "files": [
+   "components/RetirementCheck.tsx"
+  ]
+ },
+ {
   "key": "Tick the {n} shown",
   "files": [
    "components/RetirementCheck.tsx"
@@ -17153,6 +17195,12 @@
   "key": "Title fights",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).",
+  "files": [
+   "components/RetirementCheck.tsx"
   ]
  },
  {

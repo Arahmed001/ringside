@@ -104,5 +104,5 @@ test("5. the same place under another name: Winchester, Paradise and Las Vegas; 
   assert.equal(samePlace("Birmingham", "LG Arena", "LG Arena, Solihull, West Midlands"), false, "the box's venue says nothing of the city");
   assert.equal(samePlace("Greenwich", "O2 Arena", "The O2 Arena, London, England"), true, "a London district");
   assert.equal(samePlace("Nuremberg", null, "Arena Nürnberger Versicherung, Nürnberg, Bavaria, Germany"), true);
-  assert.equal(samePlace("Kreuzburg", "O2 World Arena", "O2 World, Kreuzberg, Germany"), false, "a misspelt city is still listed");
+  assert.equal(samePlace("Kreuzburg", "O2 World Arena", "O2 World, Kreuzberg, Germany"), true, "round 260: a spelling one letter off is the same place");
 });

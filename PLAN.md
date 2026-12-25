@@ -4022,3 +4022,21 @@ The owner's options 1-5 after round 258 (option 6, reading the night's finds, af
    gives is superseded; `proposeFightArticles` runs every time; `withdrawn` {fights, scores, referees} printed, saved, and shown on the tab and in the
    notice. The records reader's proposals are left alone. Local rehearsal: the 69 waiting are re-read (none withdrawn).
 6. Tests: tests/r259.test.ts (5); r258's source checks take the added argument. Docs: accounts.md, nightly.md. Arabic for 10.
+
+## 388. Round 260: summary-box rows together, held cards likely wrong, one place by another name, referee groups, fetch order
+
+The owner's options 1-5 after round 259's production run (option 6, reading the night's finds, after 03:30 UTC).
+1. **KO or TKO and DQ rows from a summary box together**: "Tick the N a summary box gives" (rows whose origin is the box) and "Untick them"; the prose
+   rows stay one by one; the winner-and-round section is left as it was.
+2. **Held cards likely wrong** (`heldLikelyWrong`, lib/watch/fight-scores.ts): the held cards fit the result neither way round, or the article's (which
+   fit) are wider by 9 points over three cards or more. Such a row carries `likely` and `set.scores` (the article's, red first), goes first, prints
+   LIKELY WRONG, and can be ticked or opened filled in. Locally none of the four that differ is flagged; production's Camacho v Chávez 1992 would be.
+3. **One place by another name** (`samePlace`): "township", "village of" and the like dropped; a word of six letters or more one letter off; each part
+   of the held city but the last (the state); groups Hempstead/Uniondale, Ledyard/Mashantucket, Guadalajara/Tlajomulco/Zapopan, Abu Dhabi/Yas Island.
+   `boxField` turns a line break into a comma ("Mechanics' Pavilion<br>San Francisco"). Locally places listed 10 → 6.
+4. **Referee groups** (`groupOf`): referee.box (the box's referee field, quote "referee: …") and referee.prose, each with its own title, so the box's can
+   be approved together on the updates page.
+5. **Fetch order** (`fightArticlesToFetch`): tiers retirement, title fight with a question, decision without cards, other stoppage, no referee held,
+   the rest; `FETCH_CAP` 2,000 for `--fetch-max`; the tab says so. A fetch from the page itself was not built: a run of 25 minutes does not belong in
+   a web request.
+6. Tests: tests/r260.test.ts (5); r258's Kreuzburg case now counts as the same place. Docs: accounts.md, nightly.md. Arabic for 8.

@@ -79,7 +79,8 @@ export function RetirementCheck() {
   const listRows = (key: "titles" | "place" | "scores" | "referee", rows: StopFinding[]): Row[] => rows.map((f) => ({ key: `${key}:${f.boutId}`, f, held: f.held, says: f.says, body: listBody(f, key === "referee" ? "titles" : key), link: f.set ? listLink(f) : `/bouts/${f.boutId}`, button: t("Open the correction form, filled in") }));
   const settable = (rows: StopFinding[] | undefined) => (rows ?? []).filter((f) => !!f.set);
   const all = [...rtdRows(keep(r.differ)), ...methodRows("stop", keep(data.stoppage?.differ ?? [])), ...methodRows("dq", keep(data.stoppage?.dq?.differ ?? [])), ...methodRows("box", data.stoppage?.box?.differ ?? []),
-    ...listRows("titles", settable(data.stoppage?.titles?.differ)), ...listRows("place", settable(data.stoppage?.place?.differ))];  // round 258: the scores that differ are listed only
+    ...listRows("titles", settable(data.stoppage?.titles?.differ)), ...listRows("place", settable(data.stoppage?.place?.differ)),
+    ...listRows("scores", settable(data.stoppage?.scores?.differ))];  // round 258: the scores that differ are listed only; round 260: but those likely wrong
   const chosen = all.filter((x) => ticked.has(x.key) && !done[x.key]?.startsWith("✓"));
 
   const toggle = (key: string) => setTicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -127,11 +128,18 @@ export function RetirementCheck() {
   const sources = (b: Partial<Record<Origin, number>> | undefined) => t("From: summary boxes {b}, fights' own articles {g}, fighters' articles {f}, title-history lists {l}.", { b: b?.box ?? 0, g: b?.fight ?? 0, f: b?.fighter ?? 0, l: b?.list ?? 0 });
   const methodSection = (part: MethodPart, key: string, title: string, intro: string, none: string) => {
     const differ = keep(part.differ), agreed = keep(part.agreed);
+    // round 260 (the owner's option 1): the rows a summary box gives (its own "result:" line, the firmest source) ticked together; prose rows one by one
+    const boxKeys = key === "box" ? [] : differ.filter((f) => f.origin === "box" && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
       <section className="space-y-3 border-t border-line pt-6">
         <h2 className="font-display text-3xl font-bold uppercase">{title}</h2>
         <p className="text-sm text-muted">{intro}</p>
         <p className="text-xs text-muted">{sources(part.bySource)}</p>
+        {boxKeys.length > 0 && <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button type="button" disabled={busy} onClick={() => setTicked((cur) => new Set([...cur, ...boxKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1">{t("Tick the {n} a summary box gives", { n: boxKeys.length })}</button>
+          <button type="button" disabled={busy || !boxKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !boxKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>
+          <span className="text-xs text-muted">{t("Read a few of the box lines first; the rows from an article's sentences are ticked one by one.")}</span>
+        </div>}
         {differ.length ? table(methodRows(key, differ), t("{title}: differ", { title }), true) : <p className="text-sm text-muted">{none}</p>}
         {agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: agreed.length })}</summary><div className="mt-2">{table(methodRows(key, agreed), t("{title}: agree", { title }), false)}</div></details>}
       </section>
@@ -143,6 +151,9 @@ export function RetirementCheck() {
     // round 259 (the owner's option 3): the titles list narrowed by the body the box names first and by era, and the rows shown ticked at once
     const shown = key === "titles" ? part.differ.filter((f) => (!body || titleBody(f.says) === (body === "none" ? "" : body)) && (!era || titleEra(f.date) === era)) : part.differ;
     const canTick = key !== "scores" && part.differ.every((f) => !!f.set);
+    // round 260 (the owner's option 2): held cards likely wrong (they do not give the result, or the article's are far wider) come first and are ticked
+    const likely = key === "scores" ? part.differ.filter((f) => !!f.set) : [];
+    const rest = key === "scores" ? part.differ.filter((f) => !f.set) : shown;
     const shownKeys = shown.filter((f) => !!f.set && !done[`${key}:${f.boutId}`]?.startsWith("✓")).map((f) => `${key}:${f.boutId}`);
     return (
     <section className="space-y-3 border-t border-line pt-6">
@@ -157,7 +168,10 @@ export function RetirementCheck() {
         {canTick && <button type="button" disabled={busy || !shownKeys.length} onClick={() => setTicked((cur) => new Set([...cur, ...shownKeys]))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Tick the {n} shown", { n: shownKeys.length })}</button>}
         {canTick && <button type="button" disabled={busy || !shownKeys.some((k) => ticked.has(k))} onClick={() => setTicked((cur) => new Set([...cur].filter((k) => !shownKeys.includes(k))))} className="rounded-xl border border-line bg-panel2 px-3 py-1 disabled:opacity-50">{t("Untick them")}</button>}
       </div>}
-      {part.differ.length ? (shown.length ? table(listRows(key, shown), t("{title}: listed", { title }), true, canTick) : <p className="text-sm text-muted">{t("None in this body and era.")}</p>) : <p className="text-sm text-muted">{none}</p>}
+      {likely.length > 0 && <><h3 className="font-semibold">{t("Held cards likely wrong ({n})", { n: likely.length })}</h3>
+        <p className="text-xs text-muted">{t("The held cards do not give the result, or the article's are much wider. Check a second source, then tick to put the article's cards in.")}</p>
+        {table(listRows(key, likely), t("{title}: likely wrong", { title }), true, true)}</>}
+      {part.differ.length ? (rest.length ? table(listRows(key, rest), t("{title}: listed", { title }), true, canTick) : likely.length ? null : <p className="text-sm text-muted">{t("None in this body and era.")}</p>) : <p className="text-sm text-muted">{none}</p>}
       {part.agreed.length > 0 && <details><summary className="cursor-pointer text-sm text-muted">{t("Agree ({n})", { n: part.agreed.length })}</summary><div className="mt-2">{table(listRows(key, part.agreed), t("{title}: agree", { title }), false)}</div></details>}
     </section>
     );
@@ -167,7 +181,7 @@ export function RetirementCheck() {
     <div className="space-y-6">
       <p className="text-sm text-muted">{t("Checked {when}: {n} corner retirements with a round; {w} described in words ({a} agree, {d} differ).", { when: r.at.slice(0, 16).replace("T", " ") + " UTC", n: r.checked, w: r.withText, a: r.agree, d: r.differ.length })}</p>
       <p className="text-xs text-muted">{t("Where the words came from: fighters' articles {f}, fights' own articles {g}, title-history lists {l}.", { f: r.bySource?.fighter ?? 0, g: r.bySource?.fight ?? 0, l: r.bySource?.list ?? 0 })}{r.bySource?.box ? " " + t("Fight articles' summary boxes: {n}.", { n: r.bySource.box }) : ""}{r.fetched ? " " + t("Fight articles fetched: {n} found, {m} titles Wikipedia does not have.", { n: r.fetched.found, m: r.fetched.missing }) : ""}</p>
-      {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}</p>}
+      {r.articles && <p className="text-xs text-muted">{t("Fight articles held: {n}. Still to fetch: {l} linked from articles already read, then {g} guessed titles; each Monday fetches up to 500.", { n: r.articles.cached, l: r.articles.linkedLeft, g: r.articles.guessedLeft })}{r.articles.dropped ? " " + t("Guesses that could settle a question go first; {d} are no longer asked for, Wikipedia having had no article for the pair twice.", { d: r.articles.dropped }) : ""}{" " + t("Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).")}</p>}
       {r.withdrawn && <p className="text-xs text-muted">{t("Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.", { f: r.withdrawn.fights, s: r.withdrawn.scores, r: r.withdrawn.referees })}</p>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyBox} onChange={(e) => setOnlyBox(e.target.checked)} />{t("Only what the fight articles' summary boxes say (the firmest source)")}</label>
       {all.length > 0 && <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3 text-sm">

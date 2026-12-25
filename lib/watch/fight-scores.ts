@@ -44,7 +44,28 @@ export function scoresIn(sentence: string, rounds: number, method: "UD" | "MD"):
 interface Row { id: number; date: string; red: string; blue: string; method: "UD" | "MD"; rounds: number; side: "red" | "blue" | null; scores: string | null; nth: number }
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
 
-export interface ScoreFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string }
+export interface ScoreFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string; /** round 260 (option 2): why the held cards are likely wrong; such a row can be corrected to the article's */ likely?: string; set?: { scores: string } }
+
+/**
+ * Round 260 (the owner's option 2): whether the held cards are likely wrong beside the article's: they fit the result neither way round (a unanimous
+ * decision's three cards for the winner; a majority's two and a level one), or the article's cards, which do fit, are wider by 3 points a card or more
+ * (Camacho v Chávez 1992 held 112-114 on all three, the article 107-120, 110-119, 111-117). Null when the held cards may stand.
+ */
+export function heldLikelyWrong(held: string[], article: string[], method: string): string | null {
+  const pairs = (xs: string[]) => xs.map((x) => x.split("-").map(Number) as [number, number]);
+  const fits = (cs: [number, number][]) => {
+    const a = cs.filter(([p, q]) => p > q).length, l = cs.filter(([p, q]) => p === q).length;
+    return method === "UD" ? a === cs.length : method === "MD" ? a === cs.length - 1 && l === 1 : true;
+  };
+  const h = pairs(held), w = pairs(article);
+  if (h.length !== 3 || w.length !== 3 || h.some((c) => c.some(Number.isNaN))) return null;
+  const flip = (cs: [number, number][]) => cs.map(([p, q]) => [q, p] as [number, number]);
+  const artFits = fits(w) || fits(flip(w));
+  if (!fits(h) && !fits(flip(h)) && artFits) return "the held cards do not give this result";
+  const margin = (cs: [number, number][]) => cs.reduce((n, [p, q]) => n + Math.abs(p - q), 0);
+  if (artFits && margin(w) - margin(h) >= 9) return "the article's cards are much wider than the held ones";
+  return null;
+}
 export interface ScoresRun { missing: ScoreFinding[]; agree: ScoreFinding[]; differ: ScoreFinding[] }
 
 /** Reads every unanimous or majority decision the site holds that has an article about it in the cache. */
@@ -85,7 +106,10 @@ export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
     const plain = (xs: string[]) => xs.map((x) => x.split("-").map(Number).sort((p, q) => q - p).join("-")).sort().join();
     if (!held) out.missing.push(f);
     else if (plain(held) === plain(scores)) out.agree.push(f);
-    else out.differ.push(f);
+    else {
+      const why = heldLikelyWrong(held, scores, b.method);
+      out.differ.push(why ? { ...f, likely: why, set: { scores: scores.join(", ") } } : f);
+    }
   }
   return out;
 }

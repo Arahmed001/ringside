@@ -3679,5 +3679,13 @@
  "The last check withdrew {f} fights, {s} judges' scores and {r} referees from the queue: the stricter readers no longer give them.": "سحب الفحص الأخير من قائمة الانتظار {f} نزالًا و{s} من بطاقات الحكام و{r} من حكام الحلبة: لم تعد القراءة الأدق تعطيها.",
  "Tick the {n} shown": "تحديد المعروض ({n})",
  "Untick them": "إلغاء تحديدها",
- "Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.": "سحبها هذا الفحص من قائمة الموافقة لأن القراءة لم تعد تعطيها: {f} نزالًا، {s} من بطاقات الحكام، {r} من حكام الحلبة."
+ "Withdrawn from the approval queue by this check, the readers no longer giving them: {f} fights, {s} judges' scores, {r} referees.": "سحبها هذا الفحص من قائمة الموافقة لأن القراءة لم تعد تعطيها: {f} نزالًا، {s} من بطاقات الحكام، {r} من حكام الحلبة.",
+ "{title}: likely wrong": "{title}: على الأرجح خاطئة",
+ "Held cards likely wrong ({n})": "بطاقات محفوظة على الأرجح خاطئة ({n})",
+ "Read a few of the box lines first; the rows from an article's sentences are ticked one by one.": "اقرأ بعض أسطر صندوق الملخص أولًا؛ أما الصفوف المأخوذة من جمل المقالة فتُحدَّد واحدًا واحدًا.",
+ "Referees from the summary box of the fight's own Wikipedia article (its referee field), for fights we hold without one": "حكام الحلبة من صندوق ملخص مقالة النزال نفسه في ويكيبيديا (خانة الحكم)، لنزالات نحفظها بلا حكم",
+ "Referees named in a sentence of the fight's own Wikipedia article (read each: the check reads words)": "حكام الحلبة المذكورون في جملة من مقالة النزال نفسه في ويكيبيديا (اقرأ كلًّا منها: الفحص يقرأ كلمات)",
+ "The held cards do not give the result, or the article's are much wider. Check a second source, then tick to put the article's cards in.": "البطاقات المحفوظة لا تعطي النتيجة، أو أن بطاقات المقالة أوسع فارقًا بكثير. تحقّق من مصدر ثانٍ، ثم حدّد الصف لإدخال بطاقات المقالة.",
+ "Tick the {n} a summary box gives": "تحديد ما يعطيه صندوق الملخص ({n})",
+ "Title fights with a question go first, then decisions without cards, then stoppages, then fights with no referee. To fetch more in one run, add --fetch-max 1500 to the server command (about 25 minutes; at most 2,000).": "تأتي أولًا نزالات الألقاب التي فيها سؤال، ثم القرارات بلا بطاقات، ثم الإيقافات، ثم النزالات بلا حكم. لجلب المزيد في تشغيل واحد، أضف ‎--fetch-max 1500 إلى أمر الخادم (نحو 25 دقيقة؛ 2000 على الأكثر)."
 }

@@ -18,7 +18,7 @@ import { accountsDb, accountsDbIfAny, accountsPath } from "../lib/accounts/store
 import { fightArticleChanges, proposeFightArticles } from "../lib/watch/fight-articles";
 import { proposeScores, readScores } from "../lib/watch/fight-scores";
 import { proposeReferees, readReferees } from "../lib/watch/fight-referee";
-import { FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
+import { FETCH_CAP, FETCH_MAX, checkRetirements, fightArticlesToFetch, fightIndex, forgetFightIndex, rtdCheckPath } from "../lib/rtd-check";
 import { fetchPage } from "../lib/importers/wikipedia-champions";
 import { checkStoppages, stoppagePath } from "../lib/stoppage-check";
 import { boxCorrectionsToRecheck } from "../lib/correction-audit";
@@ -37,6 +37,8 @@ if (process.argv.includes("--fetch")) {
   // round 255 (option 3): beyond the retirements, at most --fetch-max titles a run (500 by default: under ten minutes at one a second)
   const max = arg("fetch-max") !== undefined ? Number(arg("fetch-max")) : FETCH_MAX;
   if (!Number.isInteger(max) || max < 0) { console.error("--fetch-max takes a whole number"); process.exit(2); }
+  // round 260 (option 5): a larger run is allowed up to 2,000 (about 35 minutes at one a second); more is refused, to stay a polite client
+  if (max > FETCH_CAP) { console.error(`--fetch-max is at most ${FETCH_CAP} a run (one request a second)`); process.exit(2); }
   const todo = fightArticlesToFetch(db, cacheDir, missing, max);
   console.log(`fetching up to ${todo.length} fight articles (one a second)…`);
   let got = 0;
@@ -53,7 +55,7 @@ if (process.argv.includes("--fetch")) {
 const sc = readScores(db, cacheDir);
 const scStored = proposeScores(accountsDb(), sc);
 for (const f of sc.missing.slice(0, 20)) console.log(`  SCORES #${f.boutId} ${f.red} v ${f.blue} (${f.date}): ${f.says}`);
-for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}`);
+for (const f of sc.differ.slice(0, 20)) console.log(`  SCORES DIFFER #${f.boutId} ${f.red} v ${f.blue} (${f.date}): held ${f.held}; the article ${f.says}${f.likely ? ` — LIKELY WRONG: ${f.likely}` : ""}`);
 console.log(`judges' scores: ${sc.missing.length} found for decisions held without them (${scStored.added} new in the queue); ${sc.agree.length + sc.differ.length} held compared, ${sc.differ.length} differ.`);
 // round 257 (option 5): referees of fights held without one, into the queue; a different held referee is listed
 const rf = readReferees(db, cacheDir);
@@ -97,7 +99,9 @@ for (const f of bx.differ.slice(0, 20)) console.log(`  BOX #${f.boutId} ${f.date
 // round 256 (options 2-4): titles and place from the boxes, and the held judges' scores the articles give otherwise: listed on the same tab
 // round 258 (option 4): the scores that differ carry no correction: the held cards are the vendor's, and most differences were misreadings
 const asPart = (agree: typeof sc.agree, differ: typeof sc.differ) => ({ checked: agree.length + differ.length, withText: agree.length + differ.length, agree: agree.length, differ: differ.map((f) => ({ ...f, origin: "fight" as const })), agreed: agree.map((f) => ({ ...f, origin: "fight" as const })), bySource: { fighter: 0, fight: agree.length + differ.length, list: 0, box: 0 } });
-const listed = { ...st, scores: asPart(sc.agree, sc.differ), referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
+// round 260 (option 2): the held cards likely wrong go first and carry a correction (the article's); the rest stay listed only
+const scParts = asPart(sc.agree, [...sc.differ.filter((f) => f.likely), ...sc.differ.filter((f) => !f.likely)]);
+const listed = { ...st, scores: scParts, referee: { ...asPart(rf.agree as unknown as typeof sc.agree, rf.differ as unknown as typeof sc.differ), differ: rf.differ.map((f) => ({ ...f, origin: "fight" as const })) } };
 for (const f of st.titles!.differ.slice(0, 20)) console.log(`  TITLES #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 for (const f of st.place!.differ.slice(0, 20)) console.log(`  PLACE #${f.boutId} ${f.date} ${f.red} v ${f.blue}: held ${f.held}; ${f.article.replace(/_/g, " ")} says ${f.says}`);
 fs.writeFileSync(stoppagePath(accountsPath()), JSON.stringify(listed, null, 1));

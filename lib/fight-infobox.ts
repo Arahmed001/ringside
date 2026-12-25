@@ -76,7 +76,8 @@ export function boxField(w: string, k: string): string {
   const m = new RegExp(`\\n\\s*\\|\\s*${k}\\s*=\\s*([^\\n]*)`, "i").exec(w.slice(start, start + 8000));
   if (!m) return "";
   // round 257: a box written on one line runs on into the next field ("… lightweight titles|location=Madison Square Garden"): cut there
-  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
+  // round 260: a line break is a separator ("Mechanics' Pavilion<br>San Francisco" ran together)
+  return m[1].replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/\s*<br\s*\/?>\s*|\s*\{\{\s*(?:break|nbsp)\s*\}\}\s*/gi, ", ").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/\{\{[^}]*\}\}|<[^>]+>|'{2,}/g, "").replace(/\s*\|\s*[a-z_][\w ]*=[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
 }
 /** Round 257: the box is about this fight: its two fighters are the two held (a redirect from an undercard fight to the main event's article is not). */
 export function boxIsThisFight(w: string, red: string, blue: string, ringNames?: Set<string>): boolean {

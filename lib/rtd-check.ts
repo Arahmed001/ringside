@@ -243,6 +243,8 @@ export function linkedFightTitles(cacheDir: string): string[] {
  * only the retirements', so the summary boxes gave nothing for KO or TKO and disqualifications. Titles Wikipedia does not have are skipped (`missing`).
  */
 export const FETCH_MAX = 500;
+/** Round 260 (option 5): the most a run may fetch (--fetch-max), about 35 minutes at one request a second. */
+export const FETCH_CAP = 2000;
 /**
  * `counts.linked`, when given, is set to how many of the titles come from links (round 256: the progress line); `counts.dropped` (round 257) to how many
  * guesses are no longer asked for, their pair's titles having been missing twice.
@@ -258,10 +260,12 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
   // the fights the site holds, by key (the nth fight between the pair counted in date order); an old database without bouts.title has no title fights
   const hasTitle = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'title'").get() as { n: number }).n > 0;
   const hasScores = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'vendor_scores'").get() as { n: number }).n > 0;
+  const hasOfficials = (main.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE type = 'table' AND name = 'officials'").get() as { n: number }).n > 0;
   const rows = main.prepare(`SELECT r.name red, u.name blue, b.method, b.end_round er, ${hasTitle ? "COALESCE(b.title, '')" : "''"} title, (r.wikipedia_title IS NOT NULL) + (u.wikipedia_title IS NOT NULL) arts, e.date,
-      ${hasScores ? "b.vendor_scores IS NOT NULL" : "0"} scored, COALESCE(b.rounds, 0) rounds
+      ${hasScores ? "b.vendor_scores IS NOT NULL" : "0"} scored, COALESCE(b.rounds, 0) rounds,
+      ${hasOfficials ? "EXISTS (SELECT 1 FROM officials o WHERE o.bout_id = b.id AND o.role = 'referee')" : "1"} reffed
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
-    WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string; scored: number; rounds: number }[];
+    WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string; scored: number; rounds: number; reffed: number }[];
   const seen = new Map<string, number>(), keys = new Set<string>();
   const ranked: { key: string; red: string; blue: string; nth: number; rank: number; date: string }[] = [];
   for (const r of rows) {
@@ -269,9 +273,13 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
     const key = fightKey(r.red, r.blue, nth); keys.add(key);
     // round 257 (option 4): the question an article could settle, then how likely one exists
     const rtd = r.method === "RTD" && r.er !== null;
-    const open = rtd || ["KO", "TKO", "DQ"].includes(r.method) || (["UD", "MD"].includes(r.method) && !r.scored && r.rounds > 0);
+    const unscored = ["UD", "MD"].includes(r.method) && !r.scored && r.rounds > 0;
+    const open = rtd || ["KO", "TKO", "DQ"].includes(r.method) || unscored;
     const known = rtd ? 0 : r.title && r.arts === 2 ? 1 : r.title && r.arts === 1 ? 2 : r.arts === 2 ? 3 : -1;
-    if (known >= 0) ranked.push({ key, red: r.red, blue: r.blue, nth, rank: (open ? 0 : 4) + known, date: r.date });
+    // round 260 (the owner's option 5): within the open questions, title fights first, then decisions without cards, then the stoppages; then fights with
+    // no referee held; then the rest
+    const tier = rtd ? 0 : open && r.title ? 1 : unscored ? 2 : open ? 3 : !r.reffed ? 4 : 5;
+    if (known >= 0) ranked.push({ key, red: r.red, blue: r.blue, nth, rank: tier * 4 + known, date: r.date });
   }
   const have = fightIndex(cacheDir);
   // first the titles the cached articles link to, for fights the site holds (they exist; a guess mostly does not)

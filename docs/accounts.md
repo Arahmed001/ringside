@@ -221,6 +221,13 @@ read a few sentences of the group first. Each check run re-reads the waiting fig
 readers no longer give (marked superseded, so they leave the queue), with the judges' scores and referees as before; the tab and the notice say how
 many. A referee added from a fight's article has a person page like any other, listing the fights they refereed.
 
+**Round 260: ticking a summary box's rows together, held cards likely wrong, one place by another name, the referee groups.** In the KO or TKO and
+disqualification sections, "Tick the N a summary box gives" ticks every row whose words are the box's own "result:" line (read a few first); rows read
+from a sentence are ticked one by one. In the judges' scores, held cards that do not give the result, or that the article's cards beat by 3 points a
+card or more (Camacho v Chávez 1992, held 112-114 on all three), are listed first as likely wrong and can be ticked to put the article's cards in;
+check a second source. A township, a hamlet or a spelling one letter off counts as the same place (Richfield Township, Uniondale for Hempstead,
+Ledyard for Mashantucket, Kreuzberg). On the updates page referees come in two groups: from the summary box's referee field, and named in a sentence.
+
 **Handed over to the vendor (round 253).** A fight added from Wikipedia (through the approval queue) is removed once the vendor's data brings the same
 fight. Before that, any accepted correction on the Wikipedia copy moves to the vendor's copy (the corners swapped if the vendor has them the other way
 round; audited as `correction.handed_over`), and the two versions are compared: result, method, round and scheduled rounds. `/review/handover`

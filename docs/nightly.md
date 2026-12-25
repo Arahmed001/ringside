@@ -277,3 +277,11 @@ first on the Retirement rounds tab).
 Each check re-reads the waiting fights it proposed from fight articles (not the records reader's) and withdraws those it no longer gives; the summary
 line "withdrawn from the queue" gives the fights, judges' scores and referees withdrawn, saved as `withdrawn` in rtd-check.json. A decision the record
 row says ended before the scheduled distance is proposed as TD (TDRAW for a draw) by both the records reader and the fight-article reader.
+
+## Fetch order and a larger run (round 260)
+
+The guessed fight articles go in this order: corner retirements, title fights with an open question, decisions held without cards, other stoppages,
+fights with no referee held, then the rest (within each, the likeliest to have an article first). `--fetch-max N` fetches more in one run, at most
+2,000 (about 35 minutes at one request a second):
+
+    fly ssh console -a ringsidedb -C "su node -c 'cd /app && WIKIMEDIA_CONTACT=https://ringsidedb.app npm run rtd:check -- --fetch --fetch-max 1500'"

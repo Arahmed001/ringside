@@ -93,18 +93,37 @@ const SAME_PLACES: string[][] = [
   ["las vegas", "paradise", "winchester", "enterprise", "spring valley"],
   ["new york", "new york city", "manhattan", "brooklyn", "bronx", "the bronx", "queens", "staten island"],
   ["london", "west ham", "newham", "greenwich", "millwall", "docklands", "dockland", "wembley", "stratford", "kensington", "bethnal green", "york hall"],
+  ["hempstead", "uniondale", "nassau coliseum"], ["ledyard", "mashantucket"], ["guadalajara", "tlajomulco de zuniga", "zapopan"], ["abu dhabi", "yas island"],
   ["nuremberg", "nurnberg"], ["cologne", "koln"], ["munich", "munchen"], ["macao", "macau", "cotai"], ["sochi", "adler"],
 ];
 /** Round 258: whether the site's city, or its venue, is in the box's location. */
 export function samePlace(city: string | null | undefined, venue: string | null | undefined, location: string): boolean {
-  const where = ` ${foldPlace(location)} `, v = foldPlace(venue);
-  const inWhere = (x: string) => !!x && where.includes(` ${x} `);
-  // a city kept with more after it ("Bronx, New York City, New York"): the whole, and its first part
-  for (const c of new Set([foldPlace(city), foldPlace((city ?? "").split(",")[0])])) if (c && (inWhere(c) || SAME_PLACES.some((g) => g.includes(c) && g.some(inWhere)))) return true;
+  const where = ` ${plainPlace(location)} `, v = foldPlace(venue);
+  const words = where.trim().split(" ");
+  // round 260 (the owner's option 3): a spelling one letter off (Kreuzburg, Kreuzberg) in a name of six letters or more
+  const inWhere = (x: string) => !!x && (where.includes(` ${x} `) || (x.length >= 6 && !x.includes(" ") && words.some((w) => w.length >= 6 && oneOff(w, x))));
+  // a city kept with more after it ("Bronx, New York City, New York"; "Cubao, Quezon City"): the whole, and each part; "Richfield Township" is Richfield
+  // (each part but the last, which names the state or region: "Hempstead, New York" is not any place in New York)
+  const parts = (city ?? "").split(",");
+  for (const c of new Set([plainPlace(city), ...(parts.length > 1 ? parts.slice(0, -1) : parts).map(plainPlace)])) if (c && (inWhere(c) || SAME_PLACES.some((g) => g.includes(c) && g.some(inWhere)))) return true;
   // a place name the site keeps as the venue ("Saint-Tropez", with the department as the city): counted where the box gives it as a place, after its own
   // venue; a venue the box names as its venue says nothing of the city (LG Arena stands in Solihull, the card says Birmingham)
   const places = location.split(",").slice(1).map((x) => foldPlace(x));
   return !!v && places.includes(v);
+}
+/** Round 260: a place without the words that only say what kind it is ("Richfield Township", "Village of Hempstead", "City of London"). */
+const plainPlace = (s: string | null | undefined) => foldPlace(s).replace(/\b(?:township|town of|village of|city of|borough of|charter township)\b/g, " ").replace(/\s+/g, " ").trim();
+/** Round 260: two words one letter apart (a letter changed, added or dropped). */
+function oneOff(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return d + (a.length - i) + (b.length - j) <= 1;
 }
 const foldPlace = (s: string | null | undefined) => (s ?? "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
 /**

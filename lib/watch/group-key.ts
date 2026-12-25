@@ -24,6 +24,11 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
     const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { corroboration?: string } | null | undefined;
     return e?.corroboration?.includes("named as an opponent") ? "boxer_added.opponent" : "boxer_added";
   }
+  // round 260 (the owner's option 4): referees from the summary box's own field apart from those read in a sentence, so the box's can be approved together
+  if (kind === "referee_added") {
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { quote?: string } | null | undefined;
+    return /^referee:/i.test(e?.quote ?? "") ? "referee.box" : "referee.prose";
+  }
   if (kind === "field_change") { const [type, , column] = targetKey.split("|"); return `${TABLE_OF[type] ?? type}.${column}`; }
   if (kind === "result_change") return "result";
   if (kind === "list_change") return "lists";
