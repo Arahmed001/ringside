@@ -4207,3 +4207,10 @@ The owner's options 1-5 after round 269. The division test of round 269 is now o
 5. **The fight's page** (components/DivisionNote.tsx): administrators see "Division likely wrong", the fighters' own divisions and the likely one, above
    the correction form.
 6. Tests: tests/r270.test.ts (5); the r269 fixture gains `external_id`; r261's order test now looks at the fight-article fetch. Arabic for 5.
+
+## 399. Round 270 fix: the site down on 2026-12-25
+
+Production stopped answering at 16:23 UTC on 2026-12-25 (v158, and v159, round 269's build, the same): the world build failed with "Cannot read
+properties of undefined (reading 'date')". A past card from the online schedules (`online:event:`) was left out of the world while a fight on it was kept
+(it held a result, or was not an online fight), so that fight had no card. lib/world.ts now keeps such a card while any fight on it holds a result, and
+leaves out a fight with no card or fighter (logged) instead of stopping the build. tests/r270-world.test.ts gives the production error on the old code.

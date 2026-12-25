@@ -311,7 +311,9 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     debutDate: S((r.debut_date as string) ?? null), retiredDate: S((r.retired_date as string) ?? null),
   }));
 
-  const events = (db.prepare("SELECT * FROM events WHERE NOT (COALESCE(external_id, '') LIKE 'online:event:%' AND date < ?) ORDER BY date").all(today) as Record<string, unknown>[]).map((e): EventRow => ({
+  // round 270 (fix): a past card from the online schedules stays when a fight on it holds a result (an approved one), or that fight had no card and the
+  // whole build failed ("Cannot read properties of undefined (reading 'date')": production down on 2026-12-25)
+  const events = (db.prepare("SELECT * FROM events WHERE NOT (COALESCE(external_id, '') LIKE 'online:event:%' AND date < ? AND NOT EXISTS (SELECT 1 FROM bouts x WHERE x.event_id = events.id AND x.method IS NOT NULL)) ORDER BY date").all(today) as Record<string, unknown>[]).map((e): EventRow => ({
     id: e.id as number, name: e.name as string, date: e.date as string, venue: e.venue as string,
     city: placeOr(e.city), country: placeOr(e.country),
     // a cancelled event never counts as upcoming; a postponed one does, under its new date
@@ -323,10 +325,13 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
 
   const nameOf = new Map(boxersBase.map((b) => [b.id, b]));
   const evOf = new Map(events.map((e) => [e.id, e]));
+  const skipped: number[] = [];
   await pause();
-  const bouts = (await mapRows(db.prepare("SELECT b.* FROM bouts b JOIN events e ON e.id = b.event_id WHERE NOT (COALESCE(b.external_id, '') LIKE 'online:bout:%' AND e.date < ? AND b.method IS NULL)"), (b): BoutRow => {
-      const ev = evOf.get(b.event_id as number)!;
-      const red = nameOf.get(b.red_id as number)!, blue = nameOf.get(b.blue_id as number)!;
+  const bouts = (await mapRows(db.prepare("SELECT b.* FROM bouts b JOIN events e ON e.id = b.event_id WHERE NOT (COALESCE(b.external_id, '') LIKE 'online:bout:%' AND e.date < ? AND b.method IS NULL)"), (b): BoutRow | null => {
+      const ev = evOf.get(b.event_id as number);
+      const red = nameOf.get(b.red_id as number), blue = nameOf.get(b.blue_id as number);
+      // round 270 (fix): a fight whose card or fighter is not in the world is left out, never the whole build stopped
+      if (!ev || !red || !blue) { skipped.push(b.id as number); return null; }
       const exhibition = isExhibition(ev.date, red.name, blue.name);
       return {
         exhibition: exhibition || undefined,
@@ -342,7 +347,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant,
         fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,
       };
-    }, today))
+    }, today)).filter((x): x is BoutRow => x !== null)
     // a fight added from Wikipedia that the vendor has since brought itself (the two meeting within three days on a vendor bout) is not counted twice
     .filter((b, _i, all) => !b.fromWikipedia || !all.some((o) => !o.fromWikipedia && o.status !== "cancelled" && ((o.redId === b.redId && o.blueId === b.blueId) || (o.redId === b.blueId && o.blueId === b.redId))
       && Math.abs(Date.parse(o.date) - Date.parse(b.date)) <= 3 * 86400000))
@@ -384,6 +389,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       limitLb: (r.limit_lb as number) ?? null, madeWeight: r.made_weight === null || r.made_weight === undefined ? null : !!r.made_weight, source: r.source as string };
     push(weighInsByBout, wi.boutId, wi); push(weighInsByBoxer, wi.boxerId, wi);
   }
+  if (skipped.length) console.warn(`[world] ${skipped.length} fight(s) left out: no card or fighter for them (${skipped.slice(0, 5).join(", ")})`);
   const boutDate = new Map(bouts.map((b) => [b.id, b.date]));
   for (const list of weighInsByBoxer.values()) list.sort((a, b) => (boutDate.get(a.boutId) ?? "").localeCompare(boutDate.get(b.boutId) ?? ""));
 
