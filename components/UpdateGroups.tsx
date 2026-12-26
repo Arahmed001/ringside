@@ -27,6 +27,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
     if (kind === "result_set_alone") return t("News-site results with no vendor outcome to compare");
     if (kind === "result_set_conflict") return t("News-site results the vendor's outcome contradicts");
   }
+  if (kind === "photo_found" && field === "photo.doubt") return t("Fighter pictures with something against them (the file name says two people or names another fighter): look at each one");
   if (kind === "photo_found" && field === "photo.body") return t("Fighter pictures from the sanctioning bodies' own pages (WBA, WBC, WBO), labelled with the fighter's name");
   if (kind === "photo_found") return field === "photo.news" ? t("Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)") : t("Fighter pictures from the promoters' own fighter pages");
   if (kind === "fight_scheduled") return field === "scheduled.both" ? t("Coming fights told by both online schedules (Boxing News 24 and BBC Sport)") : field === "scheduled.spelled" ? t("Coming fights where a name is spelled differently from ours: check the fighter") : field === "scheduled.new" ? t("Coming fights with a fighter we hold nothing of: approving makes a profile for them") : t("Coming fights told by one online schedule");
@@ -71,6 +72,7 @@ export function approveNote(t: T, kind: string, field: string, source?: string):
   if (kind === "fight_added" && source === "wikipedia:history") return field === "fight.both_articles" ? t("Approving writes each fight and a card for its night; ratings are worked out again.") : t("Approving writes each fight and a card for its night on one article's word (the line says why only one); ratings are worked out again.");
   if (kind === "fight_added") return t("Approving adds each fight to the card we hold for that night; ratings are worked out again.");
   if (kind === "fight_scheduled") return t("Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.");
+  if (kind === "photo_found" && field === "photo.doubt") return t("Approve a picture only if it shows this fighter alone; the reason it waited is under each one.");
   if (kind === "photo_found" && field === "photo.body") return t("Approving puts each picture on the fighter's page, credited to the body that published it (not licensed, as the promoters' pictures).");
   if (kind === "photo_found") return t("Approving puts each picture on the fighter's page with its credit; a fighter who already has a photo keeps it.");
   if (kind === "team_added" || kind === "team_dated" || kind === "team_ended") return t("Approving adds each to the fighter's corner and team history, with the article or story as its source.");
@@ -179,7 +181,7 @@ function Baseline({ total, busy, decide }: { total: number; busy: boolean; decid
 
 function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView; busy: boolean; onFocus: () => void; decide: (d: "approved" | "rejected", note: string) => void; reload: () => void; setMsg: (m: string) => void }) {
   const t = useT();
-  const [ask, setAsk] = useState<"approve" | "reject" | null>(null);
+  const [ask, setAsk] = useState<"approve" | "reject" | "gap" | null>(null);
   const [note, setNote] = useState("");
   const [rule, setRule] = useState(false);
   const [cond, setCond] = useState<"any" | "fills" | "max_delta">("any");
@@ -191,6 +193,12 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
   async function rejectHeld() {
     const r = await api<{ rejected: number }>("/api/review/updates/held", "POST", { source: g.source, kind: g.kind, field: g.field, expectCount: g.heldSame });
     setMsg(r.ok ? t("{n} rows closed: those fights are already on the site.", { n: r.data.rejected }) : explain(t, r.data.error));
+    reload();
+  }
+  // round 273 (the owner's option 4): the rows filling a gap in both fighters' official records, approved together after a confirm
+  async function approveGap() {
+    const r = await api<{ approved: number; failed: number }>("/api/review/updates/gap", "POST", { source: g.source, kind: g.kind, field: g.field, expectCount: g.fillsGap });
+    setMsg(r.ok ? t("{n} fights approved: each filled a gap in both fighters' records.", { n: r.data.approved }) : explain(t, r.data.error));
     reload();
   }
   async function saveRule() {
@@ -223,6 +231,8 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
       <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
         {ask === "approve" ? (
           <><span>{t("Approve {n} changes?", { n: g.count })}</span><button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => { setAsk(null); decide("approved", ""); }}>{t("Yes, approve")}</button><button className={btn} onClick={() => setAsk(null)}>{t("Cancel")}</button></>
+        ) : ask === "gap" ? (
+          <><span>{t("Approve the {n} fights that fill a gap in both fighters' records? This checks the result against their official totals, not the round or method.", { n: g.fillsGap ?? 0 })}</span><button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => { setAsk(null); void approveGap(); }}>{t("Yes, approve")}</button><button className={btn} onClick={() => setAsk(null)}>{t("Cancel")}</button></>
         ) : ask === "reject" ? (
           <>
             <div className="min-w-[14rem] flex-1"><label htmlFor={`gn-${g.key}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed to reject)")}</label><input id={`gn-${g.key}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" /></div>
@@ -236,6 +246,7 @@ function GroupCard({ g, busy, onFocus, decide, reload, setMsg }: { g: GroupView;
             <button className={btn} disabled={busy} onClick={onFocus}>{t("Review one by one")}</button>
             {/* round 251 (the owner's option 1): rows about a fight the site already holds exactly as they say: closed in one step, nothing on the site changes */}
             {!!g.heldSame && <button className={btn} disabled={busy} onClick={() => void rejectHeld()} title={t("These fights are already on the site exactly as the rows say; rejecting them changes nothing on the site")}>{t("Reject the {n} already on the site", { n: g.heldSame })}</button>}
+            {!!g.fillsGap && <button className={btn} disabled={busy} onClick={() => setAsk("gap")} title={t("Both fighters' official records have more fights of this result than we hold, so this fight is missing from both")}>{t("Approve the {n} that fill a gap", { n: g.fillsGap })}</button>}
             {canRule && <button className={btn} disabled={busy} onClick={() => setRule(!rule)} aria-expanded={rule}>{t("Always accept changes like this")}</button>}
           </>
         )}

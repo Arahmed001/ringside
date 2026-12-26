@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { applyPhoto, CREDIT_SOURCE, photosDir, pictureWarnings, WEB_PHOTOS_SOURCE_ID } from "./web";
+import { applyPhoto, CREDIT_SOURCE, fileNamesThem, nameReadAgrees, photosDir, pictureWarnings, recentSurnames, WEB_PHOTOS_SOURCE_ID } from "./web";
 
 /**
  * Round 272 (the owner, options 2 and 3). The pictures that came from the web (promoters', sanctioning bodies' and, until round 271, news stories'), listed
@@ -24,10 +24,6 @@ export interface WebPhoto {
 }
 
 interface Approval { id: number; ext: string; file: string; kind: string; imageUrl: string | null; nameRead: string | null; headline: string | null; note: string | null; decidedAt: string | null; status: string }
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
-/** Words a picture's file name often holds that are also somebody's surname; they say nothing about whose picture it is. */
-const FILE_WORDS = new Set(["boxing", "boxer", "fight", "fighter", "night", "day", "photo", "official", "press", "new", "main", "event", "card", "king", "young", "love", "white", "black", "gold", "golden", "rose", "may", "june", "march", "august", "head", "shot", "media", "team", "world", "title", "belt", "ring", "sport", "sports", "promo", "profile", "image", "picture", "web", "large", "small", "final", "edit", "copy", "png", "jpg", "jpeg", "webp", "scaled", "crop", "cropped"]);
-
 function approvals(acc: DatabaseSync | null, statuses: string[]): Approval[] {
   if (!acc) return [];
   const rows = acc.prepare(`SELECT id, evidence_json, note, decided_at, status FROM proposals WHERE source = ? AND kind = 'photo_found' AND status IN (${statuses.map(() => "?").join(",")}) ORDER BY id`).all(WEB_PHOTOS_SOURCE_ID, ...statuses) as { id: number; evidence_json: string | null; note: string | null; decided_at: string | null; status: string }[];
@@ -40,20 +36,11 @@ function approvals(acc: DatabaseSync | null, statuses: string[]): Approval[] {
   return out;
 }
 
-/** The surnames of fighters who fought in the last four years (a picture named after one of them may be theirs), less the words file names are made of. */
-function recentSurnames(main: DatabaseSync, today: string): Set<string> {
-  const since = `${Number(today.slice(0, 4)) - 4}${today.slice(4)}`;
-  const names = main.prepare("SELECT b.name FROM boxers b WHERE EXISTS (SELECT 1 FROM bouts x JOIN events e ON e.id = x.event_id WHERE (x.red_id = b.id OR x.blue_id = b.id) AND e.date >= ?)").all(since) as { name: string }[];
-  const out = new Set<string>();
-  for (const { name } of names) { const w = fold(name).split(" ").filter((x) => !/^(jr|sr|ii|iii|iv)$/.test(x)).at(-1); if (w && w.length > 2 && !FILE_WORDS.has(w)) out.add(w); }
-  return out;
-}
-
 /** Every fighter whose photo came from the web, those with something against them first, then by name. `kind` keeps one source. */
 export function listWebPhotos(main: DatabaseSync, acc: DatabaseSync | null, opts: { kind?: WebKind; today?: string } = {}): WebPhoto[] {
   const kinds = opts.kind ? [opts.kind] : WEB_KINDS;
-  const rows = main.prepare(`SELECT slug, name, external_id ext, photo_url, photo_credit FROM boxers WHERE photo_url IS NOT NULL AND (${kinds.map(() => "photo_credit LIKE ?").join(" OR ")}) ORDER BY name`)
-    .all(...kinds.map((k) => `%"source":"${CREDIT_SOURCE[k]}"%`)) as { slug: string; name: string; ext: string | null; photo_url: string; photo_credit: string }[];
+  const rows = main.prepare(`SELECT slug, name, nickname, external_id ext, photo_url, photo_credit FROM boxers WHERE photo_url IS NOT NULL AND (${kinds.map(() => "photo_credit LIKE ?").join(" OR ")}) ORDER BY name`)
+    .all(...kinds.map((k) => `%"source":"${CREDIT_SOURCE[k]}"%`)) as { slug: string; name: string; nickname: string | null; ext: string | null; photo_url: string; photo_credit: string }[];
   const byExtFile = new Map<string, Approval>();
   for (const a of approvals(acc, ["approved"])) byExtFile.set(`${a.ext}|${a.file}`, a);
   let head: ReturnType<DatabaseSync["prepare"]> | null = null;
@@ -76,9 +63,11 @@ export function listWebPhotos(main: DatabaseSync, acc: DatabaseSync | null, opts
     if (kind === "news") warnings.push("a news story's picture: it shows whoever the story is about");
     const others = (usedBy.get(r.photo_url) ?? []).filter((n) => n !== r.name);
     if (others.length) warnings.push(`the same picture is on ${others.length === 1 ? "another fighter" : `${others.length} other fighters`} (${others.slice(0, 3).join(", ")})`);
-    if (a?.nameRead && fold(a.nameRead) !== fold(r.name)) warnings.push(`the page named them "${a.nameRead}"`);
-    if (/goldenboy\.com\/the-event\//.test(pageUrl)) warnings.push("from a fight card's page, where both corners' pictures sit side by side");
-    warnings.push(...pictureWarnings(a?.imageUrl ?? null, r.name, surnames));
+    // round 273: not when the page wrote the same name more fully or more shortly ("Kevin Hayler Brown", "Louie Odoherty")
+    if (a?.nameRead && !nameReadAgrees(a.nameRead, r.name)) warnings.push(`the page named them "${a.nameRead}"`);
+    // round 273: a fight card's picture whose file is named after this fighter ("fighter-profile-main-angel-acosta") is theirs (all 13 checked, round 273)
+    if (/goldenboy\.com\/the-event\//.test(pageUrl) && !fileNamesThem(a?.imageUrl ?? null, r.name)) warnings.push("from a fight card's page, where both corners' pictures sit side by side, and the file name does not name them");
+    warnings.push(...pictureWarnings(a?.imageUrl ?? null, r.name, surnames, { nickname: r.nickname }));
     if (acc && !a) warnings.push("no approval found for this picture (put on by hand, or its approval was changed)");
     out.push({ slug: r.slug, name: r.name, ext: r.ext, kind, outlet: c.text ?? "", pageUrl, picture: r.photo_url, imageUrl: a?.imageUrl ?? null, nameRead: a?.nameRead ?? null, headline, warnings });
   }

@@ -113,7 +113,7 @@ export function UpdateQueue() {
   );
 }
 
-type PhotoEv = { picture?: string; pageUrl?: string; nameRead?: string; headline?: string | null; kind?: string };
+type PhotoEv = { picture?: string; pageUrl?: string; nameRead?: string; headline?: string | null; kind?: string; doubts?: string[] };
 /** Round 239: the picture itself, the name the page gave it, and where it was found. */
 function PhotoEvidence({ ev, t }: { ev: PhotoEv; t: ReturnType<typeof useT> }) {
   const ok = !!ev.picture && /^\/api\/fighter-photo\/[a-f0-9]{16}\.webp$/.test(ev.picture);
@@ -122,6 +122,8 @@ function PhotoEvidence({ ev, t }: { ev: PhotoEv; t: ReturnType<typeof useT> }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {ok && <img src={ev.picture} alt="" width={120} height={150} className="h-[150px] w-[120px] rounded-xl object-cover object-top" />}
       <div className="space-y-1">
+        {/* round 273: why it waited instead of going on by itself (lib/photos/web.ts pictureDoubts, written in English by the run) */}
+        {ev.doubts?.length ? <p className="text-gold">{t("Waiting for a look:")} <span dir="ltr" lang="en">{ev.doubts.join("; ")}</span></p> : null}
         {ev.nameRead && <p>{t("Named on the page as")} <span dir="ltr" lang="en">{ev.nameRead}</span></p>}
         {ev.headline && <p dir="ltr" lang="en" className="[overflow-wrap:anywhere]">{ev.headline}</p>}
         {ev.pageUrl && /^https:\/\//.test(ev.pageUrl) && <p>{t("Read on")} <a href={ev.pageUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-gold" dir="ltr" lang="en">{new URL(ev.pageUrl).hostname.replace(/^www\./, "")}</a></p>}

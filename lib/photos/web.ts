@@ -43,12 +43,21 @@ export function parseTopRankFighter(html: string, pageUrl: string): Found | null
   return null;
 }
 
-/** Queensberry: the boxers page, a card per fighter linking to /pages/<name>, with the picture. */
+/**
+ * Queensberry: the boxers page, a card per fighter linking to /pages/<name>, with the picture. Round 273: the card's shown name must agree with its link; the
+ * page has had cards linking to one fighter while showing another's name and picture (/pages/henry-turner titled "SAM NOAKES" with Sam Noakes' picture, one
+ * of two /pages/lawrence-okolie cards titled "Jared Anderson"), which put the wrong pictures on Henry Turner and Lawrence Okolie. Such a card is skipped.
+ */
 export function parseQueensberry(html: string, pageUrl = "https://www.queensberry.co.uk/pages/boxers"): Found[] {
   const out: Found[] = [];
-  for (const m of html.matchAll(/<a href="\/pages\/([a-z0-9-]+)"[^>]*fighter-card-links[^>]*>[\s\S]*?<img[^>]*\bsrc="([^"]+)"/g)) {
-    const url = abs(m[2], pageUrl);
-    if (url) out.push({ name: titleCase(m[1].replace(/-\d+$/, "")), imageUrl: url, pageUrl: `https://www.queensberry.co.uk/pages/${m[1]}`, credit: "Queensberry Promotions", kind: "promoter" });
+  for (const m of html.matchAll(/<a href="\/pages\/([a-z0-9-]+)"[^>]*fighter-card-links[^>]*>([\s\S]*?)<\/a>/g)) {
+    const src = m[2].match(/<img[^>]*\bsrc="([^"]+)"/)?.[1], url = src ? abs(src, pageUrl) : null;
+    if (!url) continue;
+    const linked = titleCase(m[1].replace(/-\d+$/, ""));
+    const shown = decode(m[2].match(/fighter-button-title-wrapper[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "");
+    // a card with no shown name keeps the link's (as before round 273); one naming somebody else is not this fighter's
+    if (shown && !nameReadAgrees(shown, linked) && !sameName(shown, linked) && !sameSurnameInitial(shown, linked)) continue;
+    out.push({ name: linked, imageUrl: url, pageUrl: `https://www.queensberry.co.uk/pages/${m[1]}`, credit: "Queensberry Promotions", kind: "promoter" });
   }
   return out;
 }
@@ -113,17 +122,37 @@ export function namesIn(headline: string): string[] {
   return out;
 }
 
-/** Round 242: the words of a picture's file name ("/uploads/2026/10/Tyson-Fury_Press-02.jpg" -> tyson fury press), folded. */
+/**
+ * Round 242: the words of a picture's file name ("/uploads/2026/10/Tyson-Fury_Press-02.jpg" -> tyson fury press), folded. Round 273: a code the site added
+ * (a UUID, a hex hash, a size like 1200x1200 or any word with a digit in it) is dropped first, so "Royston_Bareny-Smith_9efe756a-ce74-..." no longer reads
+ * "efe" as somebody's surname.
+ */
 const fileWords = (url: string | null): string[] => {
-  const stem = decodeURIComponent((url ?? "").split("?")[0].split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/-\d+x\d+$/, "");
-  return stem.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const stem = decodeURIComponent((url ?? "").split("?")[0].split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "")
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, " ")
+    // a surname in capitals run into the next word ("FOXWebProfile", Golden Boy's fight cards): split where the capitals end (McCann stays whole)
+    .replace(/([A-Z]{2,})([A-Z][a-z])/g, "$1 $2");
+  return stem.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z0-9]+/).filter((x) => x && !/\d/.test(x));
 };
 const TWO = new Set(["vs", "v", "versus", "and", "with", "next", "face", "faceoff", "off", "meets", "against", "beats", "press", "presser", "conference", "crowd"]);
+/** Round 273: "with" before one of these is one fighter holding something ("pagan-with-belt"), not two people. */
+const HELD = new Set(["belt", "belts", "title", "titles", "trophy", "medal", "medals", "gloves"]);
+const twoWords = (w: string[]) => w.filter((x, i) => TWO.has(x) && !(x === "with" && HELD.has(w[i + 1] ?? "")));
+/**
+ * Words a picture's file name often holds that are also somebody's surname, so they say nothing about whose picture it is (round 272, from lib/photos/review.ts;
+ * round 273 adds the endings image tools leave, "-min" from a compressor, and the Spanish weight classes the WBC files pictures under, "mosca").
+ */
+export const FILE_WORDS = new Set(["boxing", "boxer", "boxers", "fight", "fighter", "fighters", "night", "day", "photo", "official", "press", "new", "main", "event", "card", "king", "young", "love", "white", "black", "gold", "golden", "rose", "may", "june", "march", "august", "head", "shot", "media", "team", "world", "title", "belt", "ring", "sport", "sports", "promo", "profile", "image", "picture", "web", "large", "small", "final", "edit", "copy", "png", "jpg", "jpeg", "webp", "scaled", "crop", "cropped",
+  "min", "thumb", "thumbnail", "resized", "rev", "webprofile", "portrait", "headshot",
+  "mosca", "minimosca", "supermosca", "gallo", "supergallo", "pluma", "superpluma", "ligero", "superligero", "welter", "superwelter", "medio", "supermedio", "semicompleto", "crucero", "completo", "pesado", "peso", "campeon", "campeona"]);
+const nameParts = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x));
+/** Round 273: the picture's file name has the fighter's surname in it ("FOXWebProfile" does not; "fighter-profile-main-angel-acosta" does). */
+export const fileNamesThem = (url: string | null, name: string): boolean => { const s = nameParts(name).at(-1); return !!s && fileWords(url).includes(s); };
 /** The picture is this fighter's by its own name: their surname (or each word of a two-word surname) is in it, and no word saying two people or a crowd. */
 export function pictureNames(url: string | null, name: string, otherSurnames: { has(s: string): boolean } = new Set<string>()): boolean {
   const w = fileWords(url);
-  if (!w.length || w.some((x) => TWO.has(x))) return false;
-  const parts = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x));
+  if (!w.length || twoWords(w).length) return false;
+  const parts = nameParts(name);
   const surname = parts.at(-1);
   if (!surname || !w.includes(surname)) return false;
   // another fighter's surname in it ("benn-strickland.jpg", "mayweather-ortiz-hbo.jpg"): two people, or the other one
@@ -132,15 +161,59 @@ export function pictureNames(url: string | null, name: string, otherSurnames: { 
 
 /**
  * Round 272 (option 3): what a listed picture's own file name says against it, for the owner's review (lib/photos/review.ts). Unlike `pictureNames`, a file name
- * that says nothing (a number, a hash) is not held against the picture: most promoters' pictures are named that way.
+ * that says nothing (a number, a hash) is not held against the picture: most promoters' pictures are named that way. Round 273: a word file names are made of
+ * (FILE_WORDS) and the fighter's own nickname ("bomba" for Jonathan Gonzalez) are not taken for another fighter's surname. The nightly run uses the same check
+ * (photoChanges): a picture with something against it waits for a look instead of going on by itself.
  */
-export function pictureWarnings(url: string | null, name: string, otherSurnames: { has(s: string): boolean } = new Set<string>()): string[] {
+export function pictureWarnings(url: string | null, name: string, otherSurnames: { has(s: string): boolean } = new Set<string>(), opts: { nickname?: string | null } = {}): string[] {
   const w = fileWords(url);
   const out: string[] = [];
-  if (w.some((x) => TWO.has(x))) out.push(`the picture's file name says two people or a crowd (${w.filter((x) => TWO.has(x)).join(", ")})`);
-  const parts = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x));
-  const others = [...new Set(w.filter((x) => x.length > 2 && !parts.includes(x) && otherSurnames.has(x)))];
+  const two = twoWords(w);
+  if (two.length) out.push(`the picture's file name says two people or a crowd (${two.join(", ")})`);
+  const parts = nameParts(name), nick = new Set(nameParts(opts.nickname ?? ""));
+  // a short form of their own name ("caro" for Caroline) is theirs too
+  const own = (x: string) => parts.some((p) => p === x || p.startsWith(x));
+  const others = [...new Set(w.filter((x) => x.length > 2 && !own(x) && !nick.has(x) && !FILE_WORDS.has(x) && !TWO.has(x) && otherSurnames.has(x)))];
   if (others.length) out.push(`the picture's file name has another fighter's surname (${others.join(", ")})`);
+  return out;
+}
+
+/**
+ * Round 273: the name a page gave is the fighter's, written more fully or more shortly ("Kevin Hayler Brown", "Edith Matthysse" for Edith Soledad Matthysse,
+ * "Louie Odoherty" for Louie O'Doherty): one name's words are all in the other, sharing at least two, or the two are the same letters without spaces.
+ */
+export function nameReadAgrees(read: string, ours: string): boolean {
+  const f = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’`.]/g, "").replace(/[^a-z]+/g, " ").trim();
+  const a = f(read), b = f(ours);
+  if (a === b || a.replace(/ /g, "") === b.replace(/ /g, "")) return true;
+  const A = new Set(a.split(" ")), B = new Set(b.split(" "));
+  const shared = [...A].filter((x) => B.has(x)).length;
+  return shared >= 2 && (shared === A.size || shared === B.size);
+}
+
+/** Round 273: the same surname and the same first letter ("Jazza Dickens" on the card linking to /pages/james-dickens). */
+export function sameSurnameInitial(a: string, b: string): boolean {
+  const pa = nameParts(a), pb = nameParts(b);
+  return pa.length > 1 && pb.length > 1 && pa.at(-1) === pb.at(-1) && pa[0][0] === pb[0][0];
+}
+
+/** The surnames of fighters who fought in the last four years (a picture named after one of them may be theirs), less the words file names are made of. */
+export function recentSurnames(main: DatabaseSync, today: string): Set<string> {
+  const since = `${Number(today.slice(0, 4)) - 4}${today.slice(4)}`;
+  const names = main.prepare("SELECT b.name FROM boxers b WHERE EXISTS (SELECT 1 FROM bouts x JOIN events e ON e.id = x.event_id WHERE (x.red_id = b.id OR x.blue_id = b.id) AND e.date >= ?)").all(since) as { name: string }[];
+  const out = new Set<string>();
+  for (const { name } of names) { const w = nameParts(name).at(-1); if (w && w.length > 2 && !FILE_WORDS.has(w)) out.add(w); }
+  return out;
+}
+
+/**
+ * Round 273 (the owner's option 3): what is against a picture the nightly run found, before it goes on by itself: its file name (`pictureWarnings`), and a
+ * fight card's page whose file name does not name the fighter (the card sets both corners side by side). A picture with any of these waits in the approval
+ * queue, with them shown, instead of going on by itself.
+ */
+export function pictureDoubts(f: Pick<Found, "imageUrl" | "pageUrl">, name: string, surnames: { has(s: string): boolean }, nickname: string | null = null): string[] {
+  const out = pictureWarnings(f.imageUrl, name, surnames, { nickname });
+  if (/goldenboy\.com\/the-event\//.test(f.pageUrl) && !fileNamesThem(f.imageUrl, name)) out.push("from a fight card's page, and the file name does not name them");
   return out;
 }
 
@@ -362,7 +435,9 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
   const held = readHeld(main);
   const idx = nameIndex(held);
   const today = deps.today ?? new Date().toISOString().slice(0, 10);
-  const photo = new Map((main.prepare("SELECT id, COALESCE(photo_url, '') p FROM boxers").all() as { id: number; p: string }[]).map((r) => [r.id, r.p]));
+  const rows = main.prepare("SELECT id, COALESCE(photo_url, '') p, nickname FROM boxers").all() as { id: number; p: string; nickname: string | null }[];
+  const photo = new Map(rows.map((r) => [r.id, r.p])), nickname = new Map(rows.map((r) => [r.id, r.nickname]));
+  const surnames = recentSurnames(main, today); // round 273: for pictureDoubts
   const dir = deps.dir ?? photosDir();
   fs.mkdirSync(dir, { recursive: true });
   const refusedBy = new Map<string, number>(); const refuse = (w: string) => refusedBy.set(w, (refusedBy.get(w) ?? 0) + 1);
@@ -387,11 +462,14 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
     if (!small || small.type !== "image/webp") { refuse("not a picture that could be read"); continue; }
     const file = `${createHash("sha256").update(small.bytes).digest("hex").slice(0, 16)}.webp`;
     if (!fs.existsSync(path.join(dir, file))) { const tmp = path.join(dir, `${file}.tmp`); fs.writeFileSync(tmp, small.bytes); fs.renameSync(tmp, path.join(dir, file)); }
+    // round 273 (the owner's option 3): what is against the picture; with anything, it waits in the queue (webPhotosSource.autoApply) with this shown
+    const doubts = f.kind === "news" ? [] : pictureDoubts(f, b.name, surnames, nickname.get(id) ?? null);
     changes.push({
       kind: "photo_found", targetKey: `photo|${b.ext}`,
       label: `${b.name}: a picture from ${f.credit}`,
       old: null, new: { fighter: b.name, picture: `${PHOTO_ROUTE}${file}`, from: f.credit },
       evidence: { kind: f.kind, nameRead: f.name, pageUrl: f.pageUrl, imageUrl: f.imageUrl, headline: f.headline ?? null, picture: `${PHOTO_ROUTE}${file}`,
+        ...(doubts.length ? { doubts } : {}),
         apply: { ext: b.ext, file, credit: f.credit, pageUrl: f.pageUrl, kind: f.kind } },
     });
   }
@@ -447,5 +525,7 @@ export const webPhotosSource: WatchSource = {
   apply: (main, p) => applyPhoto(main, p),
   // round 241: the promoters' own pictures, labelled with the fighter's name, go on without review (the owner's choice, 2026-12-22); a news story's picture can show
   // someone else, so those still wait for a look
-  autoApply: { when: (p) => p.kind === "photo_found" && ["promoter", "body"].includes((p.evidence as { kind?: string } | null)?.kind ?? ""), note: "a promoter's or a sanctioning body's picture, labelled with the fighter's name by its own page (the owner's choice, 2026-12-22; the bodies from round 246)" },
+  // round 273 (the owner's option 3): not one with doubts (pictureDoubts: its file name says two people or names another fighter, or a fight card's page whose
+  // file name does not name them); those wait for a look with the doubts shown
+  autoApply: { when: (p) => { const e = (p.evidence ?? null) as { kind?: string; doubts?: string[] } | null; return p.kind === "photo_found" && ["promoter", "body"].includes(e?.kind ?? "") && !e?.doubts?.length; }, note: "a promoter's or a sanctioning body's picture, labelled with the fighter's name by its own page, with nothing against it (the owner's choice, 2026-12-22; the bodies from round 246; doubts wait from round 273)" },
 };

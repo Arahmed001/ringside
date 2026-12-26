@@ -4251,3 +4251,34 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   for the queue and the summary ("use client", so their Arabic reaches the browser).
 - tests/r272.test.ts (8). The first push failed CI (a11y: the summary table is a ScrollRegion; health: memory only on a host) because the gate
   had been run before the commit, and `--fresh` tests the last commit; fixed, and the gate run again on the commit.
+
+## 402. Round 273: pictures checked at their source, fewer false alarms, doubtful pictures wait, gap-filling fights, memory watched (the owner's options 1-5, 2026-12-26)
+
+- Option 1, the 19 doubtful pictures checked at their source. Each live picture was matched to the source page's own image by content: the site's
+  saved file was fetched, every image on the source page was downloaded and shrunk as the run shrinks them, and the hashes compared (all 22 exact). No
+  face was looked at. Wrong: Henry Turner (Queensberry's card linking to /pages/henry-turner is titled "SAM NOAKES" and holds `Sam-Noakes-2.png`) and
+  Lawrence Okolie (one of two /pages/lawrence-okolie cards is titled "Jared Anderson" with `Jared-Anderson.png`); Queensberry's page has the mistake, and
+  the reader read the link, not the title. Right: Royston Barney Smith ("efe" was a piece of a code in the file name), the four Salita pictures (one
+  fighter with a belt, or a nickname, each labelled with the fighter's name by Salita) and all 13 Golden Boy fight-card pictures (each file is named
+  after that fighter: `FOXWebProfile`, `fighter-profile-main-angel-acosta`). The two wrong ones are the owner's to remove (`photos:list -- --remove`).
+- Option 2, fewer false alarms. lib/photos/web.ts: a file name loses a site's codes first (a UUID, a hex hash, any word with a digit); a surname in
+  capitals run into the next word is split ("FOXWebProfile"); "with" before belt/title/trophy is one fighter; FILE_WORDS (moved here from
+  lib/photos/review.ts) gains the image tools' endings ("min", "thumb", "resized") and the WBC's Spanish weight classes ("mosca"); the fighter's own
+  nickname and a short form of their own name ("caro") are not another fighter's surname. `nameReadAgrees`: a page writing the same name more fully or
+  more shortly ("Kevin Hayler Brown", "Louie Odoherty") is not flagged. A Golden Boy fight-card picture is flagged only when its file does not name them.
+  Of the owner's 46 warnings, about 4 remain (Turner, Okolie, Garrett Rice's `baby-gee`, Teiken's "Jyunya" Shimada).
+- Option 3, doubtful pictures wait. `pictureDoubts` (the file-name warnings, and a fight card's picture whose file does not name the fighter) goes into a
+  new proposal's evidence as `doubts`; webPhotosSource.autoApply takes only pictures with none, so a doubtful one waits in the queue in its own group
+  (`photo.doubt`, "look at each one") with the doubts shown under the picture. Queensberry's reader skips a card whose shown name disagrees with its link
+  (52 of 54 cards read; the two skipped are the two wrong pictures), accepting a fuller form or the same surname and initial ("Jazza Dickens").
+- Option 4, fights that fill a gap. lib/watch/gap-fill.ts `gapFillIds`: the waiting "fight added" rows of a group where both fighters have a supplier
+  career total (not disputed, not zero) and hold fewer wins, losses or draws than it says, so a fight of that result is missing from both; rows taken in
+  order, each using up one place on both sides, so approving all never pushes a record past its total. Not a held fight, a no contest, a majority or split
+  draw, or the disputed group. The groups API gives `fillsGap`; /review/updates shows "Approve the N that fill a gap" with a confirm; POST
+  /api/review/updates/gap approves them (expectCount guard, the note GAP_NOTE, audit `update.gap_approve`). It checks the result type against the
+  records, not the round or method. Locally 560 of 650 waiting fights qualify.
+- Option 5, memory watched. `npm run memory:watch` (scripts/memory-watch.ts), run on the owner's machine: the live health check's `memory` every 5 s
+  (`--every`, `--minutes`, `--url`), marking a low machine, a slow answer or no answer; start it, then run a production command in another tab to see
+  its cost. docs/capacity.md says how to find the `memory_low` and `site_held_up` lines in `fly logs`. At 16:51 UTC the site held 847 MB resident
+  (616 MB after the 12:54 start), 933 MB free, no swap used.
+- tests/r273.test.ts.

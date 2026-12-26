@@ -23,6 +23,8 @@ export interface GroupView {
   breakdown?: { label: string; count: number }[];
   /** round 251 (the owner's option 1): of a "fight added" group, how many rows are about a fight already on the site exactly as they say (filled in by the route) */
   heldSame?: number;
+  /** round 273 (the owner's option 4): of a "fight added" group, how many rows fill a gap in both fighters' official records (lib/watch/gap-fill.ts; filled in by the route) */
+  fillsGap?: number;
 }
 const SAMPLES = 10;
 /** Round 245: a title-reign group shows every row (the backlog is a few dozen), so it can be approved after reading all of it. */

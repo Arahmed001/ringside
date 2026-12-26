@@ -3820,5 +3820,12 @@
  "Waiting since": "تنتظر منذ",
  "Waiting: {n} changes": "بانتظار القرار: {n} تغييرًا",
  "{n} checked": "{n} مُراجَعة",
- "{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.": "وصل {week} في الأسبوع الأخير، و{month} قبل أسبوع إلى أربعة أسابيع، و{older} قبل ذلك؛ وأقدمها ينتظر منذ {date}."
+ "{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.": "وصل {week} في الأسبوع الأخير، و{month} قبل أسبوع إلى أربعة أسابيع، و{older} قبل ذلك؛ وأقدمها ينتظر منذ {date}.",
+ "Approve a picture only if it shows this fighter alone; the reason it waited is under each one.": "وافق على الصورة فقط إذا كانت تُظهر هذا الملاكم وحده؛ سبب انتظارها مكتوب تحت كل صورة.",
+ "Approve the {n} fights that fill a gap in both fighters' records? This checks the result against their official totals, not the round or method.": "الموافقة على {n} نزالًا تسد نقصًا في سجلّي الملاكمَين كليهما؟ يقارن هذا الفحص النتيجة بمجموعهما الرسمي، لا الجولة ولا طريقة الفوز.",
+ "Approve the {n} that fill a gap": "الموافقة على {n} تسد نقصًا",
+ "Both fighters' official records have more fights of this result than we hold, so this fight is missing from both": "في السجل الرسمي لكل من الملاكمَين نزالات بهذه النتيجة أكثر مما لدينا، فهذا النزال ناقص من السجلين",
+ "Fighter pictures with something against them (the file name says two people or names another fighter): look at each one": "صور ملاكمين عليها ملاحظة (اسم الملف يدل على شخصين أو يذكر ملاكمًا آخر): انظر في كل واحدة",
+ "Waiting for a look:": "تنتظر المراجعة:",
+ "{n} fights approved: each filled a gap in both fighters' records.": "تمت الموافقة على {n} نزالًا: كل منها سدّ نقصًا في سجلّي الملاكمَين."
 }

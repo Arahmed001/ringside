@@ -35,6 +35,7 @@
     "photos:apply": "tsx scripts/photos-apply.ts",
     "photos:news": "tsx scripts/photos-news.ts",
     "photos:list": "tsx scripts/photos-list.ts",
+    "memory:watch": "tsx scripts/memory-watch.ts",
     "news:refresh": "tsx scripts/news-refresh.ts",
     "first-look": "tsx scripts/first-look.ts",
     "gate": "tsx scripts/gate.ts",

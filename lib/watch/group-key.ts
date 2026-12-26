@@ -16,7 +16,8 @@ export function groupOf(kind: string, targetKey: string, evidence?: unknown): st
   }
   // round 239: fighter pictures, the promoters' labelled ones apart from news pictures (which may show someone else)
   if (kind === "photo_found") {
-    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { kind?: string } | null | undefined;
+    const e = (typeof evidence === "string" ? (() => { try { return JSON.parse(evidence); } catch { return null; } })() : evidence) as { kind?: string; doubts?: string[] } | null | undefined;
+    if (e?.doubts?.length) return "photo.doubt"; // round 273: something against the picture (pictureDoubts); always looked at one by one
     return e?.kind === "news" ? "photo.news" : e?.kind === "body" ? "photo.body" : "photo.promoter"; // round 246: the sanctioning bodies' apart
   }
   // round 244: a fighter proposed as a held legend's opponent (not a Hall of Famer or champion himself) apart from the Hall of Famers

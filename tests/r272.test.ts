@@ -15,7 +15,7 @@ import { queueBacklog } from "../lib/watch/backlog";
 const F = (c: string) => `${c.repeat(16)}.webp`;
 function dbs() {
   const main = new DatabaseSync(":memory:");
-  main.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, slug TEXT, name TEXT, external_id TEXT, photo_url TEXT, photo_credit TEXT);
+  main.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, slug TEXT, name TEXT, nickname TEXT, external_id TEXT, photo_url TEXT, photo_credit TEXT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT); CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INTEGER, red_id INTEGER, blue_id INTEGER);
     CREATE TABLE news_items (source TEXT, guid TEXT, title TEXT, url TEXT);`);
   const credit = (kind: keyof typeof CREDIT_SOURCE, page: string, text = "Top Rank") => JSON.stringify({ text, license: "", licenseUrl: null, pageUrl: page, source: CREDIT_SOURCE[kind] });
@@ -38,7 +38,7 @@ function dbs() {
   p.run(11, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v2", F("b"), "promoter", "Twin Alpha"), null);
   p.run(12, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v3", F("b"), "promoter", "Twin Beta"), null);
   p.run(13, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v4", F("c"), "promoter", "Card Fighter"), null);
-  p.run(14, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v5", F("d"), "body", "BELT HOLDER JR", "https://wba.example/belt-holder-smithers.jpg"), null);
+  p.run(14, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v5", F("d"), "body", "BOLT HOLDER", "https://wba.example/belt-holder-smithers.jpg") /* round 273: "BELT HOLDER JR" is the same name now (nameReadAgrees) */, null);
   p.run(15, WEB_PHOTOS_SOURCE_ID, "photo_found", "approved", ev("v6", F("e"), "news", "Story Person"), null);
   // round 271's removal, as it was written on production
   p.run(16, WEB_PHOTOS_SOURCE_ID, "photo_found", "rejected", ev("v8", F("f"), "news", "Rival Smithers"), "removed by photos:news (round 271): the news picture may show someone else");
@@ -57,7 +57,7 @@ test("the web pictures are listed with what is against them first; Commons pictu
   assert.equal(w["clean-one"], "", "a hashed file name is not held against a promoter's picture");
   assert.match(w["twin-a"], /same picture is on another fighter \(Twin Beta\)/);
   assert.match(w["carded"], /fight card's page/);
-  assert.match(w["belt-holder"], /the page named them "BELT HOLDER JR"/);
+  assert.match(w["belt-holder"], /the page named them "BOLT HOLDER"/);
   assert.match(w["belt-holder"], /another fighter's surname \(smithers\)/);
   assert.match(w["storied"], /news story's picture/);
   assert.equal(l.at(-1)!.slug, "clean-one", "the clean one comes last");

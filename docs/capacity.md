@@ -450,3 +450,16 @@ the app logged nothing. A background rebuild on a copy of the real data held the
 likeliest cause is memory (a rebuild's two worlds, the scheduler and an `npm run` together near 2 GB, with no swap). Since round 272: 1 GB of swap
 (`swap_size_mb` in fly.toml), `memory_low` and `site_held_up` lines in the log (`lib/mem-watch.ts`), and `memory` in the health check. If it happens
 again, `fly logs` around the time says which.
+
+### Watching memory (round 273)
+
+- While a production command runs: start `npm run memory:watch` in one terminal tab (the live health check's `memory` every 5 s: the site's resident
+  memory, what the machine has free, swap used, and how long the answer took), then run the command in another. A line ends in `<- machine low on
+  memory`, `<- slow answer` or `<- the site did not answer` when it should be looked at.
+- After the fact, the app's own lines: `fly logs -a ringsidedb --no-tail | grep -E 'memory_low|site_held_up'`. `memory_low` (at most once in five
+  minutes) says the machine had under 10% (or 150 MB) free, with swap used and the site's size; `site_held_up` says the site could not answer for `ms`
+  milliseconds. `--no-tail` shows only what Fly still keeps (the last few hours at most); nothing printed means neither happened in that time.
+- Reading them: the site alone is 600-850 MB resident; a rebuild adds a second world for a minute or two (up to 1.42 GB in all); an `npm run` over
+  `fly ssh` adds 200-250 MB. With 2 GB and 1 GB of swap, `memory_low` with swap in use but no `site_held_up` is tight but fine; `site_held_up` with
+  `memory_low` beside it is memory; `site_held_up` alone is the thread busy (a long query or a rebuild step), not memory.
+

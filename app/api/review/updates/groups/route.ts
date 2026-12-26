@@ -10,6 +10,7 @@ import { cpuShortage } from "@/lib/cpu-steal";
 import { machineSizeIfHosted } from "@/lib/machine-size";
 import { SOURCES } from "@/lib/watch/run";
 import { heldSameIds } from "@/lib/watch/held";
+import { gapFillIds } from "@/lib/watch/gap-fill";
 import { lastNightFound } from "@/lib/watch/last-night";
 import { lastNightly } from "@/lib/nightly-status";
 import { nowMs } from "@/lib/clock";
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
   // round 248: `cpu` when the machine is short of processor time, and `cleaning` while the bookkeeping after an approval is still to run: why a page may be slow just now
   const groups = proposalGroups(acc, st);
   // round 251 (option 1): how many of a "fight added" group are already on the site exactly as they say, for "reject the ones already held"
-  if (st === "pending" && groups.some((g) => g.kind === "fight_added")) { const main = await getDb(); for (const g of groups) if (g.kind === "fight_added") g.heldSame = heldSameIds(main, acc, g.source, g.kind, g.field).length; }
+  if (st === "pending" && groups.some((g) => g.kind === "fight_added")) { const main = await getDb(); for (const g of groups) if (g.kind === "fight_added") { g.heldSame = heldSameIds(main, acc, g.source, g.kind, g.field).length; g.fillsGap = gapFillIds(main, acc, g.source, g.kind, g.field).length; } }
   // round 251 (option 5): what last night's watch found, by source, for the top of the page
   const night = st === "pending" ? lastNightly(undefined, nowMs()) : null;
   const lastNight = night ? lastNightFound(acc, await getDb(), night) : null;

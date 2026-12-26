@@ -714,6 +714,12 @@
   ]
  },
  {
+  "key": "{n} fights approved: each filled a gap in both fighters' records.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "{n} fights are held otherwise than the articles give (KO or TKO, a disqualification, or the summary box's winner or round).",
   "files": [
    "components/RetirementNotice.tsx"
@@ -3526,6 +3532,12 @@
   ]
  },
  {
+  "key": "Approve a picture only if it shows this fighter alone; the reason it waited is under each one.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "Approve all {n}",
   "files": [
    "components/UpdateGroups.tsx",
@@ -3536,6 +3548,18 @@
   "key": "Approve only a picture whose sender plausibly has the right to it: the fighter, their team, or the photographer. Refuse screenshots, pictures from other websites, and anything that does not look like the fighter.",
   "files": [
    "components/PhotoQueue.tsx"
+  ]
+ },
+ {
+  "key": "Approve the {n} fights that fill a gap in both fighters' records? This checks the result against their official totals, not the round or method.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approve the {n} that fill a gap",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -4318,6 +4342,12 @@
   "key": "Both fighters’ knockdowns added together.",
   "files": [
    "lib/records.ts"
+  ]
+ },
+ {
+  "key": "Both fighters' official records have more fights of this result than we hold, so this fight is missing from both",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -7298,6 +7328,12 @@
  },
  {
   "key": "Fighter pictures from the sanctioning bodies' own pages (WBA, WBC, WBO), labelled with the fighter's name",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Fighter pictures with something against them (the file name says two people or names another fighter): look at each one",
   "files": [
    "components/UpdateGroups.tsx"
   ]
@@ -18899,6 +18935,12 @@
    "components/ReportQueue.tsx",
    "components/ReviewQueue.tsx",
    "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Waiting for a look:",
+  "files": [
    "components/UpdateQueue.tsx"
   ]
  },
