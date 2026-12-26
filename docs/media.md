@@ -95,3 +95,15 @@ sign-in (round 234). Matchroom has no fighter list page (404); Premier Boxing Ch
 - **The WBA's champions pages for the women and each region** (Africa, Asia, Americas, Europe, Fedelatin, NABA, Oceania, Ibero-Mediterranean): the
   pictured champions, read from the rows (the "no-image" placeholder is skipped).
 
+## Round 275: Most Valuable Promotions and No Limit
+
+- **Most Valuable Promotions** (https://www.mostvaluablepromotions.com/athletes/, robots.txt allows it): an athlete card each (69 on 26 December),
+  the picture labelled with the fighter's name. `parseMvp` skips a card whose picture names somebody else. Locally 53 new pictures would wait or go in.
+- **No Limit** (Sydney, https://nolimitboxing.com.au/fighters, robots.txt "Allow: /"): nine fighters, each picture's alt text "Profile image of
+  <name>", the file itself on Sanity's image server (cdn.sanity.io). `parseNoLimit` keeps only those, with the name agreeing with the page's address.
+  Locally 8 new pictures (Liam Paro, Sam Goodman, Nelson Asofa-Solomona, ...).
+- The same checks as every promoter: a fighter we hold who fought in the last four years, one name fitting one fighter, no photo already, and the
+  picture checks (pictureDoubts). The trial (26 December, nothing written): 61 proposed, 1 with a doubt, 11 refused for a photo already, 6 for no fitting fighter.
+- Still not read: Premier Boxing Champions (even robots.txt answers 403 behind Cloudflare), Probellum (its fighters pages answer 403), Wasserman
+  (wassermanboxing.com does not answer; teamsauerland.com forwards to it). A 403 is never worked around.
+

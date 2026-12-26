@@ -6,6 +6,7 @@ import { api, useAccount } from "@/components/hooks/useAccount";
 import { explain } from "@/lib/account-text";
 import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { ProposalRow } from "@/lib/watch/proposals";
+import type { Fit, TotalsSay } from "@/lib/watch/totals-say";
 import { groupKeyOf } from "@/lib/watch/group-key";
 import { correctLink, HELD_NOTE } from "@/lib/watch/held";
 import { METHOD_NAME, type Method } from "@/lib/methods";
@@ -294,6 +295,7 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
         </p>
       )}
       {r.checked && <p className="rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">{t("Checked by {name} on {date}: {note}", { name: r.checked.by ?? "?", date: (r.checked.at ?? "").slice(0, 10), note: r.checked.note })}</p>}
+      {pending && r.totals && <TotalsLine say={r.totals} t={t} />}
       {pending ? (
         <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
           {!r.held && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => decide([r.id], "approved", note, t("Approved."))}>{t("Approve")}</button>}
@@ -312,5 +314,28 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
         <p className="border-t border-line pt-3 text-xs text-muted">{t("Decided by {name} on {date}", { name: r.decidedBy ?? "?", date: r.decidedAt.slice(0, 10) })}{r.note ? ` · ${r.note}` : ""}</p>
       ) : null}
     </li>
+  );
+}
+
+/** Round 275 (the owner's option 5): what the fighters' official totals make of a disputed fight's two versions, and for a checked row what is new since. */
+function TotalsLine({ say, t }: { say: TotalsSay; t: ReturnType<typeof useT> }) {
+  const head = {
+    row: t("The official totals fit this row's version, not the other article's."),
+    other: t("The official totals fit the other article's version, not this row's."),
+    both: t("Both versions fit the official totals, so they cannot choose."),
+    neither: t("Neither version fits the official totals."),
+    same_result: t("Both versions give the same result (they differ in the method or the round), so the official totals cannot choose."),
+    no_totals: t("No official totals to compare the versions with."),
+    no_other: t("The other article's version is not held, so there is nothing to compare."),
+  }[say.verdict];
+  const why = { "not held": t("is not held"), "has no official total": t("has no official total"), "has a disputed official total": t("has a disputed official total"), "has an official total of nothing": t("has an official total of nothing") } as const;
+  const word = (k: "w" | "l" | "d", n: number) => (k === "w" ? t("{n} wins missing", { n }) : k === "l" ? t("{n} losses missing", { n }) : t("{n} draws missing", { n }));
+  const fit = (f: Fit | undefined) => !f ? "" : f.blocked === "not counted" ? t("a result the totals do not count") : f.blocked ? `${f.blocked.name} ${why[f.blocked.why]}` : f.sides.map((x) => `${x.name}: ${word(x.result, x.left)}`).join("; ");
+  return (
+    <p className={`rounded-lg border px-3 py-2 text-xs ${say.verdict === "row" || say.verdict === "other" ? "border-gold/40 bg-panel2 text-ink" : "border-line bg-panel2 text-muted"}`}>
+      {head}
+      {say.row && <> {t("This row: {fit}.", { fit: fit(say.row) })} {t("The other: {fit}.", { fit: fit(say.other) })}</>}
+      {say.sinceChecked !== undefined && <> {say.sinceChecked ? [say.sinceChecked.otherArrived ? t("Since it was checked, the other article's version has arrived.") : "", say.sinceChecked.totalsChoose ? t("Since it was checked, the totals choose a version.") : ""].filter(Boolean).join(" ") : t("Nothing new since it was checked.")}</>}
+    </p>
   );
 }

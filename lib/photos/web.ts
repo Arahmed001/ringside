@@ -31,6 +31,40 @@ const decode = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").
 const abs = (u: string, base: string) => { try { return new URL(u.startsWith("//") ? `https:${u}` : u, base).toString(); } catch { return null; } };
 const titleCase = (slug: string) => slug.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
+/**
+ * Round 275 (the owner's option 2): Most Valuable Promotions' athletes page, a card per fighter (`athlete-card`, `data-name`) with the picture labelled with
+ * their name. A card whose picture is labelled with somebody else's name is skipped, as on Queensberry's page (round 273).
+ */
+export function parseMvp(html: string): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<div[^>]*\bathlete-card\b[^>]*\bdata-name="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const page = m[2].match(/<a href="(https:\/\/www\.mostvaluablepromotions\.com\/athlete\/[a-z0-9-]+\/)"/)?.[1];
+    const img = m[2].match(/<img\b[^>]*\bsrc="([^"]+)"[^>]*\balt="([^"]*)"/);
+    if (!page || !img || !/\/wp-content\/uploads\//.test(img[1])) continue;
+    const name = decode(img[2]) || titleCase(decode(m[1]).replace(/\s+/g, "-"));
+    const card = titleCase(decode(m[1]).replace(/\s+/g, "-"));
+    if (!nameReadAgrees(name, card) && !sameName(name, card)) continue;
+    out.push({ name, imageUrl: abs(img[1], page), pageUrl: page, credit: "Most Valuable Promotions", kind: "promoter" });
+  }
+  return out;
+}
+
+/** Round 275: No Limit's fighters page (Sydney), each picture's alt text "Profile image of <name>", the picture itself on Sanity's image server. */
+export function parseNoLimit(html: string, base = "https://nolimitboxing.com.au/fighters"): Found[] {
+  const out: Found[] = [];
+  for (const m of html.matchAll(/<a\b[^>]*href="\/fighters\/([a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const img = m[2].match(/<img\b[^>]*\balt="Profile image of ([^"]+)"[^>]*\bsrcSet="\/_next\/image\?url=([^&"]+)/);
+    if (!img) continue;
+    let src: string;
+    try { src = decodeURIComponent(img[2]); } catch { continue; }
+    if (!/^https:\/\/cdn\.sanity\.io\//.test(src)) continue;
+    const name = decode(img[1]), linked = titleCase(m[1]);
+    if (!nameReadAgrees(name, linked) && !sameName(name, linked)) continue;
+    out.push({ name, imageUrl: src, pageUrl: new URL(`/fighters/${m[1]}`, base).toString(), credit: "No Limit Boxing", kind: "promoter" });
+  }
+  return out;
+}
+
 /** Top Rank: the fighter pages its sitemap lists; on each, the picture whose alt text is the fighter's name. */
 export const topRankPages = (sitemap: string): string[] => [...new Set([...sitemap.matchAll(/<loc>(https:\/\/www\.toprank\.com\/fighters\/[a-z0-9-]+)<\/loc>/g)].map((m) => m[1]))];
 export function parseTopRankFighter(html: string, pageUrl: string): Found | null {
@@ -417,6 +451,10 @@ export async function readPromoters(log: (m: string) => void, get: (url: string)
     return out;
   });
   await one("Ohashi", async () => parseOhashi(await get("https://www.ohashi-gym.com/boxers/"))); // round 247
+  // round 275 (the owner's option 2): Most Valuable Promotions has an athletes list now, and No Limit (Australia); Premier Boxing Champions and Probellum
+  // answer 403 behind Cloudflare and Wasserman's site does not answer, so they are not read
+  await one("Most Valuable Promotions", async () => parseMvp(await get("https://www.mostvaluablepromotions.com/athletes/")));
+  await one("No Limit", async () => parseNoLimit(await get("https://nolimitboxing.com.au/fighters")));
   await one("BOXXER", async () => {
     const out: Found[] = [];
     const divisions = boxxerDivisions(await get("https://www.boxxer.com/wp-json/wp/v2/portfolio_category?per_page=100"));
@@ -511,7 +549,7 @@ export const webPhotosSource: WatchSource = {
   id: WEB_PHOTOS_SOURCE_ID,
   label: "Fighter pictures (promoters' and sanctioning bodies' fighter pages)",
   kind: "details",
-  terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo (round 274: also free pictures from the fighter's own Wikimedia Commons category, with their licence, waiting for a look). Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
+  terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo (round 274: also free pictures from the fighter's own Wikimedia Commons category, with their licence, waiting for a look). Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/ (round 275: also https://www.mostvaluablepromotions.com/athletes/ and https://nolimitboxing.com.au/fighters; Premier Boxing Champions and Probellum answer 403 and Wasserman does not answer, so they are not read)",
   enabled: true,
   async run(ctx: WatchContext & PhotoDeps): Promise<WatchResult> {
     const get = ctx.fetchText ?? (async (u: string) => (await fetchBytes(u)).toString("utf8"));

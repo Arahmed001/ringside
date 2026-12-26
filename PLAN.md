@@ -4313,3 +4313,35 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   least it fetches), the nights at NIGHTLY_UPDATE_FIGHTERS, the allowance last seen, the last update's peak memory, the site's memory, and the
   doctor's databases, backup and disk.
 - tests/r274.test.ts.
+
+## 404. Round 275: why fights wait, two more promoters, the morning-after report, the share-picture worker measured, disputed fights against the totals (the owner's options 1-5, 2026-12-26)
+
+- Option 1, why the gap button leaves rows out. `npm run updates:gap -- --why-not` (lib/watch/gap-report.ts): for each group, the rows left out,
+  by reason, most first, five samples each. The reasons: a fighter with no official total, a disputed one or a total of nothing; a fighter's official
+  wins, losses or draws already all held; a no contest; a draw given a winner type (MD/SD); the winner neither fighter; already held. gapFill takes a
+  `skip(id, reason)` callback, and the record arithmetic is now `recordRoom` (gap-fill.ts), shared with option 5. The disputed groups are no longer
+  listed as "0 of N" but named once at the end. Locally 63 of 461 one-article rows are left out: 38 have no official total, 14 a disputed total,
+  7 losses full, 3 wins full, 1 no contest.
+- Option 2, two more promoters' pictures. Most Valuable Promotions' athletes page (`parseMvp`, 69 cards) and No Limit's fighters page
+  (`parseNoLimit`, 9 fighters, pictures on cdn.sanity.io), added to readPromoters with the same name and picture checks. Locally 61 new pictures
+  would be proposed. Premier Boxing Champions and Probellum answer 403 and Wasserman does not answer, so they stay out (docs/media.md).
+- Option 3, the morning-after report. `npm run nightly:report` (lib/nightly-report.ts) reads only and covers:
+  - the last night step by step;
+  - what the vendor update loaded (its own `ingest_runs` row) and what the gate report beside the database says it held or would have refused;
+  - the allowance left, the update's peak memory, and the catch-up file;
+  - the queue rows the night added and took out (superseded);
+  - the waiting Wikipedia fights the site now holds exactly as proposed.
+  It is for the morning of 4 January 2027.
+- Option 4, share pictures in a worker thread: measured and left out. A worker closed after being idle hands back its memory in a bare process
+  (280 -> 165 MB), but inside the real server it cost more. At 400 cards the site reached 846 MB against 690 MB, and after idle it was 627 MB
+  against 614 MB: the worker loads its own copy of the code. Nothing was changed (docs/capacity.md, "Share pictures in a worker thread").
+- Option 5, disputed fights against the totals. lib/watch/totals-say.ts says, for each waiting disputed fight on /review/updates, which of the
+  two versions both fighters' official totals have room for:
+  - the row's, the other's, both, or neither;
+  - the same result told two ways, which the totals cannot split;
+  - or no usable total.
+  For a checked row it also says what is new since the check: the other article's version arriving, or the totals now choosing. The comparison is
+  sent with each row (`totals`), and the words are built in the browser (TotalsLine in components/UpdateQueue.tsx) in English and Arabic. Nothing is
+  decided by it. Locally there are no disputed rows (production has 19 open and 14 checked).
+- tests/r275.test.ts.
+

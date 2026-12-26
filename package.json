@@ -66,6 +66,7 @@
     "venues:osm": "tsx scripts/venues-osm.ts",
     "offsite": "tsx scripts/offsite-backup.ts",
     "nightly": "tsx scripts/nightly.ts",
+    "nightly:report": "tsx scripts/nightly-report.ts",
     "loadtest": "tsx scripts/loadtest.ts",
     "capacity": "tsx scripts/capacity.ts",
     "doctor": "tsx scripts/doctor.ts",

@@ -639,6 +639,12 @@
   ]
  },
  {
+  "key": "{n} draws missing",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "{n} Elo",
   "files": [
    "app/[locale]/people/[slug]/page.tsx",
@@ -802,6 +808,12 @@
   "key": "{n} lb on fight night",
   "files": [
    "app/[locale]/weights/page.tsx"
+  ]
+ },
+ {
+  "key": "{n} losses missing",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -1126,6 +1138,12 @@
   "key": "{n} wins in a row",
   "files": [
    "lib/preview.ts"
+  ]
+ },
+ {
+  "key": "{n} wins missing",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -2748,6 +2766,12 @@
   "key": "A rematch: {name} won their last fight",
   "files": [
    "lib/matchmaking.ts"
+  ]
+ },
+ {
+  "key": "a result the totals do not count",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -4378,6 +4402,18 @@
  },
  {
   "key": "Both fighters' Wikipedia articles tell this fight the same way.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Both versions fit the official totals, so they cannot choose.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Both versions give the same result (they differ in the method or the round), so the official totals cannot choose.",
   "files": [
    "components/UpdateQueue.tsx"
   ]
@@ -8344,6 +8380,18 @@
   ]
  },
  {
+  "key": "has a disputed official total",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "has an official total of nothing",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "has another picture now",
   "files": [
    "components/WebPhotoReview.tsx"
@@ -8359,6 +8407,12 @@
   "key": "Has missed weight",
   "files": [
    "lib/ai.ts"
+  ]
+ },
+ {
+  "key": "has no official total",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -9005,6 +9059,12 @@
   "key": "Is it calibrated? ({model}, held-out fights)",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "is not held",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -10637,6 +10697,12 @@
   ]
  },
  {
+  "key": "Neither version fits the official totals.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Never missed weight",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -11135,6 +11201,12 @@
   "key": "No name is spelt exactly “{q}”. These are the closest names.",
   "files": [
    "components/ListFinder.tsx"
+  ]
+ },
+ {
+  "key": "No official totals to compare the versions with.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -11824,6 +11896,12 @@
   "key": "Nothing new since {date}.",
   "files": [
    "components/WatchDigest.tsx"
+  ]
+ },
+ {
+  "key": "Nothing new since it was checked.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -15256,6 +15334,18 @@
   ]
  },
  {
+  "key": "Since it was checked, the other article's version has arrived.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Since it was checked, the totals choose a version.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "Since you last looked",
   "files": [
    "components/PickStanding.tsx",
@@ -17185,9 +17275,27 @@
   ]
  },
  {
+  "key": "The official totals fit the other article's version, not this row's.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "The official totals fit this row's version, not the other article's.",
+  "files": [
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "The oldest champion is {name}, {age}, who holds {belt}.",
   "files": [
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "The other article's version is not held, so there is nothing to compare.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -17212,6 +17320,12 @@
   "key": "The other Wikipedias side with the site ({n})",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "The other: {fit}.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -18063,6 +18177,12 @@
   "key": "This removes your name, your picks and your sign-ins for good. Edits you proposed stay in the record without your name. Enter your password to confirm.",
   "files": [
    "components/AccountPanel.tsx"
+  ]
+ },
+ {
+  "key": "This row: {fit}.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {

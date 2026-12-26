@@ -6,7 +6,9 @@ import { proposalGroups } from "./groups";
  * Round 274 (the owner's option 2): before anyone presses "Approve the N that fill a gap" (round 273), what it would approve, group by group: how many of the
  * group's waiting fights, and a sample of them with the gap each fills ("Joe Bloggs: 2 wins missing of 25"). Reads only; nothing is decided.
  */
-export interface GapGroupReport { source: string; field: string; waiting: number; fills: number; samples: { id: number; label: string; why: string }[] }
+export interface GapGroupReport { source: string; field: string; waiting: number; fills: number; samples: { id: number; label: string; why: string }[];
+  /** round 275 (the owner's option 1): the rows left out, by reason, most first, each with a few samples */
+  left: { reason: string; count: number; samples: { id: number; label: string }[] }[] }
 
 const WORD = { w: ["win", "wins"], l: ["loss", "losses"], d: ["draw", "draws"] } as const;
 
@@ -22,21 +24,32 @@ export function gapReport(main: DatabaseSync, acc: DatabaseSync, o: { samples?: 
   const out: GapGroupReport[] = [];
   for (const g of proposalGroups(acc, "pending", random)) {
     if (g.kind !== "fight_added") continue;
-    const rows = gapFill(main, acc, g.source, g.kind, g.field);
+    const skipped = new Map<string, number[]>();
+    const rows = gapFill(main, acc, g.source, g.kind, g.field, (id, reason) => { (skipped.get(reason) ?? skipped.set(reason, []).get(reason)!).push(id); });
+    const lab = (id: number) => (label.get(id) as { label: string } | undefined)?.label ?? `proposal ${id}`;
+    const left = [...skipped].sort((a, b) => b[1].length - a[1].length).map(([reason, ids]) => ({ reason, count: ids.length, samples: ids.map((id) => ({ id, k: random() })).sort((a, b) => a.k - b.k).slice(0, Math.min(n, 5)).map((x) => x.id).sort((a, b) => a - b).map((id) => ({ id, label: lab(id) })) }));
     // a random draw from the whole group, shown in the order the rows came
     const pick = rows.map((r) => ({ r, k: random() })).sort((a, b) => a.k - b.k).slice(0, n).map((x) => x.r).sort((a, b) => a.id - b.id);
-    out.push({ source: g.source, field: g.field, waiting: g.count, fills: rows.length, samples: pick.map((r) => ({ id: r.id, label: (label.get(r.id) as { label: string } | undefined)?.label ?? `proposal ${r.id}`, why: why(r) })) });
+    out.push({ source: g.source, field: g.field, waiting: g.count, fills: rows.length, samples: pick.map((r) => ({ id: r.id, label: lab(r.id), why: why(r) })), left });
   }
   return out;
 }
 
-export function printGapReport(rep: GapGroupReport[], print: (s: string) => void = console.log) {
+export function printGapReport(all: GapGroupReport[], print: (s: string) => void = console.log, o: { whyNot?: boolean } = {}) {
+  // round 275: the disputed groups are never approved together (one version each), so they are named once rather than listed as "0 of N"
+  const disputed = all.filter((g) => g.field.startsWith("fight.disputed")), rep = all.filter((g) => !g.field.startsWith("fight.disputed"));
   const waiting = rep.reduce((a, g) => a + g.waiting, 0), fills = rep.reduce((a, g) => a + g.fills, 0);
   print(`updates:gap  (reads only: nothing is approved)\n  ${fills} of ${waiting} waiting "fight added" row(s) fill a gap in both fighters' official records.\n`);
   for (const g of rep) {
-    print(`${g.field}  (${g.source})\n  ${g.fills} of ${g.waiting} would be approved by "Approve the ${g.fills} that fill a gap"${g.field.startsWith("fight.disputed") ? " (never for the disputed group)" : ""}`);
+    print(`${g.field}  (${g.source})\n  ${g.fills} of ${g.waiting} would be approved by "Approve the ${g.fills} that fill a gap"`);
     for (const s of g.samples) print(`   #${s.id} ${s.label}\n        ${s.why}`);
+    if (o.whyNot && g.left.length) {
+      print(`  left out, ${g.waiting - g.fills}:`);
+      for (const l of g.left) { print(`   ${l.count}  ${l.reason}`); for (const s of l.samples) print(`        #${s.id} ${s.label}`); }
+    }
     print("");
   }
+  if (disputed.length) print(`The disputed groups (${disputed.map((g) => `${g.field} ${g.waiting}`).join(", ")}) are decided one by one on /review/updates, never by this button.`);
+  if (!o.whyNot && rep.some((g) => g.left.length)) print("Why the others are left out: npm run updates:gap -- --why-not");
   print("The check is the result against each fighter's official totals; the round and method are not checked. The button is on /review/updates.");
 }

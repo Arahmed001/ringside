@@ -6,6 +6,8 @@ import { listProposals, proposalCounts } from "@/lib/watch/proposals";
 import { decide, MAX_BATCH, type DecideError } from "@/lib/watch/decide";
 import { SOURCES } from "@/lib/watch/run";
 import { heldFight } from "@/lib/watch/held";
+import { recordRoom } from "@/lib/watch/gap-fill";
+import { totalsSay } from "@/lib/watch/totals-say";
 
 const status: Record<DecideError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500 };
 
@@ -21,7 +23,15 @@ export async function GET(req: Request) {
   const sources = SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms }));
   const items = listProposals(acc, { status: st, source: q.get("source") ?? undefined });
   // round 251 (option 1): a waiting "fight added" row whose fight is already on the site says so, and whether the site says the same
-  if (st === "pending" && items.some((i) => i.kind === "fight_added")) { const main = await getDb(); for (const i of items) if (i.kind === "fight_added") i.held = heldFight(main, i); }
+  if (st === "pending" && items.some((i) => i.kind === "fight_added")) {
+    const main = await getDb(), room = recordRoom(main);
+    for (const i of items) if (i.kind === "fight_added") {
+      i.held = heldFight(main, i);
+      // round 275 (the owner's option 5): a disputed fight says what the fighters' official totals make of its two versions
+      const say = totalsSay(main, acc, { id: i.id, source: i.source, target_key: i.targetKey, evidence: i.evidence, checkedAt: i.checked ? i.checked.at ?? "" : null }, room);
+      if (say) i.totals = say;
+    }
+  }
   return json({ items, counts: proposalCounts(acc), sources, max: MAX_BATCH });
 }
 

@@ -1,0 +1,82 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import type { NightlyStatus } from "./nightly-status";
+import { catchupPath, readCatchup } from "./vendor-backfill";
+import type { GateReport } from "./watch/vendor-gate";
+import { heldSameIds } from "./watch/held";
+import { groupKeyOf } from "./watch/group-key";
+
+/**
+ * Round 275 (the owner's option 3, 2026-12-26): the morning after a nightly job, above all the first night the vendor is asked again (4 January 2027), in
+ * plain words: how the night went step by step, what the vendor update loaded (the update's own record, `ingest_runs`) and what its gate held or would have
+ * refused (the gate report beside the database), whether the catch-up is finished, the allowance left, what the night added to the queue and took out of it,
+ * and the waiting Wikipedia fights the night's load now holds exactly as they say ("Reject the N already on the site" on /review/updates). Reads only.
+ */
+export interface ReportInput { main: DatabaseSync; acc: DatabaseSync | null; status: NightlyStatus | null; dbFile: string }
+
+const hm = (iso: string | null | undefined) => (iso ? iso.slice(0, 16).replace("T", " ") : "?");
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** The newest gate report written at or after `since` (the night's start), if any. */
+export function gateReportSince(dir: string, since: string): GateReport | null {
+  try {
+    const folder = path.join(dir, "gate-reports");
+    const files = fs.readdirSync(folder).filter((n) => n.endsWith(".json")).sort().reverse();
+    for (const f of files) {
+      const r = JSON.parse(fs.readFileSync(path.join(folder, f), "utf8")) as GateReport;
+      if (r.at >= since) return r;
+      break; // newest first: the newest is older than the night, so none is from it
+    }
+  } catch { /* no reports */ }
+  return null;
+}
+
+export function nightlyReport(i: ReportInput): string[] {
+  const out: string[] = [];
+  const s = i.status;
+  if (!s) return ["No nightly job has run here (no status file beside the database)."];
+  out.push(`The night of ${hm(s.started)} UTC: ${s.result}${s.finished ? `, finished ${hm(s.finished)} UTC` : ", still running"}. ${s.exitMeaning}`.trim());
+  for (const st of s.steps) out.push(`  ${st.skipped ? "skipped" : st.ok ? "ok     " : "FAILED "} ${st.name}: ${st.message}`);
+
+  // the vendor update
+  const upd = s.steps.find((x) => x.name === "update");
+  out.push("", "The vendor update");
+  if (!upd) out.push("  It did not run this night.");
+  else if (upd.skipped) out.push("  Not asked this night (see its line above).");
+  else {
+    const run = i.main.prepare("SELECT at, counts, errors, warnings FROM ingest_runs WHERE provider = 'boxing-data-api' AND at >= ? ORDER BY id DESC LIMIT 1").get(s.started) as { at: string; counts: string; errors: number; warnings: number } | undefined;
+    if (run) {
+      const c = JSON.parse(run.counts || "{}") as Record<string, number>;
+      out.push(`  Loaded at ${hm(run.at)} UTC: ${plural(c.boxers ?? 0, "fighter")}, ${plural(c.events ?? 0, "card")}, ${plural(c.bouts ?? 0, "fight")}${run.errors || run.warnings ? ` (${plural(run.errors, "error")}, ${plural(run.warnings, "warning")})` : ""}.`);
+    } else out.push("  Nothing was written by it this night.");
+    const g = gateReportSince(path.dirname(i.dbFile), s.started);
+    if (g) {
+      const touched = Object.values(g.touched).reduce((a, b) => a + b, 0), fresh = Object.values(g.newRows).reduce((a, b) => a + b, 0);
+      out.push(`  The gate (${g.mode}): ${touched} rows we held were named, ${fresh} new rows went in; ${g.results.arrived} results arrived, ${g.results.changed} changed.`);
+      out.push(g.mode === "hold" ? `  Held for an administrator: ${plural(g.wouldHold, "change")} (on /review/updates).` : `  Would have been held: ${plural(g.wouldHold, "change")}.`);
+      if (g.refuse.length) out.push(`  The flood guard ${g.mode === "hold" ? "REFUSED the night" : "would have refused the night"}:`, ...g.refuse.map((r) => `    - ${r}`));
+    }
+    if (upd.allowance) out.push(`  Allowance left: ${upd.allowance.remaining} of ${upd.allowance.limit} requests${upd.allowance.resetsAt ? ` (resets ${hm(upd.allowance.resetsAt)} UTC)` : ""}.`);
+    if (upd.peakMemoryMb) out.push(`  It used at most ${upd.peakMemoryMb} MB.`);
+    const left = readCatchup(catchupPath(i.dbFile));
+    out.push(left ? `  The catch-up is not finished: ${plural(left.left, "fight")} left for the next night, which starts no later than ${left.since}.` : "  No catch-up is waiting: the update reached today.");
+  }
+
+  // the queue
+  if (i.acc) {
+    out.push("", "The approval queue");
+    const added = i.acc.prepare("SELECT source, COUNT(*) n FROM proposals WHERE first_seen >= ? GROUP BY source ORDER BY n DESC").all(s.started) as { source: string; n: number }[];
+    const gone = i.acc.prepare("SELECT source, COUNT(*) n FROM proposals WHERE status = 'superseded' AND last_seen >= ? GROUP BY source ORDER BY n DESC").all(s.started) as { source: string; n: number }[];
+    out.push(added.length ? `  New this night: ${added.map((r) => `${r.n} from ${r.source}`).join(", ")}.` : "  Nothing new this night.");
+    if (gone.length) out.push(`  No longer true, taken out: ${gone.map((r) => `${r.n} from ${r.source}`).join(", ")}.`);
+    // the waiting Wikipedia fights the site now holds exactly as they say (most likely loaded by the vendor this night)
+    const rows = i.acc.prepare("SELECT DISTINCT source, kind, target_key, evidence_json, checked_note FROM proposals WHERE status = 'pending' AND kind = 'fight_added'").all() as { source: string; kind: string; target_key: string; evidence_json: string | null; checked_note: string | null }[];
+    const groups = new Map<string, { source: string; field: string }>();
+    for (const r of rows) { const field = groupKeyOf(r.kind, r.target_key, r.evidence_json, r.checked_note); groups.set(`${r.source}|${field}`, { source: r.source, field }); }
+    let same = 0;
+    for (const g of groups.values()) same += heldSameIds(i.main, i.acc, g.source, "fight_added", g.field).length;
+    out.push(same ? `  ${plural(same, "waiting fight")} the site now holds exactly as proposed: "Reject the N already on the site" on /review/updates clears them.` : "  No waiting fight is already held as proposed.");
+  }
+  return out;
+}

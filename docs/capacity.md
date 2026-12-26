@@ -481,3 +481,17 @@ So 800-900 MB is the site's settled size on production once the share pictures h
 and 1 GB of swap that leaves room for a rebuild and an `npm run` beside it. If it ever climbs past about 1.1 GB and stays there, look again: a restart
 brings it back to 600 MB until the share pictures are drawn again.
 
+### Share pictures in a worker thread: tried and left out (round 275)
+
+The idea was to draw the share pictures in a worker thread that closes when idle, so the drawing library's memory would be handed back. In a bare
+process it looked right: 300 cards took it from 74 to 280 MB, and closing the worker brought it down to 165 MB. In the real server it did the
+opposite. Measured on this Mac against the local build, 400 share pictures four at a time, then idle:
+
+| | warm | after 100 | after 400 | 70 s idle |
+|---|---|---|---|---|
+| drawn in the site's own thread (as now) | 478 MB | 625 MB | 690 MB | 614 MB |
+| drawn in a worker closed after 20 s idle | 484 MB | 768 MB | 846 MB | 627 MB |
+
+The worker loads its own copy of the code through tsx and its own React, so it costs about 150 MB more while it runs, and after it closes the site
+keeps what the allocator already took. It was left out and nothing changed. The share pictures stay a one-time step in the site's own thread.
+
