@@ -10,6 +10,7 @@ import type { Rule } from "@/lib/watch/rules";
 import type { NightFound } from "@/lib/watch/last-night";
 import type { Backlog } from "@/lib/watch/backlog";
 import { kindTitle } from "@/components/kind-title";
+import { ScrollRegion } from "@/components/ScrollRegion";
 
 type T = ReturnType<typeof useT>;
 interface Loaded { groups: GroupView[]; rules: Rule[]; /** round 272 (option 4) */ backlog?: Backlog | null; lastNight?: NightFound | null; /** round 264 (option 5) */ vendorWait?: { until: string | null; asked: boolean; at: string } | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
@@ -287,7 +288,7 @@ export function BacklogSummary({ b, sources }: { b: Backlog; sources: { id: stri
     <section aria-labelledby="backlog" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
       <h2 id="backlog" className="font-semibold">{t("Waiting: {n} changes", { n: nf.format(b.total) })}</h2>
       <p className="mt-1 text-muted">{t("{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.", { week: nf.format(b.week), month: nf.format(b.month), older: nf.format(b.older), date: (b.oldest ?? "").slice(0, 10) })}</p>
-      <div className="mt-3 overflow-x-auto">
+      <ScrollRegion label={t("Changes waiting, by kind and age")} className="mt-3">
         <table className="w-full text-start text-xs">
           <caption className="sr-only">{t("Changes waiting, by kind and age")}</caption>
           <thead className="text-muted"><tr><th scope="col" className="py-1 pe-3 text-start font-normal">{t("Kind")}</th><th scope="col" className="px-2 text-end font-normal">{t("Waiting")}</th><th scope="col" className="px-2 text-end font-normal">{t("Last week")}</th><th scope="col" className="px-2 text-end font-normal">{t("1-4 weeks")}</th><th scope="col" className="px-2 text-end font-normal">{t("Older")}</th><th scope="col" className="ps-2 text-end font-normal">{t("Waiting since")}</th></tr></thead>
@@ -299,7 +300,7 @@ export function BacklogSummary({ b, sources }: { b: Backlog; sources: { id: stri
             </tr>
           ))}</tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </section>
   );
 }

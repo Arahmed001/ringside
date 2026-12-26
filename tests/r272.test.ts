@@ -160,7 +160,8 @@ test("swap is set at the top of fly.toml; the watch starts in production; the he
   assert.match(top, /^swap_size_mb = 1024$/m, "a key under a table header would belong to that table");
   assert.match(fs.readFileSync("instrumentation.ts", "utf8"), /NODE_ENV === "production"\) \(await import\("\.\/lib\/mem-watch"\)\)\.startMemoryWatch\(\)/);
   const health = fs.readFileSync("app/api/health/route.ts", "utf8");
-  assert.equal((health.match(/, memory \}/g) ?? []).length, 2);
+  assert.equal((health.match(/\.\.\.\(memory \? \{ memory \} : \{\}\)/g) ?? []).length, 2);
+  assert.match(health, /const memory = machine \? memoryNow\(\) : null/, "off a host the answer stays as it was (tests/health.test.ts)");
   assert.match(fs.readFileSync("components/kind-title.ts", "utf8"), /^"use client";/, "its words must reach the browser's dictionary");
   const pkg = fs.readFileSync("package.json", "utf8");
   assert.match(pkg, /"photos:list": "tsx scripts\/photos-list\.ts"/);

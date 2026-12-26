@@ -4238,7 +4238,7 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - fly.toml: `swap_size_mb = 1024` at the top level (a key under a table header would belong to the table). Applied by the next deploy.
 - lib/mem-watch.ts, started from instrumentation.ts in production: every 15 s, `{"event":"memory_low",…}` when under 10% (or 150 MB) of the machine's
   memory is available, at most once in five minutes, and `{"event":"site_held_up","ms":…}` whenever the event loop was blocked 3 s or more. The health check
-  gains `memory` (`rssMb`, `heapMb`, the machine's `availableMb` and `swapUsedMb`; null off Linux).
+  gains `memory` (`rssMb`, `heapMb`, the machine's `availableMb` and `swapUsedMb`), on Fly only, like `machine`, so the answer elsewhere stays as it was.
 - lib/photos/review.ts + scripts/photos-review-cli.ts. `npm run photos:list` lists every fighter whose photo came from the web (promoters, sanctioning
   bodies, news), those with something against them first: the same picture on another fighter, the page naming them differently, a Golden Boy fight-card
   page, the picture's file name saying two people or holding another recent fighter's surname, a news picture, no approval found. `--source`,
@@ -4249,4 +4249,5 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - lib/watch/backlog.ts + /api/review/updates/groups `backlog` + the summary at the top of /review/updates: what is waiting by source and kind, how much
   arrived in the last week, one to four weeks ago and earlier, how many were checked, and since when. components/kind-title.ts holds the kinds' headings
   for the queue and the summary ("use client", so their Arabic reaches the browser).
-- tests/r272.test.ts (8).
+- tests/r272.test.ts (8). The first push failed CI (a11y: the summary table is a ScrollRegion; health: memory only on a host) because the gate
+  had been run before the commit, and `--fresh` tests the last commit; fixed, and the gate run again on the commit.
