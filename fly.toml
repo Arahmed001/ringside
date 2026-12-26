@@ -7,6 +7,10 @@ app = "ringside-change-me"
 # Fly has no Middle East region. fra (Frankfurt) is a reasonable first choice; no latency was measured.
 primary_region = "fra"
 
+# Round 272: swap, so a short peak of memory (a rebuild's two worlds, the nightly scheduler and an `npm run` over `fly ssh` together) is written out to disk
+# instead of starving the site. On 26 December at 05:34 UTC the site stopped answering for about a minute on a 2 GB machine with none (PLAN 401).
+swap_size_mb = 1024
+
 [build]
   # uses the Dockerfile in this folder
 

@@ -442,3 +442,11 @@ On a real host, run the driver from another machine (so it does not take the ser
 | accepting the 361 held changes in one step (baseline) | 2.5 s | this process 276 MB |
 
 Observing saw 361 changes that would wait and holding held the same 361. All checks passed: observing leaves the database exactly as the plain update did; while the changes wait they are not in the database; accepting everything waiting leaves exactly what the plain update left (every fighter, card and fight, and the ratings, hashed). The gate adds well under a second to a night's update and no measurable memory; the update's own peak is what it was. The first night of holding was not refused by the flood guard, as designed.
+
+## A minute without answers, 26 December 2026 (round 272)
+
+At 05:34-05:35 UTC Fly's proxy could not reach the site for about a minute while the owner ran `photos:news` over `fly ssh`; the machine was not restarted and
+the app logged nothing. A background rebuild on a copy of the real data held the thread for at most 226 ms (PLAN 401), so the rebuild alone is not it; the
+likeliest cause is memory (a rebuild's two worlds, the scheduler and an `npm run` together near 2 GB, with no swap). Since round 272: 1 GB of swap
+(`swap_size_mb` in fly.toml), `memory_low` and `site_held_up` lines in the log (`lib/mem-watch.ts`), and `memory` in the health check. If it happens
+again, `fly logs` around the time says which.

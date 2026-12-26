@@ -13,6 +13,7 @@ import { heldSameIds } from "@/lib/watch/held";
 import { lastNightFound } from "@/lib/watch/last-night";
 import { lastNightly } from "@/lib/nightly-status";
 import { nowMs } from "@/lib/clock";
+import { queueBacklog } from "@/lib/watch/backlog";
 
 const status: Record<GroupError, number> = { forbidden: 403, not_found: 404, not_pending: 409, unknown_source: 409, stale: 409, gone: 409, bad_proposal: 409, note_required: 400, too_many: 400, failed: 500, group_changed: 409, group_empty: 409, pick_one: 409 };
 
@@ -32,7 +33,9 @@ export async function GET(req: Request) {
   const lastNight = night ? lastNightFound(acc, await getDb(), night) : null;
   // round 264 (the owner's option 5): last night did not load from the vendor because its allowance is used up: said beside "Found last night"
   const vendorWait = night?.cause === "vendor-allowance" ? { until: night.allowanceResetsAt ?? null, asked: typeof night.steps.update === "number", at: night.startedAt } : null;
-  return json({ lastNight, vendorWait, groups, counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
+  // round 272 (the owner's option 4): what is waiting, by source and how long, for the top of the page
+  const backlog = st === "pending" ? queueBacklog(acc, nowMs()) : null;
+  return json({ backlog, lastNight, vendorWait, groups, counts: proposalCounts(acc), rules: listRules(acc), sources: SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms })), cpu: cpuShortage(), cleaning: cleanupState().busy, machine: machineSizeIfHosted() });
 }
 
 /**

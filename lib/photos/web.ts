@@ -130,6 +130,20 @@ export function pictureNames(url: string | null, name: string, otherSurnames: { 
   return !w.some((x) => x.length > 2 && !parts.includes(x) && otherSurnames.has(x));
 }
 
+/**
+ * Round 272 (option 3): what a listed picture's own file name says against it, for the owner's review (lib/photos/review.ts). Unlike `pictureNames`, a file name
+ * that says nothing (a number, a hash) is not held against the picture: most promoters' pictures are named that way.
+ */
+export function pictureWarnings(url: string | null, name: string, otherSurnames: { has(s: string): boolean } = new Set<string>()): string[] {
+  const w = fileWords(url);
+  const out: string[] = [];
+  if (w.some((x) => TWO.has(x))) out.push(`the picture's file name says two people or a crowd (${w.filter((x) => TWO.has(x)).join(", ")})`);
+  const parts = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x));
+  const others = [...new Set(w.filter((x) => x.length > 2 && !parts.includes(x) && otherSurnames.has(x)))];
+  if (others.length) out.push(`the picture's file name has another fighter's surname (${others.join(", ")})`);
+  return out;
+}
+
 /** The news stories with a saved picture whose headline names exactly one held boxer and no fight between two. */
 export function newsCandidates(main: DatabaseSync, held = readHeld(main), today = new Date().toISOString().slice(0, 10), hasImage: (id: number) => boolean = (id) => !!readNewsImage(id)): Found[] {
   const idx = nameIndex(held);

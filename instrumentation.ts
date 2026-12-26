@@ -20,4 +20,6 @@ export async function register() {
   if (process.env.NODE_ENV === "production") await warmWorld();
   else void warmWorld();
   scheduleDailyWarm();
+  // round 272: a line in the log when the machine runs short of memory or the site is held up for seconds (lib/mem-watch.ts)
+  if (process.env.NODE_ENV === "production") (await import("./lib/mem-watch")).startMemoryWatch();
 }

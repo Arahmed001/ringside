@@ -8,9 +8,11 @@ import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { GroupView } from "@/lib/watch/groups";
 import type { Rule } from "@/lib/watch/rules";
 import type { NightFound } from "@/lib/watch/last-night";
+import type { Backlog } from "@/lib/watch/backlog";
+import { kindTitle } from "@/components/kind-title";
 
 type T = ReturnType<typeof useT>;
-interface Loaded { groups: GroupView[]; rules: Rule[]; lastNight?: NightFound | null; /** round 264 (option 5) */ vendorWait?: { until: string | null; asked: boolean; at: string } | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
+interface Loaded { groups: GroupView[]; rules: Rule[]; /** round 272 (option 4) */ backlog?: Backlog | null; lastNight?: NightFound | null; /** round 264 (option 5) */ vendorWait?: { until: string | null; asked: boolean; at: string } | null; sources?: { id: string; label: string }[]; cpu?: { stealPct: number; short: boolean } | null; cleaning?: boolean; machine?: { cpus: number; memoryMb: number | null; expected: { cpus: number | null; memoryMb: number | null }; matches: boolean | null } }
 
 /** The table words of a field such as `boxers.height_cm`, in the reader's language; the column stays as the data calls it. */
 /** Round 250: the words for a fight group's summary ("new card", "held card", a decade). */
@@ -128,6 +130,7 @@ export function UpdateGroups({ onFocus, onChanged, setMsg, busy, setBusy }: { on
       {data.vendorWait && <p role="status" className="rounded-lg border border-line bg-panel2 p-3 text-sm text-muted">{data.vendorWait.until
         ? t("Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up until {until} UTC, so {how}. Nightly loads start again by themselves after that; the other sources below were checked as usual.", { date: data.vendorWait.at.slice(0, 16).replace("T", " "), until: data.vendorWait.until.slice(0, 16).replace("T", " "), how: data.vendorWait.asked ? t("the vendor refused when asked") : t("it was not asked") })
         : t("Last night ({date} UTC) loaded nothing from the vendor: its request allowance is used up. Nightly loads start again by themselves once it resets; the other sources below were checked as usual.", { date: data.vendorWait.at.slice(0, 16).replace("T", " ") })}</p>}
+      {data.backlog && data.backlog.total > 0 && <BacklogSummary b={data.backlog} sources={data.sources ?? []} />}
       {/* round 251 (the owner's option 5): what last night's watch found, at a glance */}
       {data.lastNight && (
         <section aria-labelledby="last-night" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
@@ -271,6 +274,32 @@ function Rules({ rules, reload, setMsg }: { rules: Rule[]; reload: () => void; s
             <button className="rounded-xl border border-line bg-panel2 px-4 py-2 hover:!border-red/60" onClick={() => void remove(r.id)}>{t("Remove")}</button>
           </li>))}</ul>
       )}
+    </section>
+  );
+}
+
+/** Round 272 (the owner's option 4): what is waiting, by source and kind, and for how long. */
+export function BacklogSummary({ b, sources }: { b: Backlog; sources: { id: string; label: string }[] }) {
+  const t = useT();
+  const nf = new Intl.NumberFormat("en-US");
+  const label = (source: string, kind: string) => { const k = kindTitle(t, kind); const s = sources.find((x) => x.id === source)?.label ?? source; return k === kind ? s : `${k} (${s})`; };
+  return (
+    <section aria-labelledby="backlog" className="rounded-xl border border-line bg-panel2 p-4 text-sm">
+      <h2 id="backlog" className="font-semibold">{t("Waiting: {n} changes", { n: nf.format(b.total) })}</h2>
+      <p className="mt-1 text-muted">{t("{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.", { week: nf.format(b.week), month: nf.format(b.month), older: nf.format(b.older), date: (b.oldest ?? "").slice(0, 10) })}</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-start text-xs">
+          <caption className="sr-only">{t("Changes waiting, by kind and age")}</caption>
+          <thead className="text-muted"><tr><th scope="col" className="py-1 pe-3 text-start font-normal">{t("Kind")}</th><th scope="col" className="px-2 text-end font-normal">{t("Waiting")}</th><th scope="col" className="px-2 text-end font-normal">{t("Last week")}</th><th scope="col" className="px-2 text-end font-normal">{t("1-4 weeks")}</th><th scope="col" className="px-2 text-end font-normal">{t("Older")}</th><th scope="col" className="ps-2 text-end font-normal">{t("Waiting since")}</th></tr></thead>
+          <tbody>{b.rows.map((r) => (
+            <tr key={`${r.source}|${r.kind}`} className="border-t border-line">
+              <th scope="row" className="py-1 pe-3 text-start font-normal">{label(r.source, r.kind)}{r.checked ? <span className="text-muted"> · {t("{n} checked", { n: nf.format(r.checked) })}</span> : null}</th>
+              <td className="px-2 text-end tabular-nums">{nf.format(r.count)}</td><td className="px-2 text-end tabular-nums">{nf.format(r.week)}</td><td className="px-2 text-end tabular-nums">{nf.format(r.month)}</td><td className="px-2 text-end tabular-nums">{nf.format(r.older)}</td>
+              <td className="ps-2 text-end tabular-nums" dir="ltr">{r.oldest.slice(0, 10)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
     </section>
   );
 }

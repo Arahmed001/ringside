@@ -4226,3 +4226,27 @@ and see the ones already shown, list first.
   `-- --remove slug,…` or `-- --remove-all-except slug,…` takes the pictures off (the fighter goes back to no photo) and marks the approved proposal
   rejected, so replayPhotos after a reload does not put it back. Run on production by the owner.
 - tests/r271.test.ts (3).
+
+## 401. Round 272: the site kept answering, pictures put back and looked over, the queue summed up (the owner's options 1-4, 2026-12-26)
+
+On 26 December at 05:34-05:35 UTC the site stopped answering for about a minute (Fly's proxy: "timed out while connecting", then "no good candidate"),
+while the owner ran photos:news over `fly ssh`. The machine was not restarted (its event log shows one start, at 05:07 UTC) and the app logged nothing.
+- Measured first: a background rebuild of the world on a copy of the real database, with an outside commit, held the event loop for at most 226 ms
+  (two gaps over 200 ms, none over 1 s; 3.9 s in all; 586 MB resident) on this Mac. The rebuild is already sliced and stale-while-revalidate, so it is not
+  the minute. A `photos:news` run is ~100 MB for npm plus ~80-150 MB for its node process. With a rebuild's two worlds (1.38-1.42 GB, docs/capacity.md),
+  the nightly scheduler and that run on a 2 GB machine with no swap, memory is the likeliest cause; nothing logged proves it, which is what this fixes.
+- fly.toml: `swap_size_mb = 1024` at the top level (a key under a table header would belong to the table). Applied by the next deploy.
+- lib/mem-watch.ts, started from instrumentation.ts in production: every 15 s, `{"event":"memory_low",…}` when under 10% (or 150 MB) of the machine's
+  memory is available, at most once in five minutes, and `{"event":"site_held_up","ms":…}` whenever the event loop was blocked 3 s or more. The health check
+  gains `memory` (`rssMb`, `heapMb`, the machine's `availableMb` and `swapUsedMb`; null off Linux).
+- lib/photos/review.ts + scripts/photos-review-cli.ts. `npm run photos:list` lists every fighter whose photo came from the web (promoters, sanctioning
+  bodies, news), those with something against them first: the same picture on another fighter, the page naming them differently, a Golden Boy fight-card
+  page, the picture's file name saying two people or holding another recent fighter's surname, a news picture, no approval found. `--source`,
+  `--warnings`, `--remove`, `--removed`, `--restore`. Removing rejects the approval and writes `photo.remove` to the audit; restoring sets it back to
+  approved, re-applies the picture (not over another photo, not when the file is gone) and writes `photo.restore`.
+- `npm run photos:news` runs the same code for news pictures and gains `--removed` and `--restore`, which find round 271's 46 removals too.
+  `--remove-all-except` with no names is now refused (it took off the 19 the owner meant to keep); removing them all is said with `--remove`.
+- lib/watch/backlog.ts + /api/review/updates/groups `backlog` + the summary at the top of /review/updates: what is waiting by source and kind, how much
+  arrived in the last week, one to four weeks ago and earlier, how many were checked, and since when. components/kind-title.ts holds the kinds' headings
+  for the queue and the summary ("use client", so their Arabic reaches the browser).
+- tests/r272.test.ts (8).

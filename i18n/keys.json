@@ -543,6 +543,12 @@
   ]
  },
  {
+  "key": "{n} checked",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "{n} cm",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
@@ -2096,6 +2102,12 @@
   ]
  },
  {
+  "key": "{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "{winner} <m>upset</m> {loser}",
   "files": [
    "app/[locale]/page.tsx"
@@ -2240,6 +2252,12 @@
   "key": "✦ marks the model’s pick. Saved to your account; picks lock when fight day begins.",
   "files": [
    "components/PickEm.tsx"
+  ]
+ },
+ {
+  "key": "1-4 weeks",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -4831,7 +4849,7 @@
   "key": "Changed title reigns",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -4843,13 +4861,19 @@
  {
   "key": "Changes to details we hold",
   "files": [
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
   "key": "changes to our data that a public source seems to have made, waiting for an administrator to accept or reject them: what changes, where it was read, and which administrator decided and when (nothing a reader wrote)",
   "files": [
    "lib/privacy.ts"
+  ]
+ },
+ {
+  "key": "Changes waiting, by kind and age",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -9103,6 +9127,7 @@
   "key": "Kind",
   "files": [
    "components/RetirementCheck.tsx",
+   "components/UpdateGroups.tsx",
    "components/VenueTable.tsx"
   ]
  },
@@ -9453,6 +9478,12 @@
   "key": "last used {date}",
   "files": [
    "components/AccountPanel.tsx"
+  ]
+ },
+ {
+  "key": "Last week",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -9964,7 +9995,7 @@
   "key": "Main events the vendor does not have, from Wikipedia records",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -10568,7 +10599,7 @@
   "key": "New title reigns",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -11741,7 +11772,7 @@
   "key": "Official ranking lists",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -11792,6 +11823,12 @@
   "key": "Old school",
   "files": [
    "components/MatchupLab.tsx"
+  ]
+ },
+ {
+  "key": "Older",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -13859,7 +13896,7 @@
    "app/[locale]/events/page.tsx",
    "app/[locale]/on-this-day/page.tsx",
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -17948,7 +17985,7 @@
   "key": "Title reigns no longer on the page",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -18299,14 +18336,14 @@
   "key": "Trainers a news story says a fighter split with",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
   "key": "Trainers a news story says a fighter started with",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -18319,7 +18356,7 @@
   "key": "Trainers, managers, gyms and promoters named in Wikipedia articles",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
@@ -18861,6 +18898,7 @@
   "files": [
    "components/ReportQueue.tsx",
    "components/ReviewQueue.tsx",
+   "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx"
   ]
  },
@@ -18875,6 +18913,18 @@
   "key": "Waiting for the vendor's allowance",
   "files": [
    "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "Waiting since",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Waiting: {n} changes",
+  "files": [
+   "components/UpdateGroups.tsx"
   ]
  },
  {
@@ -19571,21 +19621,21 @@
   "key": "Wikipedia results the vendor's outcome agrees with",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
   "key": "Wikipedia results the vendor's outcome contradicts",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {
   "key": "Wikipedia results with no vendor outcome to compare",
   "files": [
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/kind-title.ts"
   ]
  },
  {

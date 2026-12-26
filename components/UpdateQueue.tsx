@@ -11,6 +11,7 @@ import { correctLink, HELD_NOTE } from "@/lib/watch/held";
 import { METHOD_NAME, type Method } from "@/lib/methods";
 import { UpdateGroups, fieldTitle } from "@/components/UpdateGroups";
 import type { GroupView } from "@/lib/watch/groups";
+import { kindTitle } from "@/components/kind-title";
 
 type Status = "pending" | "approved" | "rejected" | "superseded";
 interface SourceInfo { id: string; label: string; kind: string; terms: string }
@@ -143,7 +144,6 @@ function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof us
   );
 }
 
-const kindTitle = (t: ReturnType<typeof useT>, kind: string) => kind === "fight_added" ? t("Main events the vendor does not have, from Wikipedia records") : kind === "field_change" ? t("Changes to details we hold") : kind === "result_change" ? t("Results") : kind === "result_set" ? t("Wikipedia results the vendor's outcome agrees with") : kind === "result_set_alone" ? t("Wikipedia results with no vendor outcome to compare") : kind === "result_set_conflict" ? t("Wikipedia results the vendor's outcome contradicts") : kind === "team_added" ? t("Trainers, managers, gyms and promoters named in Wikipedia articles") : kind === "team_dated" ? t("Trainers a news story says a fighter started with") : kind === "team_ended" ? t("Trainers a news story says a fighter split with") : kind === "list_change" ? t("Official ranking lists") : kind === "reign_added" ? t("New title reigns") : kind === "reign_removed" ? t("Title reigns no longer on the page") : kind === "reign_changed" ? t("Changed title reigns") : kind;
 
 function Group({ rows, source, max, pending, busy, decide, check, other }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
   const t = useT();

@@ -3812,5 +3812,13 @@
  "All such fights": "كل النزالات المماثلة",
  "Division likely wrong": "الفئة خطأ على الأرجح",
  "Held at {held}; both fighters' own divisions around then are {a} and {b}, so likely {likely}. Correct it from a source in the form below.": "مسجّل في {held}؛ وفئتا الملاكمين في تلك الفترة {a} و{b}، فالأرجح {likely}. صحّحه من مصدر في النموذج أدناه.",
- "New in the last load": "جديد في آخر تحميل"
+ "New in the last load": "جديد في آخر تحميل",
+ "1-4 weeks": "من أسبوع إلى أربعة أسابيع",
+ "Changes waiting, by kind and age": "التغييرات المنتظرة حسب النوع والمدة",
+ "Last week": "الأسبوع الأخير",
+ "Older": "أقدم",
+ "Waiting since": "تنتظر منذ",
+ "Waiting: {n} changes": "بانتظار القرار: {n} تغييرًا",
+ "{n} checked": "{n} مُراجَعة",
+ "{week} arrived in the last week, {month} one to four weeks ago and {older} earlier; the oldest has waited since {date}.": "وصل {week} في الأسبوع الأخير، و{month} قبل أسبوع إلى أربعة أسابيع، و{older} قبل ذلك؛ وأقدمها ينتظر منذ {date}."
 }
