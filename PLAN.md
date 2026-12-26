@@ -4214,3 +4214,15 @@ Production stopped answering at 16:23 UTC on 2026-12-25 (v158, and v159, round 2
 properties of undefined (reading 'date')". A past card from the online schedules (`online:event:`) was left out of the world while a fight on it was kept
 (it held a result, or was not an online fight), so that fight had no card. lib/world.ts now keeps such a card while any fight on it holds a result, and
 leaves out a fight with no card or fighter (logged) instead of stopping the build. tests/r270-world.test.ts gives the production error on the old code.
+
+## 400. Round 271: news pictures listed, kept or removed (the owner, 2026-12-25)
+
+Liam Paro's page showed a picture of someone else: a news story's picture ("Bill Haney warns Liam Paro over VADA testing dispute", Boxing News 24), proposed
+because the headline named one fighter we hold, and approved. A story's picture shows whoever the story is about, so the owner chose to stop news pictures
+and see the ones already shown, list first.
+- lib/photos/web.ts: the fighter-picture source no longer reads news stories (promoters' and sanctioning bodies' pages only). Pending news proposals are
+  superseded at the next watch run (the source's scope is still `photo|`).
+- lib/photos/news-review.ts + `npm run photos:news`: lists every fighter whose photo came from a news story, with the headline and the story's link;
+  `-- --remove slug,…` or `-- --remove-all-except slug,…` takes the pictures off (the fighter goes back to no photo) and marks the approved proposal
+  rejected, so replayPhotos after a reload does not put it back. Run on production by the owner.
+- tests/r271.test.ts (3).

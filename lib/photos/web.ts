@@ -414,7 +414,7 @@ export function replayPhotos(main: DatabaseSync, acc: DatabaseSync, dir = photos
 
 export const webPhotosSource: WatchSource = {
   id: WEB_PHOTOS_SOURCE_ID,
-  label: "Fighter pictures (promoters' and sanctioning bodies' fighter pages, news stories' pictures)",
+  label: "Fighter pictures (promoters' and sanctioning bodies' fighter pages)",
   kind: "details",
   terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo. Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
   enabled: true,
@@ -423,8 +423,9 @@ export const webPhotosSource: WatchSource = {
     const promoters = await readPromoters(ctx.log, get);
     const bodies = await readBodies(ctx.log, get); // round 246
     const found = [...promoters.found, ...bodies.found], failed = [...promoters.failed, ...bodies.failed];
-    const news = newsCandidates(ctx.main, undefined, ctx.today, ctx.hasNewsImage);
-    ctx.log(`news stories naming one fighter, with a picture: ${news.length}`);
+    // round 271 (the owner, 2026-12-25): news pictures are no longer proposed; a story's picture shows whoever the story is about (Liam Paro's page showed
+    // Bill Haney's), which need not be the one fighter its headline names. newsCandidates stays for the tests and a possible return with a better check.
+    const news: Found[] = [];
     const r = await photoChanges(ctx.main, [...found, ...news], ctx);
     // a promoter page that could not be read leaves the pending pictures alone
     return { changes: r.changes, scope: failed.length ? [] : ["photo|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...r.refused], compared: found.length + news.length };
