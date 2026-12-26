@@ -1,0 +1,85 @@
+import type { DatabaseSync } from "node:sqlite";
+
+/**
+ * Round 277 (the owner's option 4, 2026-12-27): the fighters whose official total is marked disputed, most waiting fights held up first. A total is
+ * disputed when the fights Ringside holds add up to MORE wins, losses or draws than the vendor's own career total (scripts/vendor-backfill.ts
+ * --keep-disputed); the gap button cannot judge a fight against such a total, so every waiting fight of theirs waits (production: Charles Conwell, 7).
+ * For each: the official total, what the held fights add up to, the excess, the held fights that look like the same fight twice (the same opponent
+ * within a week), and in words what would settle it. Reads only; nothing is changed.
+ */
+export interface DisputedTotal {
+  name: string; slug: string | null; ext: string;
+  official: { w: number; l: number; d: number };
+  held: { w: number; l: number; d: number };
+  /** held minus official, for each result above it */
+  over: { w: number; l: number; d: number };
+  waiting: number;
+  /** pairs of held fights against the same opponent within seven days: the likeliest cause */
+  twice: { opponent: string; dates: [string, string]; bouts: [number, number] }[];
+  /** the fighter is on a vendor card in the coming update's window, so the vendor night fetches their total again */
+  refreshed: boolean;
+  /** for each result held too often, those held fights (at most 8, newest first), to find the wrong one */
+  suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null }[] }[];
+  /** the held fights no longer come to more than the total: the mark is left from an earlier load */
+  stale: boolean;
+  settle: string;
+}
+
+export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null } = {}): DisputedTotal[] {
+  const rows = main.prepare("SELECT id, name, slug, external_id ext, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE record_disputed = 1 AND vendor_wins IS NOT NULL").all() as
+    { id: number; name: string; slug: string | null; ext: string; w: number; l: number; d: number | null }[];
+  const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l,
+    SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`);
+  const fights = main.prepare(`SELECT b.id, e.date, CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END opp, o.name oname FROM bouts b JOIN events e ON e.id = b.event_id
+    JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL ORDER BY opp, e.date`);
+  const byResult = main.prepare(`SELECT b.id bout, e.date, o.name opponent, b.method FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END
+    WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL
+      AND ((b.winner_id = ? AND ? = 'w') OR (b.winner_id IS NOT NULL AND b.winner_id <> ? AND ? = 'l') OR (b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') AND ? = 'd'))
+    ORDER BY e.date DESC LIMIT 8`);
+  // (the parameters: the fighter four times, the result, the fighter, the result twice)
+  const onVendorCard = o.since ? main.prepare(`SELECT 1 x FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?) AND e.date >= ?
+    AND COALESCE(e.external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(e.external_id, '') NOT LIKE 'online:%' LIMIT 1`) : null;
+  // the waiting fights by fighter, once
+  const waiting = new Map<string, number>();
+  if (acc) for (const p of acc.prepare("SELECT evidence_json e FROM proposals WHERE status = 'pending' AND kind = 'fight_added'").all() as { e: string | null }[]) {
+    const a = p.e ? (JSON.parse(p.e) as { apply?: { redExternalId?: string; blueExternalId?: string } }).apply : undefined;
+    for (const x of [a?.redExternalId, a?.blueExternalId]) if (x) waiting.set(x, (waiting.get(x) ?? 0) + 1);
+  }
+  const out: DisputedTotal[] = [];
+  for (const r of rows) {
+    const t = tally.get(r.id, r.id, r.id, r.id) as { w: number | null; l: number | null; d: number | null };
+    const held = { w: t.w ?? 0, l: t.l ?? 0, d: t.d ?? 0 }, official = { w: r.w, l: r.l ?? 0, d: r.d ?? 0 };
+    const over = { w: Math.max(0, held.w - official.w), l: Math.max(0, held.l - official.l), d: Math.max(0, held.d - official.d) };
+    const fs = fights.all(r.id, r.id, r.id, r.id) as { id: number; date: string; opp: number; oname: string }[];
+    const twice: DisputedTotal["twice"] = [];
+    for (let i = 1; i < fs.length; i++) {
+      const a = fs[i - 1], b = fs[i];
+      if (a.opp === b.opp && Math.abs(Date.parse(b.date) - Date.parse(a.date)) <= 7 * 86400000) twice.push({ opponent: b.oname, dates: [a.date, b.date], bouts: [a.id, b.id] });
+    }
+    const refreshed = !!onVendorCard?.get(r.id, r.id, o.since!);
+    const stale = !over.w && !over.l && !over.d;
+    const suspects = (["w", "l", "d"] as const).filter((k) => over[k] > 0).map((k) => ({ result: k, fights: (byResult.all(r.id, r.id, r.id, r.id, k, r.id, k, k) as { bout: number; date: string; opponent: string; method: string | null }[]) }));
+    const outOfDate = held.w + held.l + held.d - (official.w + official.l + official.d) > 2;
+    const settle = stale ? "the held fights no longer come to more than the official total: the mark is left from an earlier load, and the next full load clears it (or a correction of the fighter's total)"
+      : twice.length ? `${twice.length === 1 ? "one held fight looks" : `${twice.length} held fights look`} like the same fight twice: remove the copy (a correction), and the total stops being disputed at the next load`
+      : outOfDate ? `the site holds ${held.w + held.l + held.d - (official.w + official.l + official.d)} more fights than the vendor's whole total: the vendor's total looks out of date${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
+      : refreshed ? "the vendor night fetches this fighter's total again (a recent card): if the vendor's total has caught up, the dispute ends then"
+      : "a held fight with a wrong result, or a non-professional bout, is likeliest: compare the fighter's page with their Wikipedia record";
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, refreshed, suspects, stale, settle });
+  }
+  return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
+}
+
+const rec = (x: { w: number; l: number; d: number }) => `${x.w}-${x.l}-${x.d}`;
+export function printDisputedTotals(list: DisputedTotal[], print: (s: string) => void = console.log, o: { all?: boolean } = {}) {
+  const shown = o.all ? list : list.filter((x) => x.waiting > 0);
+  print(`${list.length} fighter(s) with a disputed official total; ${list.filter((x) => x.waiting > 0).length} of them hold up ${list.reduce((a, x) => a + x.waiting, 0)} waiting fight(s).${o.all ? "" : " (--all lists every one)"}\n`);
+  for (const x of shown) {
+    const over = (["w", "l", "d"] as const).filter((k) => x.over[k] > 0).map((k) => `${x.over[k]} ${({ w: "win", l: "loss", d: "draw" } as const)[k]}${x.over[k] === 1 ? "" : k === "l" ? "es" : "s"} too many`).join(", ");
+    print(`${x.name}${x.slug ? `  /boxers/${x.slug}` : ""}  holds up ${x.waiting} waiting fight(s)`);
+    print(`   official ${rec(x.official)}, held fights add up to ${rec(x.held)}${over ? ` (${over})` : ""}`);
+    for (const t of x.twice) print(`   same fight twice? v ${t.opponent}, ${t.dates[0]} and ${t.dates[1]} (/bouts/${t.bouts[0]}, /bouts/${t.bouts[1]})`);
+    for (const g of x.suspects) if (g.fights.length <= 8) print(`   the held ${({ w: "wins", l: "losses", d: "draws" } as const)[g.result]}${g.fights.length === 8 ? " (newest 8)" : ""}: ${g.fights.map((f) => `${f.date} v ${f.opponent}${f.method ? ` ${f.method}` : ""} (/bouts/${f.bout})`).join("; ")}`);
+    print(`   what would settle it: ${x.settle}\n`);
+  }
+}

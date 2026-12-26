@@ -1,7 +1,10 @@
 /**
  * npm run updates:gap                    what "Approve the N that fill a gap" would approve on /review/updates, group by group, with 10 samples each (reads only)
  * npm run updates:gap -- --samples 25    more samples a group
- * npm run updates:gap -- --why-not       also the rows the button leaves out, by reason, with samples (round 275)
+ * npm run updates:gap -- --why-not       also the rows the button leaves out, by reason, with samples (round 275), and which fighters without a total
+ *                                        the vendor night asks about (round 277)
+ * npm run updates:gap -- --disputed      the fighters whose disputed official total holds up waiting fights, what their held fights add up to, fights
+ *                                        that look held twice, and what would settle it (round 277; --all for every disputed fighter)
  *
  * Round 274 (the owner's option 2). Options: --database FILE (default DATABASE_PATH).
  */
@@ -10,6 +13,9 @@ import os from "node:os";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { gapReport, printGapReport } from "../lib/watch/gap-report";
+import { disputedTotals, printDisputedTotals } from "../lib/watch/disputed-totals";
+import { noTotalFighters, noTotalLine } from "../lib/watch/no-total";
+import { catchupPath, updateSince } from "../lib/vendor-backfill";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] ?? "" : null; };
 
@@ -21,6 +27,12 @@ async function main() {
   process.env.DATABASE_PATH = file;
   const main = new DatabaseSync(file, { readOnly: true });
   const { accountsDb } = await import("../lib/accounts/store");
-  try { printGapReport(gapReport(main, accountsDb(), { samples }), console.log, { whyNot: process.argv.includes("--why-not") }); } finally { main.close(); }
+  try {
+    const since = updateSince(main, new Date().toISOString().slice(0, 10), 14, catchupPath(file));
+    if (process.argv.includes("--disputed")) { console.log("updates:gap --disputed  (reads only: nothing is changed)\n"); printDisputedTotals(disputedTotals(main, accountsDb(), { since }), console.log, { all: process.argv.includes("--all") }); return; }
+    const whyNot = process.argv.includes("--why-not");
+    printGapReport(gapReport(main, accountsDb(), { samples }), console.log, { whyNot });
+    if (whyNot) console.log(`\n${noTotalLine(noTotalFighters(main, accountsDb(), since))}\nThe fighters whose disputed total holds fights up: npm run updates:gap -- --disputed`);
+  } finally { main.close(); }
 }
 if (require.main === module) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });

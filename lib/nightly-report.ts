@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { NightlyStatus } from "./nightly-status";
-import { catchupPath, readCatchup } from "./vendor-backfill";
+import { catchupPath, readCatchup, updateSince } from "./vendor-backfill";
+import { noTotalFighters, noTotalLine } from "./watch/no-total";
 import type { GateReport } from "./watch/vendor-gate";
 import { heldSameIds } from "./watch/held";
 import { groupKeyOf } from "./watch/group-key";
@@ -90,6 +91,11 @@ export function nightlyReport(i: ReportInput): string[] {
     let same = 0;
     for (const g of groups.values()) same += heldSameIds(i.main, i.acc, g.source, "fight_added", g.field).length;
     out.push(same ? `  ${plural(same, "waiting fight")} the site now holds exactly as proposed: "Reject the N already on the site" on /review/updates clears them.` : "  No waiting fight is already held as proposed.");
+    // round 277 (option 5): the fighters without a total, and those the vendor night asks about
+    // (a report that only reads never stops over one line: a database without what the start date needs gives no start date)
+    let since: string | null = null;
+    try { since = updateSince(i.main, new Date().toISOString().slice(0, 10), 14, catchupPath(i.dbFile)); } catch { since = null; }
+    try { out.push(`  ${noTotalLine(noTotalFighters(i.main, i.acc, since))}`); } catch { /* left out */ }
   }
   return out;
 }

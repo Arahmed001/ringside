@@ -195,7 +195,14 @@ export function fileFindings(env: Env, probe: Probe, o: { cwd?: string; now?: Da
       else {
         const days = (now.getTime() - at) / 86_400_000;
         if (days < -CLOCK_SLACK_HOURS / 24) out.push(f("warn", "stale-data", `The last update of the fights is dated ${sports.lastUpdate!.at.slice(0, 10)}, which has not happened yet: this machine's clock was wrong when the update ran (or is wrong now), so the age of the data cannot be told and a stopped daily update would not show.`, "Fix the machine's clock (turn on network time), then run the update once by hand: npm run vendor:backfill -- --update."));
-        else if (days > STALE_DATA_DAYS) out.push(f("warn", "stale-data", `The fights were last updated ${Math.floor(days)} days ago (${sports.lastUpdate!.at.slice(0, 10)}): the daily update is probably not running, and the site is showing old results.`, "Check the scheduled `npm run vendor:backfill -- --update` and its log (docs/real-data-runbook.md)."));
+        else if (days > STALE_DATA_DAYS) {
+          // round 277 (the owner's option 3): when the last night says the vendor's allowance is used up, that is the reason, not a stopped job; still a
+          // warning (the site shows old results), with the reset time and nothing to run
+          const night = probe.nightly?.(path.dirname(p.db)) ?? null;
+          const allowance = !!night && night.cause === "vendor-allowance" && night.result !== "interrupted";
+          if (allowance) out.push(f("warn", "stale-data", `The fights were last updated ${Math.floor(days)} days ago (${sports.lastUpdate!.at.slice(0, 10)}): the nightly job runs, but the vendor's request allowance is used up${night!.allowanceResetsAt ? ` until ${night!.allowanceResetsAt.slice(0, 16).replace("T", " ")} UTC` : ""}, so the site is showing old results.`, "Nothing to run: the first night after the reset asks the vendor again and catches up (npm run vendor:preflight says when and how far)."));
+          else out.push(f("warn", "stale-data", `The fights were last updated ${Math.floor(days)} days ago (${sports.lastUpdate!.at.slice(0, 10)}): the daily update is probably not running, and the site is showing old results.`, "Check the scheduled `npm run vendor:backfill -- --update` and its log (docs/real-data-runbook.md)."));
+        }
         else out.push(f("ok", "stale-data", `The fights were last updated ${sports.lastUpdate!.at.slice(0, 10)}.`));
       }
     }

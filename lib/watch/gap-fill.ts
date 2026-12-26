@@ -44,7 +44,7 @@ const YEAR_MS = 365.25 * 86400000;
 /**
  * Round 276 (the owner's option 2): for a waiting fight, a fighter whose profile may hold two different people: the fight is ten years or more from that
  * fighter's nearest other fight (held, or waiting in the queue) and the fighter has no birth year and fewer than 20 official fights, or it falls when the
- * fighter would be under 16 or over 50 by their birth year. Production
+ * fighter would be under 16, or over 50 on a record of fewer than 20 official fights, by their birth year. Production
  * had "Larry Holmes v James Smith" twice, 1984 and 1999, on one James Smith profile. Such a row stays off the gap button until someone looks. Answers the
  * reason in words ("James Smith: 15 years from their nearest other fight"), or null.
  */
@@ -70,7 +70,8 @@ export function twoPeopleCheck(main: DatabaseSync, acc: DatabaseSync): (id: numb
       const b = who.get(ext) as { id: number; name: string; y: number | null; n: number } | undefined;
       if (!b) continue;
       const age = b.y ? Number(date.slice(0, 4)) - b.y : null;
-      if (age !== null) { if (age < 16 || age > 50) return `${b.name} would be ${age} by their birth year (${b.y})`; continue; }
+      // round 277 (option 1): over 50 only on a short record: Fırat Arslan (born 1970, 50+ official fights) fought into his fifties, as Bernard Hopkins did
+      if (age !== null) { if (age < 16 || (age > 50 && b.n < SHORT_RECORD)) return `${b.name} would be ${age} by their birth year (${b.y})`; continue; }
       // without a birth year, the gap says something only for a short official record: the site holds a veteran's fights in patches (David Tua, 59
       // official fights, one held), so ten years between held fights is common for them and proves nothing
       if (b.n >= SHORT_RECORD) continue;
@@ -115,10 +116,11 @@ export function gapFill(main: DatabaseSync, acc: DatabaseSync, source: string, k
     if (draw && a.method !== "DRAW" && a.method !== "TDRAW") { skip?.(r.id, a.method === "MD" || a.method === "SD" ? "a majority or split draw (it would be written with a decision's method)" : `a draw by ${a.method}`); continue; }
     if (!draw && a.winnerExternalId !== a.redExternalId && a.winnerExternalId !== a.blueExternalId) { skip?.(r.id, "the winner is neither fighter"); continue; }
     if (heldFight(main, { kind: r.kind, evidence: ev })) { skip?.(r.id, "already held"); continue; }
-    const red = roomOf(a.redExternalId), blue = roomOf(a.blueExternalId);
-    if (!red || !blue) { const ext = !red ? a.redExternalId : a.blueExternalId; skip?.(r.id, `a fighter ${noRoom.get(ext) ?? "has no official total"}`, read(ext).name); continue; }
+    // round 277 (option 2): before the totals, so a profile two people share says so even when it has no total (production's "Larry Holmes v James Smith")
     const two = twoPeople(r.id, a);
     if (two) { skip?.(r.id, "possibly two different people on one profile", two); continue; }
+    const red = roomOf(a.redExternalId), blue = roomOf(a.blueExternalId);
+    if (!red || !blue) { const ext = !red ? a.redExternalId : a.blueExternalId; skip?.(r.id, `a fighter ${noRoom.get(ext) ?? "has no official total"}`, read(ext).name); continue; }
     const need: [{ w: number; l: number; d: number }, "w" | "l" | "d", string][] = draw ? [[red, "d", a.redExternalId], [blue, "d", a.blueExternalId]]
       : a.winnerExternalId === a.redExternalId ? [[red, "w", a.redExternalId], [blue, "l", a.blueExternalId]] : [[red, "l", a.redExternalId], [blue, "w", a.blueExternalId]];
     const full = need.find(([x, k]) => x[k] <= 0);

@@ -4372,3 +4372,28 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   owner's; nothing was set up.
 - tests/r276.test.ts.
 
+## 406. Round 277: veterans past 50, two people shown first, an honest stale warning, disputed totals, the vendor night's reach (the owner's options 1-5, 2026-12-27)
+
+- Option 1, veterans past 50. On production the two-people check flagged Fırat Arslan's 2021-2024 fights: born 1970, he really fought into his fifties
+  (as Bernard Hopkins did). The over-50 test now applies only to a record of fewer than 20 official fights, the same short-record rule as the gap test;
+  under 16 is still always flagged.
+- Option 2, two people shown first. twoPeopleCheck now runs before the totals in gapFill. Production's "Larry Holmes v James Smith" (1984 and 1999),
+  whose James Smith profile has no total, was listed under "no official total" and now shows the more telling reason.
+- Option 3, an honest stale warning. When the last night's cause is the vendor's used-up allowance, the doctor's stale-data warning says the nightly
+  job runs, gives the reset time, and says there is nothing to run. It is still a warning, because the site shows old results. A stopped job is
+  warned as before.
+- Option 4, disputed totals (lib/watch/disputed-totals.ts, `npm run updates:gap -- --disputed`). A total is disputed when the held fights add up to
+  more than the vendor's own total. For each fighter holding up waiting fights (most first), the report gives:
+  - the official total against the held tally, and the excess;
+  - the held fights of the result there are too many of (newest 8);
+  - pairs that look like the same fight twice (the same opponent within a week);
+  - what would settle it: remove a copy; a vendor total that looks out of date (more than two fights fewer than held, fetched again if the fighter
+    is on a recent vendor card); a mark left from an earlier load (no excess now: Ricky Hatton locally); or a wrong result to find against Wikipedia.
+  Locally 902 fighters are marked and 6 hold up 22 waiting fights: Kubrat Pulev 13, whose held losses include a 2007 fight two years before his
+  professional debut. A check against the debut date was tried and dropped: no fighter has one stored.
+- Option 5, the vendor night's reach (lib/watch/no-total.ts). The nightly update fetches the fighters of the vendor's cards from its start date
+  (updateSince). Of the fighters whose missing total holds up waiting fights, it lists those on a vendor card since then: the vendor night asks
+  for their totals, and the rest need one from elsewhere. In `--why-not` and the morning report. Locally 53 fights wait on 41 fighters, and none of
+  them is on a vendor card since 2026-12-05.
+- tests/r277.test.ts.
+
