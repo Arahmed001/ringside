@@ -8,7 +8,7 @@ import { proposalGroups } from "./groups";
  */
 export interface GapGroupReport { source: string; field: string; waiting: number; fills: number; samples: { id: number; label: string; why: string }[];
   /** round 275 (the owner's option 1): the rows left out, by reason, most first, each with a few samples */
-  left: { reason: string; count: number; samples: { id: number; label: string; fighter?: string }[];
+  left: { reason: string; count: number; ids: number[]; samples: { id: number; label: string; fighter?: string }[];
     /** round 276 (the owner's option 3): for a reason about one fighter, how many different fighters, and those behind more than one row, most first */
     fighters?: { distinct: number; repeated: { name: string; rows: number }[] } }[] }
 
@@ -36,7 +36,7 @@ export function gapReport(main: DatabaseSync, acc: DatabaseSync, o: { samples?: 
       return { fighters: { distinct: by.size, repeated: [...by].filter(([, c]) => c > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([name, rows]) => ({ name, rows })) } };
     };
     const lab = (id: number) => (label.get(id) as { label: string } | undefined)?.label ?? `proposal ${id}`;
-    const left = [...skipped].sort((a, b) => b[1].length - a[1].length).map(([reason, ids]) => ({ reason, count: ids.length, samples: ids.map((id) => ({ id, k: random() })).sort((a, b) => a.k - b.k).slice(0, Math.min(n, 5)).map((x) => x.id).sort((a, b) => a - b).map((id) => ({ id, label: lab(id), ...(fighterOf.has(id) ? { fighter: fighterOf.get(id) } : {}) })), ...fightersOf(ids) }));
+    const left = [...skipped].sort((a, b) => b[1].length - a[1].length).map(([reason, ids]) => ({ reason, count: ids.length, ids, samples: ids.map((id) => ({ id, k: random() })).sort((a, b) => a.k - b.k).slice(0, Math.min(n, 5)).map((x) => x.id).sort((a, b) => a - b).map((id) => ({ id, label: lab(id), ...(fighterOf.has(id) ? { fighter: fighterOf.get(id) } : {}) })), ...fightersOf(ids) }));
     // a random draw from the whole group, shown in the order the rows came
     const pick = rows.map((r) => ({ r, k: random() })).sort((a, b) => a.k - b.k).slice(0, n).map((x) => x.r).sort((a, b) => a.id - b.id);
     out.push({ source: g.source, field: g.field, waiting: g.count, fills: rows.length, samples: pick.map((r) => ({ id: r.id, label: lab(r.id), why: why(r) })), left });
@@ -65,3 +65,8 @@ export function printGapReport(all: GapGroupReport[], print: (s: string) => void
   if (!o.whyNot && rep.some((g) => g.left.length)) print("Why the others are left out: npm run updates:gap -- --why-not");
   print("The check is the result against each fighter's official totals; the round and method are not checked. The button is on /review/updates.");
 }
+
+/** Round 278 (option 2): the waiting fights the report leaves out because a fighter has no usable total (none, or a total of nothing, or not held). */
+export const NO_TOTAL_REASONS = ["a fighter has no official total", "a fighter has an official total of nothing", "a fighter not held"];
+export const noTotalIds = (rep: GapGroupReport[]): number[] => rep.flatMap((g) => g.left.filter((l) => NO_TOTAL_REASONS.includes(l.reason)).flatMap((l) => l.ids));
+

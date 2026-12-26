@@ -4,6 +4,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { NightlyStatus } from "./nightly-status";
 import { catchupPath, readCatchup, updateSince } from "./vendor-backfill";
 import { noTotalFighters, noTotalLine } from "./watch/no-total";
+import { gapReport, noTotalIds } from "./watch/gap-report";
 import type { GateReport } from "./watch/vendor-gate";
 import { heldSameIds } from "./watch/held";
 import { groupKeyOf } from "./watch/group-key";
@@ -95,7 +96,7 @@ export function nightlyReport(i: ReportInput): string[] {
     // (a report that only reads never stops over one line: a database without what the start date needs gives no start date)
     let since: string | null = null;
     try { since = updateSince(i.main, new Date().toISOString().slice(0, 10), 14, catchupPath(i.dbFile)); } catch { since = null; }
-    try { out.push(`  ${noTotalLine(noTotalFighters(i.main, i.acc, since))}`); } catch { /* left out */ }
+    try { out.push(`  ${noTotalLine(noTotalFighters(i.main, i.acc, since, noTotalIds(gapReport(i.main, i.acc, { samples: 0 }))))}`); } catch { /* left out */ }
   }
   return out;
 }

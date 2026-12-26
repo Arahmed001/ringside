@@ -12,7 +12,7 @@ import path from "node:path";
 import os from "node:os";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { gapReport, printGapReport } from "../lib/watch/gap-report";
+import { gapReport, noTotalIds, printGapReport } from "../lib/watch/gap-report";
 import { disputedTotals, printDisputedTotals } from "../lib/watch/disputed-totals";
 import { noTotalFighters, noTotalLine } from "../lib/watch/no-total";
 import { catchupPath, updateSince } from "../lib/vendor-backfill";
@@ -31,8 +31,9 @@ async function main() {
     const since = updateSince(main, new Date().toISOString().slice(0, 10), 14, catchupPath(file));
     if (process.argv.includes("--disputed")) { console.log("updates:gap --disputed  (reads only: nothing is changed)\n"); printDisputedTotals(disputedTotals(main, accountsDb(), { since }), console.log, { all: process.argv.includes("--all") }); return; }
     const whyNot = process.argv.includes("--why-not");
-    printGapReport(gapReport(main, accountsDb(), { samples }), console.log, { whyNot });
-    if (whyNot) console.log(`\n${noTotalLine(noTotalFighters(main, accountsDb(), since))}\nThe fighters whose disputed total holds fights up: npm run updates:gap -- --disputed`);
+    const rep = gapReport(main, accountsDb(), { samples });
+    printGapReport(rep, console.log, { whyNot });
+    if (whyNot) console.log(`\n${noTotalLine(noTotalFighters(main, accountsDb(), since, noTotalIds(rep)))}\nThe fighters whose disputed total holds fights up: npm run updates:gap -- --disputed`);
   } finally { main.close(); }
 }
 if (require.main === module) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });

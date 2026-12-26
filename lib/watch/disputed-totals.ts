@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { heldTwice } from "../bouts-twice";
 
 /**
  * Round 277 (the owner's option 4, 2026-12-27): the fighters whose official total is marked disputed, most waiting fights held up first. A total is
@@ -14,8 +15,11 @@ export interface DisputedTotal {
   /** held minus official, for each result above it */
   over: { w: number; l: number; d: number };
   waiting: number;
-  /** pairs of held fights against the same opponent within seven days: the likeliest cause */
+  /** round 278 (option 3): pairs of held fights that look like the same fight twice (lib/bouts-twice.ts: three days, the same outcome, the same
+   *  opponent or two whose names share a word): the likeliest cause */
   twice: { opponent: string; dates: [string, string]; bouts: [number, number] }[];
+  /** round 278 (option 4): why two people may share this profile, or null */
+  twoPeople: string | null;
   /** the fighter is on a vendor card in the coming update's window, so the vendor night fetches their total again */
   refreshed: boolean;
   /** for each result held too often, those held fights (at most 8, newest first), to find the wrong one */
@@ -26,12 +30,13 @@ export interface DisputedTotal {
 }
 
 export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null } = {}): DisputedTotal[] {
-  const rows = main.prepare("SELECT id, name, slug, external_id ext, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE record_disputed = 1 AND vendor_wins IS NOT NULL").all() as
-    { id: number; name: string; slug: string | null; ext: string; w: number; l: number; d: number | null }[];
+  const rows = main.prepare("SELECT id, name, slug, external_id ext, birth_year y, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE record_disputed = 1 AND vendor_wins IS NOT NULL").all() as
+    { id: number; name: string; slug: string | null; ext: string; y: number | null; w: number; l: number; d: number | null }[];
   const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l,
     SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`);
-  const fights = main.prepare(`SELECT b.id, e.date, CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END opp, o.name oname FROM bouts b JOIN events e ON e.id = b.event_id
-    JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL ORDER BY opp, e.date`);
+  const span = main.prepare(`SELECT MIN(e.date) first, MAX(e.date) last FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?)
+    AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL`);
+  const pairs = heldTwice(main, { fighterIds: rows.map((r) => r.id) });
   const byResult = main.prepare(`SELECT b.id bout, e.date, o.name opponent, b.method FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END
     WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL
       AND ((b.winner_id = ? AND ? = 'w') OR (b.winner_id IS NOT NULL AND b.winner_id <> ? AND ? = 'l') OR (b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') AND ? = 'd'))
@@ -50,22 +55,25 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     const t = tally.get(r.id, r.id, r.id, r.id) as { w: number | null; l: number | null; d: number | null };
     const held = { w: t.w ?? 0, l: t.l ?? 0, d: t.d ?? 0 }, official = { w: r.w, l: r.l ?? 0, d: r.d ?? 0 };
     const over = { w: Math.max(0, held.w - official.w), l: Math.max(0, held.l - official.l), d: Math.max(0, held.d - official.d) };
-    const fs = fights.all(r.id, r.id, r.id, r.id) as { id: number; date: string; opp: number; oname: string }[];
-    const twice: DisputedTotal["twice"] = [];
-    for (let i = 1; i < fs.length; i++) {
-      const a = fs[i - 1], b = fs[i];
-      if (a.opp === b.opp && Math.abs(Date.parse(b.date) - Date.parse(a.date)) <= 7 * 86400000) twice.push({ opponent: b.oname, dates: [a.date, b.date], bouts: [a.id, b.id] });
-    }
+    const twice: DisputedTotal["twice"] = pairs.filter((p) => p.fighter === r.name && p.fighterSlug === r.slug)
+      .map((p) => ({ opponent: p.sameOpponent ? p.a.opponent : `${p.a.opponent} / ${p.b.opponent}`, dates: [p.a.date, p.b.date], bouts: [p.a.bout, p.b.bout] }));
+    // two people: a held fight before the age of 16 by the birth year, or a short official career beside held fights ten years or more apart
+    const sp = span.get(r.id, r.id) as { first: string | null; last: string | null };
+    const total = official.w + official.l + official.d;
+    const years = sp.first && sp.last ? (Date.parse(sp.last) - Date.parse(sp.first)) / (365.25 * 86400000) : 0;
+    const twoPeople = r.y && sp.first && Number(sp.first.slice(0, 4)) - r.y < 16 ? `a held fight in ${sp.first.slice(0, 4)}, when they would be ${Number(sp.first.slice(0, 4)) - r.y} by their birth year (${r.y})`
+      : total < 20 && years >= 10 ? `an official career of ${total} fight${total === 1 ? "" : "s"}, but held fights from ${sp.first!.slice(0, 4)} to ${sp.last!.slice(0, 4)}` : null;
     const refreshed = !!onVendorCard?.get(r.id, r.id, o.since!);
     const stale = !over.w && !over.l && !over.d;
     const suspects = (["w", "l", "d"] as const).filter((k) => over[k] > 0).map((k) => ({ result: k, fights: (byResult.all(r.id, r.id, r.id, r.id, k, r.id, k, k) as { bout: number; date: string; opponent: string; method: string | null }[]) }));
     const outOfDate = held.w + held.l + held.d - (official.w + official.l + official.d) > 2;
-    const settle = stale ? "the held fights no longer come to more than the official total: the mark is left from an earlier load, and the next full load clears it (or a correction of the fighter's total)"
+    const settle = twoPeople && !twice.length ? `possibly two people on one profile (${twoPeople}): the old fights may belong to a namesake; moving them to their own fighter (a correction) settles it`
+      : stale ? "the held fights no longer come to more than the official total: the mark is left from an earlier load, and the next full load clears it (or a correction of the fighter's total)"
       : twice.length ? `${twice.length === 1 ? "one held fight looks" : `${twice.length} held fights look`} like the same fight twice: remove the copy (a correction), and the total stops being disputed at the next load`
       : outOfDate ? `the site holds ${held.w + held.l + held.d - (official.w + official.l + official.d)} more fights than the vendor's whole total: the vendor's total looks out of date${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
       : refreshed ? "the vendor night fetches this fighter's total again (a recent card): if the vendor's total has caught up, the dispute ends then"
       : "a held fight with a wrong result, or a non-professional bout, is likeliest: compare the fighter's page with their Wikipedia record";
-    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, refreshed, suspects, stale, settle });
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle });
   }
   return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
 }

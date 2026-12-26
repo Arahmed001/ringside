@@ -4397,3 +4397,25 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   them is on a vendor card since 2026-12-05.
 - tests/r277.test.ts.
 
+## 407. Round 278: an unknown total is not short, the no-total line agrees, the same fight under two profiles, two people behind a dispute, bouts:twice (the owner's options 1-5, 2026-12-27)
+
+- Option 1, an unknown total is not short. On production, "Larry Holmes v Mike Weaver" (2000) was flagged because Holmes, born 1949, has no official
+  total and counted as 0 fights. twoPeopleCheck now reads a missing total as unknown. Both the over-50 test and the ten-year gap test apply only to a
+  known official total under 20.
+- Option 2, the no-total line agrees. The `--why-not` summary and the morning report count only the rows the gap report itself left out for a
+  missing total (`noTotalIds`). Before, they counted every waiting fight, the disputed groups too (production said 103 rows for 109 fighters).
+  Locally it now says 51 rows for 39 fighters.
+- Option 3, the same fight under two opponent profiles (lib/bouts-twice.ts, `heldTwice`). A pair is one fighter's two held fights at most three
+  days apart with the same outcome, against the same opponent or two opponents whose names share a word of four letters or more. Production's
+  Charles Conwell lost to "Jorge Garcia" on 19 April 2025 and to "Jorge Garcia Perez" on the 20th. The disputed report uses it in place of the
+  same-opponent, seven-day test of round 277.
+- Option 4, two people behind a dispute. The disputed report says "possibly two people on one profile" when a held fight falls before the age of
+  16 by the birth year, or when an official career under 20 fights sits beside held fights ten years or more apart (production's Omar Gonzalez,
+  1-0 officially, with losses from 1991 to 2005, and Larry Donald). Locally 4 disputed fighters, such as Jesse Oltmanns Jr (2-2 officially, held
+  fights 2012-2026).
+- Option 5, `npm run bouts:twice` (scripts/bouts-twice.ts). The same test across every held fight, newest first, reading only. Locally there are 6
+  pairs: Conwell; Israil Madrimov v two Salazars on one night; Skye Nicolson v two Lunas; and Scott Alexander and Jerry Forrest, each with two
+  losses on one day, one to "Michael Hunter", whose real fight with Forrest was in 2014. Not every pair is a copy (fighters did box twice in three
+  days long ago), so each is checked before a correction.
+- tests/r278.test.ts.
+

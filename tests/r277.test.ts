@@ -19,7 +19,7 @@ function world() {
   main.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, slug TEXT, name TEXT, birth_year INT, vendor_wins INT, vendor_losses INT, vendor_draws INT, record_disputed INT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, date TEXT, status TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT, winner_id INT, method TEXT, end_round INT, rounds INT, status TEXT);
-    INSERT INTO boxers VALUES (1,'A','arslan','Arslan',1970,47,8,0,0),(2,'B','opp','Opp',1990,10,20,0,0),(3,'S','smith','Sam Smith',NULL,NULL,NULL,NULL,0),(4,'H','host','Host',NULL,50,8,2,0),
+    INSERT INTO boxers VALUES (1,'A','arslan','Arslan',1970,47,8,0,0),(2,'B','opp','Opp',1990,10,20,0,0),(3,'S','smith','Sam Smith',1980,NULL,NULL,NULL,0),(4,'H','host','Host',NULL,50,8,2,0),
       (5,'P','pulev','Pulev',1981,32,1,0,1),(6,'Q','q','Quinn',1985,20,10,0,0),(7,'R','r','Roe',1985,20,10,0,0),(8,'N','nototal','No Total',1995,NULL,NULL,NULL,0),(9,'M','m','Mo',1995,NULL,NULL,NULL,0),(10,'K','k','Kip',1995,0,1,0,1);
     INSERT INTO events VALUES (1,'bda-e-1','2026-04-18',NULL),(2,'bda-e-2','2014-11-15',NULL),(3,'bda-e-3','2007-04-14',NULL),(4,'bda-e-4','2026-12-10',NULL),(5,'wikipedia:event:x','2026-12-11',NULL),(6,'bda-e-6','2007-04-16',NULL);
     INSERT INTO bouts VALUES (1,1,3,2,3,'UD',8,8,NULL),(2,2,5,6,6,'KO',5,12,NULL),(3,3,5,7,7,'UD',4,4,NULL),(4,6,5,7,7,'UD',4,4,NULL),(5,4,8,2,2,'UD',6,6,NULL),(6,5,9,2,2,'UD',6,6,NULL),
@@ -47,7 +47,8 @@ test("a profile two people may share says so before 'no official total'", () => 
   fight(1, "H", "S", "H", "1987-03-07"); // Sam Smith: no total at all, held in 2026
   const why: [number, string, string | undefined][] = [];
   gapFill(main, acc, "wikipedia:history", "fight_added", "fight.one_article", (id, reason, who) => why.push([id, reason, who]));
-  assert.deepEqual(why, [[1, "possibly two different people on one profile", "Sam Smith: 39 years from their nearest other fight"]]);
+  // round 278: without an official total the ten-year gap says nothing (unknown is not short), so Sam Smith is given a birth year that rules 1987 out
+  assert.deepEqual(why, [[1, "possibly two different people on one profile", "Sam Smith would be 7 by their birth year (1980)"]]);
 });
 
 test("the doctor's stale-data warning names a used-up allowance instead of a stopped job", () => {
@@ -75,7 +76,8 @@ test("disputed totals: most waiting fights first, the excess, the held fights of
   assert.deepEqual(p.twice.map((t) => [t.opponent, t.dates]), [["Roe", ["2007-04-14", "2007-04-16"]]]);
   assert.deepEqual(p.suspects[0].fights.map((f) => f.date), ["2014-11-15", "2007-04-16", "2007-04-14"]);
   assert.match(p.settle, /one held fight looks like the same fight twice/);
-  assert.match(list[1].settle, /the site holds 3 more fights than the vendor's whole total: the vendor's total looks out of date, and the vendor night fetches it again/);
+  // round 278: Kip, born 1995, has a held fight from 2007, so two people on one profile is the likelier cause (the out-of-date case: tests/r278.test.ts)
+  assert.match(list[1].settle, /^possibly two people on one profile \(a held fight in 2007, when they would be 12/);
   assert.equal(list[2].stale, true);
   assert.match(list[2].settle, /no longer come to more than the official total/);
   const lines: string[] = [];

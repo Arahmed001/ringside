@@ -8,13 +8,16 @@ import type { DatabaseSync } from "node:sqlite";
  */
 export interface NoTotal { rows: number; fighters: number; askedByVendorNight: string[]; since: string | null }
 
-export function noTotalFighters(main: DatabaseSync, acc: DatabaseSync, since: string | null): NoTotal {
+export function noTotalFighters(main: DatabaseSync, acc: DatabaseSync, since: string | null, only?: number[]): NoTotal {
+  // round 278 (option 2): `only` = the rows the gap report itself left out for a missing total (noTotalIds), so the line agrees with the report above it
+  const keep = only ? new Set(only) : null;
   const who = main.prepare("SELECT id, name, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE external_id = ?");
   const onVendorCard = main.prepare(`SELECT 1 x FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?) AND e.date >= ?
     AND COALESCE(e.external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(e.external_id, '') NOT LIKE 'online:%' LIMIT 1`);
   const fighters = new Map<string, { id: number; name: string }>();
   let rows = 0;
-  for (const p of acc.prepare("SELECT evidence_json e FROM proposals WHERE status = 'pending' AND kind = 'fight_added'").all() as { e: string | null }[]) {
+  for (const p of acc.prepare("SELECT id, evidence_json e FROM proposals WHERE status = 'pending' AND kind = 'fight_added'").all() as { id: number; e: string | null }[]) {
+    if (keep && !keep.has(p.id)) continue;
     const a = p.e ? (JSON.parse(p.e) as { apply?: { redExternalId?: string; blueExternalId?: string } }).apply : undefined;
     let blocked = false;
     for (const ext of [a?.redExternalId, a?.blueExternalId]) {

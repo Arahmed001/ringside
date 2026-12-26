@@ -43,13 +43,15 @@ const YEAR_MS = 365.25 * 86400000;
 
 /**
  * Round 276 (the owner's option 2): for a waiting fight, a fighter whose profile may hold two different people: the fight is ten years or more from that
- * fighter's nearest other fight (held, or waiting in the queue) and the fighter has no birth year and fewer than 20 official fights, or it falls when the
- * fighter would be under 16, or over 50 on a record of fewer than 20 official fights, by their birth year. Production
+ * fighter's nearest other fight (held, or waiting in the queue) and the fighter has no birth year and a known official total under 20 fights, or it
+ * falls when the fighter would be under 16, or over 50 on a known official total under 20 fights, by their birth year. (Round 278: a fighter with no
+ * official total is not a short record; their career length is unknown.) Production
  * had "Larry Holmes v James Smith" twice, 1984 and 1999, on one James Smith profile. Such a row stays off the gap button until someone looks. Answers the
  * reason in words ("James Smith: 15 years from their nearest other fight"), or null.
  */
 export function twoPeopleCheck(main: DatabaseSync, acc: DatabaseSync): (id: number, a: Apply) => string | null {
-  const who = main.prepare("SELECT id, name, birth_year y, COALESCE(vendor_wins, 0) + COALESCE(vendor_losses, 0) + COALESCE(vendor_draws, 0) n FROM boxers WHERE external_id = ?");
+  // round 278 (option 1): n is null when the official total is not known: unknown is not short (production's Larry Holmes, 51 in 2000, has none)
+  const who = main.prepare("SELECT id, name, birth_year y, CASE WHEN vendor_wins IS NULL THEN NULL ELSE vendor_wins + COALESCE(vendor_losses, 0) + COALESCE(vendor_draws, 0) END n FROM boxers WHERE external_id = ?");
   const held = main.prepare(`SELECT e.date d FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND e.date IS NOT NULL`);
   const eventDate = main.prepare("SELECT date FROM events WHERE external_id = ?");
   const dateOf = (a: Apply) => a.newCard?.date ?? (a.eventExternalId ? (eventDate.get(a.eventExternalId) as { date: string } | undefined)?.date : undefined);
@@ -67,14 +69,14 @@ export function twoPeopleCheck(main: DatabaseSync, acc: DatabaseSync): (id: numb
     const t = Date.parse(date);
     for (const ext of [a.redExternalId, a.blueExternalId]) {
       if (!ext) continue;
-      const b = who.get(ext) as { id: number; name: string; y: number | null; n: number } | undefined;
+      const b = who.get(ext) as { id: number; name: string; y: number | null; n: number | null } | undefined;
       if (!b) continue;
       const age = b.y ? Number(date.slice(0, 4)) - b.y : null;
       // round 277 (option 1): over 50 only on a short record: Fırat Arslan (born 1970, 50+ official fights) fought into his fifties, as Bernard Hopkins did
-      if (age !== null) { if (age < 16 || (age > 50 && b.n < SHORT_RECORD)) return `${b.name} would be ${age} by their birth year (${b.y})`; continue; }
+      if (age !== null) { if (age < 16 || (age > 50 && b.n !== null && b.n < SHORT_RECORD)) return `${b.name} would be ${age} by their birth year (${b.y})`; continue; }
       // without a birth year, the gap says something only for a short official record: the site holds a veteran's fights in patches (David Tua, 59
       // official fights, one held), so ten years between held fights is common for them and proves nothing
-      if (b.n >= SHORT_RECORD) continue;
+      if (b.n === null || b.n >= SHORT_RECORD) continue;
       const others = [...(held.all(b.id, b.id) as { d: string }[]).map((x) => x.d), ...(queued.get(ext) ?? []).filter((x) => x.id !== id).map((x) => x.date)]
         .filter((d) => /^\d{4}-\d\d-\d\d$/.test(d) && d !== date);
       if (!others.length) continue;
