@@ -8,7 +8,9 @@ import { proposalGroups } from "./groups";
  */
 export interface GapGroupReport { source: string; field: string; waiting: number; fills: number; samples: { id: number; label: string; why: string }[];
   /** round 275 (the owner's option 1): the rows left out, by reason, most first, each with a few samples */
-  left: { reason: string; count: number; samples: { id: number; label: string }[] }[] }
+  left: { reason: string; count: number; samples: { id: number; label: string; fighter?: string }[];
+    /** round 276 (the owner's option 3): for a reason about one fighter, how many different fighters, and those behind more than one row, most first */
+    fighters?: { distinct: number; repeated: { name: string; rows: number }[] } }[] }
 
 const WORD = { w: ["win", "wins"], l: ["loss", "losses"], d: ["draw", "draws"] } as const;
 
@@ -24,10 +26,17 @@ export function gapReport(main: DatabaseSync, acc: DatabaseSync, o: { samples?: 
   const out: GapGroupReport[] = [];
   for (const g of proposalGroups(acc, "pending", random)) {
     if (g.kind !== "fight_added") continue;
-    const skipped = new Map<string, number[]>();
-    const rows = gapFill(main, acc, g.source, g.kind, g.field, (id, reason) => { (skipped.get(reason) ?? skipped.set(reason, []).get(reason)!).push(id); });
+    const skipped = new Map<string, number[]>(), fighterOf = new Map<number, string>();
+    const rows = gapFill(main, acc, g.source, g.kind, g.field, (id, reason, fighter) => { (skipped.get(reason) ?? skipped.set(reason, []).get(reason)!).push(id); if (fighter) fighterOf.set(id, fighter); });
+    const fightersOf = (ids: number[]) => {
+      const named = ids.map((id) => fighterOf.get(id)).filter((x): x is string => !!x);
+      if (!named.length) return {};
+      const by = new Map<string, number>();
+      for (const n of named) by.set(n, (by.get(n) ?? 0) + 1);
+      return { fighters: { distinct: by.size, repeated: [...by].filter(([, c]) => c > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([name, rows]) => ({ name, rows })) } };
+    };
     const lab = (id: number) => (label.get(id) as { label: string } | undefined)?.label ?? `proposal ${id}`;
-    const left = [...skipped].sort((a, b) => b[1].length - a[1].length).map(([reason, ids]) => ({ reason, count: ids.length, samples: ids.map((id) => ({ id, k: random() })).sort((a, b) => a.k - b.k).slice(0, Math.min(n, 5)).map((x) => x.id).sort((a, b) => a - b).map((id) => ({ id, label: lab(id) })) }));
+    const left = [...skipped].sort((a, b) => b[1].length - a[1].length).map(([reason, ids]) => ({ reason, count: ids.length, samples: ids.map((id) => ({ id, k: random() })).sort((a, b) => a.k - b.k).slice(0, Math.min(n, 5)).map((x) => x.id).sort((a, b) => a - b).map((id) => ({ id, label: lab(id), ...(fighterOf.has(id) ? { fighter: fighterOf.get(id) } : {}) })), ...fightersOf(ids) }));
     // a random draw from the whole group, shown in the order the rows came
     const pick = rows.map((r) => ({ r, k: random() })).sort((a, b) => a.k - b.k).slice(0, n).map((x) => x.r).sort((a, b) => a.id - b.id);
     out.push({ source: g.source, field: g.field, waiting: g.count, fills: rows.length, samples: pick.map((r) => ({ id: r.id, label: lab(r.id), why: why(r) })), left });
@@ -45,7 +54,10 @@ export function printGapReport(all: GapGroupReport[], print: (s: string) => void
     for (const s of g.samples) print(`   #${s.id} ${s.label}\n        ${s.why}`);
     if (o.whyNot && g.left.length) {
       print(`  left out, ${g.waiting - g.fills}:`);
-      for (const l of g.left) { print(`   ${l.count}  ${l.reason}`); for (const s of l.samples) print(`        #${s.id} ${s.label}`); }
+      for (const l of g.left) {
+        print(`   ${l.count}  ${l.reason}${l.fighters ? ` (${l.fighters.distinct} different fighter${l.fighters.distinct === 1 ? "" : "s"}${l.fighters.repeated.length ? `; more than one row: ${l.fighters.repeated.map((f) => `${f.name} ${f.rows}`).join(", ")}` : ""})` : ""}`);
+        for (const s of l.samples) print(`        #${s.id} ${s.label}${s.fighter ? `\n            ${s.fighter}` : ""}`);
+      }
     }
     print("");
   }

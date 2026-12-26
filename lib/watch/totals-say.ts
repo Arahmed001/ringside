@@ -28,10 +28,10 @@ type Room = ReturnType<ReturnType<typeof recordRoom>>;
 
 function need(a: Apply): [string, "w" | "l" | "d"][] | null {
   if (!a.redExternalId || !a.blueExternalId || a.method === "NC") return null;
-  if (!a.winnerExternalId) return a.method === "DRAW" ? [[a.redExternalId, "d"], [a.blueExternalId, "d"]] : null;
+  if (!a.winnerExternalId) return a.method === "DRAW" || a.method === "TDRAW" ? [[a.redExternalId, "d"], [a.blueExternalId, "d"]] : null;
   return a.winnerExternalId === a.redExternalId ? [[a.redExternalId, "w"], [a.blueExternalId, "l"]] : a.winnerExternalId === a.blueExternalId ? [[a.redExternalId, "l"], [a.blueExternalId, "w"]] : null;
 }
-const resultKey = (a: Apply) => (a.method === "NC" ? "nc" : a.winnerExternalId ? `w:${a.winnerExternalId}` : a.method === "DRAW" ? "draw" : `draw:${a.method}`);
+const resultKey = (a: Apply) => (a.method === "NC" ? "nc" : a.winnerExternalId ? `w:${a.winnerExternalId}` : a.method === "DRAW" || a.method === "TDRAW" ? "draw" : `draw:${a.method}`);
 
 function fit(a: Apply, room: (ext: string) => Room): Fit {
   const n = need(a);

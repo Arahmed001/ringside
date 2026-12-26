@@ -4345,3 +4345,30 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   decided by it. Locally there are no disputed rows (production has 19 open and 14 checked).
 - tests/r275.test.ts.
 
+## 405. Round 276: technical draws counted, two people on one profile, the fighters named, the morning report tidied, backups off the disk (the owner's options 1-5, 2026-12-27)
+
+- Option 1, technical draws. A draw before the scheduled distance is written as TDRAW (lib/watch/fights.ts, round 259). The gap button skipped it, and
+  its count of held draws looked only at DRAW. Both now take TDRAW as a draw (recordRoom in gap-fill.ts, and totals-say.ts). A majority or split draw
+  arrives as MD or SD with no winner and would be written with a decision's method, so it is still left out. Its reason now says so instead of the old
+  "a draw the article gives a winner type for". Production's #8218 (Jack Bateson v Danny Quartermaine, round 2 of 10) was a technical draw.
+- Option 2, two people on one profile. `twoPeopleCheck` (gap-fill.ts) keeps a waiting fight off the gap button, with the reason, in two cases:
+  - a fighter has no birth year and fewer than 20 official fights, and the fight is ten years or more from their nearest other fight (held, or
+    waiting);
+  - the fighter would be under 16 or over 50 by their birth year.
+  The first version flagged veterans whose fights the site holds in patches (David Tua: 59 official fights, one held; Danny Williams, Walter
+  Estrada), hence the birth year and the short record. Locally it now flags 7 rows, among them "Mike Tyson v James Smith" (1987) on a James Smith
+  profile held in 2026 (3 official fights), and a Carlos De Leon born in 2005 proposed for 1988.
+- Option 3, the fighters named. gapFill's `skip` gives the fighter. `--why-not` prints them under each sample, and for each reason how many
+  different fighters there are and which ones are behind more than one row. Locally 38 no-total rows come from 32 fighters (Derek Edwards 3), and 8
+  disputed-total rows from Kubrat Pulev alone.
+- Option 4, the morning report tidied:
+  - the first line drops a bare "done";
+  - a skipped vendor update shows the allowance last seen and when it resets;
+  - the watch step's history, boxers, results and fights sources say "N single fights not proposed (normal)" instead of "a list was refused";
+  - each source's proposals come in a few words (shortProposals, refusedPart in lib/nightly.ts), so the whole step fits on its line.
+- Option 5, backups off the disk. The encrypted off-host copy has been built since PLAN §281 (scripts/offsite-backup.ts, docs/offsite-backups.md)
+  but was never switched on. The doctor (`offsite`) now warns in production while the nightly backups stay on the volume only, and says when the
+  bucket settings are there without NIGHTLY_OFFSITE_CMD. The morning report has a backup section. Choosing the storage and the passphrase is the
+  owner's; nothing was set up.
+- tests/r276.test.ts.
+

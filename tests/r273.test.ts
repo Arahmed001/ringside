@@ -104,6 +104,7 @@ function queue() {
     INSERT INTO boxers VALUES (1,'A','Ann',3,0,0,0),(2,'B','Bea',0,2,0,0),(3,'C','Cy',NULL,NULL,NULL,0),(4,'D','Di',5,5,0,1),(5,'E','Ed',1,0,1,0),(6,'F','Fa',0,0,1,0),(7,'Z','Zed',0,0,0,0),(8,'G','Gus',0,9,0,0);
     INSERT INTO events VALUES (1,'ev1','2020-01-01');
     INSERT INTO bouts VALUES (1,1,1,8,1,'UD',NULL,10,NULL),(2,1,5,8,5,'UD',NULL,10,NULL);`);
+  main.exec("ALTER TABLE boxers ADD COLUMN birth_year INT"); // round 276: the two-people check reads it
   const acc = new DatabaseSync(":memory:");
   acc.exec("CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, status TEXT, evidence_json TEXT, checked_note TEXT)");
   const ins = acc.prepare("INSERT INTO proposals (id, source, kind, target_key, status, evidence_json) VALUES (?, 'wikipedia:history', 'fight_added', ?, 'pending', ?)");

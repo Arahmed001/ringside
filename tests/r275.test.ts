@@ -20,6 +20,7 @@ function queue() {
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, date TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INT, red_id INT, blue_id INT, winner_id INT, method TEXT, end_round INT, rounds INT, status TEXT);
     INSERT INTO boxers VALUES (1,'A','Ann',1,0,0,0),(2,'B','Bea',0,3,0,0),(3,'C','Cy',NULL,NULL,NULL,0),(4,'D','Di',5,5,0,1),(5,'E','Ed',2,2,1,0);`);
+  main.exec("ALTER TABLE boxers ADD COLUMN birth_year INT"); // round 276: the two-people check reads it
   const acc = new DatabaseSync(":memory:");
   acc.exec("CREATE TABLE proposals (id INTEGER PRIMARY KEY, source TEXT, kind TEXT, target_key TEXT, label TEXT, old_json TEXT, new_json TEXT, status TEXT, evidence_json TEXT, first_seen TEXT, last_seen TEXT, checked_note TEXT, checked_at TEXT)");
   const ins = acc.prepare("INSERT INTO proposals (id, source, kind, target_key, label, status, evidence_json, first_seen) VALUES (?, 'wikipedia:history', 'fight_added', ?, ?, 'pending', ?, ?)");
@@ -41,8 +42,8 @@ test("updates:gap --why-not: the rows the button leaves out, by reason, most fir
   const one = rep.find((g) => g.field === "fight.one_article")!;
   assert.deepEqual([one.waiting, one.fills], [6, 1]);
   assert.deepEqual(one.left.map((l) => [l.reason, l.count]).sort(), [
-    ["a draw the article gives a winner type for (majority or split)", 1], ["a fighter has a disputed official total", 1], ["a fighter has no official total", 1],
-    ["a fighter's official wins are all held already", 1], ["a no contest", 1]]);
+    ["a fighter has a disputed official total", 1], ["a fighter has no official total", 1], ["a fighter's official wins are all held already", 1],
+    ["a majority or split draw (it would be written with a decision's method)", 1], ["a no contest", 1]]); // round 276 reworded the draw reason
   const lines: string[] = [];
   printGapReport(rep, (s) => lines.push(s), { whyNot: true });
   const text = lines.join("\n");

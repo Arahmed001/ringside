@@ -36,14 +36,20 @@ export function nightlyReport(i: ReportInput): string[] {
   const out: string[] = [];
   const s = i.status;
   if (!s) return ["No nightly job has run here (no status file beside the database)."];
-  out.push(`The night of ${hm(s.started)} UTC: ${s.result}${s.finished ? `, finished ${hm(s.finished)} UTC` : ", still running"}. ${s.exitMeaning}`.trim());
+  // round 276 (option 4): the exit meaning only when it says more than "done"
+  const meaning = (s.exitMeaning ?? "").trim();
+  out.push(`The night of ${hm(s.started)} UTC: ${s.result}${s.finished ? `, finished ${hm(s.finished)} UTC` : ", still running"}${meaning && !/^done\.?$/i.test(meaning) ? ` (${meaning})` : ""}.`);
   for (const st of s.steps) out.push(`  ${st.skipped ? "skipped" : st.ok ? "ok     " : "FAILED "} ${st.name}: ${st.message}`);
 
   // the vendor update
   const upd = s.steps.find((x) => x.name === "update");
   out.push("", "The vendor update");
   if (!upd) out.push("  It did not run this night.");
-  else if (upd.skipped) out.push("  Not asked this night (see its line above).");
+  else if (upd.skipped) {
+    out.push("  Not asked this night (see its line above).");
+    // round 276 (option 4): the allowance last seen and when it resets, which is when the next night asks again
+    if (upd.allowance) out.push(`  Allowance last seen ${hm(upd.allowance.at)} UTC: ${upd.allowance.remaining} of ${upd.allowance.limit} requests left${upd.allowance.resetsAt ? `; it resets ${hm(upd.allowance.resetsAt)} UTC, and the first night after that asks again` : ""}.`);
+  }
   else {
     const run = i.main.prepare("SELECT at, counts, errors, warnings FROM ingest_runs WHERE provider = 'boxing-data-api' AND at >= ? ORDER BY id DESC LIMIT 1").get(s.started) as { at: string; counts: string; errors: number; warnings: number } | undefined;
     if (run) {
@@ -62,6 +68,13 @@ export function nightlyReport(i: ReportInput): string[] {
     const left = readCatchup(catchupPath(i.dbFile));
     out.push(left ? `  The catch-up is not finished: ${plural(left.left, "fight")} left for the next night, which starts no later than ${left.since}.` : "  No catch-up is waiting: the update reached today.");
   }
+
+  // round 276 (option 5): where the night's backup is
+  const bak = s.steps.find((x) => x.name === "backup"), off = s.steps.find((x) => x.name === "offsite");
+  out.push("", "The backup");
+  out.push(bak ? `  ${bak.ok && !bak.skipped ? "Made and verified" : "NOT made"}: ${bak.message}` : "  No backup step this night.");
+  if (off?.skipped && /not set/.test(off.message)) out.push("  It stays on this disk only: if the volume is lost, the backups go with it. The off-host copy is built but not switched on (docs/offsite-backups.md).");
+  else if (off) out.push(`  Off the host: ${off.ok && !off.skipped ? "copied" : "NOT copied"} (${off.message}).`);
 
   // the queue
   if (i.acc) {

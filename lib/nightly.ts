@@ -128,6 +128,22 @@ export function redact(line: string, secrets: (string | undefined)[]): string {
   for (const s of secrets) if (s && s.length >= 8) out = out.split(s).join("[key]");
   return out;
 }
+/**
+ * Round 276 (the owner's option 4): a watch source's last "proposals:" line in a few words ("542 new, 0 no longer true"), so every source fits on the
+ * step's line, and a source that refuses single fights (history, boxers, results, fights: normal, PER_ITEM_REFUSALS) says how many and that the rest went
+ * on, instead of "a list was refused". A source that refuses a whole list keeps those words.
+ */
+export function shortProposals(line: string): string {
+  const m = /^proposals: (\d+) new, (\d+) updated, \d+ already pending, (\d+) rejected before and unchanged, (\d+) no longer true/.exec(line);
+  return m ? `${m[1]} new${m[2] !== "0" ? `, ${m[2]} updated` : ""}${m[3] !== "0" ? `, ${m[3]} rejected before` : ""}, ${m[4]} no longer true` : oneLine(line, 120);
+}
+export function refusedPart(name: string, seen: string[]): string {
+  const refused = seen.filter((l) => /^not proposed from /.test(l)).length;
+  const summary = [...seen].reverse().find((l) => /^proposals: /.test(l));
+  if (PER_ITEM_REFUSALS.has(name)) return `${summary ? shortProposals(summary) : "nothing new"}; ${refused || "some"} single fight${refused === 1 ? "" : "s"} not proposed (normal; the reasons are in the log)`;
+  return `a list was refused (${summary ? shortProposals(summary) : [...seen].reverse().find((l) => /^not proposed from /.test(l)) ?? "see the log"})`;
+}
+
 const oneLine = (s: string, n = 200) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 
 function lineSplitter(onLine: (l: string) => void) {
@@ -334,7 +350,7 @@ export async function runNightly(o: NightlyOptions): Promise<NightlyOutcome> {
           });
           const code = out.spawnError ? 1 : out.timedOut ? 124 : out.code ?? signalNumber(out.signal) ?? 1;
           const summary = [...seen].reverse().find((l) => /^proposals: |^not proposed from /.test(l)) ?? "";
-          parts.push(`${name}: ${out.spawnError ? "could not start" : out.timedOut ? "timed out" : code === 0 ? (summary || "looked, nothing to report") : code === 3 ? `a list was refused (${summary || "see the log"})` : `failed (exit ${code}): ${seen[seen.length - 1] ?? "no output"}`}`);
+          parts.push(`${name}: ${out.spawnError ? "could not start" : out.timedOut ? "timed out" : code === 0 ? (summary ? shortProposals(summary) : "looked, nothing to report") : code === 3 ? refusedPart(name, seen) : `failed (exit ${code}): ${seen[seen.length - 1] ?? "no output"}`}`);
           if (code !== 0 && !(code === 3 && PER_ITEM_REFUSALS.has(name))) worst ||= code;
         }
         // round 251 (the owner's option 3): on Mondays the rows checked and found unsourced are looked at again (scripts/recheck-checked.ts): one a source now

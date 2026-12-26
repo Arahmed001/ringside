@@ -59,7 +59,7 @@ test("a source that is due is looked at after the update and its summary is kept
   const n = await night("ok", { watch: "champions", watchCode: "console.log('wikipedia:champions: 129 rows compared, 2 difference(s)'); console.log('  proposals: 2 new, 0 updated, 0 already pending, 0 rejected before and unchanged, 0 no longer true')" });
   assert.equal(n.steps.watch.ok, true);
   assert.equal(n.steps.watch.exitCode, 0);
-  assert.match(n.steps.watch.message, /champions: proposals: 2 new/);
+  assert.match(n.steps.watch.message, /champions: 2 new, 0 no longer true/); // round 276: the proposals line in a few words
   assert.deepEqual(n.st.steps.map((s) => s.name), ["backup", "update", "watch", "offsite"]);
   assert.deepEqual([n.st.result, n.r.exitCode], ["ok", 0]);
 });

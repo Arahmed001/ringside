@@ -52,6 +52,11 @@ const set = (env: Env, k: string) => (env[k] ?? "").trim() !== "";
 const provider = (env: Env) => (env.BOXING_PROVIDER ?? "demo").trim() || "demo";
 
 export const isProduction = (env: Env) => env.NODE_ENV === "production";
+/** Round 276: "on" (a copy command is set), "settings-only" (the bucket settings are there but no command runs them), or "off". */
+export function offsiteState(env: Env): "on" | "settings-only" | "off" {
+  if (env.NIGHTLY_OFFSITE_CMD?.trim()) return "on";
+  return env.OFFSITE_S3_ENDPOINT?.trim() || env.OFFSITE_S3_BUCKET?.trim() ? "settings-only" : "off";
+}
 
 /** Settings only: nothing here touches a disk or the network, so it is safe to run at every start-up. */
 export function envFindings(env: Env, nodeVersion = process.versions.node, production = isProduction(env)): Finding[] {
@@ -218,6 +223,11 @@ export function fileFindings(env: Env, probe: Probe, o: { cwd?: string; now?: Da
     if (days > STALE_BACKUP_DAYS) out.push(f("warn", "backup", `The newest backup is ${Math.floor(days)} days old (${last.toISOString().slice(0, 10)}): the schedule is probably not running.`, "Check the scheduled `npm run backup`."));
     else out.push(f("ok", "backup", `Newest backup is from ${last.toISOString().slice(0, 10)}.`));
   }
+  // round 276 (the owner's option 5): where the backups are. The nightly job makes them on this disk; NIGHTLY_OFFSITE_CMD copies each one off it, encrypted
+  // (scripts/offsite-backup.ts, docs/offsite-backups.md). Without it a lost volume takes the backups with it. Choosing the storage and its keys is the owner's.
+  const off = offsiteState(env);
+  if (off === "on") out.push(f("ok", "offsite", "Each nightly backup is copied off this disk (NIGHTLY_OFFSITE_CMD)."));
+  else if (production && env.NIGHTLY_SCHEDULE?.trim()) out.push(f("warn", "offsite", `The nightly backups are kept on this disk only${off === "settings-only" ? " (the storage settings are there, but NIGHTLY_OFFSITE_CMD is not set, so nothing is sent)" : ""}: if the volume is lost, they are lost with it.`, "Set up the off-host copy: a private bucket, a passphrase kept elsewhere, then the settings in docs/offsite-backups.md (npm run offsite -- check tests them without sending anything)."));
 
   const night = probe.nightly?.(path.dirname(p.db)) ?? null;
   if (night) {
