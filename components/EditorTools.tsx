@@ -21,6 +21,8 @@ export function EditorTools() {
     { href: "/review/updates", label: t("Updates from public sources"), what: t("proposed changes waiting for an administrator"), n: s?.updates ?? null, waiting: true },
     { href: "/review/social", label: t("Chosen posts"), what: t("posts chosen to show"), n: s?.posts ?? null, waiting: false },
     { href: "/review/photos", label: t("Recorded pictures"), what: t("pictures recorded with their licence"), n: s?.pictures ?? null, waiting: false },
+    // round 274 (the owner's option 1): administrators only, as its page and API are
+    ...(me?.role === "admin" ? [{ href: "/review/photos/web", label: t("Web pictures"), what: t("pictures from the web, to look over and take off"), n: null, waiting: false }] : []),
   ];
   return (
     <nav aria-label={t("The editors' pages")} className="space-y-3">

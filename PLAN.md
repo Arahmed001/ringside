@@ -4282,3 +4282,34 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   its cost. docs/capacity.md says how to find the `memory_low` and `site_held_up` lines in `fly logs`. At 16:51 UTC the site held 847 MB resident
   (616 MB after the 12:54 start), 933 MB free, no swap used.
 - tests/r273.test.ts.
+
+## 403. Round 274: a page for the web pictures, a dry run of the gap button, where the memory goes, Commons categories, the night the vendor comes back (the owner's options 1-5, 2026-12-26)
+
+- Option 1, the web pictures page. /review/photos/web (administrators; components/WebPhotoReview.tsx, app/api/review/photos/web/route.ts): every
+  picture from a promoter's, a sanctioning body's or a news site or a Commons category, those with something against them first (filters: only
+  those / all, by source), with the source page and file; Remove and Put back, one fighter at a time after a second click, through the same
+  removeWebPhotos / restoreWebPhotos as photos:list, written in the audit log under the administrator's name (`actor`); the site's data rebuilds in
+  the background. Linked from the picture pages and, for administrators, from the editors' tools.
+- Option 2, a dry run of "Approve the N that fill a gap". `npm run updates:gap` (lib/watch/gap-report.ts): for each "fight added" group, how many
+  of its waiting rows the button would approve, and a random ten with the gap each fills ("Ann: 2 wins missing of 3; Bea: 1 loss missing of 2").
+  Reads only. gap-fill.ts now gives the reason for each row (`gapFill`), gapFillIds its ids. Locally 560 of 650.
+- Option 3, where the memory goes. Measured locally (docs/capacity.md, "Where the site's memory goes"): pages and rebuilds do not leak; the share
+  pictures are a one-time step of about 190 MB (the drawing library's fonts and WebAssembly heap) plus the 24 MB card cache; no process-long cache
+  grows without a limit. 800-900 MB is production's settled size, not a leak; nothing was changed in the code.
+- Option 4, Commons categories for the fighters outside the rankings. The Wikidata image, the Wikipedia lead pictures (English and 40 other
+  languages) and the ranked fighters' Commons categories were asked already (rounds 234-245); what was left is the categories of the rest.
+  lib/photos/commons.ts: each night the pictures run asks up to 40 held, recent fighters with a Wikidata item and no photo, highest rated first,
+  each once in 45 days (`commons-asked.json` beside the pictures; a dry run writes nothing down), a file named for the fighter alone (aloneInName)
+  under a free licence. Each is saved shrunk like a promoter's picture, keeps its licence in the credit (source "Wikimedia Commons (the fighter's
+  category)", counted as Commons on the coverage page) and waits in its own group, photo.commons, with the key `commons|<id>` outside the nightly
+  scope so a night asking other fighters leaves it waiting. A promoter's or a body's picture wins over it. Needs WIKIMEDIA_CONTACT (else said and
+  skipped). A trial on the 150 highest-rated local fighters it would ask (26 December, nothing written): 147 have no Commons category on Wikidata
+  (Commons has none for Dillian Whyte, Conor Benn, Danny García, the Charlos, ...), Josh Taylor's and Dan Azeez's hold no file named for them alone,
+  Murat Gassiev's only a small one: no picture. Expect a trickle; it costs about ten seconds a night. Guessing a category by name was left out (a
+  "Category:Josh Taylor" can be anyone's).
+- Option 5, the night the vendor comes back. The load needs nobody: the first nightly job after the reset (2027-01-03 13:03 UTC, so 4 January at
+  03:30) asks the vendor and loads the missed fights by itself (rounds 251-254). `npm run vendor:preflight` (lib/vendor-preflight.ts) says, reading
+  only: when that night is, the date it starts from (updateSince, the catch-up file), the fights and fighters on cards held in that stretch (the
+  least it fetches), the nights at NIGHTLY_UPDATE_FIGHTERS, the allowance last seen, the last update's peak memory, the site's memory, and the
+  doctor's databases, backup and disk.
+- tests/r274.test.ts.

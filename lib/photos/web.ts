@@ -25,7 +25,7 @@ export const PHOTO_FILE = /^[a-f0-9]{16}\.webp$/;
 export const MAX_DOWNLOADS = 400;
 export const photosDir = () => path.join(path.dirname(process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db")), "fighter-photos");
 
-export interface Found { name: string; imageUrl: string | null; newsId?: number; pageUrl: string; credit: string; /** round 246: "body", a sanctioning body's own page */ kind: "promoter" | "news" | "body"; headline?: string }
+export interface Found { name: string; imageUrl: string | null; newsId?: number; pageUrl: string; credit: string; /** round 246: "body", a sanctioning body's own page */ kind: "promoter" | "news" | "body" | "commons"; headline?: string; /** round 274: a Commons file's licence, for the credit */ license?: string; licenseUrl?: string | null }
 
 const decode = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&#x27;|&rsquo;|&#8217;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim();
 const abs = (u: string, base: string) => { try { return new URL(u.startsWith("//") ? `https:${u}` : u, base).toString(); } catch { return null; } };
@@ -249,7 +249,7 @@ async function fetchBytes(url: string, accept = "text/html"): Promise<Buffer> {
   return b;
 }
 
-export interface PhotoDeps { fetchText?: (url: string) => Promise<string>; fetchImage?: (url: string) => Promise<Buffer>; dir?: string; today?: string; hasNewsImage?: (id: number) => boolean; readNews?: (id: number) => Buffer | null }
+export interface PhotoDeps { /** round 274: tonight's Commons category pictures (lib/photos/commons.ts); tests give their own */ commons?: (main: DatabaseSync) => Promise<{ found: Found[]; asked: number; skipped?: string }>; fetchText?: (url: string) => Promise<string>; fetchImage?: (url: string) => Promise<Buffer>; dir?: string; today?: string; hasNewsImage?: (id: number) => boolean; readNews?: (id: number) => Buffer | null }
 
 /** Round 246: a name the page writes in capitals ("JAI OPETAIA") in the usual case ("Jai Opetaia"); one already mixed is kept. */
 const fromCaps = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t);
@@ -446,7 +446,9 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
     const b = heldBoxer(held, f.name, today, idx);
     if (!b) { refuse(`${f.kind === "news" ? "news" : f.kind === "body" ? "sanctioning body" : "promoter"}: not a fighter we hold who fought in the last four years, or a name fitting more than one`); continue; }
     if (photo.get(b.id)) { refuse("the fighter has a photo already"); continue; }
-    if (!chosen.has(b.id) || (chosen.get(b.id)!.kind === "news" && f.kind !== "news")) chosen.set(b.id, f);
+    // a promoter's or a body's picture first, then a Commons category's (round 274), then a news story's
+    const rank = (k: Found["kind"]) => (k === "news" ? 2 : k === "commons" ? 1 : 0);
+    if (!chosen.has(b.id) || rank(f.kind) < rank(chosen.get(b.id)!.kind)) chosen.set(b.id, f);
   }
   const changes: Change[] = [];
   let downloads = 0;
@@ -465,23 +467,24 @@ export async function photoChanges(main: DatabaseSync, found: Found[], deps: Pho
     // round 273 (the owner's option 3): what is against the picture; with anything, it waits in the queue (webPhotosSource.autoApply) with this shown
     const doubts = f.kind === "news" ? [] : pictureDoubts(f, b.name, surnames, nickname.get(id) ?? null);
     changes.push({
-      kind: "photo_found", targetKey: `photo|${b.ext}`,
+      // round 274: a Commons category's picture keeps its own key, outside the "photo|" scope, so a night that asks other fighters leaves it waiting
+      kind: "photo_found", targetKey: `${f.kind === "commons" ? "commons" : "photo"}|${b.ext}`,
       label: `${b.name}: a picture from ${f.credit}`,
       old: null, new: { fighter: b.name, picture: `${PHOTO_ROUTE}${file}`, from: f.credit },
       evidence: { kind: f.kind, nameRead: f.name, pageUrl: f.pageUrl, imageUrl: f.imageUrl, headline: f.headline ?? null, picture: `${PHOTO_ROUTE}${file}`,
         ...(doubts.length ? { doubts } : {}),
-        apply: { ext: b.ext, file, credit: f.credit, pageUrl: f.pageUrl, kind: f.kind } },
+        apply: { ext: b.ext, file, credit: f.credit, pageUrl: f.pageUrl, kind: f.kind, ...(f.license ? { license: f.license, licenseUrl: f.licenseUrl ?? null } : {}) } },
     });
   }
   deps.log?.(`${changes.length} pictures proposed`);
   return { changes, refused: [...refusedBy].map(([reason, n]) => ({ scope: "photos", reason: `${n}: ${reason}` })) };
 }
 
-export const CREDIT_SOURCE = { promoter: "Promoter's website (not licensed)", news: "News story (not licensed)", body: "Sanctioning body's website (not licensed)" } as const;
+export const CREDIT_SOURCE = { promoter: "Promoter's website (not licensed)", news: "News story (not licensed)", body: "Sanctioning body's website (not licensed)", commons: "Wikimedia Commons (the fighter's category)" } as const;
 
 /** Puts an approved picture on the fighter, unless they have one by now. */
 export function applyPhoto(main: DatabaseSync, p: { kind: string; evidence: unknown }, dir = photosDir()): ApplyOutcome {
-  const a = ((p.evidence ?? {}) as { apply?: { ext?: string; file?: string; credit?: string; pageUrl?: string; kind?: "promoter" | "news" | "body" } }).apply;
+  const a = ((p.evidence ?? {}) as { apply?: { ext?: string; file?: string; credit?: string; pageUrl?: string; kind?: keyof typeof CREDIT_SOURCE; license?: string; licenseUrl?: string | null } }).apply;
   if (p.kind !== "photo_found" || !a?.ext || !a.file || !PHOTO_FILE.test(a.file) || !a.credit || !a.pageUrl || !/^https:\/\//.test(a.pageUrl)) return { ok: false, error: "bad_proposal" };
   const b = main.prepare("SELECT id, COALESCE(photo_url, '') p FROM boxers WHERE external_id = ?").get(a.ext) as { id: number; p: string } | undefined;
   if (!b) return { ok: false, error: "gone" };
@@ -489,7 +492,7 @@ export function applyPhoto(main: DatabaseSync, p: { kind: string; evidence: unkn
   if (b.p === url) return { ok: true, changed: false };
   if (b.p) return { ok: false, error: "stale" };
   if (!fs.existsSync(path.join(dir, a.file))) return { ok: false, error: "gone" };
-  main.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ?").run(url, JSON.stringify({ text: a.credit, license: "", licenseUrl: null, pageUrl: a.pageUrl, source: CREDIT_SOURCE[a.kind ?? "promoter"] }), b.id);
+  main.prepare("UPDATE boxers SET photo_url = ?, photo_credit = ? WHERE id = ?").run(url, JSON.stringify({ text: a.credit, license: a.license ?? "", licenseUrl: a.licenseUrl ?? null, pageUrl: a.pageUrl, source: CREDIT_SOURCE[a.kind && a.kind in CREDIT_SOURCE ? a.kind : "promoter"] }), b.id);
   return { ok: true, changed: true };
 }
 
@@ -508,7 +511,7 @@ export const webPhotosSource: WatchSource = {
   id: WEB_PHOTOS_SOURCE_ID,
   label: "Fighter pictures (promoters' and sanctioning bodies' fighter pages)",
   kind: "details",
-  terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo. Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
+  terms: "Not licensed: shown by the owner's choice (2026-12-22) with a credit and a link to the page, for fighters with no photo (round 274: also free pictures from the fighter's own Wikimedia Commons category, with their licence, waiting for a look). Read with an honest User-Agent; Instagram, Facebook and X are not read (they refuse crawlers and require sign-in). https://www.toprank.com/fighters, https://www.queensberry.co.uk/pages/boxers, https://www.goldenboy.com/fighters/",
   enabled: true,
   async run(ctx: WatchContext & PhotoDeps): Promise<WatchResult> {
     const get = ctx.fetchText ?? (async (u: string) => (await fetchBytes(u)).toString("utf8"));
@@ -518,9 +521,13 @@ export const webPhotosSource: WatchSource = {
     // round 271 (the owner, 2026-12-25): news pictures are no longer proposed; a story's picture shows whoever the story is about (Liam Paro's page showed
     // Bill Haney's), which need not be the one fighter its headline names. newsCandidates stays for the tests and a possible return with a better check.
     const news: Found[] = [];
-    const r = await photoChanges(ctx.main, [...found, ...news], ctx);
+    // round 274 (the owner's option 4): a few fighters' own Commons categories a night; those pictures wait in the queue (autoApply below leaves them).
+    // runWatch gives a checkpoint to every run that stores its proposals and none to a dry run, which therefore writes down no fighter as asked
+    const commons = await (ctx.commons ?? (async (m: DatabaseSync) => (await import("./commons")).commonsCandidates(m, { log: ctx.log, record: !!ctx.checkpoint })))(ctx.main).catch((e: Error) => ({ found: [] as Found[], asked: 0, skipped: `Commons categories not asked: ${e.message.slice(0, 120)}` }));
+    if (commons.skipped) ctx.log(commons.skipped);
+    const r = await photoChanges(ctx.main, [...found, ...commons.found, ...news], ctx);
     // a promoter page that could not be read leaves the pending pictures alone
-    return { changes: r.changes, scope: failed.length ? [] : ["photo|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...r.refused], compared: found.length + news.length };
+    return { changes: r.changes, scope: failed.length ? [] : ["photo|"], refused: [...failed.map((reason) => ({ scope: "page", reason })), ...(commons.skipped ? [{ scope: "commons", reason: commons.skipped }] : []), ...r.refused], compared: found.length + commons.found.length + news.length };
   },
   apply: (main, p) => applyPhoto(main, p),
   // round 241: the promoters' own pictures, labelled with the fighter's name, go on without review (the owner's choice, 2026-12-22); a news story's picture can show

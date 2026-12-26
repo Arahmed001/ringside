@@ -53,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const NAV_KEY = "ringside-nav";
 
 /** Pages that exist but are not sections of the site: reached from the account menu or a link on another page, so they are not in the rail. */
-export const OFF_NAV = ["/account", "/contribute", "/report", "/review", "/review/reports", "/review/updates", "/review/forum", "/review/social", "/review/photos", "/forum", "/forum/rules", "/privacy", "/terms", "/tour", "/developers"];
+export const OFF_NAV = ["/account", "/contribute", "/report", "/review", "/review/reports", "/review/updates", "/review/forum", "/review/social", "/review/photos", "/review/photos/web", "/forum", "/forum/rules", "/privacy", "/terms", "/tour", "/developers"];
 
 /** Shown in the rail only to a signed-in editor or administrator (components/EditorNav.tsx). The pages are in OFF_NAV because the public rail never lists them. */
 export const EDITOR_NAV: { title: string; items: (NavItem & { admin?: boolean })[] } = {

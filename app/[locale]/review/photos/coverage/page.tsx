@@ -16,7 +16,7 @@ export default async function PhotoCoveragePage() {
         <div className="eyebrow mb-2">{t("Editors")}</div>
         <h1 className="font-display text-5xl font-extrabold uppercase">{t("Picture coverage")}</h1>
         <p className="mt-2 max-w-2xl text-muted">{t("The top 25 of each division's rankings: how many have a picture, where each came from, and who is still shown as a drawn portrait.")}</p>
-        <p className="mt-3 flex gap-4 text-sm"><Link href="/review/photos" className="underline decoration-dotted hover:text-ink">{t("Recorded pictures")}</Link><Link href="/review/updates" className="underline decoration-dotted hover:text-ink">{t("Source updates")}</Link></p>
+        <p className="mt-3 flex gap-4 text-sm"><Link href="/review/photos" className="underline decoration-dotted hover:text-ink">{t("Recorded pictures")}</Link><Link href="/review/photos/web" className="underline decoration-dotted hover:text-ink">{t("Web pictures")}</Link><Link href="/review/updates" className="underline decoration-dotted hover:text-ink">{t("Source updates")}</Link></p>
       </div>
       <PhotoCoverage />
     </div>

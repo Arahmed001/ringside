@@ -28,6 +28,7 @@ export function fieldTitle(t: T, kind: string, field: string, source?: string): 
     if (kind === "result_set_conflict") return t("News-site results the vendor's outcome contradicts");
   }
   if (kind === "photo_found" && field === "photo.doubt") return t("Fighter pictures with something against them (the file name says two people or names another fighter): look at each one");
+  if (kind === "photo_found" && field === "photo.commons") return t("Free pictures from the fighter's own Wikimedia Commons category (check it shows them alone)");
   if (kind === "photo_found" && field === "photo.body") return t("Fighter pictures from the sanctioning bodies' own pages (WBA, WBC, WBO), labelled with the fighter's name");
   if (kind === "photo_found") return field === "photo.news" ? t("Fighter pictures from news stories naming only them (check the face: a story's picture can show someone else)") : t("Fighter pictures from the promoters' own fighter pages");
   if (kind === "fight_scheduled") return field === "scheduled.both" ? t("Coming fights told by both online schedules (Boxing News 24 and BBC Sport)") : field === "scheduled.spelled" ? t("Coming fights where a name is spelled differently from ours: check the fighter") : field === "scheduled.new" ? t("Coming fights with a fighter we hold nothing of: approving makes a profile for them") : t("Coming fights told by one online schedule");
@@ -73,6 +74,7 @@ export function approveNote(t: T, kind: string, field: string, source?: string):
   if (kind === "fight_added") return t("Approving adds each fight to the card we hold for that night; ratings are worked out again.");
   if (kind === "fight_scheduled") return t("Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.");
   if (kind === "photo_found" && field === "photo.doubt") return t("Approve a picture only if it shows this fighter alone; the reason it waited is under each one.");
+  if (kind === "photo_found" && field === "photo.commons") return t("Approving puts each picture on the fighter's page with its author and free licence. A category also holds fight photos: approve only those showing this fighter alone.");
   if (kind === "photo_found" && field === "photo.body") return t("Approving puts each picture on the fighter's page, credited to the body that published it (not licensed, as the promoters' pictures).");
   if (kind === "photo_found") return t("Approving puts each picture on the fighter's page with its credit; a fighter who already has a photo keeps it.");
   if (kind === "team_added" || kind === "team_dated" || kind === "team_ended") return t("Approving adds each to the fighter's corner and team history, with the article or story as its source.");

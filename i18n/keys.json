@@ -1039,6 +1039,12 @@
   ]
  },
  {
+  "key": "{n} shown",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "{n} still to come",
   "files": [
    "components/MyPicks.tsx"
@@ -2980,6 +2986,7 @@
  {
   "key": "Action",
   "files": [
+   "components/WebPhotoReview.tsx",
    "lib/fight-score.ts"
   ]
  },
@@ -3069,6 +3076,7 @@
  {
   "key": "Administrators",
   "files": [
+   "app/[locale]/review/photos/web/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
  },
@@ -3100,6 +3108,12 @@
   "key": "Against an average head trainer, after allowing for each fighter’s own ability. The 95% range runs from {lo} to {hi}. Based on {fights} fights of {n} fighters, {informative} of them from fighters who have also worked with someone else.",
   "files": [
    "components/TrainerImpactCard.tsx"
+  ]
+ },
+ {
+  "key": "Against it",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -3278,6 +3292,12 @@
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
    "app/[locale]/events/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "All of them",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -3675,6 +3695,12 @@
  },
  {
   "key": "Approving puts each fight on the coming fights and the fighters' pages; it goes again when the vendor lists it or three days after its date.",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
+  "key": "Approving puts each picture on the fighter's page with its author and free licence. A category also holds fight photos: approve only those showing this fighter alone.",
   "files": [
    "components/UpdateGroups.tsx"
   ]
@@ -5239,6 +5265,12 @@
   ]
  },
  {
+  "key": "Commons categories",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Community",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx",
@@ -6800,6 +6832,12 @@
   ]
  },
  {
+  "key": "Every fighter's picture that came from a promoter's, a sanctioning body's or a news site, or from their Commons category. Those with something against them come first: look at each and take off any that does not show that fighter. A picture taken off is never proposed again, and can be put back below.",
+  "files": [
+   "app/[locale]/review/photos/web/page.tsx"
+  ]
+ },
+ {
   "key": "Every figure shows how it is known; estimated figures are approximate.",
   "files": [
    "lib/ask/tools.ts"
@@ -6821,6 +6859,12 @@
   "key": "Every reign",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Every source",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -7268,6 +7312,7 @@
    "components/TenureTable.tsx",
    "components/TitlesCheck.tsx",
    "components/TrainerImpactCard.tsx",
+   "components/WebPhotoReview.tsx",
    "lib/ask/tools.ts"
   ]
  },
@@ -7485,6 +7530,12 @@
   ]
  },
  {
+  "key": "Fighters with a web picture",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Fighters you follow",
   "files": [
    "app/[locale]/watchlist/page.tsx"
@@ -7663,6 +7714,12 @@
   "key": "Fights with a prediction on file",
   "files": [
    "components/LiveLedger.tsx"
+  ]
+ },
+ {
+  "key": "file gone",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -7933,6 +7990,12 @@
   ]
  },
  {
+  "key": "Free pictures from the fighter's own Wikimedia Commons category (check it shows them alone)",
+  "files": [
+   "components/UpdateGroups.tsx"
+  ]
+ },
+ {
   "key": "free TV",
   "files": [
    "app/[locale]/money/page.tsx"
@@ -7955,7 +8018,8 @@
   "key": "From",
   "files": [
    "components/ContributeForm.tsx",
-   "components/TrainerImpactCard.tsx"
+   "components/TrainerImpactCard.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -8277,6 +8341,12 @@
   "key": "Happened",
   "files": [
    "app/[locale]/upset-watch/page.tsx"
+  ]
+ },
+ {
+  "key": "has another picture now",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -9832,7 +9902,8 @@
    "components/SocialQueue.tsx",
    "components/TitlesCheck.tsx",
    "components/UpdateGroups.tsx",
-   "components/UpdateQueue.tsx"
+   "components/UpdateQueue.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -10708,7 +10779,8 @@
  {
   "key": "News stories",
   "files": [
-   "components/PhotoCoverage.tsx"
+   "components/PhotoCoverage.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -10798,7 +10870,8 @@
   "key": "No",
   "files": [
    "components/TitlesCheck.tsx",
-   "components/UpdateQueue.tsx"
+   "components/UpdateQueue.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -11107,6 +11180,12 @@
   ]
  },
  {
+  "key": "No pictures to show.",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "No posts have been chosen yet.",
   "files": [
    "components/SocialQueue.tsx"
@@ -11341,6 +11420,12 @@
   ]
  },
  {
+  "key": "None removed.",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "None taught yet: \"the same fighter\" under \"Boxes set aside\" teaches one.",
   "files": [
    "components/RetirementCheck.tsx"
@@ -11441,7 +11526,8 @@
    "components/HandoverList.tsx",
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
-   "components/TitlesCheck.tsx"
+   "components/TitlesCheck.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -11522,6 +11608,18 @@
   "key": "Not on the page",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Not put back: {name} has another picture now.",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Not put back: the picture file is gone.",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -11646,6 +11744,12 @@
   ]
  },
  {
+  "key": "nothing",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Nothing beyond the ratings: the model sees no extra reason for an upset.",
   "files": [
    "components/WatchCard.tsx"
@@ -11732,6 +11836,12 @@
   "key": "Nothing to grade yet",
   "files": [
    "components/LiveLedger.tsx"
+  ]
+ },
+ {
+  "key": "Nothing was changed ({error}).",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -12075,6 +12185,12 @@
   "key": "Only the wording differs: KO or TKO ({n})",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Only those with something against them",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -12606,6 +12722,12 @@
   ]
  },
  {
+  "key": "Picture",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Picture (JPEG or PNG, up to 4 MB)",
   "files": [
    "components/PhotoSubmit.tsx"
@@ -12622,6 +12744,7 @@
   "files": [
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
+   "app/[locale]/review/photos/web/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
  },
@@ -12641,6 +12764,12 @@
   "key": "Picture sent in for {name}",
   "files": [
    "components/PhotoQueue.tsx"
+  ]
+ },
+ {
+  "key": "pictures from the web, to look over and take off",
+  "files": [
+   "components/EditorTools.tsx"
   ]
  },
  {
@@ -12982,7 +13111,8 @@
  {
   "key": "Promoters' sites",
   "files": [
-   "components/PhotoCoverage.tsx"
+   "components/PhotoCoverage.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -13130,6 +13260,24 @@
   "key": "Purses on file",
   "files": [
    "app/[locale]/money/page.tsx"
+  ]
+ },
+ {
+  "key": "Put back",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Put it back?",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Put the picture back on {name}. The page shows it within a few minutes.",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -13585,6 +13733,7 @@
   "files": [
    "app/[locale]/review/photos/coverage/page.tsx",
    "app/[locale]/review/photos/page.tsx",
+   "app/[locale]/review/photos/web/page.tsx",
    "components/EditorTools.tsx"
   ]
  },
@@ -13756,7 +13905,8 @@
    "components/PhotoQueue.tsx",
    "components/RetirementCheck.tsx",
    "components/SocialQueue.tsx",
-   "components/UpdateGroups.tsx"
+   "components/UpdateGroups.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -13766,9 +13916,33 @@
   ]
  },
  {
+  "key": "Removed",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Removed at once: your name, password hash, picks, watchlist, sign-ins, one-time codes and any fighter linked to you. The contact you gave on a report is erased, and in the activity log your name is replaced by “deleted account”.",
   "files": [
    "app/[locale]/privacy/page.tsx"
+  ]
+ },
+ {
+  "key": "Removed pictures",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Removed the picture from {name}. The page shows it within a few minutes.",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Removed, can be put back",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -14283,7 +14457,8 @@
  {
   "key": "Sanctioning bodies' sites",
   "files": [
-   "components/PhotoCoverage.tsx"
+   "components/PhotoCoverage.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -14749,7 +14924,8 @@
   "key": "Show",
   "files": [
    "components/ReportQueue.tsx",
-   "components/UpdateQueue.tsx"
+   "components/UpdateQueue.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -14904,6 +15080,12 @@
   "key": "Sign in as an administrator to decide on source updates.",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Sign in as an administrator to see this.",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -15327,6 +15509,7 @@
    "app/[locale]/review/handover/page.tsx",
    "app/[locale]/review/page.tsx",
    "app/[locale]/review/photos/coverage/page.tsx",
+   "app/[locale]/review/photos/web/page.tsx",
    "app/[locale]/review/reports/page.tsx",
    "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/titles/check/page.tsx",
@@ -15793,10 +15976,22 @@
   ]
  },
  {
+  "key": "Take it off?",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Take the tour",
   "files": [
    "app/[locale]/tour/page.tsx",
    "lib/search.ts"
+  ]
+ },
+ {
+  "key": "Taken off here or by photos:list or photos:news. Putting one back undoes the removal; a fighter who has another picture by now is left as they are.",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -16634,6 +16829,12 @@
   ]
  },
  {
+  "key": "The fighters' pictures that came from promoters', sanctioning bodies' and news sites and from Commons categories, to look over and take off or put back.",
+  "files": [
+   "app/[locale]/review/photos/web/page.tsx"
+  ]
+ },
+ {
   "key": "The fights decided and the fighters born on this date in boxing history, from every year in the database, with the best fights first.",
   "files": [
    "app/[locale]/on-this-day/page.tsx"
@@ -16655,6 +16856,12 @@
   "key": "The fights worth making right now, who any fighter should face next, and a dream-fight builder. Every pairing is scored on how close, relevant, entertaining, bookable, fresh and meaningful it would be.",
   "files": [
    "app/[locale]/matchmaking/page.tsx"
+  ]
+ },
+ {
+  "key": "the file",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -17005,6 +17212,12 @@
   "key": "The other Wikipedias side with the site ({n})",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "the page",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -18205,6 +18418,12 @@
   ]
  },
  {
+  "key": "Too many changes at once; wait a minute.",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Too many tries. Wait a little and try again.",
   "files": [
    "components/PhotoSubmit.tsx"
@@ -19000,6 +19219,21 @@
   ]
  },
  {
+  "key": "Web pictures",
+  "files": [
+   "app/[locale]/review/photos/coverage/page.tsx",
+   "app/[locale]/review/photos/page.tsx",
+   "app/[locale]/review/photos/web/page.tsx",
+   "components/EditorTools.tsx"
+  ]
+ },
+ {
+  "key": "Web pictures on fighters' pages",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "weigh-in",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -19362,6 +19596,12 @@
   "key": "Where it aired",
   "files": [
    "components/Money.tsx"
+  ]
+ },
+ {
+  "key": "Where it came from",
+  "files": [
+   "components/WebPhotoReview.tsx"
   ]
  },
  {
@@ -19867,6 +20107,12 @@
   ]
  },
  {
+  "key": "With something against it",
+  "files": [
+   "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
   "key": "Withdraw",
   "files": [
    "components/ContributeForm.tsx",
@@ -20105,7 +20351,8 @@
   "key": "Yes",
   "files": [
    "components/TitlesCheck.tsx",
-   "components/UpdateQueue.tsx"
+   "components/UpdateQueue.tsx",
+   "components/WebPhotoReview.tsx"
   ]
  },
  {

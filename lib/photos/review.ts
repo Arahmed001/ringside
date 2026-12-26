@@ -79,7 +79,7 @@ const REMOVED_NOTE = "removed by";
  * Takes the web picture off each fighter named (by slug), leaving them with no photo, and marks the approval behind it rejected, so a reload (scripts/watch.ts,
  * replayPhotos) does not put it back and the same picture is never proposed again. A slug with no web picture (or none of `kind`, when given) is left alone.
  */
-export function removeWebPhotos(main: DatabaseSync, acc: DatabaseSync | null, slugs: string[], opts: { kind?: WebKind; by: string; now?: string }): { removed: string[]; notListed: string[] } {
+export function removeWebPhotos(main: DatabaseSync, acc: DatabaseSync | null, slugs: string[], opts: { kind?: WebKind; by: string; now?: string; /** round 274: the administrator who did it on /review/photos/web, for the audit log */ actor?: string | null }): { removed: string[]; notListed: string[] } {
   const now = opts.now ?? new Date().toISOString();
   const out = { removed: [] as string[], notListed: [] as string[] };
   const list = new Map(listWebPhotos(main, null, { kind: opts.kind }).map((p) => [p.slug, p]));
@@ -93,7 +93,7 @@ export function removeWebPhotos(main: DatabaseSync, acc: DatabaseSync | null, sl
     out.removed.push(slug);
     const file = p.picture.split("/").pop();
     for (const a of open) if (p.ext && a.ext === p.ext && a.file === file) reject!.run(now, `${REMOVED_NOTE} ${opts.by} (${now.slice(0, 10)}): the picture may show someone else`, a.id);
-    log?.run(now, null, "photo.remove", `boxer:${slug}`, JSON.stringify({ by: opts.by, kind: p.kind, picture: p.picture }));
+    log?.run(now, opts.actor ?? null, "photo.remove", `boxer:${slug}`, JSON.stringify({ by: opts.by, kind: p.kind, picture: p.picture }));
   }
   return out;
 }
@@ -120,7 +120,7 @@ export function listRemovedPhotos(main: DatabaseSync, acc: DatabaseSync, opts: {
  * Puts a removed web picture back on each fighter named: the approval goes back to approved (so a reload keeps it) and the picture is applied as it was. A fighter
  * who has another photo by now, or whose picture file is gone, is left as they are and said so.
  */
-export function restoreWebPhotos(main: DatabaseSync, acc: DatabaseSync, slugs: string[], opts: { by: string; now?: string; dir?: string } = { by: "photos:list" }): { restored: string[]; notRemoved: string[]; hasPhoto: string[]; fileGone: string[] } {
+export function restoreWebPhotos(main: DatabaseSync, acc: DatabaseSync, slugs: string[], opts: { by: string; now?: string; dir?: string; actor?: string | null } = { by: "photos:list" }): { restored: string[]; notRemoved: string[]; hasPhoto: string[]; fileGone: string[] } {
   const now = opts.now ?? new Date().toISOString();
   const dir = opts.dir ?? photosDir();
   const out = { restored: [] as string[], notRemoved: [] as string[], hasPhoto: [] as string[], fileGone: [] as string[] };
@@ -137,7 +137,7 @@ export function restoreWebPhotos(main: DatabaseSync, acc: DatabaseSync, slugs: s
     const res = applyPhoto(main, { kind: p.kind, evidence: JSON.parse(p.evidence_json ?? "{}") }, dir);
     if (!res.ok) { (res.error === "stale" ? out.hasPhoto : out.fileGone).push(slug); continue; }
     approve.run(now, `put back by ${opts.by} (${now.slice(0, 10)}) after it was removed`, r.proposalId);
-    log.run(now, null, "photo.restore", `boxer:${slug}`, JSON.stringify({ by: opts.by, kind: r.kind, picture: r.picture }));
+    log.run(now, opts.actor ?? null, "photo.restore", `boxer:${slug}`, JSON.stringify({ by: opts.by, kind: r.kind, picture: r.picture }));
     out.restored.push(slug);
   }
   return out;

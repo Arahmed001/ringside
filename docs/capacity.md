@@ -463,3 +463,21 @@ again, `fly logs` around the time says which.
   `fly ssh` adds 200-250 MB. With 2 GB and 1 GB of swap, `memory_low` with swap in use but no `site_held_up` is tight but fine; `site_held_up` with
   `memory_low` beside it is memory; `site_held_up` alone is the thread busy (a long query or a rebuild step), not memory.
 
+### Where the site's memory goes (round 274)
+
+The owner saw the site grow from 616 MB after a restart to 847 MB in an afternoon (26 December) and asked whether something grows without end. Measured
+on this Mac against the local build (33,608 fighters, 41,482 fights), sampling the server's resident memory:
+
+- **Pages do not leak.** 3,000 different fighter pages, four at a time: 538-543 MB throughout (one step to 620 MB near the end, back to 524 MB idle).
+- **A rebuild does not leak.** Rebuilds after outside writes: 524 -> 560 MB and flat across them.
+- **The share pictures are the step.** The first 100 fighters' share pictures (`/boxers/<slug>/opengraph-image`, which every link preview and many
+  crawlers fetch) took the site from 564 to 692 MB; 400 to 741 MB; then it levelled off: 1,400 pictures 760 MB, 756 MB idle. The drawing library's
+  memory (fonts, its WebAssembly heap) is taken once and never handed back, and the drawn cards fill a cache capped at 24 MB (`RINGSIDE_OG_CACHE_MB`,
+  lib/og.tsx), which is the slow creep after the step.
+- **Nothing else grows without a limit.** The caches kept for the life of the process were read through: the world memo goes with each world, the
+  leaderboard keeps one entry per language, flags and country names are bounded by the countries, the sitemap and share caches are byte-capped.
+
+So 800-900 MB is the site's settled size on production once the share pictures have been drawn (a bigger world than this Mac's), not a leak. With 2 GB
+and 1 GB of swap that leaves room for a rebuild and an `npm run` beside it. If it ever climbs past about 1.1 GB and stays there, look again: a restart
+brings it back to 600 MB until the share pictures are drawn again.
+

@@ -14,7 +14,13 @@ interface Apply { redExternalId?: string; blueExternalId?: string; winnerExterna
  * order they came, and each one taken uses up one place in both records, so approving all of them never pushes a record past its total. Not for a fight the
  * site already holds (heldFight), a no contest, a draw the article gives a winner type for (a majority or split draw), or the disputed group (one version each).
  */
-export function gapFillIds(main: DatabaseSync, acc: DatabaseSync, source: string, kind: string, field: string): number[] {
+export const gapFillIds = (main: DatabaseSync, acc: DatabaseSync, source: string, kind: string, field: string): number[] => gapFill(main, acc, source, kind, field).map((g) => g.id);
+
+/** Round 274: one row that fills a gap, with what it uses up in each fighter's record: the result ("w", "l" or "d") and the places left before it. */
+export interface GapRow { id: number; sides: { ext: string; result: "w" | "l" | "d"; left: number }[] }
+
+/** What gapFillIds takes, with the reason for each row (for the dry run, `npm run updates:gap`). */
+export function gapFill(main: DatabaseSync, acc: DatabaseSync, source: string, kind: string, field: string): GapRow[] {
   if (kind !== "fight_added" || field.startsWith("fight.disputed")) return [];
   const rows = acc.prepare("SELECT id, kind, target_key, evidence_json, checked_note FROM proposals WHERE status = 'pending' AND source = ? AND kind = ? ORDER BY id").all(source, kind) as
     { id: number; kind: string; target_key: string; evidence_json: string | null; checked_note: string | null }[];
@@ -32,7 +38,7 @@ export function gapFillIds(main: DatabaseSync, acc: DatabaseSync, source: string
     room.set(ext, r);
     return r;
   };
-  const out: number[] = [];
+  const out: GapRow[] = [];
   for (const r of rows) {
     if (groupKeyOf(r.kind, r.target_key, r.evidence_json, r.checked_note) !== field) continue;
     const ev = r.evidence_json ? JSON.parse(r.evidence_json) : null;
@@ -44,11 +50,12 @@ export function gapFillIds(main: DatabaseSync, acc: DatabaseSync, source: string
     if (heldFight(main, { kind: r.kind, evidence: ev })) continue;
     const red = roomOf(a.redExternalId), blue = roomOf(a.blueExternalId);
     if (!red || !blue) continue;
-    const need: [{ w: number; l: number; d: number }, "w" | "l" | "d"][] = draw ? [[red, "d"], [blue, "d"]]
-      : a.winnerExternalId === a.redExternalId ? [[red, "w"], [blue, "l"]] : [[red, "l"], [blue, "w"]];
+    const need: [{ w: number; l: number; d: number }, "w" | "l" | "d", string][] = draw ? [[red, "d", a.redExternalId], [blue, "d", a.blueExternalId]]
+      : a.winnerExternalId === a.redExternalId ? [[red, "w", a.redExternalId], [blue, "l", a.blueExternalId]] : [[red, "l", a.redExternalId], [blue, "w", a.blueExternalId]];
     if (!need.every(([x, k]) => x[k] > 0)) continue;
+    const sides = need.map(([x, k, ext]) => ({ ext, result: k, left: x[k] }));
     for (const [x, k] of need) x[k]--;
-    out.push(r.id);
+    out.push({ id: r.id, sides });
   }
   return out;
 }
