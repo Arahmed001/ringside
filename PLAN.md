@@ -4556,3 +4556,13 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Raul Gonzalez). A Wikidata new profile takes the article's name. The history reader and `--re-offered` use the same group rule.
 - `wiki:wrong-era --draft FILE --safe`: copies, moves and Wikidata profiles only.
 - tests/r285.test.ts (4); r282 and r283 tests expect the new wording.
+
+## 415. Round 286: Rodney Moore's 1990s fights (the owner's yes, 2026-12-27)
+
+- Production `wiki:wrong-era --draft --safe` under round 285's rules drafted one entry; the owner said yes. Rodney Moore's three Wikipedia
+  fights of 1993-1996 (v Charles Murray, Frankie Randall, Félix Trinidad) leave the profile that boxed in 2021-2022 for a new profile,
+  `split:rodney-moore-1993`, with Wikidata Q7357011 (born 1965; 28-31 at the fights) and the article "Rodney Moore (boxer)". The 2015 fight stays.
+- Left out: the 85 name-only groups and the 6 likely the same person (Freddie Pendleton, Ike Ibeabuchi, Jesús Jiménez, Mariana Juárez,
+  Michael Clark, Oliver McCall). Five profiles hold more fights than their official total (Angel Vargas, Anthony Jones, Jack Thompson,
+  James Williams, Omar Gonzalez): likely two people in one, for a later round.
+- Locally it waits (no Wikipedia fights there); on production it applies with `npm run fight-corrections`.

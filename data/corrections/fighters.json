@@ -757,5 +757,20 @@
     "source": "https://en.wikipedia.org/w/index.php?title=Ra%C3%BAl_Mart%C3%ADnez_(boxer)&oldid=1335529342",
     "reason": "Wikipedia, \"Raúl Martínez (boxer)\": \"Raúl Martínez (born January 21, 1982 ...) is an American former professional boxer\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
     "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "split": "bda-f-696788274dc89af5dc6c1784",
+    "bouts": [
+      "wikipedia:wikipedia:event:1993-05-15:bda-f-696788274dc89af5dc6c1784:wikidata:Q2959875:bda-f-696788274dc89af5dc6c1784:wikidata:Q2959875",
+      "wikipedia:wikipedia:event:1994-12-10:bda-f-696788274dc89af5dc6c1784:wikidata:Q346369:bda-f-696788274dc89af5dc6c1784:wikidata:Q346369",
+      "wikipedia:wikipedia:event:1996-02-10:bda-f-696788274dc89af5dc6c1784:bda-f-69cd98b93dda0e68972f7f35:bda-f-696788274dc89af5dc6c1784:bda-f-69cd98b93dda0e68972f7f35"
+    ],
+    "name": "Rodney Moore",
+    "newId": "split:rodney-moore-1993",
+    "wikidata": "Q7357011",
+    "birthYear": 1965,
+    "wikipediaTitle": "Rodney Moore (boxer)",
+    "reason": "Added from Wikipedia onto Rodney Moore, who boxed 2021-2022 (6 held against an official 44); the site holds no other Rodney Moore who boxed in 1993-1996, so they move to a profile of their own (Wikidata Q7357011 (born 1965)): v Charles Murray 1993-05-15; v Frankie Randall 1994-12-10; v Félix Trinidad 1996-02-10.",
+    "decided": "owner, 2026-12-27 (round 286)"
   }
 ]
