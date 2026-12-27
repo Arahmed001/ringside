@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { slugify } from "./slug";
 import path from "node:path";
 import { isPlaceholder } from "./placeholder";
 import type { DatabaseSync } from "node:sqlite";
@@ -38,6 +39,11 @@ export interface FighterCorrection {
   to?: string;
   source?: string;
   instead?: string;
+  /** round 279: two people on one profile: the fights named in `bouts` (bout ids) move from `split` to a profile of their own, `newId`, named `name` */
+  split?: string;
+  bouts?: string[];
+  name?: string;
+  newId?: string;
   reason: string;
   decided: string;
 }
@@ -59,8 +65,10 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear or country");
+  if (c.split !== undefined && (!ok(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
+    || typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId))) p.push("split needs a fighter id, bouts (bout ids), name and newId (split:...)");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country or split");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -83,7 +91,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[] }
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -92,6 +100,7 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], placed: [], waiting: [], refused: [] };
   const merges = list.filter((c) => c.merge && c.into);
   fixDetails(db, list, out);
+  applySplits(db, list, out);
   if (!merges.length) return out;
   const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
   const tables = FIGHTER_TABLES.filter((t) => tableExists(db, t));
@@ -140,6 +149,48 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   const a = moved.length ? (acc === undefined ? accountsDbIfAny() : acc) : null; // opened only when there is something to move
   if (a) for (const m of moved) moveAccounts(a, m.from, m.into);
   return out;
+}
+
+/**
+ * Round 279 (the owner's option 2, 2026-12-27): the `split` entries. The named fights move from the profile to one of its own (made the first time,
+ * with only the name: nothing else is known of the namesake), with their weigh-ins, corners, punch counts and purses. Applied after every load, so the
+ * vendor writing the fight back onto the first profile is undone. A named fight not on the first profile is left (already moved, or someone else's);
+ * a fight between the two profiles is refused. The ratings are recomputed after the corrections.
+ */
+function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
+  const todo = list.filter((c) => c.split && c.bouts?.length && c.newId && c.name);
+  if (!todo.length) return;
+  const per = ["weigh_ins", "corners", "punch_stats", "purses", "rating_history"].filter((t) => tableExists(db, t));
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const c of todo) {
+      const from = db.prepare("SELECT id, name, sex FROM boxers WHERE external_id = ?").get(c.split!) as { id: number; name: string; sex: string | null } | undefined;
+      if (!from) { (out.waiting).push(`split ${c.split} (the profile is not in this database)`); continue; }
+      let to = db.prepare("SELECT id FROM boxers WHERE external_id = ?").get(c.newId!) as { id: number } | undefined;
+      let moved = 0;
+      for (const ext of c.bouts!) {
+        const b = db.prepare("SELECT id, red_id r, blue_id u, winner_id w FROM bouts WHERE external_id = ?").get(ext) as { id: number; r: number; u: number; w: number | null } | undefined;
+        if (!b || (b.r !== from.id && b.u !== from.id)) continue;
+        if (to && (b.r === to.id || b.u === to.id)) { out.refused.push(`split ${c.split}: ${ext} is a fight between the two profiles`); continue; }
+        if (!to) {
+          const base = slugify(c.name!) || "fighter";
+          let slug = base, n = 2;
+          while (db.prepare("SELECT 1 FROM boxers WHERE slug = ?").get(slug)) slug = `${base}-${n++}`;
+          const id = Number(db.prepare("INSERT INTO boxers (external_id, slug, name, sex) VALUES (?, ?, ?, ?)").run(c.newId!, slug, c.name!.trim(), from.sex).lastInsertRowid);
+          to = { id };
+        }
+        db.prepare("UPDATE bouts SET red_id = CASE WHEN red_id = ? THEN ? ELSE red_id END, blue_id = CASE WHEN blue_id = ? THEN ? ELSE blue_id END, winner_id = CASE WHEN winner_id = ? THEN ? ELSE winner_id END WHERE id = ?")
+          .run(from.id, to.id, from.id, to.id, from.id, to.id, b.id);
+        for (const t of per) db.prepare(`UPDATE OR IGNORE ${t} SET boxer_id = ? WHERE boxer_id = ? AND bout_id = ?`).run(to.id, from.id, b.id);
+        moved++;
+      }
+      if (moved) (out.split ??= []).push(`${from.name} (${c.split}): ${moved} fight(s) moved to ${c.name} (${c.newId})`);
+    }
+    db.exec("COMMIT");
+  } catch (e) {
+    try { db.exec("ROLLBACK"); } catch { /* already rolled back */ }
+    throw e;
+  }
 }
 
 /** The `unlink`, `clear` and `country` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */

@@ -4419,3 +4419,25 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   days long ago), so each is checked before a correction.
 - tests/r278.test.ts.
 
+## 408. Round 279: drafted fight corrections, the split correction, Wikipedia's word on disputed totals and on copies, the morning count (the owner's options 1-5, 2026-12-27)
+
+- Before the round: a fight correction (data/corrections/fights.json, drop/keep) and a fighter merge are applied again after every load and update,
+  so removing a copy survives the vendor. There was no form for moving a namesake's fights off a profile.
+- Option 1, `npm run bouts:twice -- --draft`. Each pair with a suggested copy is printed as a ready drop/keep entry, with the reason and "decided"
+  for the owner to confirm. Nothing is written (lib/bouts-twice.ts `draftEntry`).
+- Option 2, the `split` fighter correction (lib/fighter-merge.ts `applySplits`). The named bouts move from a profile to a new one, `split:...`, made
+  once with the name only, together with their weigh-ins, corners, punch counts, purses and rating rows. It is reapplied after every load; a fight
+  between the two profiles is refused. It is logged by the load and by `npm run fight-corrections`. Documented in docs/fighter-merges.md. The
+  disputed report's two-people advice names it.
+- Option 3, Wikipedia's word in the disputed report. lib/wiki-record.ts reads a fighter's record table from the page cache only (production keeps it
+  on the volume), never fetching. Each held fight of the excess result is marked "in the record" or "not in the record". The advice follows: a fight
+  not in the record is the likeliest wrong one; one in the record means the vendor's total is likely older than it. With no cached page, the advice
+  is as before.
+- Option 4, Wikipedia's word in `bouts:twice`. What the record says of each copy, and which to keep: the one it tells best (the name spelled the same
+  counts more than a shared word, plus the method), otherwise the one with more held around it, otherwise none. The name matcher moved to
+  lib/name-words.ts so the two modules do not import each other.
+- Option 5, the morning report says how many pairs look held twice, or that none do.
+- Locally the page cache holds none of the six fighters, so every pair says "decide from the fighter's record". Production's cache is the nightly
+  job's, which read these fighters' articles.
+- tests/r279.test.ts.
+

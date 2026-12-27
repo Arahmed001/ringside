@@ -5,6 +5,7 @@ import type { NightlyStatus } from "./nightly-status";
 import { catchupPath, readCatchup, updateSince } from "./vendor-backfill";
 import { noTotalFighters, noTotalLine } from "./watch/no-total";
 import { gapReport, noTotalIds } from "./watch/gap-report";
+import { heldTwice } from "./bouts-twice";
 import type { GateReport } from "./watch/vendor-gate";
 import { heldSameIds } from "./watch/held";
 import { groupKeyOf } from "./watch/group-key";
@@ -98,5 +99,10 @@ export function nightlyReport(i: ReportInput): string[] {
     try { since = updateSince(i.main, new Date().toISOString().slice(0, 10), 14, catchupPath(i.dbFile)); } catch { since = null; }
     try { out.push(`  ${noTotalLine(noTotalFighters(i.main, i.acc, since, noTotalIds(gapReport(i.main, i.acc, { samples: 0 }))))}`); } catch { /* left out */ }
   }
+  // round 279 (the owner's option 5): fights that look held twice, so a copy a load brought in shows the next morning
+  try {
+    const n = heldTwice(i.main).length;
+    out.push(n ? `  ${plural(n, "pair")} of held fights look like the same fight twice: npm run bouts:twice lists them, with what Wikipedia says and the copy to keep.` : "  No held fight looks like the same fight twice.");
+  } catch { /* left out */ }
   return out;
 }

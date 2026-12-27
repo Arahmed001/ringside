@@ -73,6 +73,22 @@ name and birth year only when the name and year are unique on our side too.
 
 An `unlink` entry also stops the matcher making the same link again on its next run (the name-and-country pass would otherwise find the same entity).
 
+## Two people under one profile (round 279)
+
+The other way round: the vendor's profile holds a namesake's fights too. `npm run updates:gap -- --disputed` says "possibly two people on one profile"
+when a short official career sits beside held fights ten or more years apart, or a held fight falls before 16 by the birth year (Larry Donald, born
+1988 by the profile, holds the heavyweight Larry Donald's 1994 loss to Riddick Bowe). A `split` entry moves the named fights to a profile of their own:
+
+```json
+{ "split": "<fighter id>", "bouts": ["<bout id>", "..."], "name": "Larry Donald", "newId": "split:larry-donald-heavyweight",
+  "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+The new profile is made the first time with the name only (nothing else is known of the namesake), at a free page address; the fights' weigh-ins,
+corners, punch counts and purses move with them. It is applied after every load, so the vendor writing a fight back onto the first profile is undone.
+A named fight that is not on the first profile is left alone; a fight between the two profiles is refused. Which fights move is the owner's choice,
+one entry per namesake.
+
 ## Checking every Wikidata link (round 189)
 
 All 2,653 links on the Mac database were tested against the career, the country and the height:

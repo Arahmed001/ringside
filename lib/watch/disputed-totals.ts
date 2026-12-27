@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { heldTwice } from "../bouts-twice";
+import { cachedRecord, rowFor, wikiCacheDir } from "../wiki-record";
 
 /**
  * Round 277 (the owner's option 4, 2026-12-27): the fighters whose official total is marked disputed, most waiting fights held up first. A total is
@@ -23,13 +24,16 @@ export interface DisputedTotal {
   /** the fighter is on a vendor card in the coming update's window, so the vendor night fetches their total again */
   refreshed: boolean;
   /** for each result held too often, those held fights (at most 8, newest first), to find the wrong one */
-  suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null }[] }[];
+  /** round 279 (option 3): `wiki` is what the fighter's Wikipedia record (page cache) says of each fight, null without a cached page */
+  suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null; wiki?: string | null }[] }[];
+  /** round 279: the cached Wikipedia page read, or null */
+  wikiPage?: string | null;
   /** the held fights no longer come to more than the total: the mark is left from an earlier load */
   stale: boolean;
   settle: string;
 }
 
-export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null } = {}): DisputedTotal[] {
+export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null; wikiDir?: string } = {}): DisputedTotal[] {
   const rows = main.prepare("SELECT id, name, slug, external_id ext, birth_year y, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE record_disputed = 1 AND vendor_wins IS NOT NULL").all() as
     { id: number; name: string; slug: string | null; ext: string; y: number | null; w: number; l: number; d: number | null }[];
   const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l,
@@ -65,15 +69,26 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
       : total < 20 && years >= 10 ? `an official career of ${total} fight${total === 1 ? "" : "s"}, but held fights from ${sp.first!.slice(0, 4)} to ${sp.last!.slice(0, 4)}` : null;
     const refreshed = !!onVendorCard?.get(r.id, r.id, o.since!);
     const stale = !over.w && !over.l && !over.d;
-    const suspects = (["w", "l", "d"] as const).filter((k) => over[k] > 0).map((k) => ({ result: k, fights: (byResult.all(r.id, r.id, r.id, r.id, k, r.id, k, k) as { bout: number; date: string; opponent: string; method: string | null }[]) }));
+    const suspects = (["w", "l", "d"] as const).filter((k) => over[k] > 0).map((k) => ({ result: k, fights: (byResult.all(r.id, r.id, r.id, r.id, k, r.id, k, k) as { bout: number; date: string; opponent: string; method: string | null; wiki?: string | null }[]) }));
+    // round 279 (option 3): the fighter's Wikipedia record, from the page cache, on each held fight of the result that is too many
+    const rec = cachedRecord(main, r.id, o.wikiDir ?? wikiCacheDir());
+    let inRecord = 0, notInRecord = 0;
+    if (rec) for (const g of suspects) for (const f of g.fights) {
+      const row = rowFor(rec, f.date, f.opponent);
+      f.wiki = row ? `in the record: ${row.result} v ${row.opponent}${row.method ? `, ${row.method}` : ""}` : "not in the record";
+      if (row) inRecord++; else notInRecord++;
+    }
+    const recName = rec ? rec.page.replace(/_/g, " ") : "";
     const outOfDate = held.w + held.l + held.d - (official.w + official.l + official.d) > 2;
-    const settle = twoPeople && !twice.length ? `possibly two people on one profile (${twoPeople}): the old fights may belong to a namesake; moving them to their own fighter (a correction) settles it`
+    const settle = twoPeople && !twice.length ? `possibly two people on one profile (${twoPeople}): the old fights may belong to a namesake; a split correction moving them to a profile of their own (data/corrections/fighters.json) settles it`
       : stale ? "the held fights no longer come to more than the official total: the mark is left from an earlier load, and the next full load clears it (or a correction of the fighter's total)"
       : twice.length ? `${twice.length === 1 ? "one held fight looks" : `${twice.length} held fights look`} like the same fight twice: remove the copy (a correction), and the total stops being disputed at the next load`
       : outOfDate ? `the site holds ${held.w + held.l + held.d - (official.w + official.l + official.d)} more fights than the vendor's whole total: the vendor's total looks out of date${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
+      : rec && notInRecord && !outOfDate ? `${notInRecord === 1 ? "one of these fights is" : `${notInRecord} of these fights are`} not in ${recName}'s Wikipedia record: the likeliest wrong or non-professional bout${notInRecord === 1 ? "" : "s"} (marked "not in the record")`
+      : rec && inRecord && !outOfDate ? `${recName}'s Wikipedia record has ${inRecord === 1 ? "this fight" : "these fights"} too: the vendor's total is likely older than ${inRecord === 1 ? "it" : "them"}${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
       : refreshed ? "the vendor night fetches this fighter's total again (a recent card): if the vendor's total has caught up, the dispute ends then"
       : "a held fight with a wrong result, or a non-professional bout, is likeliest: compare the fighter's page with their Wikipedia record";
-    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle });
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null });
   }
   return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
 }
@@ -87,7 +102,7 @@ export function printDisputedTotals(list: DisputedTotal[], print: (s: string) =>
     print(`${x.name}${x.slug ? `  /boxers/${x.slug}` : ""}  holds up ${x.waiting} waiting fight(s)`);
     print(`   official ${rec(x.official)}, held fights add up to ${rec(x.held)}${over ? ` (${over})` : ""}`);
     for (const t of x.twice) print(`   same fight twice? v ${t.opponent}, ${t.dates[0]} and ${t.dates[1]} (/bouts/${t.bouts[0]}, /bouts/${t.bouts[1]})`);
-    for (const g of x.suspects) if (g.fights.length <= 8) print(`   the held ${({ w: "wins", l: "losses", d: "draws" } as const)[g.result]}${g.fights.length === 8 ? " (newest 8)" : ""}: ${g.fights.map((f) => `${f.date} v ${f.opponent}${f.method ? ` ${f.method}` : ""} (/bouts/${f.bout})`).join("; ")}`);
+    for (const g of x.suspects) if (g.fights.length <= 8) print(`   the held ${({ w: "wins", l: "losses", d: "draws" } as const)[g.result]}${g.fights.length === 8 ? " (newest 8)" : ""}: ${g.fights.map((f) => `${f.date} v ${f.opponent}${f.method ? ` ${f.method}` : ""} (/bouts/${f.bout})${f.wiki ? ` [${f.wiki}]` : ""}`).join("; ")}`);
     print(`   what would settle it: ${x.settle}\n`);
   }
 }
