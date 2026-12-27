@@ -772,5 +772,105 @@
     "wikipediaTitle": "Rodney Moore (boxer)",
     "reason": "Added from Wikipedia onto Rodney Moore, who boxed 2021-2022 (6 held against an official 44); the site holds no other Rodney Moore who boxed in 1993-1996, so they move to a profile of their own (Wikidata Q7357011 (born 1965)): v Charles Murray 1993-05-15; v Frankie Randall 1994-12-10; v Félix Trinidad 1996-02-10.",
     "decided": "owner, 2026-12-27 (round 286)"
+  },
+  {
+    "split": "bda-f-6a62ac21d8aef08c301bfa2b",
+    "bouts": [
+      "wikipedia:wikipedia:event:1991-05-21:bda-f-6a62ac21d8aef08c301bfa2b:wikidata:Q5217687:bda-f-6a62ac21d8aef08c301bfa2b:wikidata:Q5217687",
+      "wikipedia:wikipedia:event:1991-10-04:bda-f-6a62ac21d8aef08c301bfa2b:wikidata:Q5217687:bda-f-6a62ac21d8aef08c301bfa2b:wikidata:Q5217687"
+    ],
+    "name": "Angel Vargas",
+    "newId": "split:angel-vargas-1991",
+    "reason": "Added from Wikipedia onto Angel Vargas, who boxed in 2026 (3 held against an official 1); the site holds no other Angel Vargas who boxed in 1991, so they move to a profile of their own: v Daniel Jiménez 1991-05-21; v Daniel Jiménez 1991-10-04.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-69984f9715a130c499407642",
+    "bouts": [
+      "wikipedia:wikipedia:event:1943-03-26:bda-f-69984f9715a130c499407642:wikidata:Q3139433:bda-f-69984f9715a130c499407642:wikidata:Q3139433",
+      "wikipedia:wikipedia:event:1944-07-21:bda-f-69984f9715a130c499407642:wikidata:Q3139433:bda-f-69984f9715a130c499407642:wikidata:Q3139433"
+    ],
+    "name": "Anthony Jones",
+    "newId": "split:anthony-jones-1943",
+    "reason": "Added from Wikipedia onto Anthony Jones, who boxed in 2026 (11 held against an official 3); the site holds no other Anthony Jones who boxed in 1943-1944, so they move to a profile of their own: v Holman Williams 1943-03-26; v Holman Williams 1944-07-21.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-69984f9715a130c499407642",
+    "bouts": [
+      "wikipedia:wikipedia:event:1989-07-09:bda-f-69984f9715a130c499407642:wikidata:Q1294939:bda-f-69984f9715a130c499407642:wikidata:Q1294939",
+      "wikipedia:wikipedia:event:1991-02-23:bda-f-696fbcc0112ecc42c354d7c0:bda-f-69984f9715a130c499407642:bda-f-696fbcc0112ecc42c354d7c0:bda-f-69984f9715a130c499407642",
+      "wikipedia:wikipedia:event:1994-08-13:bda-f-69984f9715a130c499407642:wikidata:Q584593:bda-f-69984f9715a130c499407642:wikidata:Q584593",
+      "wikipedia:wikipedia:event:1995-11-04:bda-f-69984f9715a130c499407642:wikidata:Q3572631:bda-f-69984f9715a130c499407642:wikidata:Q3572631",
+      "wikipedia:wikipedia:event:1998-05-24:bda-f-69984f9715a130c499407642:wikidata:Q536126:bda-f-69984f9715a130c499407642:wikidata:Q536126"
+    ],
+    "name": "Anthony Jones",
+    "newId": "split:anthony-jones-1989",
+    "reason": "Added from Wikipedia onto Anthony Jones, who boxed in 2026 (11 held against an official 3); the site holds no other Anthony Jones who boxed in 1989-1998, so they move to a profile of their own: v Edwin Rosario 1989-07-09; v Pernell Whitaker 1991-02-23; v Manning Galloway 1994-08-13; v Yori Boy Campas 1995-11-04; v Julian Jackson 1998-05-24.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-6829857713cb841653b8d47e",
+    "bouts": [
+      "wikipedia:wikipedia:event:1919-10-21:bda-f-6829857713cb841653b8d47e:wikidata:Q776319:bda-f-6829857713cb841653b8d47e:wikidata:Q776319",
+      "wikipedia:wikipedia:event:1920-01-01:bda-f-6829857713cb841653b8d47e:wikidata:Q711879:bda-f-6829857713cb841653b8d47e:wikidata:Q711879",
+      "wikipedia:wikipedia:event:1920-01-12:bda-f-6829857713cb841653b8d47e:wikidata:Q711879:bda-f-6829857713cb841653b8d47e:wikidata:Q711879",
+      "wikipedia:wikipedia:event:1921-11-30:bda-f-6829857713cb841653b8d47e:wikidata:Q711879:bda-f-6829857713cb841653b8d47e:wikidata:Q711879",
+      "wikipedia:wikipedia:event:1923-11-05:bda-f-6829857713cb841653b8d47e:wikidata:Q711879:bda-f-6829857713cb841653b8d47e:wikidata:Q711879"
+    ],
+    "name": "Jack Thompson",
+    "newId": "split:jack-thompson-1919",
+    "reason": "Added from Wikipedia onto Jack Thompson, who boxed in 2025 (14 held against an official 4); the heavyweight of 1919-1923 is another person again: v Sam Langford 1919-10-21; v Harry Wills 1920-01-01, 1920-01-12, 1921-11-30, 1923-11-05. They move to a profile of their own (no Wikidata boxer of the name fits; Young Jack Thompson, born 1904, was 15-19 then and boxed at welterweight).",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-6829857713cb841653b8d47e",
+    "bouts": [
+      "wikipedia:wikipedia:event:1927-06-24:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584",
+      "wikipedia:wikipedia:event:1928-02-13:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584",
+      "wikipedia:wikipedia:event:1928-08-30:bda-f-6829857713cb841653b8d47e:wikidata:Q3180053:bda-f-6829857713cb841653b8d47e:wikidata:Q3180053",
+      "wikipedia:wikipedia:event:1928-10-01:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890",
+      "wikipedia:wikipedia:event:1929-03-25:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890",
+      "wikipedia:wikipedia:event:1930-03-28:bda-f-6829857713cb841653b8d47e:wikidata:Q530854:bda-f-6829857713cb841653b8d47e:wikidata:Q530854",
+      "wikipedia:wikipedia:event:1930-05-09:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890:bda-f-6829857713cb841653b8d47e:wikidata:Q1374890",
+      "wikipedia:wikipedia:event:1930-07-04:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584:bda-f-6829857713cb841653b8d47e:wikidata:Q1644584"
+    ],
+    "splitInto": "wikidata:Q3572853",
+    "reason": "Added from Wikipedia onto Jack Thompson, who boxed in 2025 (14 held against an official 4); the welterweight fights of 1927-1930 are Young Jack Thompson's (Wikidata Q3572853, born 1904, world welterweight champion 1930; Wikipedia \"Jack Thompson (boxer)\", oldid 1362926684), whose profile the site holds with his title reign: v Young Corbett III 1927-06-24, 1928-02-13, 1930-07-04; v Joe Dundee 1928-08-30; v Jackie Fields 1928-10-01, 1929-03-25, 1930-05-09; v Jimmy McLarnin 1930-03-28.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-6a864556afea23c4cd6110bd",
+    "bouts": [
+      "wikipedia:wikipedia:event:1981-07-29:bda-f-6a864556afea23c4cd6110bd:wikidata:Q3328215:bda-f-6a864556afea23c4cd6110bd:wikidata:Q3328215",
+      "wikipedia:wikipedia:event:1984-04-24:bda-f-6a864556afea23c4cd6110bd:wikidata:Q972812:bda-f-6a864556afea23c4cd6110bd:wikidata:Q972812"
+    ],
+    "name": "James Williams",
+    "newId": "split:james-williams-1981",
+    "reason": "Added from Wikipedia onto James Williams, who boxed in 2026 (3 held against an official 0); the site holds no other James Williams who boxed in 1981-1984, so they move to a profile of their own: v Murray Sutherland 1981-07-29; v J. B. Williamson 1984-04-24.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-6ace9c3c7b2fa0a21ce20cbb",
+    "bouts": [
+      "wikipedia:wikipedia:event:1991-07-31:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q7376466:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q7376466"
+    ],
+    "name": "Omar Gonzalez",
+    "newId": "split:omar-gonzalez-1991",
+    "reason": "Added from Wikipedia onto Omar Gonzalez, who boxed in 2026 (6 held against an official 1); the 1991 fight against Rubén Darío Palacio (a featherweight) is another person than the light heavyweight of 2002-2005, so it moves to a profile of its own: v Rubén Darío Palacios 1991-07-31.",
+    "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "split": "bda-f-6ace9c3c7b2fa0a21ce20cbb",
+    "bouts": [
+      "wikipedia:wikipedia:event:2002-10-12:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q95438:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q95438",
+      "wikipedia:wikipedia:event:2003-10-04:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q348653:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q348653",
+      "wikipedia:wikipedia:event:2004-09-24:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q1164622:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q1164622",
+      "wikipedia:wikipedia:event:2005-06-18:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q1338374:bda-f-6ace9c3c7b2fa0a21ce20cbb:wikidata:Q1338374"
+    ],
+    "name": "Omar Gonzalez",
+    "newId": "split:omar-gonzalez-2002",
+    "reason": "Added from Wikipedia onto Omar Gonzalez, who boxed in 2026 (6 held against an official 1); the site holds no other Omar Gonzalez who boxed in 2002-2005 (light heavyweight), so they move to a profile of their own: v Jürgen Brähmer 2002-10-12; v Brian Magee 2003-10-04; v Danny Green 2004-09-24; v Stipe Drews 2005-06-18.",
+    "decided": "owner, 2026-12-27 (round 287)"
   }
 ]

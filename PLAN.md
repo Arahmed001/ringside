@@ -4566,3 +4566,16 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Michael Clark, Oliver McCall). Five profiles hold more fights than their official total (Angel Vargas, Anthony Jones, Jack Thompson,
   James Williams, Omar Gonzalez): likely two people in one, for a later round.
 - Locally it waits (no Wikipedia fights there); on production it applies with `npm run fight-corrections`.
+
+## 416. Round 287: five modern debutants carrying old namesakes' fights (the owner's word, 2026-12-27)
+
+- Round 286 called Angel Vargas, Anthony Jones, Jack Thompson, James Williams and Omar Gonzalez "more fights held than their official total,
+  two people in one". Wrong reading: the held count includes the Wikipedia fights put on them. Each is a 2025-2026 debutant whose own fights
+  match the official total; the extra fights are old namesakes', from production's full `wiki:wrong-era --draft` (name-only groups).
+- Eight entries in data/corrections/fighters.json, 29 fights, "owner, 2026-12-27 (round 287)":
+  - new profiles by name: Angel Vargas 1991 (2), Anthony Jones 1943-1944 (2) and 1989-1998 (5), James Williams 1981-1984 (2);
+  - Jack Thompson's 13 are two people: the heavyweight of 1919-1923 (v Langford, Wills: 5) gets a profile of his own; the welterweight fights of
+    1927-1930 (8) go to Young Jack Thompson's profile the site already holds (wikidata:Q3572853, born 1904, title reign only). The draft
+    could not see him: the group started in 1919, when he was 15;
+  - Omar Gonzalez's 5 are two people: the 1991 fight v Rubén Darío Palacio (featherweight) and the light heavyweight of 2002-2005 (4).
+- Left: Anthony Jones's 2012 loss to Jarrett Hurd (14 years before his 2026 fights, inside the rule) stays; the other 79 name-only groups wait.
