@@ -84,7 +84,7 @@ when a short official career sits beside held fights ten or more years apart, or
   "reason": "...", "decided": "owner, yyyy-mm-dd" }
 ```
 
-The new profile is made the first time with the name only (nothing else is known of the namesake), at a free page address; the fights' weigh-ins,
+`npm run updates:gap -- --disputed --draft` drafts these entries (round 281): the fights before 16 by the birth year, or before the widest gap of ten years or more; a case under the age rule may be a wrong birth year instead, so each draft is checked. The new profile is made the first time with the name only (nothing else is known of the namesake), at a free page address; the fights' weigh-ins,
 corners, punch counts and purses move with them. It is applied after every load, so the vendor writing a fight back onto the first profile is undone.
 A named fight that is not on the first profile is left alone; a fight between the two profiles is refused. Which fights move is the owner's choice,
 one entry per namesake.

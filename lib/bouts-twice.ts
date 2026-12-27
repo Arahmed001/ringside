@@ -106,3 +106,49 @@ export function draftEntry(p: TwicePair, adv: TwiceAdvice, decided: string): { d
     decided };
 }
 
+
+/**
+ * Round 281 (the owner's option 4): two opponent profiles that turn up together, on one day, in the pairs of more than one fighter (production's
+ * Jerry Forrest and Scott Alexander both "lost" to Skylar Michael Lacy and to Michael Hunter on the same day): one profile is likely credited with the
+ * other's fights. The stand-in is the one whose held results run past their official total in those results (wins or losses) while the other's do
+ * not; otherwise it is not told.
+ */
+export interface StandIn { a: string; b: string; fighters: string[]; standIn: string | null; why: string }
+
+export function standIns(main: DatabaseSync, pairs: TwicePair[]): StandIn[] {
+  const groups = new Map<string, { a: string; b: string; fighters: Set<string>; outcome: TwicePair["outcome"] }>();
+  for (const p of pairs) {
+    if (p.sameOpponent) continue;
+    const [a, b] = [p.a.opponent, p.b.opponent].sort();
+    const g = groups.get(`${a}|${b}`) ?? groups.set(`${a}|${b}`, { a, b, fighters: new Set(), outcome: p.outcome }).get(`${a}|${b}`)!;
+    g.fighters.add(p.fighter);
+  }
+  const over = (name: string, outcome: TwicePair["outcome"]) => {
+    const x = main.prepare("SELECT id, vendor_wins w, vendor_losses l FROM boxers WHERE name = ?").all(name) as { id: number; w: number | null; l: number | null }[];
+    if (x.length !== 1 || x[0].w === null) return null; // a name held twice, or no official total: not told
+    // the opponents' side of the result: a fighter's loss is the stand-in's win
+    const mine = outcome === "loss" ? "w" : outcome === "win" ? "l" : null;
+    if (!mine) return null;
+    const n = (main.prepare(mine === "w" ? "SELECT COUNT(*) n FROM bouts WHERE winner_id = ?" : "SELECT COUNT(*) n FROM bouts WHERE (red_id = ?1 OR blue_id = ?1) AND winner_id IS NOT NULL AND winner_id <> ?1").get(x[0].id) as { n: number }).n;
+    const official = (mine === "w" ? x[0].w : x[0].l) ?? 0;
+    return { held: n, official, over: n > official, kind: mine === "w" ? "wins" : "losses" };
+  };
+  const out: StandIn[] = [];
+  for (const g of groups.values()) {
+    if (g.fighters.size < 2) continue;
+    const oa = over(g.a, g.outcome), ob = over(g.b, g.outcome);
+    const one = oa && ob && oa.over !== ob.over ? (oa.over ? g.a : g.b) : null;
+    const o = one === g.a ? oa! : one === g.b ? ob! : null;
+    out.push({ a: g.a, b: g.b, fighters: [...g.fighters].sort(), standIn: one,
+      why: one && o ? `${one} holds ${o.held} ${o.kind} against an official ${o.official}; the other's are within their total` : "neither profile's held results tell which one stands in" });
+  }
+  return out;
+}
+
+/** Round 281: the whole report, for the command and the review page (/review/twice): each pair with its advice and draft, and the stand-ins. */
+export interface TwiceReportItem { pair: TwicePair; advice: TwiceAdvice; draft: ReturnType<typeof draftEntry> }
+export function twiceReport(main: DatabaseSync, recordOf: (fighterId: number) => CachedRecord | null, decided: string): { items: TwiceReportItem[]; standIns: StandIn[] } {
+  const pairs = heldTwice(main);
+  const items = pairs.map((pair) => { const advice = adviseTwice(main, pair, recordOf(pair.fighterId)); return { pair, advice, draft: draftEntry(pair, advice, decided) }; });
+  return { items, standIns: standIns(main, pairs) };
+}

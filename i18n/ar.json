@@ -3885,5 +3885,20 @@
  "is not held": "غير محفوظ",
  "{n} draws missing": "ينقص {n} من التعادلات",
  "{n} losses missing": "ينقص {n} من الهزائم",
- "{n} wins missing": "ينقص {n} من الانتصارات"
+ "{n} wins missing": "ينقص {n} من الانتصارات",
+ "Drafted corrections": "تصحيحات مقترحة",
+ "Entries for the site's fight correction file, for the pairs with a suggested copy. Nothing is written: an entry goes in only on the owner's word.": "مدخلات لملف تصحيح النزالات في الموقع، للأزواج التي اقتُرحت فيها نسخة. لا يُكتب شيء: لا يُضاف مدخل إلا بموافقة المالك.",
+ "Fights held twice": "نزالات محفوظة مرتين",
+ "Held fights that look like the same fight twice, with what Wikipedia says and the copy to keep.": "نزالات محفوظة تبدو النزال نفسه مرتين، مع ما تقوله ويكيبيديا والنسخة التي تُبقى.",
+ "No held fight looks like the same fight twice.": "لا يبدو أي نزال محفوظ أنه النزال نفسه مرتين.",
+ "None: no pair has a suggested copy.": "لا شيء: لا يوجد زوج له نسخة مقترحة.",
+ "One fighter's two fights, at most three days apart, with the same result, against the same opponent or two opponents whose names share a word. Each copy adds a result that never happened. Nothing is changed here: a copy is removed by a correction committed to the site's correction file, on the owner's word.": "نزالان لملاكم واحد، بينهما ثلاثة أيام على الأكثر، بالنتيجة نفسها، أمام الخصم نفسه أو خصمين يشترك اسماهما في كلمة. كل نسخة تضيف نتيجة لم تحدث. لا يتغير شيء هنا: تُحذف النسخة بتصحيح يُثبَّت في ملف التصحيحات بالموقع، بموافقة المالك.",
+ "Profiles that stand in for each other": "ملفات يحل أحدها محل الآخر",
+ "Two opponent profiles that turn up together on one day for more than one fighter: one is likely credited with the other's fights.": "ملفا خصمين يظهران معًا في يوم واحد لأكثر من ملاكم: يُرجَّح أن أحدهما تُنسب إليه نزالات الآخر.",
+ "Wikipedia:": "ويكيبيديا:",
+ "draw": "تعادل",
+ "keep": "يُبقى",
+ "loss": "خسارة",
+ "v {name}": "ضد {name}",
+ "win": "فوز"
 }

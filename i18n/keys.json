@@ -6259,6 +6259,18 @@
   ]
  },
  {
+  "key": "Drafted corrections",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
+  "key": "draw",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
   "key": "Draw",
   "files": [
    "app/[locale]/analytics/page.tsx",
@@ -6489,7 +6501,8 @@
    "app/[locale]/review/reports/page.tsx",
    "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/social/page.tsx",
-   "app/[locale]/review/titles/check/page.tsx"
+   "app/[locale]/review/titles/check/page.tsx",
+   "app/[locale]/review/twice/page.tsx"
   ]
  },
  {
@@ -6676,6 +6689,12 @@
   "key": "Enter the start date as year-month-day.",
   "files": [
    "lib/account-text.ts"
+  ]
+ },
+ {
+  "key": "Entries for the site's fight correction file, for the pairs with a suggested copy. Nothing is written: an entry goes in only on the owner's word.",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -7656,6 +7675,13 @@
   ]
  },
  {
+  "key": "Fights held twice",
+  "files": [
+   "app/[locale]/review/page.tsx",
+   "app/[locale]/review/twice/page.tsx"
+  ]
+ },
+ {
   "key": "Fights I follow",
   "files": [
    "lib/calendar.ts"
@@ -8363,6 +8389,7 @@
   "key": "Handed over to the vendor",
   "files": [
    "app/[locale]/review/handover/page.tsx",
+   "app/[locale]/review/twice/page.tsx",
    "app/[locale]/review/updates/page.tsx",
    "components/HandoverNotice.tsx"
   ]
@@ -8587,6 +8614,12 @@
   "key": "Held cards likely wrong ({n})",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Held fights that look like the same fight twice, with what Wikipedia says and the copy to keep.",
+  "files": [
+   "app/[locale]/review/twice/page.tsx"
   ]
  },
  {
@@ -9227,6 +9260,12 @@
   "files": [
    "app/[locale]/all-time/page.tsx",
    "app/[locale]/upset-watch/page.tsx"
+  ]
+ },
+ {
+  "key": "keep",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -9961,6 +10000,7 @@
    "components/ReviewQueue.tsx",
    "components/SocialQueue.tsx",
    "components/TitlesCheck.tsx",
+   "components/TwiceList.tsx",
    "components/UpdateGroups.tsx",
    "components/UpdateQueue.tsx",
    "components/WebPhotoReview.tsx"
@@ -10091,6 +10131,12 @@
   "key": "Losing streak ≥ {n}",
   "files": [
    "lib/ai.ts"
+  ]
+ },
+ {
+  "key": "loss",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -11174,6 +11220,12 @@
   ]
  },
  {
+  "key": "No held fight looks like the same fight twice.",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
   "key": "No issues found. Rows that fail a check are dropped and listed here; suspicious ones are kept and flagged. Run <c>{cmd}</c> to test a vendor sample first.",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -11570,6 +11622,12 @@
   ]
  },
  {
+  "key": "None: no pair has a suggested copy.",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
   "key": "None: the vendor tells every handed-over fight as it was approved.",
   "files": [
    "components/HandoverList.tsx"
@@ -11599,6 +11657,7 @@
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
    "components/TitlesCheck.tsx",
+   "components/TwiceList.tsx",
    "components/WebPhotoReview.tsx"
   ]
  },
@@ -12154,6 +12213,12 @@
   "key": "One fighter: record, rating, rank, last fights, next fight",
   "files": [
    "app/[locale]/developers/page.tsx"
+  ]
+ },
+ {
+  "key": "One fighter's two fights, at most three days apart, with the same result, against the same opponent or two opponents whose names share a word. Each copy adds a result that never happened. Nothing is changed here: a copy is removed by a correction committed to the site's correction file, on the owner's word.",
+  "files": [
+   "app/[locale]/review/twice/page.tsx"
   ]
  },
  {
@@ -13171,6 +13236,12 @@
   "key": "Profile",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Profiles that stand in for each other",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -15151,7 +15222,8 @@
    "components/HandoverList.tsx",
    "components/PhotoCoverage.tsx",
    "components/RetirementCheck.tsx",
-   "components/TitlesCheck.tsx"
+   "components/TitlesCheck.tsx",
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -15603,6 +15675,7 @@
    "app/[locale]/review/reports/page.tsx",
    "app/[locale]/review/retirements/page.tsx",
    "app/[locale]/review/titles/check/page.tsx",
+   "app/[locale]/review/twice/page.tsx",
    "app/[locale]/review/updates/page.tsx"
   ]
  },
@@ -18779,6 +18852,12 @@
   ]
  },
  {
+  "key": "Two opponent profiles that turn up together on one day for more than one fighter: one is likely credited with the other's fights.",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
   "key": "Type",
   "files": [
    "app/[locale]/money/page.tsx"
@@ -19104,6 +19183,12 @@
   "key": "Usual rehydration",
   "files": [
    "lib/fit.ts"
+  ]
+ },
+ {
+  "key": "v {name}",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {
@@ -20041,9 +20126,21 @@
   ]
  },
  {
+  "key": "Wikipedia:",
+  "files": [
+   "components/TwiceList.tsx"
+  ]
+ },
+ {
   "key": "Wikipedia: {date}",
   "files": [
    "components/HandoverList.tsx"
+  ]
+ },
+ {
+  "key": "win",
+  "files": [
+   "components/TwiceList.tsx"
   ]
  },
  {

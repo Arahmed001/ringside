@@ -6,6 +6,7 @@ import { catchupPath, readCatchup, updateSince } from "./vendor-backfill";
 import { noTotalFighters, noTotalLine } from "./watch/no-total";
 import { gapReport, noTotalIds } from "./watch/gap-report";
 import { heldTwice } from "./bouts-twice";
+import { correctionsStatus } from "./corrections-status";
 import type { GateReport } from "./watch/vendor-gate";
 import { heldSameIds } from "./watch/held";
 import { groupKeyOf } from "./watch/group-key";
@@ -105,6 +106,12 @@ export function nightlyReport(i: ReportInput): string[] {
       const n = (i.main.prepare("SELECT COUNT(*) n FROM disputed_marks WHERE marked_at >= ?").get(i.status.started) as { n: number }).n;
       out.push(n ? `  ${plural(n, "fighter")} newly marked disputed since the night began: npm run updates:gap -- --disputed --since ${i.status.started.slice(0, 10)}` : "  No fighter newly marked disputed since the night began.");
     }
+  } catch { /* left out */ }
+  // round 281 (the owner's option 5): committed corrections that have not taken effect
+  try {
+    const st = correctionsStatus(i.main), pending = st.filter((x) => x.state === "pending").length, waiting = st.filter((x) => x.state === "waiting").length;
+    if (pending || waiting) out.push(`  Corrections not in effect: ${[pending ? `${pending} pending (they run after the next load, or with npm run fight-corrections)` : "", waiting ? `${waiting} waiting (what they keep is not held)` : ""].filter(Boolean).join(", ")}: npm run corrections:status`);
+    else out.push(`  All ${plural(st.filter((x) => x.state === "applied").length, "correction")} that change something are in effect.`);
   } catch { /* left out */ }
   // round 279 (the owner's option 5): fights that look held twice, so a copy a load brought in shows the next morning
   try {

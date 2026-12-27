@@ -11,7 +11,8 @@ import { editDistance } from "./fuzzy";
  * (data/wikipedia-cache, kept on the volume in production): nothing is fetched. A page not in the cache, or one without a record table, says nothing
  * (null): never "not there".
  */
-export const wikiCacheDir = () => path.join(process.cwd(), "data", "wikipedia-cache");
+// round 281: hidden from the bundler, which would otherwise try to pack the whole cache folder (a symlink to the volume) into /api/review/twice
+export const wikiCacheDir = () => path.join(/* turbopackIgnore: true */ process.cwd(), "data", "wikipedia-cache");
 
 export interface CachedRecord { page: string; rows: RecordRow[] }
 
@@ -68,4 +69,32 @@ export function wikiSays(rec: CachedRecord | null, date: string, opponent: strin
   if (!rec) return null;
   const r = rowFor(rec, date, opponent);
   return r ? `Wikipedia (${rec.page}): ${r.result} v ${r.opponent}${r.method ? `, ${r.method}` : ""}, ${r.date}` : `Wikipedia (${rec.page}) has no such fight`;
+}
+
+/**
+ * Round 281 (the owner's option 3): the record of a fighter with no cached page, fetched (only with --fetch) through the watch's own polite reader:
+ * one request at a time, a pause between them, the contact header, and the page kept in the cache so it is never asked for twice. Each title the watch
+ * would try ("Name", "Name (boxer)") is tried in turn; a page without a record table (someone else of the name) is passed over. Never throws: a refusal
+ * is logged and gives null.
+ */
+export async function fetchRecord(main: DatabaseSync, fighterId: number, o: { dir?: string; gapMs?: number; log?: (m: string) => void; fetchImpl?: typeof fetch } = {}): Promise<CachedRecord | null> {
+  const dir = o.dir ?? wikiCacheDir();
+  const cached = cachedRecord(main, fighterId, dir);
+  if (cached) return cached;
+  const hasTitle = (main.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).some((c) => c.name === "wikipedia_title");
+  const b = main.prepare(`SELECT id, external_id ext, name, ${hasTitle ? "wikipedia_title" : "NULL"} title FROM boxers WHERE id = ?`).get(fighterId) as { id: number; ext: string; name: string; title: string | null } | undefined;
+  if (!b) return null;
+  const { fetchPage } = await import("./importers/wikipedia-champions");
+  for (const t of titlesFor({ ...b, aliases: [], nickname: null })) {
+    try {
+      const page = await fetchPage(t, { cacheDir: dir, gapMs: o.gapMs ?? 1500, log: o.log, fetchImpl: o.fetchImpl });
+      const rows = parseRecordTable(page.wikitext);
+      if (rows.length) return { page: t, rows };
+    } catch (e) {
+      if (/has no page/.test((e as Error).message)) continue;
+      o.log?.(`${b.name}: Wikipedia not read (${(e as Error).message})`);
+      return null;
+    }
+  }
+  return null;
 }

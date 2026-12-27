@@ -26,6 +26,8 @@ export interface DisputedTotal {
   /** for each result held too often, those held fights (at most 8, newest first), to find the wrong one */
   /** round 279 (option 3): `wiki` is what the fighter's Wikipedia record (page cache) says of each fight, null without a cached page */
   suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null; wiki?: string | null }[] }[];
+  /** round 281 (option 1): a drafted `split` entry for data/corrections/fighters.json when two people may share the profile, or null */
+  splitDraft?: { split: string; bouts: string[]; name: string; newId: string; reason: string; decided: string } | null;
   /** round 280: when the mark went on (disputed_marks), or null for a mark from before round 280 */
   markedAt?: string | null;
   /** round 279: the cached Wikipedia page read, or null */
@@ -47,6 +49,10 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
   const span = main.prepare(`SELECT MIN(e.date) first, MAX(e.date) last FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?)
     AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL`);
   const pairs = heldTwice(main, { fighterIds: rows.map((r) => r.id) });
+  const hasExt = (main.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((c) => c.name === "external_id");
+  const heldOf = main.prepare(`SELECT ${hasExt ? "b.external_id" : "NULL"} ext, e.date, o.name opponent FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers o ON o.id = CASE WHEN b.red_id = ?1 THEN b.blue_id ELSE b.red_id END
+    WHERE (b.red_id = ?1 OR b.blue_id = ?1) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL ORDER BY e.date`);
+  const today = new Date().toISOString().slice(0, 10);
   const byResult = main.prepare(`SELECT b.id bout, e.date, o.name opponent, b.method FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END
     WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL
       AND ((b.winner_id = ? AND ? = 'w') OR (b.winner_id IS NOT NULL AND b.winner_id <> ? AND ? = 'l') OR (b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') AND ? = 'd'))
@@ -96,7 +102,25 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
       : rec && inRecord && !outOfDate ? `${recName}'s Wikipedia record has ${inRecord === 1 ? "this fight" : "these fights"} too: the vendor's total is likely older than ${inRecord === 1 ? "it" : "them"}${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
       : refreshed ? "the vendor night fetches this fighter's total again (a recent card): if the vendor's total has caught up, the dispute ends then"
       : "a held fight with a wrong result, or a non-professional bout, is likeliest: compare the fighter's page with their Wikipedia record";
-    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null, markedAt: rows.find((x) => x.id === r.id)?.at ?? null });
+        // round 281 (option 1): the fights to move: those before the age of 16 by the birth year, or those before the widest gap of ten years or more
+    let splitDraft: DisputedTotal["splitDraft"] = null;
+    if (twoPeople && !twice.length) {
+      const held = heldOf.all(r.id) as { ext: string | null; date: string; opponent: string }[];
+      let move: typeof held = [];
+      if (r.y && sp.first && Number(sp.first.slice(0, 4)) - r.y < 16) move = held.filter((h) => Number(h.date.slice(0, 4)) - r.y! < 16);
+      else {
+        let at = -1, widest = 0;
+        for (let k = 1; k < held.length; k++) { const g = Date.parse(held[k].date) - Date.parse(held[k - 1].date); if (g > widest) { widest = g; at = k; } }
+        if (at > 0 && widest >= 10 * 365.25 * 86400000) move = held.slice(0, at);
+      }
+      if (move.length && move.every((h) => h.ext)) { // by the age rule every held fight may move (the young fighter's may not be held yet)
+        const years = `${move[0].date.slice(0, 4)}${move.length > 1 && move.at(-1)!.date.slice(0, 4) !== move[0].date.slice(0, 4) ? `-${move.at(-1)!.date.slice(0, 4)}` : ""}`;
+        splitDraft = { split: r.ext, bouts: move.map((h) => h.ext!), name: r.name, newId: `split:${(r.slug ?? r.ext).toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${move[0].date.slice(0, 4)}`,
+          reason: `${r.name} under one profile with a namesake: ${twoPeople}. The ${move.length} fight(s) of ${years} (${move.map((h) => `v ${h.opponent} ${h.date}`).join("; ")}) move to a profile of their own.`,
+          decided: `owner, ${today}` };
+      }
+    }
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, splitDraft, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null, markedAt: rows.find((x) => x.id === r.id)?.at ?? null });
   }
   return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
 }

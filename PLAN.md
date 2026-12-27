@@ -4460,3 +4460,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   waiting, nothing to do, or note. Reads only. Locally 44 entries: 27 applied, 1 with nothing to do, 16 notes.
 - tests/r280.test.ts.
 
+## 410. Round 281: split drafts, /review/twice, fetching missing pages, stand-in profiles, corrections in the morning report (the owner's options 1-5, 2026-12-27)
+
+- Option 1, `updates:gap -- --disputed --draft`. A drafted `split` entry for each "possibly two people" fighter shown (DisputedTotal.splitDraft).
+  Under the age rule it takes every held fight before 16 by the birth year; otherwise the fights before the widest gap between consecutive held
+  fights, when that gap is ten years or more. A span of ten years without one such gap (Jesse Oltmanns Jr) gets no draft. Locally two drafts, both
+  under the age rule; Seung Bin Yang, 15 by a 2010 birth year, may be a wrong birth year rather than two people, which is why each is checked.
+- Option 2, `/review/twice` (app/[locale]/review/twice, components/TwiceList.tsx, GET /api/review/twice for administrators and editors). The same
+  report as bouts:twice (`twiceReport` in lib/bouts-twice.ts), read from the page cache: each pair, Wikipedia's word, the copy to keep, the date note,
+  the stand-ins and the drafted entries in one block. Linked from /review. 15 Arabic strings.
+- Option 3, `--fetch` on bouts:twice and on the disputed report (`fetchRecord` in lib/wiki-record.ts). For a fighter with no cached page, the watch's
+  own reader (fetchPage: contact header, a pause, retries, the cache) tries "Name" and then "Name (boxer)", passing over a page without a record table.
+  It never throws; a refusal is logged. The disputed report fetches at most 50.
+- Option 4, stand-in profiles (`standIns`). Two opponent profiles that turn up together on one day in the pairs of more than one fighter. When only
+  one of them holds more results (of the opponents' side) than its official total, it is named as the stand-in. Locally Michael Hunter and Skylar
+  Michael Lacy, for Forrest and Alexander, are not told apart: both are within their totals.
+- Option 5, the morning report says how many committed corrections are pending or waiting, or that all that change something are in effect.
+- The first build failed: Turbopack traced `path.join(process.cwd(), "data", "wikipedia-cache")` in code the new route imports and tried to pack the
+  folder (a symlink to the volume). wikiCacheDir now carries `/* turbopackIgnore: true */`, as lib/accounts/store.ts does; no cache file is in the build.
+- tests/r281.test.ts.
+

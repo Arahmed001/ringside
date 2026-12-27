@@ -6,6 +6,8 @@
  * npm run updates:gap -- --disputed      the fighters whose disputed official total holds up waiting fights, what their held fights add up to, fights
  *                                        that look held twice, and what would settle it (round 277; --all for every disputed fighter)
  * npm run updates:gap -- --disputed --since 2026-12-27   every fighter marked disputed from that day on (round 280; a mark from before has no date)
+ * npm run updates:gap -- --disputed --draft   also print a drafted `split` entry for each "two people" case shown (round 281)
+ * npm run updates:gap -- --disputed --fetch   first fetch the Wikipedia page of each fighter shown with no cached page (round 281; at most 50)
  *
  * Round 274 (the owner's option 2). Options: --database FILE (default DATABASE_PATH).
  */
@@ -14,6 +16,7 @@ import os from "node:os";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { gapReport, noTotalIds, printGapReport } from "../lib/watch/gap-report";
+import { fetchRecord } from "../lib/wiki-record";
 import { disputedTotals, printDisputedTotals } from "../lib/watch/disputed-totals";
 import { noTotalFighters, noTotalLine } from "../lib/watch/no-total";
 import { catchupPath, updateSince } from "../lib/vendor-backfill";
@@ -34,8 +37,27 @@ async function main() {
       // round 280: --since yyyy-mm-dd keeps the fighters marked disputed from that day on
       const markedSince = arg("--since") ?? undefined;
       if (markedSince !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(markedSince)) { console.error("--since takes a date (yyyy-mm-dd)."); process.exit(1); }
+      const all = process.argv.includes("--all");
+      let list = disputedTotals(main, accountsDb(), { since, markedSince });
+      const shown = (l: typeof list) => (all || markedSince ? l : l.filter((x) => x.waiting > 0));
+      // round 281 (option 3): --fetch reads Wikipedia first for the fighters shown with no cached page (polite, one at a time; at most 50)
+      if (process.argv.includes("--fetch")) {
+        const missing = shown(list).filter((x) => !x.wikiPage).slice(0, 50);
+        console.log(`Fetching Wikipedia for ${missing.length} fighter(s) with no cached page (one at a time)...`);
+        const idOf = main.prepare("SELECT id FROM boxers WHERE external_id = ?");
+        let found = 0;
+        for (const x of missing) { const r = idOf.get(x.ext) as { id: number } | undefined; if (r && (await fetchRecord(main, r.id, { log: (m) => console.log(`  ${m}`) }))) found++; }
+        console.log(`  ${found} of them have a record table on Wikipedia.\n`);
+        list = disputedTotals(main, accountsDb(), { since, markedSince });
+      }
       console.log("updates:gap --disputed  (reads only: nothing is changed)\n");
-      printDisputedTotals(disputedTotals(main, accountsDb(), { since, markedSince }), console.log, { all: process.argv.includes("--all"), markedSince });
+      printDisputedTotals(list, console.log, { all, markedSince });
+      // round 281 (option 1): --draft prints the drafted split entries for the fighters shown
+      if (process.argv.includes("--draft")) {
+        const drafts = shown(list).map((x) => x.splitDraft).filter((d): d is NonNullable<typeof d> => !!d);
+        console.log(`${drafts.length} draft split entr${drafts.length === 1 ? "y" : "ies"} for data/corrections/fighters.json (nothing is written; an entry goes in only on the owner's word, and "decided" says who and when):\n`);
+        console.log(JSON.stringify(drafts, null, 1));
+      }
       return;
     }
     const whyNot = process.argv.includes("--why-not");
