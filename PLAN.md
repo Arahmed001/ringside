@@ -4608,3 +4608,16 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - Jiménez's 2011 draw with Carlos Tamara is added to his entry by hand: 14 years before the prospect's 2025 fight, so the era rule did not flag
   it. Its bout id (production only) is written both ways round (Tamara as wikidata:Q2939473); the one not held is skipped by the split.
 - The prospects keep their own fights: Clark the September 2026 card, Jiménez his 2025 loss to David Martinez.
+
+## 420. Round 291: the clearest name-only namesakes (the owner's word, 2026-12-28)
+
+- 31 split entries, 56 Wikipedia fights, from production's full `wiki:wrong-era --draft` (name-only groups), each to a new profile by name.
+  The rule for "clearest": the held profile's latest fights come 40 years or more after the Wikipedia fights (no one career spans that), the
+  group lies within six years (one person), and the held profile has at most ten official fights or no official total.
+- They are: Alberto Cruz, Antonio Aguilar, Carlos Chavez, Cesar Alberto Zepeda, Charles Smith, Charlie Bell, Daniel Muñoz, Eduardo Salazar,
+  Francisco Cruz, Guillermo Mino Fernandez, Harry Thomas Jones (1892), Jack Griffin, Jesus Rocha, Jorge Luna Ramirez, Jorge Villanueva, Jose
+  Herrera, Juan Cruz Albornoz, Juan Manuel Padilla, Luis Rosario (1977), Manuel Quintero, Miguel Angel Castro, Rafael Alejandro Lopez, Ramon
+  Rocha, Raul Gonzalez, Raul Martinez (raul-martinez-2), Roger Moreno, Santiago Gonzalez, Sebastian Gonzalez, Sergio Alvarez, Theodore
+  Thompson, Valentin Martinez.
+- Left: Mario Miranda (two Wikidata boxers of the name fit) and the 47 groups nearer in time, wider, or on a profile with a longer official
+  record (Danny Perez, Raul Rodriguez, José María Olivares, Armando Ramirez...), which need reading one by one.
