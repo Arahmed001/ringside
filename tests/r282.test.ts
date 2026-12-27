@@ -33,7 +33,7 @@ test("the history reader refuses an opponent found by name whose own held fights
     INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, rounds, position, winner_id, method) VALUES (1,'b1',1,2,3,6,0,2,'UD'),(2,'b2',2,2,3,6,0,3,'UD');`);
   const r = await historySource.run!({ main: d, unrated: true, log: () => {}, fetch: { gapMs: 0, cacheDir: dir } } as never);
   assert.equal(r.changes.length, 0);
-  assert.ok(r.refused.some((x) => x.scope === "Joe Louis v John Henry Lewis, 1939-01-25" && x.reason === "the held John Lewis boxed 2019-2025, not 1939: another person of the name; nothing proposed"), JSON.stringify(r.refused));
+  assert.ok(r.refused.some((x) => x.scope === "Joe Louis v John Henry Lewis, 1939-01-25" && x.reason === "the held John Lewis boxed 2019-2025, not 1939, with no official total: another person of the name; nothing proposed"), JSON.stringify(r.refused));
   assert.equal(eraRefusal("John Lewis", ["2019-05-01"], "2005-01-01"), null, "within 15 years");
   assert.equal(eraRefusal("John Lewis", [], "1939-01-25"), null, "no held fights of their own: nothing to judge by");
 });
@@ -60,7 +60,7 @@ test("wiki:wrong-era: each Wikipedia fight on a namesake of another era, with th
     ["John Lewis", "1932-11-16", "Maxie Rosenbloom", "John Henry Lewis", null],
     ["John Lewis", "1939-01-25", "Joe Louis", "John Henry Lewis", "bda-b-jl39"],
     ["Santiago Gonzalez", "1952-04-29", "Willie Pep", null, null]]);
-  assert.equal(list[0].why, "the held John Lewis boxed 2020, not 1932");
+  assert.equal(list[0].why, "the held John Lewis boxed 2020, not 1932, and 3 of their official 10 fights are held (no room for an earlier career)");
   const d = wrongEraDrafts(list, "owner, 2026-12-28");
   assert.deepEqual(d.fights.map((x) => [x.drop, x.keep]), [["wikipedia:a", "bda-b-jl39"]]);
   assert.deepEqual(d.fighters.map((x) => [x.split, x.bouts, x.splitInto ?? null, x.newId ?? null]), [["bda-f-jl", ["wikipedia:b"], "wikidata:Q3", null], ["bda-f-sg", ["wikipedia:c"], null, "split:santiago-gonzalez-1952"]]);

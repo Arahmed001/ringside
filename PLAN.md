@@ -4501,3 +4501,24 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   very young debut": not two people and no split draft (Seung Bin Yang, 15 by 2010). Under 13, or a longer span, is still two people.
 - tests/r282.test.ts.
 
+## 412. Round 283: another person needs more than distance; era groups; Wikidata identities; a summary and --draft FILE; fights to re-offer (the owner's options 1-5, 2026-12-27)
+
+- The finding (production `wiki:wrong-era`, round 282): 312 fights on 144 namesakes, but some namesakes were the real fighter, with only the end of
+  a long career held. David Tua v Oleg Maskaev 1997 (held fights end 2013), Freddie Pendleton 1985-86, Danny Williams v Tyson and Klitschko 2004,
+  Glen Johnson v Hopkins 1997. Round 282's check also refused such fights in new approvals.
+- Option 1, lib/wrong-era.ts `wrongPerson`: far in time (15 years from every own held fight) and also no official total, or fewer than ten official
+  fights left unheld (ROOM_FIGHTS), or a career over 25 years (CAREER_YEARS; Miguel Espinoza, 18 official fights, 1992-2026). A date that is no date
+  ("2024-01-32", seen in a cached record) is not judged. The history reader and `wrongEraFights` share the rule; a linked article is still trusted.
+- Option 2, `eraGroups`: a namesake's fights split wherever two in date order are more than 15 years apart (Anthony Jones 1943-44 and 1989-98, Raul
+  Martinez 1963 and 2009). One draft per group.
+- Option 3, `wikidataFor`: the one wikidata_boxers row with the name (sameName), aged 16-45 at the group's first fight and at most 50 at its last.
+  If it is matched to another held profile, the fights move there (splitInto). If it is matched to the namesake itself, the group is not drafted
+  (likely the same person). Otherwise the new profile takes `wikidata`, `birthYear`, `wikipediaTitle`. The split correction sets them on creation
+  and matches the free Wikidata row to it (match_method 'split correction'). They are validated, and never go with splitInto.
+- Option 4, scripts/wiki-wrong-era.ts: totals, then one line per group (name, held years, held of official, fights, where to). `--list` adds the
+  fights; `--draft FILE` writes the JSON to a file and says where.
+- Option 5, lib/wrong-era-reoffer.ts `reOffered` and `--re-offered`: rows in cached Wikipedia records that round 282 refused and round 283 accepts,
+  with no card held that night (the refusals were only in the nightly output's short tail). Locally there are 15, e.g. Acelino Freitas, Anthony
+  Mathias, Csaba Toth. The next history run proposes them through the approval queue.
+- tests/r283.test.ts (6); the r282 tests expect the longer reasons.
+

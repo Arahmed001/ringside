@@ -44,6 +44,9 @@ export interface FighterCorrection {
   bouts?: string[];
   name?: string;
   newId?: string;
+  /** round 283: for a new profile, `wikidata` (above) plus these: the identity of the one Wikidata boxer of the name whose birth year fits (set when made) */
+  birthYear?: number;
+  wikipediaTitle?: string;
   /** round 282: or an existing profile (the right person's) to move them to, instead of name/newId */
   splitInto?: string;
   reason: string;
@@ -69,6 +72,9 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
+  if (c.split !== undefined && (c.wikidata !== undefined || c.birthYear !== undefined || c.wikipediaTitle !== undefined)
+    && (c.splitInto !== undefined || (c.wikidata !== undefined && !/^Q\d{1,12}$/.test(c.wikidata)) || (c.birthYear !== undefined && !(Number.isInteger(c.birthYear) && c.birthYear >= 1800 && c.birthYear <= 2020))
+      || (c.wikipediaTitle !== undefined && (typeof c.wikipediaTitle !== "string" || !c.wikipediaTitle.trim() || c.wikipediaTitle.length > 200)))) p.push("a split's wikidata (Q...), birthYear (1800-2020) and wikipediaTitle go only with a new profile (name and newId)");
   if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
@@ -186,6 +192,15 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
           while (db.prepare("SELECT 1 FROM boxers WHERE slug = ?").get(slug)) slug = `${base}-${n++}`;
           const id = Number(db.prepare("INSERT INTO boxers (external_id, slug, name, sex) VALUES (?, ?, ?, ?)").run(c.newId!, slug, c.name!.trim(), from.sex).lastInsertRowid);
           to = { id };
+          // round 283: the Wikidata identity the entry names, where those columns are held; the Wikidata row is matched to the new profile if free
+          const cols = new Set((db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((x) => x.name));
+          if (c.wikidata && cols.has("wikidata_id")) db.prepare("UPDATE boxers SET wikidata_id = ? WHERE id = ?").run(c.wikidata, id);
+          if (c.birthYear && cols.has("birth_year")) db.prepare("UPDATE boxers SET birth_year = ? WHERE id = ?").run(c.birthYear, id);
+          if (c.wikipediaTitle && cols.has("wikipedia_title")) db.prepare("UPDATE boxers SET wikipedia_title = ? WHERE id = ?").run(c.wikipediaTitle, id);
+          if (c.wikidata && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'wikidata_boxers'").get()) {
+            const wcols = new Set((db.prepare("PRAGMA table_info(wikidata_boxers)").all() as { name: string }[]).map((x) => x.name));
+            if (wcols.has("matched_boxer_id")) db.prepare(`UPDATE wikidata_boxers SET matched_boxer_id = ?${wcols.has("match_method") ? ", match_method = 'split correction'" : ""} WHERE qid = ? AND matched_boxer_id IS NULL`).run(id, c.wikidata);
+          }
         }
         db.prepare("UPDATE bouts SET red_id = CASE WHEN red_id = ? THEN ? ELSE red_id END, blue_id = CASE WHEN blue_id = ? THEN ? ELSE blue_id END, winner_id = CASE WHEN winner_id = ? THEN ? ELSE winner_id END WHERE id = ?")
           .run(from.id, to.id, from.id, to.id, from.id, to.id, b.id);

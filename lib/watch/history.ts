@@ -4,7 +4,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fetchPage } from "../importers/wikipedia-champions";
 import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName } from "./fights";
-import { eraRefusal, ownDates } from "../wrong-era";
+import { heldCount, officialTotals, ownDates, wrongPerson } from "../wrong-era";
 import { parseRecordTable, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -105,6 +105,7 @@ export const historySource: WatchSource = {
     const h = readHeld(ctx.main);
     const meta = new Map((ctx.main.prepare("SELECT id, birth_year y, weight_class wc FROM boxers").all() as { id: number; y: number | null; wc: string | null }[]).map((r) => [r.id, r]));
     const born = new Map([...meta].map(([id, r]) => [id, r.y]));
+    const totals = officialTotals(ctx.main);
     const missingFile = ctx.fetch.cacheDir ? path.join(ctx.fetch.cacheDir, "_missing-titles.json") : null;
     const missing = new Set<string>(missingFile && !ctx.fetch.refresh ? (() => { try { return JSON.parse(fs.readFileSync(missingFile, "utf8")) as string[]; } catch { return []; } })() : []);
     const pages = new Map<number, { page: string; revision: string; rows: RecordRow[] } | null>();
@@ -162,7 +163,9 @@ export const historySource: WatchSource = {
           // round 282 (the owner's option 1): an opponent found by name whose own held fights are all 15 years or more away is a namesake of another era;
           // a cell that links to their own article is trusted
           const byLink = !!row.opponentLink && (titlesOf(h).get(row.opponentLink) ?? []).some((b) => b.id === opponent.id);
-          const era = byLink ? null : eraRefusal(opponent.name, ownDates(h.byBoxer.get(opponent.id) ?? []), row.date);
+          // round 283 (option 1): and only when their held fights, with this one, go past their official total (or they have none)
+          const theirBouts = h.byBoxer.get(opponent.id) ?? [];
+          const era = byLink ? null : wrongPerson(opponent.name, ownDates(theirBouts), row.date, { total: totals.get(opponent.id) ?? null, held: heldCount(theirBouts) + 1 });
           if (era) { res.refused.push({ scope: `${holder.name} v ${row.opponent}, ${row.date}`, reason: `${era}: another person of the name; nothing proposed` }); continue; }
           const [red, blue] = holder.ext < opponent.ext ? [holder, opponent] : [opponent, holder];
           const key = `${row.date}|${red.ext}|${blue.ext}`;
