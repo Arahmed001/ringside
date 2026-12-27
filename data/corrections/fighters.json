@@ -312,5 +312,248 @@
     "source": "https://en.wikipedia.org/w/index.php?title=Jos%C3%A9_Salas_(boxer)&oldid=1391072842",
     "reason": "Wikipedia, the opening sentence: \"José Manuel Salas Reyes (born March 31, 2002) is a Mexican professional boxer who has held the International Boxing Federation (IBF) bantamweight title since December 2025.\"",
     "decided": "owner, 2026-12-18 (round 202)"
+  },
+  {
+    "split": "bda-f-6828cf31162efadfc8bcc0aa",
+    "bouts": [
+      "wikipedia:wikipedia:event:1995-05-27:bda-f-6828cf31162efadfc8bcc0aa:wikidata:Q4924285:bda-f-6828cf31162efadfc8bcc0aa:wikidata:Q4924285",
+      "wikipedia:wikipedia:event:1998-02-21:bda-f-6828cf31162efadfc8bcc0aa:wikidata:Q4924285:bda-f-6828cf31162efadfc8bcc0aa:wikidata:Q4924285"
+    ],
+    "name": "Abraham Torres",
+    "newId": "split:abraham-torres-1995",
+    "wikidata": "Q4669204",
+    "birthYear": 1968,
+    "wikipediaTitle": "Abraham Torres",
+    "reason": "Added from Wikipedia onto Abraham Torres, who boxed in 2025 (3 held against an official 5); the site holds no other Abraham Torres who boxed in 1995-1998, so they move to a profile of their own (Wikidata Q4669204 (born 1968)): v Nana Konadu 1995-05-27; v Nana Konadu 1998-02-21.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68e92eaaba2d6e48a7faa25f",
+    "bouts": [
+      "wikipedia:wikipedia:event:2003-12-13:bda-f-68e92eaaba2d6e48a7faa25f:wikidata:Q2388165:bda-f-68e92eaaba2d6e48a7faa25f:wikidata:Q2388165",
+      "wikipedia:wikipedia:event:2007-11-23:bda-f-68e92eaaba2d6e48a7faa25f:wikidata:Q329304:bda-f-68e92eaaba2d6e48a7faa25f:wikidata:Q329304"
+    ],
+    "name": "Alejandro Damian Garcia",
+    "newId": "split:alejandro-damian-garcia-2003",
+    "wikidata": "Q2403499",
+    "birthYear": 1979,
+    "wikipediaTitle": "Alejandro García (boxer)",
+    "reason": "Added from Wikipedia onto Alejandro Damian Garcia, who boxed in 2025 (4 held against an official 2); the site holds no other Alejandro Damian Garcia who boxed in 2003-2007, so they move to a profile of their own (Wikidata Q2403499 (born 1979)): v Travis Simms 2003-12-13; v Roman Karmazin 2007-11-23.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68d00eeb269e86c0e8083d7c",
+    "bouts": [
+      "wikipedia:wikipedia:event:1975-03-14:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q626145:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q626145",
+      "wikipedia:wikipedia:event:1976-04-03:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q719288:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q719288",
+      "wikipedia:wikipedia:event:1976-10-16:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q626145:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q626145",
+      "wikipedia:wikipedia:event:1977-11-19:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q3183853:bda-f-68d00eeb269e86c0e8083d7c:wikidata:Q3183853"
+    ],
+    "splitInto": "wikidata:Q474671",
+    "reason": "Added from Wikipedia onto Alfonso Zamora, who boxed in 2025 (5 held against an official 3); they are Alfonso Zamora's (Wikidata Q474671 (born 1954)): v Hong Soo-hwan 1975-03-14; v Eusebio Pedroza 1976-04-03; v Hong Soo-hwan 1976-10-16; v Jorge Luján 1977-11-19.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68b299f9391b7f1862c34354",
+    "bouts": [
+      "wikipedia:wikipedia:event:1995-10-21:bda-f-68b299f9391b7f1862c34354:wikidata:Q5217687:bda-f-68b299f9391b7f1862c34354:wikidata:Q5217687",
+      "wikipedia:wikipedia:event:1997-11-22:bda-f-68b299f9391b7f1862c34354:bda-f-69677223529837d2066785c9:bda-f-68b299f9391b7f1862c34354:bda-f-69677223529837d2066785c9",
+      "wikipedia:wikipedia:event:2001-09-29:bda-f-68b299f9391b7f1862c34354:wikidata:Q1396347:bda-f-68b299f9391b7f1862c34354:wikidata:Q1396347",
+      "wikipedia:wikipedia:event:2003-10-31:bda-f-68b299f9391b7f1862c34354:wikidata:Q23963:bda-f-68b299f9391b7f1862c34354:wikidata:Q23963"
+    ],
+    "splitInto": "wikidata:Q4723019",
+    "reason": "Added from Wikipedia onto Alfred Kotey, who boxed in 2025 (5 held against an official 1); they are Alfred Kotey's (Wikidata Q4723019 (born 1968)): v Daniel Jiménez 1995-10-21; v Juan Manuel Márquez Méndez 1997-11-22; v Popó 2001-09-29; v Orlando Salido 2003-10-31.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-6a2d47221cf45f72f34bffdf",
+    "bouts": [
+      "wikipedia:wikipedia:event:1960-06-15:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126",
+      "wikipedia:wikipedia:event:1960-09-01:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126",
+      "wikipedia:wikipedia:event:1961-05-10:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q328126",
+      "wikipedia:wikipedia:event:1962-04-21:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q332060:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q332060",
+      "wikipedia:wikipedia:event:1964-02-15:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q983128:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q983128",
+      "wikipedia:wikipedia:event:1965-04-10:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608",
+      "wikipedia:wikipedia:event:1965-11-13:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608",
+      "wikipedia:wikipedia:event:1966-10-22:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q128448:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q128448",
+      "wikipedia:wikipedia:event:1966-11-28:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q983128:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q983128",
+      "wikipedia:wikipedia:event:1967-07-01:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q128448:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q128448",
+      "wikipedia:wikipedia:event:1967-08-16:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2394608",
+      "wikipedia:wikipedia:event:1968-06-29:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2939477:bda-f-6a2d47221cf45f72f34bffdf:wikidata:Q2939477"
+    ],
+    "splitInto": "wikidata:Q719933",
+    "reason": "Added from Wikipedia onto Carlos Ortiz, who boxed in 2026 (no official total); they are Carlos Ortíz's: v Duilio Loi 1960-06-15; v Duilio Loi 1960-09-01; v Duilio Loi 1961-05-10; v Joe Brown 1962-04-21; v Gabriel Elorde 1964-02-15; v Ismael Laguna 1965-04-10; v Ismael Laguna 1965-11-13; v Sugar Ramos 1966-10-22; v Gabriel Elorde 1966-11-28; v Sugar Ramos 1967-07-01; v Ismael Laguna 1967-08-16; v Carlos Cruz 1968-06-29.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68297be313cb841653b8c42e",
+    "bouts": [
+      "wikipedia:wikipedia:event:1996-11-17:bda-f-68297be313cb841653b8c42e:wikidata:Q3229123:bda-f-68297be313cb841653b8c42e:wikidata:Q3229123",
+      "wikipedia:wikipedia:event:1997-12-05:bda-f-68297be313cb841653b8c42e:wikidata:Q7071471:bda-f-68297be313cb841653b8c42e:wikidata:Q7071471",
+      "wikipedia:wikipedia:event:2002-09-27:bda-f-68297be313cb841653b8c42e:wikidata:Q3015302:bda-f-68297be313cb841653b8c42e:wikidata:Q3015302",
+      "wikipedia:wikipedia:event:2004-05-07:bda-f-68297be313cb841653b8c42e:wikidata:Q4921969:bda-f-68297be313cb841653b8c42e:wikidata:Q4921969"
+    ],
+    "splitInto": "wikidata:Q5190308",
+    "reason": "Added from Wikipedia onto Cruz Guadalupe Carbajal, who boxed 2025-2026 (7 held against an official 7); they are Cruz Carbajal's (Wikidata Q5190308 (born 1974)): v Lehlohonolo Ledwaba 1996-11-17; v Néstor Garza 1997-12-05; v Danny Romero 2002-09-27; v Ratanachai Sor Vorapin 2004-05-07.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68a9e77546abae4b45ae19e1",
+    "bouts": [
+      "wikipedia:wikipedia:event:2004-05-22:bda-f-68a9e77546abae4b45ae19e1:wikidata:Q4684538:bda-f-68a9e77546abae4b45ae19e1:wikidata:Q4684538"
+    ],
+    "name": "Genaro Brayan Garcia",
+    "newId": "split:genaro-brayan-garcia-2004",
+    "wikidata": "Q6657727",
+    "birthYear": 1977,
+    "wikipediaTitle": "Genaro García (boxer)",
+    "reason": "Added from Wikipedia onto Genaro Brayan Garcia, who boxed 2025-2026 (4 held against an official 10); the site holds no other Genaro Brayan Garcia who boxed in 2004, so they move to a profile of their own (Wikidata Q6657727 (born 1977)): v Adonis Rivas 2004-05-22.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-69e2cbf7a4157b98d931ddfa",
+    "bouts": [
+      "wikipedia:wikipedia:event:1985-06-15:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q1293760:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q1293760",
+      "wikipedia:wikipedia:event:1986-12-12:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q1293760:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q1293760",
+      "wikipedia:wikipedia:event:1990-04-04:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q601627:bda-f-69e2cbf7a4157b98d931ddfa:wikidata:Q601627"
+    ],
+    "splitInto": "wikidata:Q1027519",
+    "reason": "Added from Wikipedia onto James Smith, who boxed in 2026 (5 held against an official 3); they are James Smith's: v Tim Witherspoon 1985-06-15; v Tim Witherspoon 1986-12-12; v Mike Weaver 1990-04-04.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-685cff0d849d1514b4b84aad",
+    "bouts": [
+      "wikipedia:wikipedia:event:1932-11-16:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853",
+      "wikipedia:wikipedia:event:1933-07-10:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853",
+      "wikipedia:wikipedia:event:1933-07-31:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853",
+      "wikipedia:wikipedia:event:1935-04-12:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789",
+      "wikipedia:wikipedia:event:1935-07-17:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853",
+      "wikipedia:wikipedia:event:1935-10-31:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789",
+      "wikipedia:wikipedia:event:1935-11-29:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853:bda-f-685cff0d849d1514b4b84aad:wikidata:Q1643853",
+      "wikipedia:wikipedia:event:1936-11-09:bda-f-685cff0d849d1514b4b84aad:wikidata:Q599476:bda-f-685cff0d849d1514b4b84aad:wikidata:Q599476",
+      "wikipedia:wikipedia:event:1937-06-03:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789:bda-f-685cff0d849d1514b4b84aad:wikidata:Q2907789",
+      "wikipedia:wikipedia:event:1939-01-25:bda-f-685cff0d849d1514b4b84aad:wikidata:Q273206:bda-f-685cff0d849d1514b4b84aad:wikidata:Q273206"
+    ],
+    "splitInto": "wikidata:Q654848",
+    "reason": "Added from Wikipedia onto John Lewis, who boxed in 2025 (13 held against an official 10); they are John Henry Lewis's (Wikidata Q654848 (born 1914)): v Maxie Rosenbloom 1932-11-16; v Maxie Rosenbloom 1933-07-10; v Maxie Rosenbloom 1933-07-31; v Bob Olin 1935-04-12; v Maxie Rosenbloom 1935-07-17; v Bob Olin 1935-10-31; v Maxie Rosenbloom 1935-11-29; v Len Harvey 1936-11-09; v Bob Olin 1937-06-03; v Joe Louis 1939-01-25.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-6829d281ce17a90dc73338b3",
+    "bouts": [
+      "wikipedia:wikipedia:event:1995-06-17:bda-f-6829d281ce17a90dc73338b3:wikidata:Q708185:bda-f-6829d281ce17a90dc73338b3:wikidata:Q708185"
+    ],
+    "name": "Jorge Gonzalez",
+    "newId": "split:jorge-gonzalez-1995",
+    "wikidata": "Q761696",
+    "birthYear": 1964,
+    "wikipediaTitle": "Jorge Luis González",
+    "reason": "Added from Wikipedia onto Jorge Gonzalez, who boxed in 2026 (2 held against an official 5); the site holds no other Jorge Gonzalez who boxed in 1995, so they move to a profile of their own (Wikidata Q761696 (born 1964)): v Riddick Bowe 1995-06-17.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-688eab04dbb5fa696846d1e3",
+    "bouts": [
+      "wikipedia:wikipedia:event:1962-12-08:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q59051:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q59051",
+      "wikipedia:wikipedia:event:1966-09-03:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q724670:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q724670",
+      "wikipedia:wikipedia:event:1967-06-10:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q724670:bda-f-688eab04dbb5fa696846d1e3:wikidata:Q724670"
+    ],
+    "name": "Jorge Luis Fernandez",
+    "newId": "split:jorge-luis-fernandez-1962",
+    "wikidata": "Q65031576",
+    "birthYear": 1935,
+    "reason": "Added from Wikipedia onto Jorge Luis Fernandez, who boxed in 2026 (4 held against an official 12); the site holds no other Jorge Luis Fernandez who boxed in 1962-1967, so they move to a profile of their own (Wikidata Q65031576 (born 1935)): v Emile Griffith 1962-12-08; v Carlos Monzón 1966-09-03; v Carlos Monzón 1967-06-10.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68f387ceb703e670db4684ee",
+    "bouts": [
+      "wikipedia:wikipedia:event:1972-07-22:bda-f-68f387ceb703e670db4684ee:wikidata:Q719662:bda-f-68f387ceb703e670db4684ee:wikidata:Q719662",
+      "wikipedia:wikipedia:event:1973-04-14:bda-f-68f387ceb703e670db4684ee:wikidata:Q719662:bda-f-68f387ceb703e670db4684ee:wikidata:Q719662"
+    ],
+    "name": "Juan Alexis Aguilar",
+    "newId": "split:juan-alexis-aguilar-1972",
+    "wikidata": "Q18924324",
+    "birthYear": 1943,
+    "wikipediaTitle": "Juan Aguilar (boxer)",
+    "reason": "Added from Wikipedia onto Juan Alexis Aguilar, who boxed in 2025 (3 held against an official 3); the site holds no other Juan Alexis Aguilar who boxed in 1972-1973, so they move to a profile of their own (Wikidata Q18924324 (born 1943)): v Víctor Galíndez 1972-07-22; v Víctor Galíndez 1973-04-14.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-68b320e1eae7d43cc9a4971b",
+    "bouts": [
+      "wikipedia:wikipedia:event:1988-03-14:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q1646086:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q1646086",
+      "wikipedia:wikipedia:event:1988-05-28:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q393321:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q393321",
+      "wikipedia:wikipedia:event:1988-10-16:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q7678637:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q7678637",
+      "wikipedia:wikipedia:event:1989-07-10:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q13020434:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q13020434",
+      "wikipedia:wikipedia:event:1989-12-11:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q6188241:bda-f-68b320e1eae7d43cc9a4971b:wikidata:Q6188241"
+    ],
+    "splitInto": "wikidata:Q6300106",
+    "reason": "Added from Wikipedia onto Juan Estrada, who boxed in 2025 (6 held against an official 8); they are Juan José Estrada's (Wikidata Q6300106 (born 1963)): v Luisito Espinosa 1988-03-14; v Bernardo Piñango 1988-05-28; v Takuya Muguruma 1988-10-16; v Luis Enrique Mendoza 1989-07-10; v Jesus Salud 1989-12-11.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-6829925713cb841653b8ec4e",
+    "bouts": [
+      "wikipedia:wikipedia:event:1976-10-10:bda-f-6829925713cb841653b8ec4e:wikidata:Q649104:bda-f-6829925713cb841653b8ec4e:wikidata:Q649104"
+    ],
+    "splitInto": "wikidata:Q4152863",
+    "reason": "Added from Wikipedia onto Juan Guzman, who boxed in 2025 (2 held against an official 46); they are Juan Antonio Gúzman's (Wikidata Q4152863 (born 1951)): v Yōkō Gushiken 1976-10-10.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-6a6e899c5c83881457e7a0c3",
+    "bouts": [
+      "wikipedia:wikipedia:event:2002-10-19:bda-f-6a6e899c5c83881457e7a0c3:wikidata:Q4922320:bda-f-6a6e899c5c83881457e7a0c3:wikidata:Q4922320",
+      "wikipedia:wikipedia:event:2009-11-27:bda-f-6a6e899c5c83881457e7a0c3:wikidata:Q3180502:bda-f-6a6e899c5c83881457e7a0c3:wikidata:Q3180502"
+    ],
+    "name": "Juan Palacios",
+    "newId": "split:juan-palacios-2002",
+    "wikidata": "Q4383771",
+    "birthYear": 1980,
+    "wikipediaTitle": "Juan Palacios (boxer)",
+    "reason": "Added from Wikipedia onto Juan Palacios, who boxed in 2026 (no official total); the site holds no other Juan Palacios who boxed in 2002-2009, so they move to a profile of their own (Wikidata Q4383771 (born 1980)): v José Antonio Aguirre 2002-10-19; v Oleydong Sithsamerchai 2009-11-27.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-69a8b8860c60bfbb22ea4870",
+    "bouts": [
+      "wikipedia:wikipedia:event:1982-03-19:bda-f-69a8b8860c60bfbb22ea4870:wikidata:Q1033061:bda-f-69a8b8860c60bfbb22ea4870:wikidata:Q1033061"
+    ],
+    "name": "Juan Paredes",
+    "newId": "split:juan-paredes-1982",
+    "wikidata": "Q3735562",
+    "birthYear": 1953,
+    "wikipediaTitle": "Juan Paredes (boxer)",
+    "reason": "Added from Wikipedia onto Juan Paredes, who boxed in 2026 (2 held against an official 5); the site holds no other Juan Paredes who boxed in 1982, so they move to a profile of their own (Wikidata Q3735562 (born 1953)): v Marcos Villasana 1982-03-19.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-6acd47bd17d383191e07ef76",
+    "bouts": [
+      "wikipedia:wikipedia:event:1994-12-03:bda-f-6acd47bd17d383191e07ef76:wikidata:Q708185:bda-f-6acd47bd17d383191e07ef76:wikidata:Q708185",
+      "wikipedia:wikipedia:event:2004-11-13:bda-f-6715fc1faf69bb50508b7ac8:bda-f-6acd47bd17d383191e07ef76:bda-f-6715fc1faf69bb50508b7ac8:bda-f-6acd47bd17d383191e07ef76"
+    ],
+    "name": "Larry Donald",
+    "newId": "split:larry-donald-1994",
+    "wikidata": "Q324396",
+    "birthYear": 1967,
+    "wikipediaTitle": "Larry Donald",
+    "reason": "Added from Wikipedia onto Larry Donald, who boxed in 2026 (3 held against an official 8); the site holds no other Larry Donald who boxed in 1994-2004, so they move to a profile of their own (Wikidata Q324396 (born 1967)): v Riddick Bowe 1994-12-03; v Evander Holyfield 2004-11-13.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "split": "bda-f-699bb16b87151b886e10d673",
+    "bouts": [
+      "wikipedia:wikipedia:event:2009-04-19:bda-f-6715fc1faf69bb50508b7a46:bda-f-699bb16b87151b886e10d673:bda-f-6715fc1faf69bb50508b7a46:bda-f-699bb16b87151b886e10d673"
+    ],
+    "name": "Raul Martinez",
+    "newId": "split:raul-martinez-2009",
+    "wikidata": "Q7299802",
+    "birthYear": 1982,
+    "wikipediaTitle": "Raúl Martínez (boxer)",
+    "reason": "Added from Wikipedia onto Raul Martinez, who boxed in 2026 (4 held against an official 2); the site holds no other Raul Martinez who boxed in 2009, so they move to a profile of their own (Wikidata Q7299802 (born 1982)): v Nonito Donaire 2009-04-19.",
+    "decided": "owner, 2026-12-27 (round 284)"
   }
 ]

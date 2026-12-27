@@ -4522,3 +4522,16 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Mathias, Csaba Toth. The next history run proposes them through the approval queue.
 - tests/r283.test.ts (6); the r282 tests expect the longer reasons.
 
+
+## 413. Round 284: the first wrong-era corrections (the owner's yes, 2026-12-27)
+
+- Production `wiki:wrong-era --draft` (round 283) drafted 103 split entries; the owner said yes to 18 of them, 60 fights, now in
+  data/corrections/fighters.json, each "owner, 2026-12-27 (round 284)".
+- Eight move fights to a profile the site holds: Alfonso Zamora, Alfred Kotey, Carlos Ortíz, Cruz Carbajal, James Smith, John Henry Lewis,
+  Juan José Estrada, Juan Antonio Gúzman.
+- Ten make a new profile with its Wikidata identity: Abraham Torres, Alejandro García, Genaro García, Jorge Luis González,
+  Jorge Luis Fernandez, Juan Aguilar, Juan Palacios, Juan Paredes, Larry Donald, Raúl Martínez (every age at the fights 21-37).
+- Left out for now: Jose Rivera (a 1986 fight does not fit José Antonio Rivera), Raul Gonzalez (16 at the 1983 fights), Rodney Moore
+  (the draft would cut one career in two), and the 82 name-only groups.
+- Locally they wait: the local database holds neither the Wikipedia fights nor the production-only profiles. On production they apply with
+  `npm run fight-corrections`, and `corrections:status` shows each one.
