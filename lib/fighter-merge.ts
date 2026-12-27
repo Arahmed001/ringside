@@ -61,15 +61,15 @@ export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? p
 export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   const p: string[] = [];
   const ok = (s: unknown) => typeof s === "string" && /^[\w-]{1,80}$/.test(s);
-  // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon
+  // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon; round 284: so may unlink, clear and country
   const okId = (s: unknown) => typeof s === "string" && /^[\w:-]{1,80}$/.test(s);
   if (!!c.merge !== !!c.into) p.push("merge and into go together");
   if (c.merge && c.into && (!ok(c.merge) || !ok(c.into))) p.push("merge and into must be fighter ids");
   if (c.merge && c.merge === c.into) p.push("merge and into are the same fighter");
   if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(ok) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
-  if (c.unlink !== undefined && (!ok(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
-  if (c.clear !== undefined && (!ok(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
-  if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
+  if (c.unlink !== undefined && (!okId(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
+  if (c.clear !== undefined && (!okId(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
+  if (c.country !== undefined && (!okId(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
   if (c.split !== undefined && (c.wikidata !== undefined || c.birthYear !== undefined || c.wikipediaTitle !== undefined)

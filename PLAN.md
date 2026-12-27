@@ -4535,3 +4535,7 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   (the draft would cut one career in two), and the 82 name-only groups.
 - Locally they wait: the local database holds neither the Wikipedia fights nor the production-only profiles. On production they apply with
   `npm run fight-corrections`, and `corrections:status` shows each one.
+- Countries (the owner's word, the same day): Max Schmeling Germany (not the United States), Roberto Durán Panama (not Argentina) and
+  Deejay Kriel South Africa (not France), each from the Wikipedia article's opening sentence. The country pass had taken Wikidata's
+  citizenship: several for Schmeling, and wrong ones for Durán (Q414) and Kriel (Q142). `country`, `clear` and `unlink` now accept a
+  profile made from Wikidata (`wikidata:Q...`), as `split` already did; tests/r284.test.ts.

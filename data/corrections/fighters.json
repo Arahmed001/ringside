@@ -555,5 +555,29 @@
     "wikipediaTitle": "Raúl Martínez (boxer)",
     "reason": "Added from Wikipedia onto Raul Martinez, who boxed in 2026 (4 held against an official 2); the site holds no other Raul Martinez who boxed in 2009, so they move to a profile of their own (Wikidata Q7299802 (born 1982)): v Nonito Donaire 2009-04-19.",
     "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "country": "wikidata:Q77102",
+    "to": "Germany",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Max_Schmeling&oldid=1391530027",
+    "reason": "Wikipedia, the opening sentence: \"Maximilian Adolph Otto Siegfried Schmeling (28 September 1905 – 2 February 2005) was a German boxer who was heavyweight champion of the world between 1930 and 1932.\" Wikidata lists several citizenships (Weimar and Nazi Germany, Germany, the United States, West Germany) and the country pass took the United States.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "country": "wikidata:Q471571",
+    "to": "Panama",
+    "instead": "Argentina",
+    "source": "https://en.wikipedia.org/w/index.php?title=Roberto_Dur%C3%A1n&oldid=1391632073",
+    "reason": "Wikipedia, the opening sentence: \"Roberto Carlos Durán Samaniego (born June 16, 1951) is a Panamanian former professional boxer who competed from 1968 to 2001.\" Wikidata's citizenship for him reads Argentina (Q414), which is wrong.",
+    "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "country": "wikidata:Q61746661",
+    "to": "South Africa",
+    "instead": "France",
+    "source": "https://en.wikipedia.org/w/index.php?title=Deejay_Kriel&oldid=1392581645",
+    "reason": "Wikipedia, the opening sentence: \"Deejay Kriel (born 20 June 1995) is a South African professional boxer who held the IBF mini-flyweight title in 2019.\" Wikidata's citizenship for him reads France (Q142), which is wrong.",
+    "decided": "owner, 2026-12-27 (round 284)"
   }
 ]
