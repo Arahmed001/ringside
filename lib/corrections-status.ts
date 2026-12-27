@@ -1,0 +1,69 @@
+import type { DatabaseSync } from "node:sqlite";
+import { loadFightCorrections, type FightCorrection } from "./fight-corrections";
+import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
+
+/**
+ * Round 280 (the owner's option 5, 2026-12-27): whether each committed correction (data/corrections/fights.json and fighters.json) has taken effect in
+ * a database. Reads only. "applied": the database shows it; "pending": it would change something (it runs after the next load or update, or with
+ * `npm run fight-corrections`); "waiting": what it needs is not held (the copy or profile to keep); "nothing to do": neither side is held; "note": an
+ * entry that only records a decision ("different").
+ */
+export type CorrectionState = "applied" | "pending" | "waiting" | "nothing to do" | "note";
+export interface CorrectionStatus { file: "fights.json" | "fighters.json"; kind: string; label: string; state: CorrectionState; detail: string; decided: string }
+
+export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrection[]; fighters?: FighterCorrection[] } = {}): CorrectionStatus[] {
+  const fights = o.fights ?? loadFightCorrections(), fighters = o.fighters ?? loadFighterCorrections();
+  const bout = (ext: string) => db.prepare("SELECT id, red_id r, blue_id u FROM bouts WHERE external_id = ?").get(ext) as { id: number; r: number; u: number } | undefined;
+  const card = (ext: string) => db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined;
+  const boxer = (ext: string) => db.prepare("SELECT * FROM boxers WHERE external_id = ?").get(ext) as Record<string, unknown> | undefined;
+  const out: CorrectionStatus[] = [];
+  const push = (file: CorrectionStatus["file"], kind: string, label: string, state: CorrectionState, detail: string, decided: string) => out.push({ file, kind, label, state, detail, decided });
+  for (const c of fights) {
+    if (c.drop && c.keep) {
+      const d = bout(c.drop), k = bout(c.keep), label = `drop ${c.drop}, keep ${c.keep}`;
+      if (!d && k) push("fights.json", "drop", label, "applied", `the copy is gone; the kept one is /bouts/${k.id}`, c.decided);
+      else if (d && k) push("fights.json", "drop", label, "pending", `both copies are held (/bouts/${d.id} goes, /bouts/${k.id} stays)`, c.decided);
+      else if (d && !k) push("fights.json", "drop", label, "waiting", "the copy to keep is not held, so the other is never removed", c.decided);
+      else push("fights.json", "drop", label, "nothing to do", "neither copy is held", c.decided);
+    } else if (c.moveCard) {
+      const f = card(c.moveCard.from), t = card(c.moveCard.to), label = `move card ${c.moveCard.from} to ${c.moveCard.to}`;
+      push("fights.json", "moveCard", label, !f && t ? "applied" : f && t ? "pending" : f ? "waiting" : "nothing to do",
+        !f && t ? "the card is gone, its fights on the other" : f && t ? "both cards are held" : f ? "the card to move to is not held" : "neither card is held", c.decided);
+    }
+  }
+  for (const c of fighters) {
+    if (c.merge && c.into) {
+      const m = boxer(c.merge), i = boxer(c.into), label = `merge ${c.merge} into ${c.into}`;
+      push("fighters.json", "merge", label, !m && i ? "applied" : m && i ? "pending" : m ? "waiting" : "nothing to do",
+        !m && i ? `one profile: ${String(i.name)}` : m && i ? `both profiles are held (${String(m.name)})` : m ? "the profile to keep is not held" : "neither profile is held", c.decided);
+    } else if (c.different) {
+      push("fighters.json", "different", `${c.different[0]} and ${c.different[1]} are two people`, "note", "a decision only: the duplicate check stops listing them", c.decided);
+    } else if (c.unlink) {
+      const b = boxer(c.unlink);
+      push("fighters.json", "unlink", `unlink ${c.wikidata} from ${c.unlink}`, !b ? "nothing to do" : b.wikidata_id === c.wikidata ? "pending" : "applied", !b ? "the profile is not held" : b.wikidata_id === c.wikidata ? "the link is still there" : "the link is gone", c.decided);
+    } else if (c.clear) {
+      const b = boxer(c.clear), left = b ? (c.fields ?? []).filter((f) => b[f] !== null && b[f] !== undefined) : [];
+      push("fighters.json", "clear", `clear ${(c.fields ?? []).join(", ")} on ${c.clear}`, !b ? "nothing to do" : left.length ? "pending" : "applied", !b ? "the profile is not held" : left.length ? `still set: ${left.join(", ")}` : "emptied", c.decided);
+    } else if (c.country) {
+      const b = boxer(c.country);
+      const state: CorrectionState = !b ? "nothing to do" : b.country === c.to ? "applied" : "pending";
+      push("fighters.json", "country", `${c.country}: ${c.to}`, state, !b ? "the profile is not held" : `held as ${String(b.country ?? "no country")}`, c.decided);
+    } else if (c.split) {
+      const b = boxer(c.split), n = c.newId ? boxer(c.newId) : undefined;
+      const still = b ? (c.bouts ?? []).map(bout).filter((x): x is NonNullable<typeof x> => !!x && (x.r === b.id || x.u === b.id)) : [];
+      push("fighters.json", "split", `split ${c.bouts?.length ?? 0} fight(s) off ${c.split} to ${c.newId}`, !b ? "waiting" : still.length ? "pending" : n ? "applied" : "nothing to do",
+        !b ? "the profile is not held" : still.length ? `${still.length} still on the first profile` : n ? `on ${String(n.name)} (${c.newId})` : "none of the fights is held", c.decided);
+    }
+  }
+  return out;
+}
+
+export function printCorrectionsStatus(list: CorrectionStatus[], print: (s: string) => void = console.log, o: { all?: boolean } = {}) {
+  const count = (s: CorrectionState) => list.filter((x) => x.state === s).length;
+  print(`${list.length} committed correction(s): ${count("applied")} applied, ${count("pending")} pending, ${count("waiting")} waiting, ${count("nothing to do")} with nothing to do, ${count("note")} note(s).`);
+  const shown = o.all ? list : list.filter((x) => x.state === "pending" || x.state === "waiting");
+  if (!shown.length) { print(o.all ? "" : "Nothing pending or waiting. (--all lists every one)"); return; }
+  print("");
+  for (const x of shown) print(`  ${x.state.padEnd(13)} ${x.file}  ${x.label}: ${x.detail}  (${x.decided})`);
+  if (count("pending")) print("\nA pending entry runs after the next load or update, or now with npm run fight-corrections.");
+}

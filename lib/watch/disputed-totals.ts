@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { heldTwice } from "../bouts-twice";
-import { cachedRecord, rowFor, wikiCacheDir } from "../wiki-record";
+import { cachedRecord, recordReaches, rowFor, wikiCacheDir } from "../wiki-record";
 
 /**
  * Round 277 (the owner's option 4, 2026-12-27): the fighters whose official total is marked disputed, most waiting fights held up first. A total is
@@ -26,6 +26,8 @@ export interface DisputedTotal {
   /** for each result held too often, those held fights (at most 8, newest first), to find the wrong one */
   /** round 279 (option 3): `wiki` is what the fighter's Wikipedia record (page cache) says of each fight, null without a cached page */
   suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null; wiki?: string | null }[] }[];
+  /** round 280: when the mark went on (disputed_marks), or null for a mark from before round 280 */
+  markedAt?: string | null;
   /** round 279: the cached Wikipedia page read, or null */
   wikiPage?: string | null;
   /** the held fights no longer come to more than the total: the mark is left from an earlier load */
@@ -33,9 +35,13 @@ export interface DisputedTotal {
   settle: string;
 }
 
-export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null; wikiDir?: string } = {}): DisputedTotal[] {
-  const rows = main.prepare("SELECT id, name, slug, external_id ext, birth_year y, vendor_wins w, vendor_losses l, vendor_draws d FROM boxers WHERE record_disputed = 1 AND vendor_wins IS NOT NULL").all() as
-    { id: number; name: string; slug: string | null; ext: string; y: number | null; w: number; l: number; d: number | null }[];
+export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: { since?: string | null; wikiDir?: string; markedSince?: string } = {}): DisputedTotal[] {
+  // round 280 (option 2): the date each mark went on, where one was noted; `markedSince` keeps only the marks from that day on
+  const marks = !!main.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'disputed_marks'").get();
+  const rows = (main.prepare(`SELECT x.id, x.name, x.slug, x.external_id ext, x.birth_year y, x.vendor_wins w, x.vendor_losses l, x.vendor_draws d, ${marks ? "m.marked_at" : "NULL"} at
+    FROM boxers x ${marks ? "LEFT JOIN disputed_marks m ON m.boxer_id = x.id" : ""} WHERE x.record_disputed = 1 AND x.vendor_wins IS NOT NULL`).all() as
+    { id: number; name: string; slug: string | null; ext: string; y: number | null; w: number; l: number; d: number | null; at: string | null }[])
+    .filter((r) => !o.markedSince || (r.at !== null && r.at >= o.markedSince));
   const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l,
     SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`);
   const span = main.prepare(`SELECT MIN(e.date) first, MAX(e.date) last FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?)
@@ -75,6 +81,8 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     let inRecord = 0, notInRecord = 0;
     if (rec) for (const g of suspects) for (const f of g.fights) {
       const row = rowFor(rec, f.date, f.opponent);
+      // round 280 (option 4): a record table that stops before (or starts after) the fight cannot say it is missing
+      if (!row && !recordReaches(rec, f.date)) { f.wiki = "the record does not reach this date"; continue; }
       f.wiki = row ? `in the record: ${row.result} v ${row.opponent}${row.method ? `, ${row.method}` : ""}` : "not in the record";
       if (row) inRecord++; else notInRecord++;
     }
@@ -88,18 +96,20 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
       : rec && inRecord && !outOfDate ? `${recName}'s Wikipedia record has ${inRecord === 1 ? "this fight" : "these fights"} too: the vendor's total is likely older than ${inRecord === 1 ? "it" : "them"}${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
       : refreshed ? "the vendor night fetches this fighter's total again (a recent card): if the vendor's total has caught up, the dispute ends then"
       : "a held fight with a wrong result, or a non-professional bout, is likeliest: compare the fighter's page with their Wikipedia record";
-    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null });
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null, markedAt: rows.find((x) => x.id === r.id)?.at ?? null });
   }
   return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
 }
 
 const rec = (x: { w: number; l: number; d: number }) => `${x.w}-${x.l}-${x.d}`;
-export function printDisputedTotals(list: DisputedTotal[], print: (s: string) => void = console.log, o: { all?: boolean } = {}) {
-  const shown = o.all ? list : list.filter((x) => x.waiting > 0);
-  print(`${list.length} fighter(s) with a disputed official total; ${list.filter((x) => x.waiting > 0).length} of them hold up ${list.reduce((a, x) => a + x.waiting, 0)} waiting fight(s).${o.all ? "" : " (--all lists every one)"}\n`);
+export function printDisputedTotals(list: DisputedTotal[], print: (s: string) => void = console.log, o: { all?: boolean; markedSince?: string } = {}) {
+  // round 280: with a date, every fighter marked since then is shown, holding fights up or not
+  const shown = o.all || o.markedSince ? list : list.filter((x) => x.waiting > 0);
+  if (o.markedSince) print(`Marked disputed since ${o.markedSince} (a mark from before round 280 has no date and is not counted):`);
+  print(`${list.length} fighter(s) with a disputed official total; ${list.filter((x) => x.waiting > 0).length} of them hold up ${list.reduce((a, x) => a + x.waiting, 0)} waiting fight(s).${o.all || o.markedSince ? "" : " (--all lists every one)"}\n`);
   for (const x of shown) {
     const over = (["w", "l", "d"] as const).filter((k) => x.over[k] > 0).map((k) => `${x.over[k]} ${({ w: "win", l: "loss", d: "draw" } as const)[k]}${x.over[k] === 1 ? "" : k === "l" ? "es" : "s"} too many`).join(", ");
-    print(`${x.name}${x.slug ? `  /boxers/${x.slug}` : ""}  holds up ${x.waiting} waiting fight(s)`);
+    print(`${x.name}${x.slug ? `  /boxers/${x.slug}` : ""}  holds up ${x.waiting} waiting fight(s)${x.markedAt ? `  (marked ${x.markedAt.slice(0, 16).replace("T", " ")} UTC)` : ""}`);
     print(`   official ${rec(x.official)}, held fights add up to ${rec(x.held)}${over ? ` (${over})` : ""}`);
     for (const t of x.twice) print(`   same fight twice? v ${t.opponent}, ${t.dates[0]} and ${t.dates[1]} (/bouts/${t.bouts[0]}, /bouts/${t.bouts[1]})`);
     for (const g of x.suspects) if (g.fights.length <= 8) print(`   the held ${({ w: "wins", l: "losses", d: "draws" } as const)[g.result]}${g.fights.length === 8 ? " (newest 8)" : ""}: ${g.fights.map((f) => `${f.date} v ${f.opponent}${f.method ? ` ${f.method}` : ""} (/bouts/${f.bout})${f.wiki ? ` [${f.wiki}]` : ""}`).join("; ")}`);

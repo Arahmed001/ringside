@@ -4441,3 +4441,22 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   job's, which read these fighters' articles.
 - tests/r279.test.ts.
 
+## 409. Round 280: name matching, newly disputed fighters, date differences, a record that cannot tell, corrections:status (the owner's options 1-5, 2026-12-27)
+
+- Option 1, name matching (lib/wiki-record.ts). A strong match is now the same name, or the article the opponent cell links to. A surname alone was
+  strong before through spelledClose, which was built for card titles, so production's Madrimov pair matched both Salazars. It is weak now. Between
+  two weak matches, the nearer whole-name spelling decides (edit distance, lib/fuzzy.ts): "Yulihan Luna" picks Yuliahn over Rhonda for Nicolson.
+- Option 2, newly disputed fighters. A `disputed_marks` table (boxer, marked_at) is kept by triggers on boxers.record_disputed, so every writer is
+  covered: approvals, the watch and loads. Part of the schema in lib/db.ts (DISPUTED_MARKS_SCHEMA). The date is set when the mark goes on and
+  forgotten when it comes off or the profile goes. `updates:gap -- --disputed --since yyyy-mm-dd` lists those marked from that day, holding fights up
+  or not, with the time. The morning report counts the ones marked since the night began. Marks from before have no date and are not counted.
+- Option 3, date differences. When the copy to keep is dated otherwise than Wikipedia's record (production's Conwell: 20 April held, 19 April on
+  Wikipedia), bouts:twice and the drafted reason say so; a drop/keep correction leaves the date as held.
+- Option 4, a record that cannot tell. `recordSpan`/`recordReaches`: when neither copy is in the record and the record's table does not reach their
+  date (a month's slack), it says "runs 2013-2019, so it cannot tell", and the held details may still decide. When it does reach the date, "both are
+  doubtful" and no copy is suggested (production's Jerry Forrest). The disputed report marks such fights "the record does not reach this date" and
+  does not count them as missing.
+- Option 5, `npm run corrections:status` (lib/corrections-status.ts). For every committed entry in fights.json and fighters.json: applied, pending,
+  waiting, nothing to do, or note. Reads only. Locally 44 entries: 27 applied, 1 with nothing to do, 16 notes.
+- tests/r280.test.ts.
+

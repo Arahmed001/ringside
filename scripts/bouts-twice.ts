@@ -35,6 +35,7 @@ function main() {
       console.log(`  ${twiceLine(p)}`);
       if (adv.wiki.a !== null) console.log(`      Wikipedia: v ${p.a.opponent}: ${adv.wiki.a}; v ${p.b.opponent}: ${adv.wiki.b}`);
       console.log(`      ${adv.keep ? `keep the copy v ${adv.keep === "a" ? p.a.opponent : p.b.opponent} (/bouts/${adv.keep === "a" ? p.a.bout : p.b.bout}): ${adv.why}` : adv.why}`);
+      if (adv.dateNote) console.log(`      ${adv.dateNote}`);
       const d = draftEntry(p, adv, `owner, ${today}`);
       if (d) drafts.push(d);
     }

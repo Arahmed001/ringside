@@ -5,6 +5,7 @@
  *                                        the vendor night asks about (round 277)
  * npm run updates:gap -- --disputed      the fighters whose disputed official total holds up waiting fights, what their held fights add up to, fights
  *                                        that look held twice, and what would settle it (round 277; --all for every disputed fighter)
+ * npm run updates:gap -- --disputed --since 2026-12-27   every fighter marked disputed from that day on (round 280; a mark from before has no date)
  *
  * Round 274 (the owner's option 2). Options: --database FILE (default DATABASE_PATH).
  */
@@ -29,7 +30,14 @@ async function main() {
   const { accountsDb } = await import("../lib/accounts/store");
   try {
     const since = updateSince(main, new Date().toISOString().slice(0, 10), 14, catchupPath(file));
-    if (process.argv.includes("--disputed")) { console.log("updates:gap --disputed  (reads only: nothing is changed)\n"); printDisputedTotals(disputedTotals(main, accountsDb(), { since }), console.log, { all: process.argv.includes("--all") }); return; }
+    if (process.argv.includes("--disputed")) {
+      // round 280: --since yyyy-mm-dd keeps the fighters marked disputed from that day on
+      const markedSince = arg("--since") ?? undefined;
+      if (markedSince !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(markedSince)) { console.error("--since takes a date (yyyy-mm-dd)."); process.exit(1); }
+      console.log("updates:gap --disputed  (reads only: nothing is changed)\n");
+      printDisputedTotals(disputedTotals(main, accountsDb(), { since, markedSince }), console.log, { all: process.argv.includes("--all"), markedSince });
+      return;
+    }
     const whyNot = process.argv.includes("--why-not");
     const rep = gapReport(main, accountsDb(), { samples });
     printGapReport(rep, console.log, { whyNot });

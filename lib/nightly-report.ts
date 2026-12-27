@@ -99,6 +99,13 @@ export function nightlyReport(i: ReportInput): string[] {
     try { since = updateSince(i.main, new Date().toISOString().slice(0, 10), 14, catchupPath(i.dbFile)); } catch { since = null; }
     try { out.push(`  ${noTotalLine(noTotalFighters(i.main, i.acc, since, noTotalIds(gapReport(i.main, i.acc, { samples: 0 }))))}`); } catch { /* left out */ }
   }
+  // round 280 (the owner's option 2): fighters marked disputed during the night (or since it started), with the command that lists them
+  try {
+    if (i.status?.started && i.main.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'disputed_marks'").get()) {
+      const n = (i.main.prepare("SELECT COUNT(*) n FROM disputed_marks WHERE marked_at >= ?").get(i.status.started) as { n: number }).n;
+      out.push(n ? `  ${plural(n, "fighter")} newly marked disputed since the night began: npm run updates:gap -- --disputed --since ${i.status.started.slice(0, 10)}` : "  No fighter newly marked disputed since the night began.");
+    }
+  } catch { /* left out */ }
   // round 279 (the owner's option 5): fights that look held twice, so a copy a load brought in shows the next morning
   try {
     const n = heldTwice(i.main).length;

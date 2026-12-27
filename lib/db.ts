@@ -10,6 +10,20 @@ import { REIGN_SCHEMA } from "./importers/wikipedia-champions";
 
 const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "ringside.db");
 
+/**
+ * Round 280 (the owner's option 2, 2026-12-27): when a fighter's official total was marked disputed. Triggers note the moment the mark goes on (by an
+ * approval, the watch or a load: every writer), and forget it when the mark comes off or the profile goes, so `updates:gap -- --disputed --since`
+ * and the morning report can show the new ones. A mark set before round 280 has no date.
+ */
+export const DISPUTED_MARKS_SCHEMA = `
+CREATE TABLE IF NOT EXISTS disputed_marks (boxer_id INTEGER PRIMARY KEY, marked_at TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS disputed_mark_set AFTER UPDATE OF record_disputed ON boxers WHEN NEW.record_disputed = 1 AND COALESCE(OLD.record_disputed, 0) <> 1
+  BEGIN INSERT OR REPLACE INTO disputed_marks (boxer_id, marked_at) VALUES (NEW.id, strftime('%Y-%m-%dT%H:%M:%SZ', 'now')); END;
+CREATE TRIGGER IF NOT EXISTS disputed_mark_cleared AFTER UPDATE OF record_disputed ON boxers WHEN COALESCE(NEW.record_disputed, 0) <> 1
+  BEGIN DELETE FROM disputed_marks WHERE boxer_id = NEW.id; END;
+CREATE TRIGGER IF NOT EXISTS disputed_mark_gone AFTER DELETE ON boxers BEGIN DELETE FROM disputed_marks WHERE boxer_id = OLD.id; END;
+`;
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS boxers (
   id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, slug TEXT UNIQUE, name TEXT, nickname TEXT,
@@ -164,8 +178,10 @@ CREATE INDEX IF NOT EXISTS idx_bouts_red ON bouts(red_id);
 CREATE INDEX IF NOT EXISTS idx_bouts_blue ON bouts(blue_id);
 CREATE INDEX IF NOT EXISTS idx_bouts_event ON bouts(event_id);
 CREATE INDEX IF NOT EXISTS idx_rh_boxer ON rating_history(boxer_id, date);
+${DISPUTED_MARKS_SCHEMA}
 ${REIGN_SCHEMA}
 `;
+
 
 /** Columns added after the first release; lets an older ringside.db keep working. */
 const ADDED_COLUMNS: [string, string, string][] = [

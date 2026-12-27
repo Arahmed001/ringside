@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { namesShareWord } from "./name-words";
-import { matchFor, rowFor, type CachedRecord } from "./wiki-record";
+import { matchFor, recordReaches, recordSpan, rowFor, type CachedRecord } from "./wiki-record";
 
 /**
  * Round 278 (the owner's options 3 and 5, 2026-12-27): held fights that look like the same fight twice. A pair is two fights of one fighter, at most
@@ -58,23 +58,42 @@ export const twiceLine = (p: TwicePair) => `${p.fighter}: ${p.outcome} v ${p.a.o
  * and the method when both name one), read from the page cache; otherwise the one with more held around it (weigh-ins, officials, scorecards, corners,
  * punch counts, purses); otherwise nothing is suggested. `wiki` is what the record says of each copy (null: no cached page).
  */
-export interface TwiceAdvice { keep: "a" | "b" | null; why: string; wiki: { a: string | null; b: string | null } }
+export interface TwiceAdvice { keep: "a" | "b" | null; why: string; wiki: { a: string | null; b: string | null };
+  /** round 280 (option 3): when the copy to keep is dated otherwise than Wikipedia's record (a drop/keep correction leaves the date as it is) */
+  dateNote?: string | null }
 
 const DETAIL_TABLES = ["weigh_ins", "officials", "scorecards", "corners", "punch_stats", "purses"];
 
 export function adviseTwice(main: DatabaseSync, p: TwicePair, rec: CachedRecord | null): TwiceAdvice {
-  const say = (x: TwiceSide) => { if (!rec) return null; const r = rowFor(rec, x.date, x.opponent); return r ? `${r.result} v ${r.opponent}${r.method ? `, ${r.method}` : ""}, ${r.date}` : "not in the record"; };
+  const who = rec ? rec.page.replace(/_/g, " ") : "";
+  const span = rec ? recordSpan(rec) : null;
+  const say = (x: TwiceSide) => { if (!rec) return null; const r = rowFor(rec, x.date, x.opponent); if (r) return `${r.result} v ${r.opponent}${r.method ? `, ${r.method}` : ""}, ${r.date}`;
+    return recordReaches(rec, x.date) ? "not in the record" : `not in the record, which ${span ? `runs ${span.first.slice(0, 4)}-${span.last.slice(0, 4)}` : "has no dates"}`; };
   const wiki = { a: say(p.a), b: say(p.b) };
-  // the name as the record spells it counts twice a name that only shares a word; the same method adds one
-  const fit = (x: TwiceSide) => { if (!rec) return 0; const m = matchFor(rec, x.date, x.opponent); if (!m) return 0;
-    return (m.strong ? 2 : 1) * 2 + (m.row.method && x.method && m.row.method.toUpperCase() === x.method.toUpperCase() ? 1 : 0); };
-  const fa = fit(p.a), fb = fit(p.b);
-  if (fa !== fb) return { keep: fa > fb ? "a" : "b", why: `the copy ${fa > fb ? `v ${p.a.opponent} (${p.a.method})` : `v ${p.b.opponent} (${p.b.method})`} is the one ${rec!.page.replace(/_/g, " ")}'s Wikipedia record tells best`, wiki };
+  const ma = rec ? matchFor(rec, p.a.date, p.a.opponent) : null, mb = rec ? matchFor(rec, p.b.date, p.b.opponent) : null;
+  // the same name counts twice a name that only shares the surname or a word; the same method adds one; between equal scores the nearer spelling wins
+  const fit = (x: TwiceSide, m: typeof ma) => !m ? 0 : (m.strong ? 2 : 1) * 2 + (m.row.method && x.method && m.row.method.toUpperCase() === x.method.toUpperCase() ? 1 : 0);
+  const fa = fit(p.a, ma), fb = fit(p.b, mb);
+  const nearer = fa === fb && fa > 0 && ma && mb && ma.distance !== mb.distance ? (ma.distance < mb.distance ? "a" : "b") : null;
+  const pick: "a" | "b" | null = fa !== fb ? (fa > fb ? "a" : "b") : nearer;
+  const noteFor = (k: "a" | "b") => { const m = k === "a" ? ma : mb, x = k === "a" ? p.a : p.b;
+    return m && m.row.date !== x.date ? `Wikipedia dates it ${m.row.date}, the kept copy ${x.date}: the date stays as held (a drop/keep correction does not change it)` : null; };
+  if (pick) {
+    const x = pick === "a" ? p.a : p.b, m = pick === "a" ? ma! : mb!;
+    const why = nearer ? `the copy v ${x.opponent} (${x.method}) is spelled nearest to "${m.row.opponent}" in ${who}'s Wikipedia record`
+      : `the copy v ${x.opponent} (${x.method}) is the one ${who}'s Wikipedia record tells best`;
+    return { keep: pick, why, wiki, dateNote: noteFor(pick) };
+  }
+  // round 280 (option 4): neither copy in a record that reaches their date: both are doubtful, and no copy is suggested
+  if (rec && !ma && !mb && recordReaches(rec, p.a.date))
+    return { keep: null, why: `neither fight is in ${who}'s Wikipedia record, which reaches that date: both are doubtful; check the vendor's page before removing either`, wiki };
   const tables = DETAIL_TABLES.filter((t) => main.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t));
   const detail = (bout: number) => tables.reduce((n, t) => n + Number((main.prepare(`SELECT COUNT(*) n FROM ${t} WHERE bout_id = ?`).get(bout) as { n: number }).n), 0);
   const da = detail(p.a.bout), db = detail(p.b.bout);
   if (da !== db) return { keep: da > db ? "a" : "b", why: `the copy ${da > db ? `v ${p.a.opponent}` : `v ${p.b.opponent}`} has more held with it (${Math.max(da, db)} detail row(s) against ${Math.min(da, db)})`, wiki };
-  return { keep: null, why: rec ? "Wikipedia's record does not tell the two apart and neither holds more: decide from the fighter's record" : "no cached Wikipedia record and neither copy holds more: decide from the fighter's record", wiki };
+  const cannot = rec && !ma && !mb ? `${who}'s Wikipedia record ${span ? `runs ${span.first.slice(0, 4)}-${span.last.slice(0, 4)}` : "has no dates"}, so it cannot tell, and neither copy holds more`
+    : rec ? "Wikipedia's record does not tell the two apart and neither copy holds more" : "no cached Wikipedia record and neither copy holds more";
+  return { keep: null, why: `${cannot}: decide from the fighter's record`, wiki };
 }
 
 /** A ready-to-paste data/corrections/fights.json entry, or null when no copy is suggested or a copy has no bout id. */
@@ -83,7 +102,7 @@ export function draftEntry(p: TwicePair, adv: TwiceAdvice, decided: string): { d
   const [keep, drop] = adv.keep === "a" ? [p.a, p.b] : [p.b, p.a];
   if (!keep.ext || !drop.ext) return null;
   return { drop: drop.ext, keep: keep.ext,
-    reason: `${p.fighter}'s ${p.outcome} is held twice: v ${p.a.opponent} ${p.a.method ?? ""} ${p.a.date} and v ${p.b.opponent} ${p.b.method ?? ""} ${p.b.date}${p.sameOpponent ? "" : " (two opponent profiles)"}. Kept: ${adv.why}.`.replace(/ +/g, " "),
+    reason: `${p.fighter}'s ${p.outcome} is held twice: v ${p.a.opponent} ${p.a.method ?? ""} ${p.a.date} and v ${p.b.opponent} ${p.b.method ?? ""} ${p.b.date}${p.sameOpponent ? "" : " (two opponent profiles)"}. Kept: ${adv.why}.${adv.dateNote ? ` ${adv.dateNote}.` : ""}`.replace(/ +/g, " "),
     decided };
 }
 

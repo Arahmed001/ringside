@@ -87,7 +87,8 @@ test("the disputed report: what the fighter's Wikipedia record says of each held
   assert.equal(t.wikiPage, "Tammara_Thibeault");
   assert.equal(t.suspects[0].fights[0].wiki, "in the record: loss v Ziyi Bao, DQ");
   assert.match(t.settle, /^Tammara Thibeault's Wikipedia record has this fight too: the vendor's total is likely older than it/);
-  page("Tammara_Thibeault", ["| 1 || Win || 5–0 || align=left|[[Someone Else]] || UD || 6 || 1 Jan 2026 || align=left|Somewhere ||"]);
+  // round 280: the record must reach the fight's date to say it is missing, so it holds a fight after June too
+  page("Tammara_Thibeault", ["| 1 || Win || 5–0 || align=left|[[Someone Else]] || UD || 6 || 1 Jan 2026 || align=left|Somewhere ||", "| 2 || Win || 6–0 || align=left|[[Another One]] || UD || 6 || 1 Sep 2026 || align=left|Somewhere ||"]);
   t = disputedTotals(main, null, { wikiDir: dir }).find((x) => x.name === "Tammara Thibeault")!;
   assert.equal(t.suspects[0].fights[0].wiki, "not in the record");
   assert.match(t.settle, /^one of these fights is not in Tammara Thibeault's Wikipedia record/);

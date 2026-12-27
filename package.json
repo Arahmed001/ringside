@@ -39,6 +39,7 @@
     "memory:watch": "tsx scripts/memory-watch.ts",
     "updates:gap": "tsx scripts/updates-gap.ts",
     "bouts:twice": "tsx scripts/bouts-twice.ts",
+    "corrections:status": "tsx scripts/corrections-status.ts",
     "news:refresh": "tsx scripts/news-refresh.ts",
     "first-look": "tsx scripts/first-look.ts",
     "gate": "tsx scripts/gate.ts",
