@@ -4599,3 +4599,12 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   profile on the name alone; the unlink takes back what it brought and frees the Wikidata row.
 - Step two, after the owner applies these: production's `wiki:wrong-era --draft --safe` should then draft the Wikipedia fights (Clark 1999 and
   2005, Jiménez 2008 and 2011) to new profiles with those Wikidata identities, no longer "matched to this very profile"; they go in a later round.
+
+## 419. Round 290: Michael Clark's and Jesús Jiménez's own fights (the owner's word, 2026-12-27)
+
+- After round 289's unlinks, production's `wiki:wrong-era --draft --safe` drafted both to new profiles with their Wikidata identity:
+  Michael Clark (Q6829280, born 1973) 1999 v Artur Grigorian and 2005 v Sirimongkol Singwangcha; Jesús Jiménez (Q3808196, born 1984) 2008 v
+  Gilberto Keb Baas.
+- Jiménez's 2011 draw with Carlos Tamara is added to his entry by hand: 14 years before the prospect's 2025 fight, so the era rule did not flag
+  it. Its bout id (production only) is written both ways round (Tamara as wikidata:Q2939473); the one not held is skipped by the split.
+- The prospects keep their own fights: Clark the September 2026 card, Jiménez his 2025 loss to David Martinez.

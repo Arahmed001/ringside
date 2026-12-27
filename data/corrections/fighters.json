@@ -916,5 +916,34 @@
     "wikidata": "Q3808196",
     "reason": "Q3808196 is a Jesús Jiménez born in 1984, whose Wikipedia fights (2008 and 2011) came onto this profile with him. Ours is a 2025 prospect (0-1, one official fight); the link gave him an age of 42. Linked on the name alone.",
     "decided": "owner, 2026-12-27 (round 289)"
+  },
+  {
+    "split": "bda-f-6844634cfe6afecc7300d041",
+    "bouts": [
+      "wikipedia:wikipedia:event:2008-05-28:bda-f-6844634cfe6afecc7300d041:wikidata:Q743779:bda-f-6844634cfe6afecc7300d041:wikidata:Q743779",
+      "wikipedia:wikipedia:event:2011-09-24:bda-f-6844634cfe6afecc7300d041:wikidata:Q2939473:bda-f-6844634cfe6afecc7300d041:wikidata:Q2939473",
+      "wikipedia:wikipedia:event:2011-09-24:wikidata:Q2939473:bda-f-6844634cfe6afecc7300d041:wikidata:Q2939473:bda-f-6844634cfe6afecc7300d041"
+    ],
+    "name": "Jesús Jiménez",
+    "newId": "split:jesus-jimenez-2008",
+    "wikidata": "Q3808196",
+    "birthYear": 1984,
+    "wikipediaTitle": "Jesús Jiménez (boxer)",
+    "reason": "Added from Wikipedia onto Jesús Jiménez, a 2025 prospect (one official fight), whose wrongly matched Wikidata identity was unlinked in round 289; the Wikipedia fights are those of Jesús Jiménez born 1984 (Wikidata Q3808196), so they move to a profile of their own: v Gilberto Keb Baas 2008-05-28 (drafted); v Carlos Tamara 2011-09-24 (added by hand: 14 years before the prospect's fight, so not flagged; its id is written both ways round, and the one not held is skipped).",
+    "decided": "owner, 2026-12-27 (round 290)"
+  },
+  {
+    "split": "bda-f-6ab4697a86df7fe14ab3c449",
+    "bouts": [
+      "wikipedia:wikipedia:event:1999-10-09:bda-f-6ab4697a86df7fe14ab3c449:wikidata:Q80415:bda-f-6ab4697a86df7fe14ab3c449:wikidata:Q80415",
+      "wikipedia:wikipedia:event:2005-05-14:bda-f-6ab4697a86df7fe14ab3c449:wikidata:Q1039235:bda-f-6ab4697a86df7fe14ab3c449:wikidata:Q1039235"
+    ],
+    "name": "Michael Clark",
+    "newId": "split:michael-clark-1999",
+    "wikidata": "Q6829280",
+    "birthYear": 1973,
+    "wikipediaTitle": "Michael Clark (boxer)",
+    "reason": "Added from Wikipedia onto Michael Clark, who boxed in 2026 (no official total); the site holds no other Michael Clark who boxed in 1999-2005, so they move to a profile of their own (Wikidata Q6829280 (born 1973)): v Artur Grigorian 1999-10-09; v Sirimongkol Singwangcha 2005-05-14.",
+    "decided": "owner, 2026-12-27 (round 290)"
   }
 ]
