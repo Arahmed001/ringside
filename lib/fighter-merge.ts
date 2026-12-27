@@ -53,6 +53,10 @@ export interface FighterCorrection {
   wikipediaTitle?: string;
   /** round 282: or an existing profile (the right person's) to move them to, instead of name/newId */
   splitInto?: string;
+  /** round 288: the Wikipedia-added fights on this profile from `from` to `until` (years) are this person's, checked by the owner: wiki:wrong-era stops listing them */
+  checked?: string;
+  from?: string;
+  until?: string;
   reason: string;
   decided: string;
 }
@@ -77,6 +81,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.rename !== undefined && (!okId(c.rename) || typeof c.to !== "string" || c.to.trim().length < 3 || c.to.trim() !== c.to || c.to.length > 80)) p.push("rename needs a fighter id and, in to, the new name");
   if (c.rename !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("rename needs the source page (https)");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
+  if (c.checked !== undefined && (!okId(c.checked) || typeof c.from !== "string" || typeof c.until !== "string" || !/^\d{4}$/.test(c.from) || !/^\d{4}$/.test(c.until) || c.from > c.until)) p.push("checked needs a fighter id and the years from and until (yyyy, from <= until)");
+  if (c.checked !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("checked needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
   if (c.split !== undefined && (c.wikidata !== undefined || c.birthYear !== undefined || c.wikipediaTitle !== undefined)
     && (c.splitInto !== undefined || (c.wikidata !== undefined && !/^Q\d{1,12}$/.test(c.wikidata)) || (c.birthYear !== undefined && !(Number.isInteger(c.birthYear) && c.birthYear >= 1800 && c.birthYear <= 2020))
@@ -84,8 +90,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename or split");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, split or checked");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");

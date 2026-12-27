@@ -93,7 +93,12 @@ export interface WrongEra {
 const lastWord = (n: string) => n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).filter((w) => !["jr", "sr", "ii", "iii"].includes(w)).at(-1) ?? "";
 const boxedText = (dates: string[]) => { const s = [...dates].sort(); return s[0].slice(0, 4) === s.at(-1)!.slice(0, 4) ? `in ${s[0].slice(0, 4)}` : `${s[0].slice(0, 4)}-${s.at(-1)!.slice(0, 4)}`; };
 
-export function wrongEraFights(main: DatabaseSync): WrongEra[] {
+/** Round 288: a profile's Wikipedia fights the owner checked as theirs (fighters.json `checked`), by external id: the years they cover. */
+export type CheckedSpans = { checked?: string; from?: string; until?: string }[];
+export const isChecked = (checked: CheckedSpans, ext: string, date: string) =>
+  checked.some((c) => c.checked === ext && c.from !== undefined && c.until !== undefined && date.slice(0, 4) >= c.from && date.slice(0, 4) <= c.until);
+
+export function wrongEraFights(main: DatabaseSync, checked: CheckedSpans = [], skipped?: { fights: number; fighters: Set<string> }): WrongEra[] {
   const cols = new Set((main.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((c) => c.name));
   const bouts = main.prepare(`SELECT b.id, b.external_id x, b.red_id r, b.blue_id u, b.status, e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE e.date IS NOT NULL`).all() as
     { id: number; x: string | null; r: number; u: number; status: string | null; date: string }[];
@@ -114,6 +119,7 @@ export function wrongEraFights(main: DatabaseSync): WrongEra[] {
       const official = totals.get(me) ?? null, held = liveCount(byBoxer.get(me) ?? []);
       const why = wrongPerson(nm.name, own, b.date, { total: official, held }, wikiDates(byBoxer.get(me) ?? []));
       if (!why) continue;
+      if (isChecked(checked, nm.ext, b.date)) { if (skipped) { skipped.fights++; skipped.fighters.add(nm.ext); } continue; }
       const near = (id: number) => (byBoxer.get(id) ?? []).some((q) => q.status !== "cancelled" && q.id !== b.id && yearsApart(q.date, b.date) < ERA_YEARS);
       // round 285: the right person must be of age, 18 or more at the fight and at most 50, when their birth year is known (Jose Rivera's 1986 fight is not José Antonio Rivera's)
       const ofAge = (by: number | null) => by === null || (Number(b.date.slice(0, 4)) - by >= ADULT && Number(b.date.slice(0, 4)) - by <= 50);

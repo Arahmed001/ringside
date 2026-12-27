@@ -872,5 +872,37 @@
     "newId": "split:omar-gonzalez-2002",
     "reason": "Added from Wikipedia onto Omar Gonzalez, who boxed in 2026 (6 held against an official 1); the site holds no other Omar Gonzalez who boxed in 2002-2005 (light heavyweight), so they move to a profile of their own: v Jürgen Brähmer 2002-10-12; v Brian Magee 2003-10-04; v Danny Green 2004-09-24; v Stipe Drews 2005-06-18.",
     "decided": "owner, 2026-12-27 (round 287)"
+  },
+  {
+    "checked": "bda-f-696fc2d3112ecc42c354e46f",
+    "from": "1985",
+    "until": "1986",
+    "source": "https://www.wikidata.org/wiki/Q3087009",
+    "reason": "Freddie Pendleton: the Wikipedia fights of 1985-1986 are this person's (Wikidata Q3087009 is matched to this very profile; born 1963, professional from 1981: the fights of 1985-1986 are his early career). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-27 (round 288)"
+  },
+  {
+    "checked": "bda-f-68a5892908771d8e228659de",
+    "from": "1999",
+    "until": "1999",
+    "source": "https://www.wikidata.org/wiki/Q327036",
+    "reason": "Ike Ibeabuchi: the Wikipedia fights of 1999 are this person's (Wikidata Q327036 is matched to this very profile; born 1973: the 1999 fight is from his unbeaten run before prison; the vendor gives him 21-0). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-27 (round 288)"
+  },
+  {
+    "checked": "bda-f-68285e6c698ae58c729b3600",
+    "from": "1999",
+    "until": "2002",
+    "source": "https://www.wikidata.org/wiki/Q11340976",
+    "reason": "Mariana Juárez: the Wikipedia fights of 1999-2002 are this person's (Wikidata Q11340976 is matched to this very profile; born 1980, an official 74 fights: the fights of 1999-2002 are her first years). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-27 (round 288)"
+  },
+  {
+    "checked": "bda-f-683dcf540b9a3e613fc14ef8",
+    "from": "1989",
+    "until": "2007",
+    "source": "https://www.wikidata.org/wiki/Q1342646",
+    "reason": "Oliver McCall: the Wikipedia fights of 1989-2007 are this person's (Wikidata Q1342646 is matched to this very profile; born 1965, an official 76 fights over four decades: the fights of 1989-2007 are his). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-27 (round 288)"
   }
 ]

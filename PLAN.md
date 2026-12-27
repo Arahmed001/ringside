@@ -4579,3 +4579,15 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
     could not see him: the group started in 1919, when he was 15;
   - Omar Gonzalez's 5 are two people: the 1991 fight v Rubén Darío Palacio (featherweight) and the light heavyweight of 2002-2005 (4).
 - Left: Anthony Jones's 2012 loss to Jarrett Hurd (14 years before his 2026 fights, inside the rule) stays; the other 79 name-only groups wait.
+
+## 417. Round 288: the same person, checked (the owner's word, 2026-12-27)
+
+- `checked` (lib/fighter-merge.ts): the Wikipedia-added fights on a profile from `from` to `until` are the person's own, by the owner's check.
+  A decision only: nothing in the database changes; `wiki:wrong-era` leaves them out and counts them ("left out: checked by the owner as their
+  own"), and `corrections:status` shows a note. Fights outside the years are still judged (lib/wrong-era.ts `isChecked`).
+- Four entries, each sourced to the Wikidata identity matched to the very profile: Freddie Pendleton 1985-1986 (Q3087009), Ike Ibeabuchi 1999
+  (Q327036), Mariana Juárez 1999-2002 (Q11340976), Oliver McCall 1989-2007 (Q1342646).
+- Not checked, for the owner: Michael Clark and Jesús Jiménez. Each profile is a recent debutant (a "Prospect", 0-2 and 0-1) to which a Wikidata
+  identity born 1973 / 1984 was matched, so their pages show ages 53 and 42 and carry that person's Wikipedia fights (Clark 1999 and 2005,
+  Jiménez 2008 and 2011). The likelier fix is to unlink the Wikidata identity and move those fights to a profile of their own with it.
+- tests/r288.test.ts (3).

@@ -5,7 +5,7 @@
  * npm run wiki:wrong-era -- --draft FILE --safe   only the drop/keep copies, the moves to a held profile and the new profiles with a Wikidata identity
  * npm run wiki:wrong-era -- --re-offered      the fights round 282's era check refused that round 283's rule lets through (from the cached pages)
  *
- * Rounds 282-285 (the owner's options). Reads only: nothing in the database or the correction files is changed; an entry goes in only on the
+ * Rounds 282-288 (the owner's options). Fights the owner checked as the profile's own (fighters.json `checked`, round 288) are left out. Reads only: nothing in the database or the correction files is changed; an entry goes in only on the
  * owner's word. Options: --database FILE (default DATABASE_PATH), --cache-dir DIR (the Wikipedia page cache, for --re-offered).
  */
 import path from "node:path";
@@ -13,6 +13,7 @@ import os from "node:os";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { wrongEraDrafts, wrongEraFights } from "../lib/wrong-era";
+import { loadFighterCorrections } from "../lib/fighter-merge";
 import { reOffered } from "../lib/wrong-era-reoffer";
 import { wikiCacheDir } from "../lib/wiki-record";
 
@@ -30,11 +31,13 @@ function main() {
       for (const x of r) console.log(`  ${x.date} ${x.holder} v ${x.opponent}${x.opponentSlug ? ` (/boxers/${x.opponentSlug})` : ""}: held ${x.boxed}, ${x.held} held of an official ${x.official}`);
       return;
     }
-    const list = wrongEraFights(db);
+    // round 288: fights the owner checked as the profile's own (fighters.json `checked`) are left out, and counted
+    const skipped = { fights: 0, fighters: new Set<string>() };
+    const list = wrongEraFights(db, loadFighterCorrections().filter((c) => c.checked), skipped);
     const d = wrongEraDrafts(list, `owner, ${new Date().toISOString().slice(0, 10)}`, db);
     const people = new Set(list.map((w) => w.namesake.ext)).size;
     const notDrafted = d.groups.filter((g) => !g.draft);
-    console.log(`wiki:wrong-era  (reads only: nothing is changed)\n\n${plural(list.length, "fight")} added from Wikipedia sit on ${plural(people, "namesake")} of another era (far in time, and fewer than ten official fights unheld, or no official total).`);
+    console.log(`wiki:wrong-era  (reads only: nothing is changed)\n\n${plural(list.length, "fight")} added from Wikipedia sit on ${plural(people, "namesake")} of another era (far in time, and fewer than ten official fights unheld, or no official total).${skipped.fights ? `\n  (${plural(skipped.fights, "fight")} on ${plural(skipped.fighters.size, "fighter")} left out: checked by the owner as their own)` : ""}`);
     console.log(`  ${plural(d.fights.length, "copy", "copies")} of a fight the right person already holds (drop/keep)`);
     console.log(`  ${plural(d.groups.filter((g) => g.draft?.splitInto).length, "group")} to move to a profile the site holds`);
     console.log(`  ${plural(d.groups.filter((g) => g.draft?.newId && g.draft.wikidata).length, "group")} to a new profile with its Wikidata identity`);

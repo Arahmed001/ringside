@@ -80,6 +80,14 @@ profile shows. The slug (its address) stays, so links keep working, and the old 
 after every load and by `npm run fight-corrections`; `corrections:status` shows it as applied once the name matches. Round 285 used it for the new
 profiles round 284's split made with the namesake's spelling.
 
+## Wikipedia fights checked as the profile's own (round 288)
+
+`{ "checked": "<fighter id>", "from": "1989", "until": "2007", "source": "https://www.wikidata.org/wiki/Q...", "reason": "...", "decided": "owner, yyyy-mm-dd" }`
+records the owner's check that the Wikipedia-added fights on this profile from `from` to `until` (years) are this person's, though few of
+their official fights are held. It changes nothing in the database: `npm run wiki:wrong-era` stops listing those fights (and says how many it
+left out), and `corrections:status` shows the entry as a note. Fights outside the years are still judged. Round 288 used it for Freddie
+Pendleton, Ike Ibeabuchi, Mariana Juárez and Oliver McCall, whose Wikidata identity is matched to the very profile.
+
 ## Two people under one profile (round 279)
 
 The other way round: the vendor's profile holds a namesake's fights too. `npm run updates:gap -- --disputed` says "possibly two people on one profile"
