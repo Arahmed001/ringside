@@ -4539,3 +4539,20 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Deejay Kriel South Africa (not France), each from the Wikipedia article's opening sentence. The country pass had taken Wikidata's
   citizenship: several for Schmeling, and wrong ones for Durán (Q414) and Kriel (Q142). `country`, `clear` and `unlink` now accept a
   profile made from Wikidata (`wikidata:Q...`), as `split` already did; tests/r284.test.ts.
+
+## 414. Round 285: the open items of round 284 (the owner's word, 2026-12-27)
+
+- Countries (the owner's choices): the 14 Puerto Rican fighters the Wikidata pass gave the United States now show Puerto Rico (Wilfredo Gómez,
+  Wilfred Benítez, Edwin Rosario, Esteban de Jesús, Alfredo Escalera, Carlos Santos, Ossie Ocasio, Julian Solís, Carlos De León, Wilfredo Vázquez,
+  Sammy Fuentes, José Ruíz Matos, Daniel Jiménez, Carlos Ortiz); Joe Bugner United Kingdom (not Hungary), Johnny Dundee United States (not Italy),
+  Oleg Maskaev Russia (not the United States): the country each boxed for. Each from the Wikipedia article at a fixed revision.
+- `rename` (lib/fighter-merge.ts): the name a profile shows; the slug stays and the old name joins the aliases. Six of round 284's new profiles
+  take their person's name: Alejandro García, Genaro García, Jorge Luis González, Jorge Fernández (Wikidata's label: no English article), Juan
+  Aguilar, Raúl Martínez. Abraham Torres, Juan Palacios, Juan Paredes and Larry Donald already had it.
+- lib/wrong-era.ts: `groupOf` and `wikiDates`; `wrongPerson` judges a fight with the namesake's other Wikipedia fights of its era group (one career,
+  one verdict: Rollin Williams 1988 and 1990, Rodney Moore 1993-2005); the room needed is one unheld official fight a year between the group and
+  their own fights, never under ten (Cesar Martinez, Elias Lopez); a fight 15 years or more after their last held one is refused (Kevin Carter
+  2014, Juan Carlos Garcia 2024). `ADULT = 18` for the right person by name (when their birth year is known) and for the Wikidata pick (was 16:
+  Raul Gonzalez). A Wikidata new profile takes the article's name. The history reader and `--re-offered` use the same group rule.
+- `wiki:wrong-era --draft FILE --safe`: copies, moves and Wikidata profiles only.
+- tests/r285.test.ts (4); r282 and r283 tests expect the new wording.

@@ -4,7 +4,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fetchPage } from "../importers/wikipedia-champions";
 import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName } from "./fights";
-import { heldCount, officialTotals, ownDates, wrongPerson } from "../wrong-era";
+import { heldCount, officialTotals, ownDates, wikiDates, wrongPerson } from "../wrong-era";
 import { parseRecordTable, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -163,9 +163,10 @@ export const historySource: WatchSource = {
           // round 282 (the owner's option 1): an opponent found by name whose own held fights are all 15 years or more away is a namesake of another era;
           // a cell that links to their own article is trusted
           const byLink = !!row.opponentLink && (titlesOf(h).get(row.opponentLink) ?? []).some((b) => b.id === opponent.id);
-          // round 283 (option 1): and only when their held fights, with this one, go past their official total (or they have none)
+          // round 283 (option 1): and only when their held fights, with this one, go past their official total (or they have none); round 285: judged with
+          // their other Wikipedia-added fights of the same era, so one career gets one verdict
           const theirBouts = h.byBoxer.get(opponent.id) ?? [];
-          const era = byLink ? null : wrongPerson(opponent.name, ownDates(theirBouts), row.date, { total: totals.get(opponent.id) ?? null, held: heldCount(theirBouts) + 1 });
+          const era = byLink ? null : wrongPerson(opponent.name, ownDates(theirBouts), row.date, { total: totals.get(opponent.id) ?? null, held: heldCount(theirBouts) + 1 }, wikiDates(theirBouts));
           if (era) { res.refused.push({ scope: `${holder.name} v ${row.opponent}, ${row.date}`, reason: `${era}: another person of the name; nothing proposed` }); continue; }
           const [red, blue] = holder.ext < opponent.ext ? [holder, opponent] : [opponent, holder];
           const key = `${row.date}|${red.ext}|${blue.ext}`;

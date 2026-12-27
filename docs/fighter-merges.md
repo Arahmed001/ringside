@@ -73,6 +73,13 @@ name and birth year only when the name and year are unique on our side too.
 
 An `unlink` entry also stops the matcher making the same link again on its next run (the name-and-country pass would otherwise find the same entity).
 
+## A profile's name (round 285)
+
+`{ "rename": "<fighter id>", "to": "Alejandro García", "source": "https://...", "reason": "...", "decided": "owner, yyyy-mm-dd" }` changes the name a
+profile shows. The slug (its address) stays, so links keep working, and the old name goes to its aliases, so a search still finds it. It is applied
+after every load and by `npm run fight-corrections`; `corrections:status` shows it as applied once the name matches. Round 285 used it for the new
+profiles round 284's split made with the namesake's spelling.
+
 ## Two people under one profile (round 279)
 
 The other way round: the vendor's profile holds a namesake's fights too. `npm run updates:gap -- --disputed` says "possibly two people on one profile"

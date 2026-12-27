@@ -579,5 +579,183 @@
     "source": "https://en.wikipedia.org/w/index.php?title=Deejay_Kriel&oldid=1392581645",
     "reason": "Wikipedia, the opening sentence: \"Deejay Kriel (born 20 June 1995) is a South African professional boxer who held the IBF mini-flyweight title in 2019.\" Wikidata's citizenship for him reads France (Q142), which is wrong.",
     "decided": "owner, 2026-12-27 (round 284)"
+  },
+  {
+    "country": "wikidata:Q1972279",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Wilfredo_G%C3%B3mez&oldid=1381120039",
+    "reason": "Wikipedia, the opening sentence: \"Wilfredo Gómez Rivera (Spanish pronunciation: [wilˈfɾeðo ˈɣomes]; October 29, 1956 – October 10, 2026), sometimes referred to as Bazooka Gómez, was a Puerto Rican professional boxer and three weight world champion.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q1386541",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Wilfred_Ben%C3%ADtez&oldid=1390133438",
+    "reason": "Wikipedia, the opening sentence: \"Wilfred  \"Wilfredo\" Benítez Rosa (born September 12, 1958), better known as Wilfred Benitez, is a Puerto Rican former professional boxer and the youngest world champion in the sport's history.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q1294939",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Edwin_Rosario&oldid=1384493346",
+    "reason": "Wikipedia, the opening sentence: \"Edwin \"Chapo\" Rosario Rivera (Spanish pronunciation: [ˈeðwin roˈsaɾjo]; March 15, 1963 – December 1, 1997) was a Puerto Rican professional boxer who competed from 1979 to 1997.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q1365980",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Esteban_de_Jes%C3%BAs&oldid=1365612733",
+    "reason": "Wikipedia, the opening sentence: \"Esteban de Jesús (August 2, 1950 – May 11, 1989) was a Puerto Rican boxer who reigned as the WBC lightweight champion from 1976 to 1978.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q2414596",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Alfredo_Escalera&oldid=1389556781",
+    "reason": "Wikipedia, the opening sentence: \"Alfredo \"El Salsero\" Escalera (March 21, 1952 – November 28, 2026) was a Puerto Rican professional boxer and World Boxing Council Super Featherweight world champion.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q2939460",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Carlos_Santos_%28boxer%29&oldid=1379216360",
+    "reason": "Wikipedia, the opening sentence: \"Carlos Santos (born October 1, 1955 in Ceiba, Puerto Rico) is a former boxer from Puerto Rico, who represented his native country as an amateur at the 1976 Summer Olympics in Montreal, Quebec, Canada.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q3357357",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Ossie_Ocasio&oldid=1377666384",
+    "reason": "Wikipedia, the opening sentence: \"Osvaldo \"Ossie\" Ocasio (born August 12, 1955) is a Puerto Rican former boxer who held the inaugural WBA cruiserweight title from 1982 to 1984.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q6307590",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Julian_Sol%C3%ADs&oldid=1379939514",
+    "reason": "Wikipedia, the opening sentence: \"Julian Solís De Jesus (born 7 January 1957) is a former boxer from Puerto Rico.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q1042851",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Carlos_De_Le%C3%B3n&oldid=1362916509",
+    "reason": "Wikipedia, the opening sentence: \"Carlos De León, also known as \"Sugar\" De Leon, (May 3, 1959 – January 1, 2020) was a Puerto Rican boxer who made history by becoming the first cruiserweight to win the world title twice.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q3568194",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Wilfredo_V%C3%A1zquez&oldid=1386208984",
+    "reason": "Wikipedia, the opening sentence: \"Wilfredo Vázquez Olivera (born August 2, 1960) is a Puerto Rican former professional boxer who competed from 1981 to 2002.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q3470881",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Sammy_Fuentes&oldid=1362941079",
+    "reason": "Wikipedia, the opening sentence: \"Sammy Fuentes (born February 18, 1964) in Loíza, Puerto Rico is a retired Puerto Rican boxer.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q1709628",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Jos%C3%A9_Ru%C3%ADz_Matos&oldid=1375796823",
+    "reason": "Wikipedia, the opening sentence: \"José \"Cheíto\" Ruíz Matos (October 24, 1966 – February 28, 1997) was a Puerto Rican boxer.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q5217687",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Daniel_Jim%C3%A9nez_%28boxer%29&oldid=1384493060",
+    "reason": "Wikipedia, the opening sentence: \"Daniel Jiménez Román (born November 21, 1969) is a Puerto Rican former professional boxer who competed from 1988 to 2002.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q719933",
+    "to": "Puerto Rico",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Carlos_Ortiz_%28boxer%29&oldid=1373835058",
+    "reason": "Wikipedia, the opening sentence: \"Carlos Ortiz (9 September 1936 – 13 June 2022) was a Puerto Rican professional boxer.\"; Wikidata gives the United States as citizenship.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q851589",
+    "to": "United Kingdom",
+    "instead": "Hungary",
+    "source": "https://en.wikipedia.org/w/index.php?title=Joe_Bugner&oldid=1388828813",
+    "reason": "Wikipedia, the opening sentence: \"József Kreul Bugner (13 March 1950 – 1 September 2025) was a Hungarian-born British–Australian professional boxer, who competed in the heavyweight division.\"; he boxed as British for most of his career (British, Commonwealth and European heavyweight titles), later as an Australian.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q326997",
+    "to": "United States",
+    "instead": "Italy",
+    "source": "https://en.wikipedia.org/w/index.php?title=Johnny_Dundee&oldid=1388921306",
+    "reason": "Wikipedia, the opening sentence: \"Johnny \"The Scotch Wop\" Dundee (November 19, 1893 – April 22, 1965) was an American featherweight and the first world junior lightweight champion boxer who fought from 1910 until 1932.\".",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "country": "wikidata:Q375702",
+    "to": "Russia",
+    "instead": "United States",
+    "source": "https://en.wikipedia.org/w/index.php?title=Oleg_Maskaev&oldid=1362936890",
+    "reason": "Wikipedia, the opening sentence: \"Oleg Alexandrovich Maskaev (Russian: Олег Александрович Маскаев; born 2 March 1969) is a Kazakhstan-born Russian and American former professional boxer, who competed from 1995 to 2013, and held the WBC heavyweight title from 2006 to 2008.\"; he won the WBC heavyweight title (2006) representing Russia, the country he boxed for in his main career.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:alejandro-damian-garcia-2003",
+    "to": "Alejandro García",
+    "source": "https://en.wikipedia.org/w/index.php?title=Alejandro_Garc%C3%ADa_(boxer)&oldid=1362912122",
+    "reason": "Wikipedia, \"Alejandro García (boxer)\": \"Alejandro García Hernández (born July 18, 1979) is a Mexican professional boxer\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:genaro-brayan-garcia-2004",
+    "to": "Genaro García",
+    "source": "https://en.wikipedia.org/w/index.php?title=Genaro_Garc%C3%ADa_(boxer)&oldid=1311148438",
+    "reason": "Wikipedia, \"Genaro García (boxer)\": \"Genaro García (September 17, 1977 ... – June 21, 2013) was a professional boxer\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:jorge-gonzalez-1995",
+    "to": "Jorge Luis González",
+    "source": "https://en.wikipedia.org/w/index.php?title=Jorge_Luis_Gonz%C3%A1lez&oldid=1378978118",
+    "reason": "Wikipedia, \"Jorge Luis González\": \"Jorge Luis González (born October 19, 1964) (DOB disputed) is a former heavyweight boxing contender\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:jorge-luis-fernandez-1962",
+    "to": "Jorge Fernández",
+    "source": "https://www.wikidata.org/wiki/Q65031576",
+    "reason": "Wikidata Q65031576, the English label: \"Jorge Fernández\" (no English Wikipedia article). The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:juan-alexis-aguilar-1972",
+    "to": "Juan Aguilar",
+    "source": "https://en.wikipedia.org/w/index.php?title=Juan_Aguilar_(boxer)&oldid=1259992513",
+    "reason": "Wikipedia, \"Juan Aguilar (boxer)\": \"Juan Aguilar (15 May 1943 – 16 January 2015) was an Argentine boxer.\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
+  },
+  {
+    "rename": "split:raul-martinez-2009",
+    "to": "Raúl Martínez",
+    "source": "https://en.wikipedia.org/w/index.php?title=Ra%C3%BAl_Mart%C3%ADnez_(boxer)&oldid=1335529342",
+    "reason": "Wikipedia, \"Raúl Martínez (boxer)\": \"Raúl Martínez (born January 21, 1982 ...) is an American former professional boxer\". The profile was made by round 284's split, which copied the namesake's spelling; this is the name of the person whose fights it holds.",
+    "decided": "owner, 2026-12-27 (round 285)"
   }
 ]

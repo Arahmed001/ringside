@@ -2,9 +2,10 @@
  * npm run wiki:wrong-era                      fights added from Wikipedia onto a held namesake of another era: the totals, then one line per group
  * npm run wiki:wrong-era -- --list            also every fight, one line each
  * npm run wiki:wrong-era -- --draft FILE      write the drafted corrections to FILE (JSON) instead of the screen, and say where
+ * npm run wiki:wrong-era -- --draft FILE --safe   only the drop/keep copies, the moves to a held profile and the new profiles with a Wikidata identity
  * npm run wiki:wrong-era -- --re-offered      the fights round 282's era check refused that round 283's rule lets through (from the cached pages)
  *
- * Rounds 282-283 (the owner's options). Reads only: nothing in the database or the correction files is changed; an entry goes in only on the
+ * Rounds 282-285 (the owner's options). Reads only: nothing in the database or the correction files is changed; an entry goes in only on the
  * owner's word. Options: --database FILE (default DATABASE_PATH), --cache-dir DIR (the Wikipedia page cache, for --re-offered).
  */
 import path from "node:path";
@@ -25,7 +26,7 @@ function main() {
   try {
     if (process.argv.includes("--re-offered")) {
       const r = reOffered(db, arg("--cache-dir") ? path.resolve(arg("--cache-dir")!) : wikiCacheDir());
-      console.log(`wiki:wrong-era --re-offered  (reads only)\n\n${plural(r.length, "fight")} in the cached Wikipedia records were refused by round 282's era check and pass round 283's: the held fighter's official total leaves ten or more fights the site does not hold, room for an earlier career. The next history run proposes them through the approval queue.\n`);
+      console.log(`wiki:wrong-era --re-offered  (reads only)\n\n${plural(r.length, "fight")} in the cached Wikipedia records were refused by round 282's era check and pass today's rule (rounds 283 and 285): judged with their era group, the held fighter's official total leaves room for the earlier career (one unheld fight a year, at least ten), and none comes long after their last held fight. The next history run proposes them through the approval queue.\n`);
       for (const x of r) console.log(`  ${x.date} ${x.holder} v ${x.opponent}${x.opponentSlug ? ` (/boxers/${x.opponentSlug})` : ""}: held ${x.boxed}, ${x.held} held of an official ${x.official}`);
       return;
     }
@@ -49,8 +50,10 @@ function main() {
     if (out !== null) {
       if (!out) { console.error("\n--draft needs a file name, for example --draft /tmp/wrong-era.json"); process.exit(1); }
       const target = path.resolve(out);
-      fs.writeFileSync(target, `${JSON.stringify({ fights: d.fights, fighters: d.fighters }, null, 1)}\n`);
-      console.log(`\n${plural(d.fights.length, "draft entry", "draft entries")} for data/corrections/fights.json and ${d.fighters.length} for data/corrections/fighters.json written to ${target} (nothing is applied; an entry goes in only on the owner's word).`);
+      // round 285: --safe leaves out the new profiles made by name only, which need a person's reading one by one
+      const safe = process.argv.includes("--safe"), fighters = safe ? d.fighters.filter((f) => f.splitInto || f.wikidata) : d.fighters;
+      fs.writeFileSync(target, `${JSON.stringify({ fights: d.fights, fighters }, null, 1)}\n`);
+      console.log(`\n${plural(d.fights.length, "draft entry", "draft entries")} for data/corrections/fights.json and ${fighters.length} for data/corrections/fighters.json${safe ? ` (--safe: ${d.fighters.length - fighters.length} by name only left out)` : ""} written to ${target} (nothing is applied; an entry goes in only on the owner's word).`);
     }
   } finally { db.close(); }
 }

@@ -60,7 +60,7 @@ test("wiki:wrong-era: each Wikipedia fight on a namesake of another era, with th
     ["John Lewis", "1932-11-16", "Maxie Rosenbloom", "John Henry Lewis", null],
     ["John Lewis", "1939-01-25", "Joe Louis", "John Henry Lewis", "bda-b-jl39"],
     ["Santiago Gonzalez", "1952-04-29", "Willie Pep", null, null]]);
-  assert.equal(list[0].why, "the held John Lewis boxed 2020, not 1932, and 3 of their official 10 fights are held (no room for an earlier career)");
+  assert.equal(list[0].why, "the held John Lewis boxed 2020, not 1932, and 3 of their official 10 fights are held (82 unheld needed for a career 81 years earlier)");
   const d = wrongEraDrafts(list, "owner, 2026-12-28");
   assert.deepEqual(d.fights.map((x) => [x.drop, x.keep]), [["wikipedia:a", "bda-b-jl39"]]);
   assert.deepEqual(d.fighters.map((x) => [x.split, x.bouts, x.splitInto ?? null, x.newId ?? null]), [["bda-f-jl", ["wikipedia:b"], "wikidata:Q3", null], ["bda-f-sg", ["wikipedia:c"], null, "split:santiago-gonzalez-1952"]]);

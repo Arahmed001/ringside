@@ -32,12 +32,37 @@ export const ROOM_FIGHTS = 10;
 /** and the career it would make, from this fight to their latest own held fight, is at most 25 years (Miguel Espinoza: 18 official fights, 1992-2026) */
 export const CAREER_YEARS = 25;
 export interface Official { total: number | null; held: number }
-export function wrongPerson(name: string, own: string[], date: string, o: Official): string | null {
+
+/**
+ * Round 285 (the owner's word, 2026-12-27): one era group is one verdict. Round 283 judged each fight alone, so Rollin Williams's 1988 fight was refused
+ * (27 years before his last held fight) and his 1990 one taken (25); Rodney Moore's 1993-1996 fights were drafted away and his 2003-2005 ones re-offered.
+ * Now a fight is judged with the namesake's other Wikipedia-added fights of its group (no gap of more than 15 years between them): the career runs from
+ * the group's first fight, and the room needed grows with the years between the group and their own fights, one fight a year and never fewer than ten
+ * (Cesar Martinez, 13 official with 1 held, cannot have fights of 2004-2010 before a 2025 one). A fight far after their last held one is a comeback
+ * that a name alone does not prove (Kevin Carter held in 1998, offered 2014): refused.
+ */
+export function groupOf(date: string, wiki: string[]): string[] {
+  const s = [...new Set([...wiki.filter((d) => !Number.isNaN(Date.parse(d))), date])].sort();
+  let i = s.indexOf(date), j = i;
+  while (i > 0 && yearsApart(s[i - 1], s[i]) <= ERA_YEARS) i--;
+  while (j < s.length - 1 && yearsApart(s[j], s[j + 1]) <= ERA_YEARS) j++;
+  return s.slice(i, j + 1);
+}
+export function wrongPerson(name: string, own: string[], date: string, o: Official, wiki: string[] = []): string | null {
   const far = eraRefusal(name, own, date);
   if (!far) return null;
-  const span = Math.max(...own.map((d) => yearsApart(d, date)));
-  if (o.total !== null && o.total - o.held >= ROOM_FIGHTS && span <= CAREER_YEARS) return null;
-  return `${far}, ${o.total === null ? "with no official total" : o.total - o.held >= ROOM_FIGHTS ? `and it would make a career of ${Math.round(span)} years` : `and ${o.held} of their official ${o.total} fights are held (no room for an earlier career)`}`;
+  const s = [...own].sort(), g = groupOf(date, wiki);
+  if (date > s.at(-1)!) return `${far}, and it would come ${Math.round(yearsApart(s.at(-1)!, date))} years after their last held fight`;
+  const span = yearsApart(g[0], s.at(-1)!), gap = yearsApart(g.at(-1)!, s[0]);
+  const need = Math.max(ROOM_FIGHTS, Math.ceil(gap));
+  if (o.total !== null && o.total - o.held >= need && span <= CAREER_YEARS) return null;
+  return `${far}, ${o.total === null ? "with no official total"
+    : o.total - o.held < need ? `and ${o.held} of their official ${o.total} fights are held (${need} unheld needed for a career ${Math.round(gap)} years earlier)`
+    : `and it would make a career of ${Math.round(span)} years`}`;
+}
+/** The Wikipedia-added fight dates among a fighter's bouts (not cancelled). */
+export function wikiDates(bouts: { x: string | null; status: string | null; date: string }[]): string[] {
+  return bouts.filter((b) => b.status !== "cancelled" && (b.x ?? "").startsWith(WIKI_BOUT_PREFIX) && b.date).map((b) => b.date);
 }
 
 /** Official totals by fighter id (vendor_wins + losses + draws; null when the vendor gives none or the columns are not there). */
@@ -74,7 +99,7 @@ export function wrongEraFights(main: DatabaseSync): WrongEra[] {
     { id: number; x: string | null; r: number; u: number; status: string | null; date: string }[];
   const byBoxer = new Map<number, typeof bouts>();
   for (const b of bouts) for (const k of [b.r, b.u]) (byBoxer.get(k) ?? byBoxer.set(k, []).get(k)!).push(b);
-  const boxers = main.prepare(`SELECT id, external_id ext, name, slug, ${cols.has("wikipedia_title") ? "wikipedia_title" : "NULL"} title FROM boxers`).all() as { id: number; ext: string; name: string; slug: string | null; title: string | null }[];
+  const boxers = main.prepare(`SELECT id, external_id ext, name, slug, ${cols.has("wikipedia_title") ? "wikipedia_title" : "NULL"} title, ${cols.has("birth_year") ? "birth_year" : "NULL"} by FROM boxers`).all() as { id: number; ext: string; name: string; slug: string | null; title: string | null; by: number | null }[];
   const byId = new Map(boxers.map((b) => [b.id, b]));
   const totals = officialTotals(main);
   const bySurname = new Map<string, typeof boxers>();
@@ -87,10 +112,12 @@ export function wrongEraFights(main: DatabaseSync): WrongEra[] {
       if (!nm || !ot) continue;
       const own = ownDates(byBoxer.get(me) ?? []);
       const official = totals.get(me) ?? null, held = liveCount(byBoxer.get(me) ?? []);
-      const why = wrongPerson(nm.name, own, b.date, { total: official, held });
+      const why = wrongPerson(nm.name, own, b.date, { total: official, held }, wikiDates(byBoxer.get(me) ?? []));
       if (!why) continue;
       const near = (id: number) => (byBoxer.get(id) ?? []).some((q) => q.status !== "cancelled" && q.id !== b.id && yearsApart(q.date, b.date) < ERA_YEARS);
-      const cands = (bySurname.get(lastWord(nm.name)) ?? []).filter((c) => c.id !== me && c.id !== other && sameName(c.name, nm.name) && near(c.id));
+      // round 285: the right person must be of age, 18 or more at the fight and at most 50, when their birth year is known (Jose Rivera's 1986 fight is not José Antonio Rivera's)
+      const ofAge = (by: number | null) => by === null || (Number(b.date.slice(0, 4)) - by >= ADULT && Number(b.date.slice(0, 4)) - by <= 50);
+      const cands = (bySurname.get(lastWord(nm.name)) ?? []).filter((c) => c.id !== me && c.id !== other && sameName(c.name, nm.name) && near(c.id) && ofAge(c.by));
       const right = cands.length === 1 ? cands[0] : null;
       const copy = right ? (byBoxer.get(right.id) ?? []).find((q) => q.status !== "cancelled" && (q.r === other || q.u === other) && yearsApart(q.date, b.date) * 365.25 <= 3) : undefined;
       out.push({ bout: { id: b.id, ext: b.x!, date: b.date, other: ot.name, otherSlug: ot.slug },
@@ -108,15 +135,17 @@ export function eraGroups<T extends { bout: { date: string } }>(list: T[]): T[][
   return out;
 }
 
-/** Round 283 (option 3): the one Wikidata boxer of the name, 16 to 45 at the group's first fight and at most 50 at its last. */
-export interface WikidataPick { qid: string; birthYear: number; enwiki: string | null; matched: number | null }
+/** Round 285: the youngest age a move or a Wikidata identity is drafted for (round 283 took 16: Raul Gonzalez, born 1967, for two 1983 title fights). */
+export const ADULT = 18;
+/** Round 283 (option 3): the one Wikidata boxer of the name, 18 (round 285; was 16) to 45 at the group's first fight and at most 50 at its last. */
+export interface WikidataPick { qid: string; birthYear: number; enwiki: string | null; matched: number | null; label: string | null }
 export function wikidataFor(main: DatabaseSync, name: string, first: string, last: string): { pick: WikidataPick | null; note: string } {
   const has = main.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'wikidata_boxers'").get();
   if (!has) return { pick: null, note: "no Wikidata list in this database" };
   const f = Number(first.slice(0, 4)), l = Number(last.slice(0, 4));
-  const rows = (main.prepare("SELECT qid, name, birth_year y, enwiki, matched_boxer_id m FROM wikidata_boxers WHERE birth_year BETWEEN ? AND ?").all(f - 45, f - 16) as { qid: string; name: string | null; y: number; enwiki: string | null; m: number | null }[])
+  const rows = (main.prepare("SELECT qid, name, birth_year y, enwiki, matched_boxer_id m FROM wikidata_boxers WHERE birth_year BETWEEN ? AND ?").all(f - 45, f - ADULT) as { qid: string; name: string | null; y: number; enwiki: string | null; m: number | null }[])
     .filter((r) => r.name && sameName(r.name, name) && l - r.y <= 50);
-  if (rows.length === 1) return { pick: { qid: rows[0].qid, birthYear: rows[0].y, enwiki: rows[0].enwiki, matched: rows[0].m }, note: `Wikidata ${rows[0].qid} (born ${rows[0].y})` };
+  if (rows.length === 1) return { pick: { qid: rows[0].qid, birthYear: rows[0].y, enwiki: rows[0].enwiki, matched: rows[0].m, label: rows[0].name }, note: `Wikidata ${rows[0].qid} (born ${rows[0].y})` };
   return { pick: null, note: rows.length ? `${rows.length} Wikidata boxers of the name fit (${rows.map((r) => r.qid).join(", ")}): not chosen` : "no Wikidata boxer of the name fits the years" };
 }
 
@@ -148,10 +177,12 @@ export function wrongEraDrafts(list: WrongEra[], decided: string, main?: Databas
       if (wd.pick?.matched === n.id) { groups.push({ namesake: n, fights: g, to: `not drafted: ${wd.note} is matched to this very profile, so it is likely the same person`, draft: null }); continue; }
       const held = wd.pick?.matched ? extOf(wd.pick.matched) : undefined;
       if (held) { groups.push({ namesake: n, fights: g, to: `${held.name}'s profile (held; ${wd.note})`, draft: { split: n.ext, bouts: g.map((w) => w.bout.ext), splitInto: held.x, reason: `${base}; they are ${held.name}'s (${wd.note}): ${fightsText}.`, decided } }); continue; }
+      // round 285: a new profile with a Wikidata identity takes that person's name (the article's title without "(boxer)", else the label), not the namesake's spelling
+      const newName = (wd.pick ? (wd.pick.enwiki?.replace(/\s*\([^)]*\)\s*$/, "").trim() || wd.pick.label) : null) || n.name;
       const newId = `split:${(n.slug ?? n.ext).toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${years.slice(0, 4)}`;
       const idPart = wd.pick ? { wikidata: wd.pick.qid, birthYear: wd.pick.birthYear, ...(wd.pick.enwiki ? { wikipediaTitle: wd.pick.enwiki } : {}) } : {};
       groups.push({ namesake: n, fights: g, to: `a new profile, ${wd.pick ? wd.note : `name only (${wd.note || "Wikidata not read"})`}`,
-        draft: { split: n.ext, bouts: g.map((w) => w.bout.ext), name: n.name, newId, ...idPart,
+        draft: { split: n.ext, bouts: g.map((w) => w.bout.ext), name: newName, newId, ...idPart,
           reason: `${base}; the site holds no other ${n.name} who boxed in ${years}, so they move to a profile of their own${wd.pick ? ` (${wd.note})` : ""}: ${fightsText}.`, decided } });
     }
   }

@@ -48,6 +48,9 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const b = boxer(c.country);
       const state: CorrectionState = !b ? "nothing to do" : b.country === c.to ? "applied" : "pending";
       push("fighters.json", "country", `${c.country}: ${c.to}`, state, !b ? "the profile is not held" : `held as ${String(b.country ?? "no country")}`, c.decided);
+    } else if (c.rename) {
+      const b = boxer(c.rename);
+      push("fighters.json", "rename", `${c.rename}: ${c.to}`, !b ? "nothing to do" : b.name === c.to ? "applied" : "pending", !b ? "the profile is not held" : `named ${String(b.name)}`, c.decided);
     } else if (c.split) {
       const b = boxer(c.split), n = c.splitInto ? boxer(c.splitInto) : c.newId ? boxer(c.newId) : undefined;
       if (c.splitInto && !n) { push("fighters.json", "split", `split ${c.bouts?.length ?? 0} fight(s) off ${c.split} into ${c.splitInto}`, "waiting", "the profile to move to is not held", c.decided); continue; }

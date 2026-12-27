@@ -21,9 +21,9 @@ ${rows.map((r) => `|-\n${r}`).join("\n")}
 test("far in time is another person only with no room for an earlier career, no official total, or a career over 25 years", () => {
   // David Tua: held fights 2013 only, official 59: the 1997 fight with Oleg Maskaev is his
   assert.equal(wrongPerson("David Tua", ["2013-06-01"], "1997-04-05", { total: 59, held: 2 }), null);
-  assert.equal(wrongPerson("Ablorh Sowah", ["2026-01-10"], "2003-06-24", { total: 2, held: 2 }), "the held Ablorh Sowah boxed 2026, not 2003, and 2 of their official 2 fights are held (no room for an earlier career)");
+  assert.equal(wrongPerson("Ablorh Sowah", ["2026-01-10"], "2003-06-24", { total: 2, held: 2 }), "the held Ablorh Sowah boxed 2026, not 2003, and 2 of their official 2 fights are held (23 unheld needed for a career 23 years earlier)");
   assert.equal(wrongPerson("John Lewis", ["2020-05-01"], "1939-01-25", { total: null, held: 2 }), "the held John Lewis boxed 2020, not 1939, with no official total");
-  assert.equal(wrongPerson("Miguel Espinoza", ["2025-03-01", "2026-02-01"], "1992-07-11", { total: 18, held: 3 }), "the held Miguel Espinoza boxed 2025-2026, not 1992, and it would make a career of 34 years");
+  assert.equal(wrongPerson("Miguel Espinoza", ["2025-03-01", "2026-02-01"], "1992-07-11", { total: 18, held: 3 }), "the held Miguel Espinoza boxed 2025-2026, not 1992, and 3 of their official 18 fights are held (33 unheld needed for a career 33 years earlier)");
   assert.equal(wrongPerson("X", ["2026-01-01"], "2024-01-32", { total: null, held: 1 }), null, "a date that is no date is not judged");
   assert.equal(wrongPerson("X", ["2020-01-01"], "2010-01-01", { total: null, held: 1 }), null, "within 15 years");
 });

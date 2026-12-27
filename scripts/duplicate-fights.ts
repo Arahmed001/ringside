@@ -40,6 +40,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const x of f.unlinked) console.log(`  unlinked: ${x}`);
     for (const x of f.cleared) console.log(`  cleared: ${x}`);
     for (const x of f.placed) console.log(`  country: ${x}`);
+    for (const x of f.renamed ?? []) console.log(`  rename: ${x}`);
     for (const x of f.split ?? []) console.log(`  split: ${x}`);
     for (const w of [...f.waiting, ...f.refused]) console.log(`  ${w}`);
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s); ratings recomputed.`);
@@ -50,7 +51,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const c of placed) console.log(`  ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`);
     console.log(`${nations.length} fighter(s) with no country given their Wikidata country:`);
     for (const x of nations) console.log(`  ${x.name}: ${x.country} (Wikidata ${x.qid})`);
-    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !r.dropped && !r.cardsMoved && !merged.length && !placed.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !r.dropped && !r.cardsMoved && !merged.length && !placed.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

@@ -24,6 +24,8 @@ import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } fro
  *                                                               named; a fighter with a country is never changed (`npm run countries:wikipedia` drafts these),
  *                                                               except the one wrong country named in "instead" (what the supplier sends: it is replaced after
  *                                                               every load)
+ *   { "rename": "<fighter id>", "to": "Alejandro García", "source": "https://...", ... }  round 285: the name a profile shows; the slug (its address) stays,
+ *                                                               and the old name is kept among its aliases so a search still finds it
  *
  * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
  */
@@ -36,6 +38,8 @@ export interface FighterCorrection {
   clear?: string;
   fields?: string[];
   country?: string;
+  /** round 285: the profile's name becomes `to` (the slug stays; the old name goes to its aliases) */
+  rename?: string;
   to?: string;
   source?: string;
   instead?: string;
@@ -70,6 +74,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.unlink !== undefined && (!okId(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
   if (c.clear !== undefined && (!okId(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
   if (c.country !== undefined && (!okId(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
+  if (c.rename !== undefined && (!okId(c.rename) || typeof c.to !== "string" || c.to.trim().length < 3 || c.to.trim() !== c.to || c.to.length > 80)) p.push("rename needs a fighter id and, in to, the new name");
+  if (c.rename !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("rename needs the source page (https)");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
   if (c.split !== undefined && (c.wikidata !== undefined || c.birthYear !== undefined || c.wikipediaTitle !== undefined)
@@ -78,8 +84,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country or split");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename or split");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -102,7 +108,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[] }
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -216,17 +222,25 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
   }
 }
 
-/** The `unlink`, `clear` and `country` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
+/** The `unlink`, `clear`, `country` and `rename` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
 function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
-  const todo = list.filter((c) => c.unlink || c.clear || c.country);
+  const todo = list.filter((c) => c.unlink || c.clear || c.country || c.rename);
   if (!todo.length) return;
   db.exec("BEGIN IMMEDIATE");
   try {
     for (const c of todo) {
-      const ext = (c.unlink ?? c.clear ?? c.country)!;
+      const ext = (c.unlink ?? c.clear ?? c.country ?? c.rename)!;
       const b = db.prepare("SELECT id, name, wikidata_id, country FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null; country: string | null } | undefined;
       if (!b) continue;
-      if (c.country) {
+      if (c.rename) {
+        if (b.name === c.to) continue; // already renamed
+        const row = db.prepare("SELECT aliases FROM boxers WHERE id = ?").get(b.id) as { aliases: string | null };
+        let aliases: string[] = [];
+        try { const a = JSON.parse(row.aliases ?? "[]"); if (Array.isArray(a)) aliases = a.filter((x) => typeof x === "string"); } catch { /* not a list: start one */ }
+        if (!aliases.includes(b.name)) aliases.push(b.name);
+        db.prepare("UPDATE boxers SET name = ?, aliases = ? WHERE id = ?").run(c.to!, JSON.stringify(aliases.filter((x) => x !== c.to)), b.id);
+        (out.renamed ??= []).push(`${b.name} (${ext}): now ${c.to}`);
+      } else if (c.country) {
         if (b.country === c.to || (hasCountry(b.country) && b.country !== c.instead)) continue; // a country given: never overwritten from here, but for the wrong one named
         db.prepare("UPDATE boxers SET country = ? WHERE id = ?").run(c.to!, b.id);
         out.placed.push(`${b.name} (${ext}): ${c.to}`);
