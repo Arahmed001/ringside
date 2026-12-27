@@ -28,6 +28,8 @@ export interface DisputedTotal {
   suspects: { result: "w" | "l" | "d"; fights: { bout: number; date: string; opponent: string; method: string | null; wiki?: string | null }[] }[];
   /** round 281 (option 1): a drafted `split` entry for data/corrections/fighters.json when two people may share the profile, or null */
   splitDraft?: { split: string; bouts: string[]; name: string; newId: string; reason: string; decided: string } | null;
+  /** round 282: why the birth year looks wrong (a first fight at 13-15 in one short career), or null */
+  youngDebut?: string | null;
   /** round 280: when the mark went on (disputed_marks), or null for a mark from before round 280 */
   markedAt?: string | null;
   /** round 279: the cached Wikipedia page read, or null */
@@ -77,7 +79,12 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     const sp = span.get(r.id, r.id) as { first: string | null; last: string | null };
     const total = official.w + official.l + official.d;
     const years = sp.first && sp.last ? (Date.parse(sp.last) - Date.parse(sp.first)) / (365.25 * 86400000) : 0;
-    const twoPeople = r.y && sp.first && Number(sp.first.slice(0, 4)) - r.y < 16 ? `a held fight in ${sp.first.slice(0, 4)}, when they would be ${Number(sp.first.slice(0, 4)) - r.y} by their birth year (${r.y})`
+    // round 282 (the owner's option 5): a first fight at 13 to 15 by the birth year, in one career under ten years long, is a wrong birth year (or a
+    // very young debut), not two people: production's Seung Bin Yang, 15 by a 2010 birth year
+    const firstAge = r.y && sp.first ? Number(sp.first.slice(0, 4)) - r.y : null;
+    const youngDebut = firstAge !== null && firstAge >= 13 && firstAge <= 15 && years < 10
+      ? `the first held fight (${sp.first!.slice(0, 4)}) is at ${firstAge} by the birth year (${r.y}), in one career of ${Math.max(1, Math.round(years))} year${Math.round(years) > 1 ? "s" : ""}` : null;
+    const twoPeople = youngDebut ? null : r.y && sp.first && Number(sp.first.slice(0, 4)) - r.y < 16 ? `a held fight in ${sp.first.slice(0, 4)}, when they would be ${Number(sp.first.slice(0, 4)) - r.y} by their birth year (${r.y})`
       : total < 20 && years >= 10 ? `an official career of ${total} fight${total === 1 ? "" : "s"}, but held fights from ${sp.first!.slice(0, 4)} to ${sp.last!.slice(0, 4)}` : null;
     const refreshed = !!onVendorCard?.get(r.id, r.id, o.since!);
     const stale = !over.w && !over.l && !over.d;
@@ -94,7 +101,8 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     }
     const recName = rec ? rec.page.replace(/_/g, " ") : "";
     const outOfDate = held.w + held.l + held.d - (official.w + official.l + official.d) > 2;
-    const settle = twoPeople && !twice.length ? `possibly two people on one profile (${twoPeople}): the old fights may belong to a namesake; a split correction moving them to a profile of their own (data/corrections/fighters.json) settles it`
+    const settle = youngDebut && !twice.length ? `the birth year looks wrong, or a very young debut (${youngDebut}): not two people; check the birth year against the fighter's record`
+      : twoPeople && !twice.length ? `possibly two people on one profile (${twoPeople}): the old fights may belong to a namesake; a split correction moving them to a profile of their own (data/corrections/fighters.json) settles it`
       : stale ? "the held fights no longer come to more than the official total: the mark is left from an earlier load, and the next full load clears it (or a correction of the fighter's total)"
       : twice.length ? `${twice.length === 1 ? "one held fight looks" : `${twice.length} held fights look`} like the same fight twice: remove the copy (a correction), and the total stops being disputed at the next load`
       : outOfDate ? `the site holds ${held.w + held.l + held.d - (official.w + official.l + official.d)} more fights than the vendor's whole total: the vendor's total looks out of date${refreshed ? ", and the vendor night fetches it again (a recent card)" : ""}; a newer total (or a correction of it) settles it`
@@ -120,7 +128,7 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
           decided: `owner, ${today}` };
       }
     }
-    out.push({ name: r.name, slug: r.slug, ext: r.ext, splitDraft, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null, markedAt: rows.find((x) => x.id === r.id)?.at ?? null });
+    out.push({ name: r.name, slug: r.slug, ext: r.ext, splitDraft, youngDebut, official, held, over, waiting: waiting.get(r.ext) ?? 0, twice, twoPeople, refreshed, suspects, stale, settle, wikiPage: rec?.page ?? null, markedAt: rows.find((x) => x.id === r.id)?.at ?? null });
   }
   return out.sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
 }

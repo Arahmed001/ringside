@@ -44,6 +44,8 @@ export interface FighterCorrection {
   bouts?: string[];
   name?: string;
   newId?: string;
+  /** round 282: or an existing profile (the right person's) to move them to, instead of name/newId */
+  splitInto?: string;
   reason: string;
   decided: string;
 }
@@ -56,6 +58,8 @@ export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? p
 export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   const p: string[] = [];
   const ok = (s: unknown) => typeof s === "string" && /^[\w-]{1,80}$/.test(s);
+  // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon
+  const okId = (s: unknown) => typeof s === "string" && /^[\w:-]{1,80}$/.test(s);
   if (!!c.merge !== !!c.into) p.push("merge and into go together");
   if (c.merge && c.into && (!ok(c.merge) || !ok(c.into))) p.push("merge and into must be fighter ids");
   if (c.merge && c.merge === c.into) p.push("merge and into are the same fighter");
@@ -65,8 +69,9 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.country !== undefined && (!ok(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.instead !== undefined && (c.country === undefined || typeof c.instead !== "string" || !c.instead.trim() || c.instead === c.to)) p.push("instead goes with country and names the other, wrong country");
-  if (c.split !== undefined && (!ok(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
-    || typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId))) p.push("split needs a fighter id, bouts (bout ids), name and newId (split:...)");
+  if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
+    || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
+      : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
   const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split].filter((x) => x !== undefined).length;
   if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country or split");
   if (kinds > 1) p.push("one change per entry");
@@ -158,7 +163,7 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
  * a fight between the two profiles is refused. The ratings are recomputed after the corrections.
  */
 function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
-  const todo = list.filter((c) => c.split && c.bouts?.length && c.newId && c.name);
+  const todo = list.filter((c) => c.split && c.bouts?.length && ((c.newId && c.name) || c.splitInto));
   if (!todo.length) return;
   const per = ["weigh_ins", "corners", "punch_stats", "purses", "rating_history"].filter((t) => tableExists(db, t));
   db.exec("BEGIN IMMEDIATE");
@@ -166,7 +171,10 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
     for (const c of todo) {
       const from = db.prepare("SELECT id, name, sex FROM boxers WHERE external_id = ?").get(c.split!) as { id: number; name: string; sex: string | null } | undefined;
       if (!from) { (out.waiting).push(`split ${c.split} (the profile is not in this database)`); continue; }
-      let to = db.prepare("SELECT id FROM boxers WHERE external_id = ?").get(c.newId!) as { id: number } | undefined;
+      // round 282: into an existing profile, which must be held (else the entry waits; it is never made)
+      const target = c.splitInto ?? c.newId!;
+      let to = db.prepare("SELECT id FROM boxers WHERE external_id = ?").get(target) as { id: number } | undefined;
+      if (c.splitInto && !to) { out.waiting.push(`split ${c.split} (the profile to move to, ${c.splitInto}, is not in this database)`); continue; }
       let moved = 0;
       for (const ext of c.bouts!) {
         const b = db.prepare("SELECT id, red_id r, blue_id u, winner_id w FROM bouts WHERE external_id = ?").get(ext) as { id: number; r: number; u: number; w: number | null } | undefined;
@@ -184,7 +192,7 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
         for (const t of per) db.prepare(`UPDATE OR IGNORE ${t} SET boxer_id = ? WHERE boxer_id = ? AND bout_id = ?`).run(to.id, from.id, b.id);
         moved++;
       }
-      if (moved) (out.split ??= []).push(`${from.name} (${c.split}): ${moved} fight(s) moved to ${c.name} (${c.newId})`);
+      if (moved) (out.split ??= []).push(`${from.name} (${c.split}): ${moved} fight(s) moved to ${c.splitInto ? `${(db.prepare("SELECT name FROM boxers WHERE id = ?").get(to!.id) as { name: string }).name} (${c.splitInto})` : `${c.name} (${c.newId})`}`);
     }
     db.exec("COMMIT");
   } catch (e) {

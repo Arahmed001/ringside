@@ -4480,3 +4480,24 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   folder (a symlink to the volume). wikiCacheDir now carries `/* turbopackIgnore: true */`, as lib/accounts/store.ts does; no cache file is in the build.
 - tests/r281.test.ts.
 
+## 411. Round 282: wrong-era Wikipedia fights refused, listed and corrected; stand-ins decide pairs; a wrong birth year is not two people (the owner's options 1-5, 2026-12-27)
+
+- The cause, seen in production's split drafts (round 281): the history reader (lib/watch/history.ts `opponentOf`) took the one held fighter with the
+  opponent cell's name. Its age check needed a birth year the vendor's namesakes mostly lack, and sameName lets one middle name more through ("John
+  Lewis" for John Henry Lewis). So decades-old fights from legends' articles landed on modern vendor profiles: John Henry Lewis's 1932-1939 fights on a
+  modern John Lewis, Willie Pep's 1952 opponent on a modern Santiago Gonzalez, Omar Gonzalez's and Larry Donald's old fights.
+- Option 1, lib/wrong-era.ts `eraRefusal`. A held fighter's era is their own held fights, not those added from Wikipedia. An opponent found by name
+  whose own fights are all 15 years or more from the row's date is refused, with the reason in the log. A cell linking to the profile's own article
+  is trusted. The card-based reader (wikipedia:fights) already limits card sides to fighters within two years, so it is unchanged.
+- Option 2, `npm run wiki:wrong-era` (`wrongEraFights`). Every approved Wikipedia fight on such a namesake, grouped. The right person is the one other
+  held fighter of the same name (sameName either way) with held fights within 15 years. A copy is noted where the right person already holds the fight
+  (the same opponent within three days). Locally there are none: the Wikipedia fights are approved on production only.
+- Option 3, `split` with `splitInto` (lib/fighter-merge.ts). The fights move to an existing profile instead of a new one, and the entry waits while it
+  is not held. Split ids may now carry a colon (profiles made from Wikidata, "wikidata:Q..."). `wiki:wrong-era -- --draft` drafts a fights.json
+  drop/keep for a copy, a split into the right person where held, else a split to a new profile. corrections:status knows splitInto.
+- Option 4, a named stand-in decides a pair in bouts:twice and /review/twice: the copy against the stand-in goes. This comes after Wikipedia's word
+  and before "both doubtful", and the reason says it rests on the stand-in finding. On production that drafts Alexander's and Forrest's Hunter copies.
+- Option 5, the disputed report: a first held fight at 13-15 by the birth year, in one career under ten years, is "the birth year looks wrong, or a
+  very young debut": not two people and no split draft (Seung Bin Yang, 15 by 2010). Under 13, or a longer span, is still two people.
+- tests/r282.test.ts.
+

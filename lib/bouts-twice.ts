@@ -64,7 +64,7 @@ export interface TwiceAdvice { keep: "a" | "b" | null; why: string; wiki: { a: s
 
 const DETAIL_TABLES = ["weigh_ins", "officials", "scorecards", "corners", "punch_stats", "purses"];
 
-export function adviseTwice(main: DatabaseSync, p: TwicePair, rec: CachedRecord | null): TwiceAdvice {
+export function adviseTwice(main: DatabaseSync, p: TwicePair, rec: CachedRecord | null, stand: StandIn[] = []): TwiceAdvice {
   const who = rec ? rec.page.replace(/_/g, " ") : "";
   const span = rec ? recordSpan(rec) : null;
   const say = (x: TwiceSide) => { if (!rec) return null; const r = rowFor(rec, x.date, x.opponent); if (r) return `${r.result} v ${r.opponent}${r.method ? `, ${r.method}` : ""}, ${r.date}`;
@@ -83,6 +83,12 @@ export function adviseTwice(main: DatabaseSync, p: TwicePair, rec: CachedRecord 
     const why = nearer ? `the copy v ${x.opponent} (${x.method}) is spelled nearest to "${m.row.opponent}" in ${who}'s Wikipedia record`
       : `the copy v ${x.opponent} (${x.method}) is the one ${who}'s Wikipedia record tells best`;
     return { keep: pick, why, wiki, dateNote: noteFor(pick) };
+  }
+  // round 282 (the owner's option 4): the two opponents are a stand-in pair with the stand-in named: the copy against the stand-in goes
+  const si = !p.sameOpponent ? stand.find((x) => x.standIn && [x.a, x.b].includes(p.a.opponent) && [x.a, x.b].includes(p.b.opponent)) : undefined;
+  if (si) {
+    const keep: "a" | "b" = (p.a.opponent === si.standIn ? "b" : "a"), x = keep === "a" ? p.a : p.b;
+    return { keep, why: `the copy v ${x.opponent} is kept: ${si.standIn} stands in for ${x.opponent} for ${si.fighters.length} fighters (${si.why})${rec && !ma && !mb ? `; ${who}'s Wikipedia record has neither fight` : ""}`, wiki };
   }
   // round 280 (option 4): neither copy in a record that reaches their date: both are doubtful, and no copy is suggested
   if (rec && !ma && !mb && recordReaches(rec, p.a.date))
@@ -148,7 +154,7 @@ export function standIns(main: DatabaseSync, pairs: TwicePair[]): StandIn[] {
 /** Round 281: the whole report, for the command and the review page (/review/twice): each pair with its advice and draft, and the stand-ins. */
 export interface TwiceReportItem { pair: TwicePair; advice: TwiceAdvice; draft: ReturnType<typeof draftEntry> }
 export function twiceReport(main: DatabaseSync, recordOf: (fighterId: number) => CachedRecord | null, decided: string): { items: TwiceReportItem[]; standIns: StandIn[] } {
-  const pairs = heldTwice(main);
-  const items = pairs.map((pair) => { const advice = adviseTwice(main, pair, recordOf(pair.fighterId)); return { pair, advice, draft: draftEntry(pair, advice, decided) }; });
-  return { items, standIns: standIns(main, pairs) };
+  const pairs = heldTwice(main), stand = standIns(main, pairs);
+  const items = pairs.map((pair) => { const advice = adviseTwice(main, pair, recordOf(pair.fighterId), stand); return { pair, advice, draft: draftEntry(pair, advice, decided) }; });
+  return { items, standIns: stand };
 }

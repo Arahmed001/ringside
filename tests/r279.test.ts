@@ -41,7 +41,7 @@ test("the split correction: the named fights move to a namesake's own profile, a
   const { main } = world();
   const c: FighterCorrection = { split: "DON", bouts: ["bda-b-3"], name: "Larry Donald", newId: "split:larry-donald-heavyweight", reason: "The 1994 Bowe fight belongs to the heavyweight Larry Donald, not this young fighter.", decided: "owner, 2026-12-27" };
   assert.deepEqual(fighterCorrectionProblems(c), []);
-  assert.deepEqual(fighterCorrectionProblems({ ...c, newId: "larry" }), ["split needs a fighter id, bouts (bout ids), name and newId (split:...)"]);
+  assert.deepEqual(fighterCorrectionProblems({ ...c, newId: "larry" }), ["split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)"]);
   const r = applyFighterCorrections(main, [c], null);
   assert.deepEqual(r.split, ["Larry Donald (DON): 1 fight(s) moved to Larry Donald (split:larry-donald-heavyweight)"]);
   const to = main.prepare("SELECT id, slug, name, sex, birth_year FROM boxers WHERE external_id = 'split:larry-donald-heavyweight'").get() as { id: number; slug: string; name: string; sex: string; birth_year: number | null };
