@@ -4591,3 +4591,11 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   identity born 1973 / 1984 was matched, so their pages show ages 53 and 42 and carry that person's Wikipedia fights (Clark 1999 and 2005,
   Jiménez 2008 and 2011). The likelier fix is to unlink the Wikidata identity and move those fights to a profile of their own with it.
 - tests/r288.test.ts (3).
+
+## 418. Round 289: Michael Clark and Jesús Jiménez unlinked (the owner's word, 2026-12-27)
+
+- Two `unlink` entries: Q6829280 (Michael Clark, born 1973) off the 2026 lightweight prospect bda-f-6ab4697a86df7fe14ab3c449, and Q3808196
+  (Jesús Jiménez, born 1984) off the 2025 prospect bda-f-6844634cfe6afecc7300d041. Each brought a wrong age (53, 42) and is matched to the
+  profile on the name alone; the unlink takes back what it brought and frees the Wikidata row.
+- Step two, after the owner applies these: production's `wiki:wrong-era --draft --safe` should then draft the Wikipedia fights (Clark 1999 and
+  2005, Jiménez 2008 and 2011) to new profiles with those Wikidata identities, no longer "matched to this very profile"; they go in a later round.

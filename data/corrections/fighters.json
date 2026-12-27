@@ -904,5 +904,17 @@
     "source": "https://www.wikidata.org/wiki/Q1342646",
     "reason": "Oliver McCall: the Wikipedia fights of 1989-2007 are this person's (Wikidata Q1342646 is matched to this very profile; born 1965, an official 76 fights over four decades: the fights of 1989-2007 are his). wiki:wrong-era called them another era only because few of the official fights are held.",
     "decided": "owner, 2026-12-27 (round 288)"
+  },
+  {
+    "unlink": "bda-f-6ab4697a86df7fe14ab3c449",
+    "wikidata": "Q6829280",
+    "reason": "Q6829280 is a Michael Clark born 10 July 1973, whose Wikipedia fights (1999 v Artur Grigorian, 2005 v Sirimongkol Singwangcha) came onto this profile with him. Ours is a 2026 lightweight prospect (0-2, a fight with Deonta Williamson in September 2026); the link gave him an age of 53. Linked on the name alone.",
+    "decided": "owner, 2026-12-27 (round 289)"
+  },
+  {
+    "unlink": "bda-f-6844634cfe6afecc7300d041",
+    "wikidata": "Q3808196",
+    "reason": "Q3808196 is a Jesús Jiménez born in 1984, whose Wikipedia fights (2008 and 2011) came onto this profile with him. Ours is a 2025 prospect (0-1, one official fight); the link gave him an age of 42. Linked on the name alone.",
+    "decided": "owner, 2026-12-27 (round 289)"
   }
 ]
