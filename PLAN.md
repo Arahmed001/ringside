@@ -4621,3 +4621,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Thompson, Valentin Martinez.
 - Left: Mario Miranda (two Wikidata boxers of the name fit) and the 47 groups nearer in time, wider, or on a profile with a longer official
   record (Danny Perez, Raul Rodriguez, José María Olivares, Armando Ramirez...), which need reading one by one.
+
+## 421. Round 292: the other namesake groups, read one by one (2026-12-28)
+
+- The 48 name-only groups left after round 291, each read against the held profile's live page (its official record, weight class and own
+  fights). 43 groups, 73 fights, move to profiles of their own (44 entries: Jose Rivera's is two people); the reasons:
+  - the official record cannot hold the Wikipedia results (unbeaten or fewer losses than held): Andre Brown, Eder Gonzalez, Gabriel Munoz,
+    Gustavo Enriquez, Guy Stanford, Hector Rosario, Joel Avila, Joel Isaac Ortega, Jose Nava Ayala, Jose Rivera, Jose Rojas, Jose Sosa,
+    Leonardo Rodriguez, Manuel Hernandez, Volodymyr Borovskyi, Wendy Juanico Rodriguez, Alejandro Damian Garcia (alejandro-damian-garcia-2);
+  - another weight altogether: Christian Hernandez (light fly v light heavy), Jae Won Kim (minimum v super welter), James Drummond (fly v super
+    middle), Leonardo Gutierrez (light fly v super middle), Rey Marin Hernandez (minimum and light fly v super middle);
+  - a career far too long for its official record (more than 25 years): Alfredo Rivera, Angel Gonzalez, Armando Ramirez, Danny Perez (1968-1970;
+    his 1995 loss to Nigel Benn stays), Eduardo Montoya, Javier Gonzalez, John Lewis, Jose Enriquez, José María Olivares, Juan Amaro Guerrero,
+    Juan Serrano, Luis Rosario (1993), Manuel Murillo, Marius Mihai Dumitru, Miguel Espinoza, Moises Rodriguez, Noe Hernandez, Ramon Flores,
+    Raul Rodriguez;
+  - Nate Robinson: the profile is the former basketball player who boxed Jake Paul in 2020; the 2002 loss to Uriah Grant is another man's;
+  - Mario Miranda: to a profile with Wikidata Q130974222 (the Colombian featherweight born 1960, Wikipedia "Mario Miranda (boxer)"; Q5998882 is
+    a duplicate item of the same man).
+- Left, likely the same person or unclear: Abraham Okine (2003-2005 v Tubbs and Briggs; an official 21 fights may span to 2025), Jhovany Collado
+  (born 1979 by the profile: 22 in 2001, 47 now), Viktor Plotnikov (born 1976, an official 56 fights), Rollin Williams (an official 46 fights,
+  1988-2015 possible), Gustavo Rodriguez (2006-2009 at light fly, 2026 at super feather: weight drift over 17 years is possible).
