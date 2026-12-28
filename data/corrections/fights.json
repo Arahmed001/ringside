@@ -70,5 +70,61 @@
     "keep": "bda-b-6abbb97aeaff842313cb8034",
     "reason": "Ohara Davies v Ismael Barroso, 26 November 2021, Dubai, is held twice: as a unanimous decision for Davies on a card of its own (\"Davies vs Barroso\") and as cancelled on the real card (Waseem vs. Barrera). The fight did not happen: Davies beat Nicholas Mwangi by unanimous decision that night (held, and in Davies's Wikipedia record), and Barroso's record has no fight that day. Kept: the cancelled bout.",
     "decided": "owner, 2026-12-28 (round 297)"
+  },
+  {
+    "cardDate": "bda-e-696f981c112ecc42c35489b0",
+    "from": "2006-01-26",
+    "to": "2006-01-20",
+    "source": "https://en.wikipedia.org/wiki/Canelo_%C3%81lvarez",
+    "reason": "Pitalua vs. Ramirez (Guadalajara): Canelo Álvarez's and Miguel Vázquez's Wikipedia records both give 20 January 2006, and neither has the held 26 January.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-69621e7769fe8e5d3fd1b5cf",
+    "from": "2011-03-10",
+    "to": "2011-03-12",
+    "source": "https://en.wikipedia.org/wiki/Miguel_Cotto",
+    "reason": "Cotto vs. Mayorga (Las Vegas) was on 12 March 2011: the Wikipedia records of Cotto, Mayorga, Matt Korobov and Éric Molina all give that date.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-696a8c0bd7f47a46953ab4cd",
+    "from": "2011-05-11",
+    "to": "2011-05-06",
+    "source": "https://en.wikipedia.org/wiki/Deontay_Wilder",
+    "reason": "Andrade vs. Pryor Jr. (Indio): Deontay Wilder's and Sergey Kovalev's Wikipedia records both give 6 May 2011 for their fights on this card.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-696f9a77112ecc42c3548e9c",
+    "from": "2011-09-11",
+    "to": "2011-09-17",
+    "source": "https://en.wikipedia.org/wiki/Canelo_%C3%81lvarez",
+    "reason": "Canelo vs. Gomez (Los Angeles) was on 17 September 2011: the Wikipedia records of Canelo Álvarez, Alfonso Gómez and Hugo Centeno Jr. all give that date.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-671ab48736de0e5f416790e0",
+    "from": "2017-09-30",
+    "to": "2017-09-17",
+    "source": "https://en.wikipedia.org/wiki/Paul_Butler_(boxer)",
+    "reason": "Butler vs Hall (Liverpool): Paul Butler's and Stuart Hall's Wikipedia records both give 17 September 2017 for their fight.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-696e84c081e2d0f6d61d87f5",
+    "from": "2017-11-17",
+    "to": "2017-11-04",
+    "source": "https://en.wikipedia.org/wiki/Devin_Haney",
+    "reason": "Joseph vs. Anderson (Atlanta): Devin Haney's and Devin Vargas's Wikipedia records both give 4 November 2017 for their fights on this card.",
+    "decided": "owner, 2026-12-28"
+  },
+  {
+    "cardDate": "bda-e-696fc940112ecc42c354f1e0",
+    "from": "2010-01-26",
+    "to": "2010-06-26",
+    "source": "https://en.wikipedia.org/wiki/Julio_C%C3%A9sar_Ch%C3%A1vez_Jr.",
+    "reason": "Chavez Jr. vs. Duddy (San Antonio) was on 26 June 2010: the Wikipedia records of Chávez Jr., John Duddy, Marco Antonio Barrera and José Benavidez Jr. all give that date.",
+    "decided": "owner, 2026-12-28"
   }
 ]

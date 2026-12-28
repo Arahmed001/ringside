@@ -1,5 +1,5 @@
 import { applyCorrections } from "./accounts/corrections";
-import { isBareKnuckle } from "./bare-knuckle";
+import { outOfRecords } from "./bare-knuckle";
 import { isExhibition } from "./exhibitions";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
 import { placeStoredCards } from "./card-places";
@@ -268,12 +268,12 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
 
 /** Replays every completed bout chronologically with Elo (K=24, KO bonus). */
 export function recomputeRatings(db: DatabaseSync) {
-  // round 297: exhibitions and bare-knuckle bouts stay out of the ratings, as they stay out of records (lib/world.ts)
+  // round 297: exhibitions and bare-knuckle bouts stay out of the ratings, as they stay out of records (lib/world.ts); round 299: Team Combat League too
   const rows = (db.prepare(`SELECT b.id, e.date, e.name ev, b.red_id r, b.blue_id u, b.winner_id w, b.method m, rb.name rn, ub.name un
     FROM bouts b JOIN events e ON e.id=b.event_id LEFT JOIN boxers rb ON rb.id=b.red_id LEFT JOIN boxers ub ON ub.id=b.blue_id
     WHERE b.method IS NOT NULL AND b.method != 'NC' ORDER BY e.date, b.id`).all() as
     { id: number; date: string; ev: string | null; r: number; u: number; w: number | null; m: string; rn: string | null; un: string | null }[])
-    .filter((x) => !isBareKnuckle(x.ev) && !isExhibition(x.date, x.rn ?? "", x.un ?? ""));
+    .filter((x) => !outOfRecords(x.ev) && !isExhibition(x.date, x.rn ?? "", x.un ?? ""));
   const rating = new Map<number, number>();
   const get = (id: number) => rating.get(id) ?? 1500;
   db.exec("BEGIN IMMEDIATE; DELETE FROM rating_history; UPDATE boxers SET rating = 1500;");

@@ -125,8 +125,8 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
               <div className="font-display text-3xl font-extrabold text-gold">{t("VS")}</div>
               {b.exhibition ? (
                 <div className="mt-3">
-                  <div className="font-display text-2xl font-bold">{b.bareKnuckle ? t("Bare knuckle") : t("Exhibition")}</div>
-                  <div className="text-xs text-muted">{b.bareKnuckle ? t("Not boxing: in neither fighter’s boxing record") : t("Not in either fighter’s record")}</div>
+                  <div className="font-display text-2xl font-bold">{b.bareKnuckle ? t("Bare knuckle") : b.teamCombat ? t("Team Combat League") : t("Exhibition")}</div>
+                  <div className="text-xs text-muted">{b.bareKnuckle ? t("Not boxing: in neither fighter’s boxing record") : b.teamCombat ? t("Team format: in neither fighter’s boxing record") : t("Not in either fighter’s record")}</div>
                 </div>
               ) : b.method && (
                 <div className="mt-3">

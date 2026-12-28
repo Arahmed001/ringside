@@ -57,6 +57,22 @@ Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle"
 treated like an exhibition (lib/bare-knuckle.ts). It is shown, labelled bare knuckle, has no winner, and is in no record and no rating. The
 ratings now leave exhibitions out too (lib/ingest.ts `recomputeRatings`).
 
+### A card on the wrong date (round 299)
+
+```json
+{ "cardDate": "<event id>", "from": "2011-03-10", "to": "2011-03-12", "source": "https://en.wikipedia.org/wiki/Miguel_Cotto",
+  "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+The card's date changes from `from` to `to`, for every fight on it. It changes only while the card is dated `from`: if the supplier has since
+dated it otherwise, the entry leaves it alone and says so ("waiting" in `corrections:status`). `npm run fights:unconfirmed` finds such cards:
+its first part lists fights a fighter's record has on another date.
+
+### Team Combat League and BKB (round 299)
+
+Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like
+an exhibition and labelled "Team Combat League" (the owner's decision, 2026-12-28). BKB (Bare Knuckle Boxing, UK) cards are bare knuckle.
+
 The file is applied after every load and update (lib/ingest.ts, just before the ratings are recomputed), so the supplier sending a copy again
 does not bring it back. A database that is already loaded (the live one) gets it once by hand, after the deploy that carries the new file:
 

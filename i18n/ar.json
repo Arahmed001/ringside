@@ -3902,5 +3902,7 @@
  "v {name}": "ضد {name}",
  "win": "فوز",
  "Bare knuckle": "ملاكمة بالقبضات العارية",
- "Not boxing: in neither fighter’s boxing record": "ليست ملاكمة نظامية: لا تُحتسب في سجل أيٍّ من الملاكمَين"
+ "Not boxing: in neither fighter’s boxing record": "ليست ملاكمة نظامية: لا تُحتسب في سجل أيٍّ من الملاكمَين",
+ "Team Combat League": "دوري القتال الجماعي",
+ "Team format: in neither fighter’s boxing record": "نزال ضمن فرق: ليس في سجل الملاكمة لأيّ من الملاكمَين"
 }

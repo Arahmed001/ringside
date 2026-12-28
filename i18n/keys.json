@@ -16225,6 +16225,18 @@
   ]
  },
  {
+  "key": "Team Combat League",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Team format: in neither fighter’s boxing record",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "Team history",
   "files": [
    "app/[locale]/contribute/page.tsx"

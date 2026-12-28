@@ -13,6 +13,9 @@ import { METHODS } from "./methods";
  *   { "moveCard": { "from": "<event id>", "to": "<event id>" }, ... }   every fight of card `from` moves to card `to`, its money and broadcasts too, and `from` goes
  *   { "result": "<bout id>", "winner": "<fighter id>" | "draw", "method": "DQ", "endRound": 9, "roundTime": "1:26", "source": "https://...", ... }
  *        the fight's result as the source gives it (round 297): winner, method and, when given, the round and time it ended; the scheduled rounds stay
+ *   { "cardDate": "<event id>", "from": "2011-03-10", "to": "2011-03-12", "source": "https://...", ... }
+ *        the card's date as the source gives it (round 299): changed only while the card is dated `from`, so a card the supplier has since redated is
+ *        left alone (and reported) rather than overwritten
  *
  * Nothing is done when the copy to keep is missing (the only copy is never removed), and an entry whose rows are already gone is a no-op.
  */
@@ -27,7 +30,11 @@ export interface FightCorrection {
   method?: string;
   endRound?: number;
   roundTime?: string;
-  /** the page the result is read from (https) */
+  /** round 299: a card (an event id) whose date is wrong: from the held date to the right one */
+  cardDate?: string;
+  from?: string;
+  to?: string;
+  /** the page the result or date is read from (https) */
   source?: string;
   /** why, for people: what the two copies were and which is right */
   reason: string;
@@ -58,8 +65,15 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (c.roundTime !== undefined && !/^\d{1,2}:\d{2}$/.test(String(c.roundTime))) p.push("roundTime must be m:ss");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("result needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined) p.push("an entry needs drop/keep, moveCard or result");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (c.cardDate !== undefined) {
+    const a = id(c.cardDate, "cardDate"); if (a) p.push(a);
+    const day = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+    if (!day(c.from) || !day(c.to)) p.push("cardDate needs from and to dates (yyyy-mm-dd)");
+    else if (c.from === c.to) p.push("cardDate from and to are the same date");
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardDate needs the source page (https)");
+  }
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined) p.push("an entry needs drop/keep, moveCard, result or cardDate");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -73,13 +87,13 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
   return list;
 }
 
-export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; waiting: string[] }
+export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
 /** Applies the corrections in order, in one transaction. `waiting` names the entries that found nothing to keep (left alone). Ratings are the caller's to recompute. */
 export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] = loadFightCorrections()): FightCorrectionResult {
-  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, waiting: [] };
+  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, waiting: [] };
   if (!list.length) return out;
   const boutId = (ext: string) => (db.prepare("SELECT id FROM bouts WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
   const eventId = (ext: string) => (db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
@@ -109,6 +123,12 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         if (r === "missing") continue;
         if (r === "no fighter") { out.waiting.push(`${c.result} (the winner, ${c.winner}, is not in this fight)`); continue; }
         if (r === "changed") out.resultsSet++;
+      } else if (c.cardDate !== undefined) {
+        const st = cardDateState(db, c);
+        if (st === "other") { out.waiting.push(`card ${c.cardDate} (dated ${(db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.cardDate) as { date: string }).date}, not ${c.from})`); continue; }
+        if (st !== "differs") continue;
+        db.prepare("UPDATE events SET date = ? WHERE external_id = ? AND date = ?").run(c.to!, c.cardDate, c.from!);
+        out.cardsRedated++;
       }
     }
     db.exec("COMMIT");
@@ -238,4 +258,12 @@ export function findDuplicateFights(db: DatabaseSync, days = 7, list: FightCorre
     const a = copy(p.a), b = copy(p.b);
     return { red: a.red, blue: a.blue, copies: [a.c, b.c], corrected: covered.has(p.a) && covered.has(p.b) };
   });
+}
+
+/** Whether a cardDate entry is in place ("same": the card is dated `to`), would change it ("differs": dated `from`), finds the card dated otherwise
+ *  ("other": left alone and reported), or the card is not held ("missing"). */
+export function cardDateState(db: DatabaseSync, c: FightCorrection): "missing" | "same" | "differs" | "other" {
+  const ev = db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.cardDate ?? "") as { date: string } | undefined;
+  if (!ev) return "missing";
+  return ev.date === c.to ? "same" : ev.date === c.from ? "differs" : "other";
 }

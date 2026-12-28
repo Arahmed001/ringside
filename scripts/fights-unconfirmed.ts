@@ -25,13 +25,15 @@ function main() {
   if (!Number.isInteger(limit) || limit < 1 || limit > 5000) { console.error("--limit takes a number from 1 to 5000."); process.exit(1); }
   const db = new DatabaseSync(file, { readOnly: true });
   try {
-    const all = unconfirmedFights(db, arg("--cache-dir") ? path.resolve(arg("--cache-dir")!) : wikiCacheDir());
+    const left = { amateur: 0, "other sport": 0 };
+    const all = unconfirmedFights(db, arg("--cache-dir") ? path.resolve(arg("--cache-dir")!) : wikiCacheDir(), undefined, left);
     const dated = all.filter((x) => x.recordDate), neither = all.filter((x) => !x.recordDate && x.kind === "neither"), one = all.filter((x) => !x.recordDate && x.kind === "one");
     const fighters = new Set(all.map((x) => x.fighter.id)).size;
     console.log(`fights:unconfirmed  (reads only: nothing is changed)\n\n${plural(all.length, "held fight")} on ${plural(fighters, "fighter")} missing from the fighter's own Wikipedia record, inside the dates that record covers:`);
     console.log(`  ${plural(dated.length, "fight")} the record has on another date (the date to check)`);
     console.log(`  ${plural(neither.length, "fight")} neither fighter's record has`);
     console.log(`  ${plural(one.length, "fight")} missing from one record (the opponent has none that reaches it)`);
+    console.log(`  (left out: ${plural(left.amateur, "fight")} at amateur tournaments, ${plural(left["other sport"], "fight")} on kickboxing or MMA cards; Team Combat League and bare-knuckle bouts are in no record)`);
     for (const [title, list] of [["On another date in the record", dated], ["In neither record", neither], ["Missing from one record", one]] as const) {
       if (!list.length) continue;
       console.log(`\n${title}:`);

@@ -10,7 +10,7 @@ import { snapshotUpcomingSafe } from "./ledger";
 import { currentYear, todayIso } from "./clock";
 import { countsInRecord, isStoppage } from "./methods";
 import { isExhibition } from "./exhibitions";
-import { isBareKnuckle } from "./bare-knuckle";
+import { isBareKnuckle, isTeamCombat } from "./bare-knuckle";
 import { buildOfficial, type OfficialIndex, type OfficialRow } from "./official";
 import { officialRankingsShown } from "./site-info";
 import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn } from "./types";
@@ -333,12 +333,13 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       const red = nameOf.get(b.red_id as number), blue = nameOf.get(b.blue_id as number);
       // round 270 (fix): a fight whose card or fighter is not in the world is left out, never the whole build stopped
       if (!ev || !red || !blue) { skipped.push(b.id as number); return null; }
-      const bareKnuckle = isBareKnuckle(ev.name);
-      // round 297: a bare-knuckle bout is kept out of records and ratings the way an exhibition is
-      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle;
+      const bareKnuckle = isBareKnuckle(ev.name), teamCombat = isTeamCombat(ev.name);
+      // round 297: a bare-knuckle bout is kept out of records and ratings the way an exhibition is; round 299: a Team Combat League bout too
+      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat;
       return {
         exhibition: exhibition || undefined,
         bareKnuckle: bareKnuckle || undefined,
+        teamCombat: teamCombat || undefined,
         id: b.id as number, eventId: ev.id, eventName: ev.name, date: ev.date,
         status: S((b.status as Status | null) ?? (b.method ? "completed" : ev.date > today ? "scheduled" : "completed")),
         upcoming: ev.upcoming && (b.status as string | null) !== "cancelled" && !b.method,

@@ -4703,3 +4703,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   `wikipedia:` fights) it lists 45 fights on 27 fighters: 18 on another date (Cotto v Mayorga held 2011-03-10, record 2011-03-12; Canelo v Gómez
   2011-09-11, record 09-17), 27 from one record (9 on Mairis Briedis's three-a-night "Bigger's Better" cards). Production holds more pages.
 - docs/operator-handbook.md; tests/r298.test.ts.
+
+## 428. Round 299: Team Combat League out of records, BKB as bare knuckle, card dates, a cleaner unconfirmed report (the owner's three options, 2026-12-28)
+
+- From production's first `fights:unconfirmed` run (172 fights on 113 fighters; 53 on another date, 2 in neither record, 117 from one record).
+- Team Combat League (the owner's decision): TCL's team-format bouts ("TCL 1: Week 4"; 64 held locally) are in no fighter's boxing record (Michael
+  Hunter's and Jerry Forrest's Wikipedia records leave all of them out). lib/bare-knuckle.ts `isTeamCombat`; lib/world.ts treats them as
+  exhibitions (no winner, in no record) with a `teamCombat` flag, labelled "Team Combat League" / "Team format: in neither fighter's boxing
+  record" on the bout page; `recomputeRatings` leaves them out (`outOfRecords`). BKB (Bare Knuckle Boxing, UK; about 14 cards held) is bare knuckle.
+- fights.json `cardDate` (`{ cardDate: <event id>, from, to, source https }`): the card's date changes only while it is dated `from` (a card the
+  supplier redates is left alone and reported "waiting"); reapplied after every load; a corrections:status line; `fight-corrections` counts the
+  card dates changed. Seven cards where two or more fighters' Wikipedia records agree on another date and none has the held date: Pitalua vs.
+  Ramirez 2006-01-26 -> 01-20, Chavez Jr. vs. Duddy 2010-01-26 -> 06-26, Cotto vs. Mayorga 2011-03-10 -> 03-12, Andrade vs. Pryor Jr. 2011-05-11
+  -> 05-06, Canelo vs. Gomez 2011-09-11 -> 09-17, Butler vs Hall 2017-09-30 -> 09-17, Joseph vs. Anderson 2017-11-17 -> 11-04. The 42 cards
+  resting on one record are left: one record is not enough (Enzo Maccarinelli's puts both 2001 and 2003 Calzaghe cards in Cardiff ten days early).
+  Missing pages for the fighters on those cards were fetched into the cache one at a time (the watch's reader, contact header).
+- fights:unconfirmed leaves out, and counts, fights at amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov
+  Memorial, Cuba vs. Mexico) and on kickboxing or MMA cards (Bigger's Better, MMA); they stay in records. Pro cards named for a memorial stay in.
+- On a copy of the local database: 7 card dates changed, TCL and BKB bouts unrated; the report goes from 45 + the 7 cards' fights to 63 on 48
+  fighters with the newly cached pages (43 on another date, 0 neither, 20 from one record; 1 amateur and 10 other-sport fights left out).
+- 2 Arabic strings; docs/fight-corrections.md, docs/operator-handbook.md; tests/r299.test.ts (7 tests).

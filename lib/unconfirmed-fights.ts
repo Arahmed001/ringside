@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { cachedRecord, matchFor, recordSpan, wikiCacheDir, type CachedRecord } from "./wiki-record";
 import { isExhibition } from "./exhibitions";
-import { isBareKnuckle } from "./bare-knuckle";
+import { outOfRecords } from "./bare-knuckle";
 
 /**
  * Round 298 (the owner's option 1, 2026-12-28): held fights that a fighter's own Wikipedia record leaves out, inside the dates that record covers
@@ -9,7 +9,14 @@ import { isBareKnuckle } from "./bare-knuckle";
  * changed. Only fighters whose article the site holds (boxers.wikipedia_title) are read, so a namesake's page never speaks for them. A fight the other
  * fighter's record has is confirmed and left out; one the record has against the same opponent on another date (within 90 days) is listed apart, as a
  * date to check rather than a fight that may not have happened. Cancelled fights, exhibitions and bare-knuckle bouts (in no boxing record) are skipped.
+ * Round 299: Team Combat League bouts are out of records too, and two kinds of card a professional record never holds are left out and counted:
+ * amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov Memorial, Cuba vs. Mexico) and other combat sports
+ * (kickboxing's Bigger's Better, MMA cards). These stay in records as they are; only this report leaves them out.
  */
+const AMATEUR = /^\d{4} .*\b(?:Championships|Futures Cup|Games)\b|^World Boxing Cup\b|\bKadyrov Memorial\b|^Cuba vs\.? Mexico$/i;
+const OTHER_SPORT = /^Bigger's Better\b|\bMMAX?\b/i;
+/** Why a card's fights are left out of the report though they stay in records: an amateur tournament, another combat sport, or null. */
+export const notInProRecord = (eventName: string): "amateur" | "other sport" | null => AMATEUR.test(eventName) ? "amateur" : OTHER_SPORT.test(eventName) ? "other sport" : null;
 export type Unconfirmed = {
   boutId: number; ext: string | null; date: string; event: string;
   fighter: { id: number; name: string; slug: string | null; page: string };
@@ -37,7 +44,7 @@ function otherDate(rec: CachedRecord, date: string, other: Side): string | null 
   return null;
 }
 
-export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10)): Unconfirmed[] {
+export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: { amateur: number; "other sport": number }): Unconfirmed[] {
   const sides = new Map((main.prepare("SELECT id, name, slug, aliases, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; t: string | null }[])
     .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], titled: !!b.t } as Side]));
   const records = new Map<number, CachedRecord | null>();
@@ -50,7 +57,8 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
   const out: Unconfirmed[] = [];
   for (const b of bouts) {
     const red = sides.get(b.r), blue = sides.get(b.u);
-    if (!red || !blue || isBareKnuckle(b.ev) || isExhibition(b.date, red.name, blue.name)) continue;
+    if (!red || !blue || outOfRecords(b.ev) || isExhibition(b.date, red.name, blue.name)) continue;
+    const why = notInProRecord(b.ev);
     for (const [me, them] of [[red, blue], [blue, red]] as const) {
       const rec = recordOf(me.id);
       if (!rec || !inside(rec, b.date) || hasFight(rec, b.date, them)) continue;
@@ -59,6 +67,7 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
       const kind = theirs && inside(theirs, b.date) ? "neither" : "one";
       // listed once: under the first side whose record lacks it (for "neither", both do)
       if (kind === "neither" && me === blue && (() => { const rr = recordOf(red.id); return !!rr && inside(rr, b.date); })()) continue;
+      if (why) { if (left) left[why]++; continue; } // counted only where it would have been listed
       out.push({ boutId: b.id, ext: b.ext, date: b.date, event: b.ev, fighter: { id: me.id, name: me.name, slug: me.slug, page: rec.page },
         opponent: { id: them.id, name: them.name, slug: them.slug }, kind, recordDate: otherDate(rec, b.date, them) });
     }
