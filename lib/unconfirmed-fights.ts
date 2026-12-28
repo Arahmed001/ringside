@@ -1,0 +1,67 @@
+import type { DatabaseSync } from "node:sqlite";
+import { cachedRecord, matchFor, recordSpan, wikiCacheDir, type CachedRecord } from "./wiki-record";
+import { isExhibition } from "./exhibitions";
+import { isBareKnuckle } from "./bare-knuckle";
+
+/**
+ * Round 298 (the owner's option 1, 2026-12-28): held fights that a fighter's own Wikipedia record leaves out, inside the dates that record covers
+ * (strictly between its first and last rows, so a record that has not caught up says nothing). Read from the page cache only; nothing is fetched or
+ * changed. Only fighters whose article the site holds (boxers.wikipedia_title) are read, so a namesake's page never speaks for them. A fight the other
+ * fighter's record has is confirmed and left out; one the record has against the same opponent on another date (within 90 days) is listed apart, as a
+ * date to check rather than a fight that may not have happened. Cancelled fights, exhibitions and bare-knuckle bouts (in no boxing record) are skipped.
+ */
+export type Unconfirmed = {
+  boutId: number; ext: string | null; date: string; event: string;
+  fighter: { id: number; name: string; slug: string | null; page: string };
+  opponent: { id: number; name: string; slug: string | null };
+  /** "neither": the opponent's record also covers the date and lacks it; "one": the opponent has no record that reaches it */
+  kind: "neither" | "one";
+  /** set when the fighter's record has this opponent on another date: that date */
+  recordDate: string | null;
+};
+
+const DAY = 86400000;
+const NEAR_DAYS = 90;
+
+type Side = { id: number; name: string; slug: string | null; aliases: string[]; titled: boolean };
+const namesOf = (s: Side) => [s.name, ...s.aliases];
+const inside = (rec: CachedRecord, date: string) => { const sp = recordSpan(rec); return !!sp && date > sp.first && date < sp.last; };
+const hasFight = (rec: CachedRecord, date: string, other: Side) => namesOf(other).some((n) => !!matchFor(rec, date, n));
+/** The record's date for this opponent near the held date (but not within a day), or null. */
+function otherDate(rec: CachedRecord, date: string, other: Side): string | null {
+  const t = Date.parse(date);
+  for (const r of [...rec.rows].sort((a, b) => Math.abs(Date.parse(a.date) - t) - Math.abs(Date.parse(b.date) - t))) {
+    if (Math.abs(Date.parse(r.date) - t) > NEAR_DAYS * DAY) break;
+    if (namesOf(other).some((n) => matchFor({ page: rec.page, rows: [r] }, r.date, n)?.strong)) return r.date;
+  }
+  return null;
+}
+
+export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10)): Unconfirmed[] {
+  const sides = new Map((main.prepare("SELECT id, name, slug, aliases, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; t: string | null }[])
+    .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], titled: !!b.t } as Side]));
+  const records = new Map<number, CachedRecord | null>();
+  const recordOf = (id: number) => {
+    if (!records.has(id)) records.set(id, sides.get(id)?.titled ? cachedRecord(main, id, dir) : null);
+    return records.get(id)!;
+  };
+  const bouts = main.prepare(`SELECT b.id, b.external_id ext, b.red_id r, b.blue_id u, b.status, e.date, e.name ev FROM bouts b JOIN events e ON e.id = b.event_id
+    WHERE e.date < ? AND (b.status IS NULL OR b.status <> 'cancelled') ORDER BY e.date, b.id`).all(today) as { id: number; ext: string | null; r: number; u: number; status: string | null; date: string; ev: string }[];
+  const out: Unconfirmed[] = [];
+  for (const b of bouts) {
+    const red = sides.get(b.r), blue = sides.get(b.u);
+    if (!red || !blue || isBareKnuckle(b.ev) || isExhibition(b.date, red.name, blue.name)) continue;
+    for (const [me, them] of [[red, blue], [blue, red]] as const) {
+      const rec = recordOf(me.id);
+      if (!rec || !inside(rec, b.date) || hasFight(rec, b.date, them)) continue;
+      const theirs = recordOf(them.id);
+      if (theirs && hasFight(theirs, b.date, me)) continue; // the opponent's record confirms it
+      const kind = theirs && inside(theirs, b.date) ? "neither" : "one";
+      // listed once: under the first side whose record lacks it (for "neither", both do)
+      if (kind === "neither" && me === blue && (() => { const rr = recordOf(red.id); return !!rr && inside(rr, b.date); })()) continue;
+      out.push({ boutId: b.id, ext: b.ext, date: b.date, event: b.ev, fighter: { id: me.id, name: me.name, slug: me.slug, page: rec.page },
+        opponent: { id: them.id, name: them.name, slug: them.slug }, kind, recordDate: otherDate(rec, b.date, them) });
+    }
+  }
+  return out;
+}

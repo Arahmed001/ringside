@@ -4689,3 +4689,17 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   - Owen Cooper: his extra loss is 2026-12-19; the vendor's total should catch up. Left.
 - On a copy of the local database, Ríos (35-5-1 official) and Barroso (25-5-2) no longer hold more losses than their totals; their disputed mark
   clears on the next full load. 1 Arabic string pair; docs/fight-corrections.md; tests/r297.test.ts.
+
+## 427. Round 298: the unconfirmed fights report (the owner's option 1, 2026-12-28)
+
+- `npm run fights:unconfirmed` (lib/unconfirmed-fights.ts, scripts/fights-unconfirmed.ts) lists held fights a fighter's own Wikipedia record leaves
+  out, inside the dates that record covers (strictly between its first and last rows, so a record that has not caught up says nothing). Read from
+  the page cache only; nothing is fetched or changed. Only fighters with a stored article (boxers.wikipedia_title) are read, so a namesake's page
+  never speaks for them. A fight the opponent's record has is confirmed and left out. Cancelled fights, exhibitions and bare-knuckle bouts are skipped.
+- Three parts: the record has the same opponent on another date within 90 days (a date to check, often the card's date a few days off); neither
+  fighter's record has it; or one record lacks it and the opponent has none that reaches the date. Each fight is the owner's to decide (a drop, a
+  date, or left as it is).
+- Prompted by round 296: Jerry Forrest's record has no June 2023 fight, so the kept Lacy copy is unconfirmed. Locally (846 cached pages, no
+  `wikipedia:` fights) it lists 45 fights on 27 fighters: 18 on another date (Cotto v Mayorga held 2011-03-10, record 2011-03-12; Canelo v Gómez
+  2011-09-11, record 09-17), 27 from one record (9 on Mairis Briedis's three-a-night "Bigger's Better" cards). Production holds more pages.
+- docs/operator-handbook.md; tests/r298.test.ts.
