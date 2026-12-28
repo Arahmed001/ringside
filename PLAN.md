@@ -4656,3 +4656,11 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   the held profile is a super featherweight of 2026 with no official total. Rollin Williams's 1988-1992 fights (v Manning Galloway, Frankie
   Liles, Darrin Van Horn) are marked `checked` as his own: a journeyman with an official 46 fights, 2014-2015 in the same weight range.
 - wiki:wrong-era should now list no groups.
+
+## 424. Round 295: three fights held twice, dropped (2026-12-28)
+
+- On the owner's word, three of the bouts:twice pairs held since round 278 get drop/keep entries in data/corrections/fights.json, as drafted by
+  `bouts:twice -- --draft` on production: Israil Madrimov v Luis David Salazar kept (the Alexis Salazar copy dropped), Skye Nicolson v Yuliahn Luna
+  kept (Rhonda Luna dropped), Charles Conwell's loss to Jorge Garcia Perez on 2025-04-20 kept (the "Jorge Garcia" copy of the 19th dropped). Dates
+  stay as held.
+- Still held: the Michael Hunter stand-ins (Scott Alexander, Jerry Forrest) and Seung Bin Yang's birth year.
