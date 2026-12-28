@@ -1776,5 +1776,25 @@
     "source": "https://www.wikidata.org/wiki/Q176226",
     "reason": "Viktor Plotnikov: the Wikipedia fight of 1994 (v Hacine Cherifi 1994-10-25) is this person's; born 1976 by the profile, with an official 56 fights over a long career (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
     "decided": "owner, 2026-12-28 (round 293)"
+  },
+  {
+    "split": "bda-f-69ece67385b525458cf00f35",
+    "bouts": [
+      "wikipedia:wikipedia:event:2006-03-18:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196",
+      "wikipedia:wikipedia:event:2008-06-06:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196",
+      "wikipedia:wikipedia:event:2009-02-14:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196:bda-f-69ece67385b525458cf00f35:wikidata:Q3048196"
+    ],
+    "name": "Gustavo Rodriguez",
+    "newId": "split:gustavo-rodriguez-2006",
+    "reason": "Added from Wikipedia onto Gustavo Rodriguez, a super featherweight who boxed in 2026 (no official total); the three fights of 2006-2009 v Luis Alberto Lazarte were at light flyweight, 17 years and five weight classes away, so they move to a profile of their own: v Luis Alberto Lazarte 2006-03-18; 2008-06-06; 2009-02-14.",
+    "decided": "owner, 2026-12-28 (round 294)"
+  },
+  {
+    "checked": "bda-f-696e912a81e2d0f6d61d9d83",
+    "from": "1988",
+    "until": "1992",
+    "source": "https://www.wikidata.org/wiki/Q3082915",
+    "reason": "Rollin Williams: the Wikipedia fights of 1988-1992 (v Manning Galloway 1988-07-06; v Frankie Liles 1991-06-25; v Darrin Van Horn 1992-10-16) are this person's, a journeyman with an official 23-21-2 (46 fights) whose 2014-2015 fights v Mike Jimenez and David Benavidez are in the same weight range (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-28 (round 294)"
   }
 ]

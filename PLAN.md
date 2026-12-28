@@ -4649,3 +4649,10 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   the profile) and Viktor Plotnikov 1994 (v Hacine Cherifi; born 1976, an official 56 fights). The source given is the opponent's Wikidata item,
   whose Wikipedia record holds the fight.
 - Still undecided: Rollin Williams and Gustavo Rodriguez.
+
+## 423. Round 294: the last two namesake groups (2026-12-28)
+
+- On the owner's word: Gustavo Rodriguez's 2006-2009 fights v Luis Alberto Lazarte (light flyweight) move to `split:gustavo-rodriguez-2006`;
+  the held profile is a super featherweight of 2026 with no official total. Rollin Williams's 1988-1992 fights (v Manning Galloway, Frankie
+  Liles, Darrin Van Horn) are marked `checked` as his own: a journeyman with an official 46 fights, 2014-2015 in the same weight range.
+- wiki:wrong-era should now list no groups.
