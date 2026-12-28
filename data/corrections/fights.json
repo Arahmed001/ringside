@@ -42,5 +42,17 @@
     "keep": "bda-b-67e5e75d8704b8cb807b22dc",
     "reason": "Charles Conwell's loss is held twice: v Jorge Garcia UD 2025-04-19 and v Jorge Garcia Perez SD 2025-04-20 (two opponent profiles). Kept: the copy v Jorge Garcia Perez (SD) is the one Charles Conwell's Wikipedia record tells best. Wikipedia dates it 2025-04-19, the kept copy 2025-04-20: the date stays as held (a drop/keep correction does not change it).",
     "decided": "owner, 2026-12-28 (round 295)"
+  },
+  {
+    "drop": "bda-b-696162f96d169b2d09bde750",
+    "keep": "bda-b-696163206d169b2d09bde770",
+    "reason": "Scott Alexander's loss is held twice on 2023-06-10: v Skylar Michael Lacy UD and v Michael Hunter UD (two opponent profiles). Kept: the Lacy copy. Michael Hunter's Wikipedia record (\"Michael Hunter (American boxer)\") has no fight between the split draw with Jerry Forrest on 2021-12-02 and Miguel Cubos on 2023-09-30, so the Hunter copy is the stand-in found by bouts:twice (round 281): the same night's result is held against both Michael Hunter and Skylar Michael Lacy for two fighters.",
+    "decided": "owner, 2026-12-28 (round 296)"
+  },
+  {
+    "drop": "bda-b-696163bc6d169b2d09bde814",
+    "keep": "bda-b-696163ff6d169b2d09bde851",
+    "reason": "Jerry Forrest's loss is held twice on 2023-06-02: v Skylar Michael Lacy UD and v Michael Hunter UD (two opponent profiles). Kept: the Lacy copy. Michael Hunter's Wikipedia record (\"Michael Hunter (American boxer)\") has no fight between the split draw with Jerry Forrest on 2021-12-02 and Miguel Cubos on 2023-09-30, so the Hunter copy is the stand-in found by bouts:twice (round 281): the same night's result is held against both Michael Hunter and Skylar Michael Lacy for two fighters. Their real meetings, 2014-06-21 (Hunter UD) and 2021-12-02 (split draw), stay. Forrest's own record has no June 2023 fight either (Jared Anderson 2022-12-10, then Robert Hall Jr. 2023-09-15), so the kept Lacy copy is unconfirmed by Wikipedia.",
+    "decided": "owner, 2026-12-28 (round 296)"
   }
 ]

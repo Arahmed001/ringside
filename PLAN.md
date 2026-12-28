@@ -4664,3 +4664,13 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   kept (Rhonda Luna dropped), Charles Conwell's loss to Jorge Garcia Perez on 2025-04-20 kept (the "Jorge Garcia" copy of the 19th dropped). Dates
   stay as held.
 - Still held: the Michael Hunter stand-ins (Scott Alexander, Jerry Forrest) and Seung Bin Yang's birth year.
+
+## 425. Round 296: the Michael Hunter stand-ins (2026-12-28)
+
+- On the owner's word, the two Michael Hunter copies held since round 278 get drop/keep entries in data/corrections/fights.json: Scott Alexander
+  (2023-06-10) and Jerry Forrest (2023-06-02) each lost the same night to Skylar Michael Lacy and to "Michael Hunter". Hunter's Wikipedia record has
+  no fight from 2021-12-02 (the split draw with Forrest) to 2023-09-30, so the Hunter copies go and the Lacy copies stay. Hunter and Forrest's real
+  meetings (2014 and 2021) are untouched.
+- Noted, not changed: Forrest's own Wikipedia record has no June 2023 fight at all, so the kept Lacy copy is unconfirmed. Neither Scott Alexander
+  nor Skylar Lacy has an article.
+- Still held: Seung Bin Yang's birth year.
