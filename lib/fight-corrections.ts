@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { METHODS } from "./methods";
 
 /**
  * Fixes to the supplier's fights that the owner approved (data/corrections/fights.json, committed). The supplier sometimes lists one fight twice, days
@@ -10,6 +11,8 @@ import type { DatabaseSync } from "node:sqlite";
  *
  *   { "drop": "<bout id>", "keep": "<bout id>", ... }        the copy `drop` goes; what hangs on it (weights, officials, cards...) moves to `keep` where `keep` has none
  *   { "moveCard": { "from": "<event id>", "to": "<event id>" }, ... }   every fight of card `from` moves to card `to`, its money and broadcasts too, and `from` goes
+ *   { "result": "<bout id>", "winner": "<fighter id>" | "draw", "method": "DQ", "endRound": 9, "roundTime": "1:26", "source": "https://...", ... }
+ *        the fight's result as the source gives it (round 297): winner, method and, when given, the round and time it ended; the scheduled rounds stay
  *
  * Nothing is done when the copy to keep is missing (the only copy is never removed), and an entry whose rows are already gone is a no-op.
  */
@@ -17,6 +20,15 @@ export interface FightCorrection {
   drop?: string;
   keep?: string;
   moveCard?: { from: string; to: string };
+  /** round 297: the result of this fight (a bout id), as `source` gives it */
+  result?: string;
+  /** the winner's fighter id, or "draw" */
+  winner?: string;
+  method?: string;
+  endRound?: number;
+  roundTime?: string;
+  /** the page the result is read from (https) */
+  source?: string;
   /** why, for people: what the two copies were and which is right */
   reason: string;
   /** who decided, and when (yyyy-mm-dd) */
@@ -36,8 +48,18 @@ export function correctionProblems(c: FightCorrection): string[] {
   if (!!c.drop !== !!c.keep) p.push("drop and keep go together");
   if (c.drop && c.keep) { const a = id(c.drop, "drop") ?? id(c.keep, "keep"); if (a) p.push(a); if (c.drop === c.keep) p.push("drop and keep are the same fight"); }
   if (c.moveCard) { const a = id(c.moveCard.from, "moveCard.from") ?? id(c.moveCard.to, "moveCard.to"); if (a) p.push(a); if (c.moveCard.from === c.moveCard.to) p.push("moveCard from and to are the same card"); }
-  if (!c.drop && !c.moveCard) p.push("an entry needs drop/keep or moveCard");
-  if (c.drop && c.moveCard) p.push("one change per entry");
+  if (c.result !== undefined) {
+    // a Wikipedia fight's id (wikipedia:...) and a Wikidata profile's (wikidata:Q...) have colons and can be long
+    const wide = (s: unknown, kind: string) => typeof s === "string" && /^[\w:.-]{1,200}$/.test(s) ? null : `${kind} must be an id`;
+    const a = wide(c.result, "result") ?? (c.winner === "draw" ? null : wide(c.winner, "winner")); if (a) p.push(a);
+    if (!(METHODS as readonly string[]).includes(String(c.method))) p.push(`result needs a method (${METHODS.join(", ")})`);
+    else if ((c.winner === "draw") !== ["DRAW", "TDRAW", "NC"].includes(String(c.method))) p.push("a draw or no contest has winner \"draw\", any other method a winner");
+    if (c.endRound !== undefined && !(Number.isInteger(c.endRound) && c.endRound >= 1 && c.endRound <= 15)) p.push("endRound must be a round (1-15)");
+    if (c.roundTime !== undefined && !/^\d{1,2}:\d{2}$/.test(String(c.roundTime))) p.push("roundTime must be m:ss");
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("result needs the source page (https)");
+  }
+  if (!c.drop && !c.moveCard && c.result === undefined) p.push("an entry needs drop/keep, moveCard or result");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -51,13 +73,13 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
   return list;
 }
 
-export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; waiting: string[] }
+export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
 /** Applies the corrections in order, in one transaction. `waiting` names the entries that found nothing to keep (left alone). Ratings are the caller's to recompute. */
 export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] = loadFightCorrections()): FightCorrectionResult {
-  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, waiting: [] };
+  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, waiting: [] };
   if (!list.length) return out;
   const boutId = (ext: string) => (db.prepare("SELECT id FROM bouts WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
   const eventId = (ext: string) => (db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
@@ -82,6 +104,11 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         }
         db.prepare("DELETE FROM events WHERE id = ?").run(from);
         out.cardsMoved++;
+      } else if (c.result !== undefined) {
+        const r = resultChange(db, c);
+        if (r === "missing") continue;
+        if (r === "no fighter") { out.waiting.push(`${c.result} (the winner, ${c.winner}, is not in this fight)`); continue; }
+        if (r === "changed") out.resultsSet++;
       }
     }
     db.exec("COMMIT");
@@ -90,6 +117,36 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
     throw e;
   }
   return out;
+}
+
+type ResultRow = { id: number; red: string; blue: string; redId: number; blueId: number; winner: number | null; method: string | null; endRound: number | null; roundTime: string | null };
+const resultRow = (db: DatabaseSync, ext: string) => db.prepare(`SELECT b.id, r.external_id red, u.external_id blue, b.red_id redId, b.blue_id blueId, b.winner_id winner,
+  b.method, b.end_round endRound, b.round_time roundTime FROM bouts b JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE b.external_id = ?`).get(ext) as ResultRow | undefined;
+
+/** What a result entry asks of the held fight: the winner's row id (null for a draw), or why it cannot be set. */
+function wantedWinner(row: ResultRow, c: FightCorrection): number | null | "no fighter" {
+  if (c.winner === "draw") return null;
+  return c.winner === row.red ? row.redId : c.winner === row.blue ? row.blueId : "no fighter";
+}
+
+/** Whether a result entry is already in place on the held fight ("same"), not held ("missing"), names a fighter not in it, or would change it. */
+export function resultState(db: DatabaseSync, c: FightCorrection): "missing" | "no fighter" | "same" | "differs" {
+  const row = c.result ? resultRow(db, c.result) : undefined;
+  if (!row) return "missing";
+  const w = wantedWinner(row, c);
+  if (w === "no fighter") return "no fighter";
+  const same = row.winner === w && row.method === c.method && (c.endRound === undefined || row.endRound === c.endRound) && (c.roundTime === undefined || row.roundTime === c.roundTime);
+  return same ? "same" : "differs";
+}
+
+function resultChange(db: DatabaseSync, c: FightCorrection): "missing" | "no fighter" | "same" | "changed" {
+  const state = resultState(db, c);
+  if (state !== "differs") return state;
+  const row = resultRow(db, c.result!)!;
+  const w = wantedWinner(row, c) as number | null;
+  db.prepare("UPDATE bouts SET winner_id = ?, method = ?, end_round = COALESCE(?, end_round), round_time = COALESCE(?, round_time) WHERE id = ?")
+    .run(w, c.method!, c.endRound ?? null, c.roundTime ?? null, row.id);
+  return "changed";
 }
 
 /** Removes the copy `drop`: rows the kept copy lacks move over; the rest go with the copy (a key that would clash means the kept copy already has that row). */

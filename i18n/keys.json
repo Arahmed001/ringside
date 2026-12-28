@@ -4090,6 +4090,12 @@
   ]
  },
  {
+  "key": "Bare knuckle",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "Bare-knuckle era",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -11659,6 +11665,12 @@
    "components/TitlesCheck.tsx",
    "components/TwiceList.tsx",
    "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Not boxing: in neither fighter’s boxing record",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
   ]
  },
  {

@@ -4674,3 +4674,18 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - Noted, not changed: Forrest's own Wikipedia record has no June 2023 fight at all, so the kept Lacy copy is unconfirmed. Neither Scott Alexander
   nor Skylar Lacy has an article.
 - Still held: Seung Bin Yang's birth year.
+
+## 426. Round 297: bare-knuckle bouts out of records, a result correction, a made-up fight dropped (the owner's three fixes, 2026-12-28)
+
+- From production's disputed report (4 fighters holding up 9 waiting fights):
+  - Paulie Malignaggi's extra loss is BKFC 6 v Artem Lobov (2019), bare knuckle; Wikipedia keeps it in a separate "Bare knuckle record". About 16
+    bouts on BKFC and BYB cards are held locally as boxing (DeGale, Trout, Angulo...). lib/bare-knuckle.ts knows such a card by its name ("The
+    Road to BKFC: Gloved Edition" stays boxing); lib/world.ts treats its bouts as exhibitions (shown as "Bare knuckle", no winner, in no record),
+    and `recomputeRatings` leaves exhibitions and bare-knuckle bouts out of the ratings (exhibitions were still rated before).
+  - Brandon Ríos v Diego Chaves (2014) is held as a UD loss; Ríos won by DQ in round 9 (1:26). New fights.json kind `result` (winner or "draw",
+    method, endRound, roundTime, https source), reapplied after every load, with a corrections:status line.
+  - Ismael Barroso's 2021 "UD" loss to Ohara Davies is a made-up copy on a card of its own; Davies beat Nicholas Mwangi that night, and the real
+    card holds Davies v Barroso as cancelled. A drop/keep entry keeps the cancelled bout.
+  - Owen Cooper: his extra loss is 2026-12-19; the vendor's total should catch up. Left.
+- On a copy of the local database, Ríos (35-5-1 official) and Barroso (25-5-2) no longer hold more losses than their totals; their disputed mark
+  clears on the next full load. 1 Arabic string pair; docs/fight-corrections.md; tests/r297.test.ts.

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { loadFightCorrections, type FightCorrection } from "./fight-corrections";
+import { loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
 import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
 
 /**
@@ -25,6 +25,10 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       else if (d && k) push("fights.json", "drop", label, "pending", `both copies are held (/bouts/${d.id} goes, /bouts/${k.id} stays)`, c.decided);
       else if (d && !k) push("fights.json", "drop", label, "waiting", "the copy to keep is not held, so the other is never removed", c.decided);
       else push("fights.json", "drop", label, "nothing to do", "neither copy is held", c.decided);
+    } else if (c.result !== undefined) {
+      const st = resultState(db, c), label = `result of ${c.result}: ${c.winner === "draw" ? "draw" : `${c.winner} wins`}, ${c.method}`;
+      push("fights.json", "result", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "no fighter" ? "waiting" : "nothing to do",
+        st === "same" ? "the fight holds this result" : st === "differs" ? "the fight holds another result" : st === "no fighter" ? "the winner named is not in this fight" : "the fight is not held", c.decided);
     } else if (c.moveCard) {
       const f = card(c.moveCard.from), t = card(c.moveCard.to), label = `move card ${c.moveCard.from} to ${c.moveCard.to}`;
       push("fights.json", "moveCard", label, !f && t ? "applied" : f && t ? "pending" : f ? "waiting" : "nothing to do",

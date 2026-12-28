@@ -54,5 +54,21 @@
     "keep": "bda-b-696163ff6d169b2d09bde851",
     "reason": "Jerry Forrest's loss is held twice on 2023-06-02: v Skylar Michael Lacy UD and v Michael Hunter UD (two opponent profiles). Kept: the Lacy copy. Michael Hunter's Wikipedia record (\"Michael Hunter (American boxer)\") has no fight between the split draw with Jerry Forrest on 2021-12-02 and Miguel Cubos on 2023-09-30, so the Hunter copy is the stand-in found by bouts:twice (round 281): the same night's result is held against both Michael Hunter and Skylar Michael Lacy for two fighters. Their real meetings, 2014-06-21 (Hunter UD) and 2021-12-02 (split draw), stay. Forrest's own record has no June 2023 fight either (Jared Anderson 2022-12-10, then Robert Hall Jr. 2023-09-15), so the kept Lacy copy is unconfirmed by Wikipedia.",
     "decided": "owner, 2026-12-28 (round 296)"
+  },
+  {
+    "result": "bda-b-69a4800996070df80d8bdfa9",
+    "winner": "bda-f-6715fc1faf69bb50508b7bf1",
+    "method": "DQ",
+    "endRound": 9,
+    "roundTime": "1:26",
+    "source": "https://en.wikipedia.org/wiki/Brandon_R%C3%ADos",
+    "reason": "Brandon Ríos v Diego Chaves, 2 August 2014, Las Vegas: the supplier holds it as a unanimous decision for Chaves. Ríos won: Chaves was disqualified in round 9 (1:26) for repeated fouls (Brandon Ríos's Wikipedia record, \"Chaves disqualified for repeated fouls\"). With it, Ríos's held losses match his official 35-5-1.",
+    "decided": "owner, 2026-12-28 (round 297)"
+  },
+  {
+    "drop": "bda-b-671cd32f3012a998846ec399",
+    "keep": "bda-b-6abbb97aeaff842313cb8034",
+    "reason": "Ohara Davies v Ismael Barroso, 26 November 2021, Dubai, is held twice: as a unanimous decision for Davies on a card of its own (\"Davies vs Barroso\") and as cancelled on the real card (Waseem vs. Barrera). The fight did not happen: Davies beat Nicholas Mwangi by unanimous decision that night (held, and in Davies's Wikipedia record), and Barroso's record has no fight that day. Kept: the cancelled bout.",
+    "decided": "owner, 2026-12-28 (round 297)"
   }
 ]

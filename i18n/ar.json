@@ -3900,5 +3900,7 @@
  "keep": "يُبقى",
  "loss": "خسارة",
  "v {name}": "ضد {name}",
- "win": "فوز"
+ "win": "فوز",
+ "Bare knuckle": "ملاكمة بالقبضات العارية",
+ "Not boxing: in neither fighter’s boxing record": "ليست ملاكمة نظامية: لا تُحتسب في سجل أيٍّ من الملاكمَين"
 }

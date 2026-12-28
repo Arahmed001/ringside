@@ -38,6 +38,25 @@ A person decides, and the decision is a line in the committed file:
 where `keep` has none of its own. `moveCard`: every fight of one card moves to another (a whole card the supplier misdated), with the card's
 money and broadcasts, and the empty card goes. Nothing is removed when the copy to keep is missing.
 
+### A wrong result (round 297)
+
+```json
+{ "result": "<fight id>", "winner": "<fighter id>", "method": "DQ", "endRound": 9, "roundTime": "1:26",
+  "source": "https://en.wikipedia.org/wiki/...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+The fight's result as the source page gives it: the winner (a fighter id from the fight, or `"draw"` with DRAW, TDRAW or NC), the method, and,
+when given, the round and time it ended. The scheduled rounds stay as held. Reapplied after every load and update, so the supplier sending
+its old result again does not bring it back. `corrections:status` shows it applied when the fight holds that result, pending when it holds
+another, waiting when the winner named is not in the fight. First used for Brandon Ríos v Diego Chaves (2014): held as a points loss, a win
+by disqualification in round 9.
+
+### Bare-knuckle bouts (round 297)
+
+Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle" in the card's name; a card billed as gloved stays boxing) is
+treated like an exhibition (lib/bare-knuckle.ts). It is shown, labelled bare knuckle, has no winner, and is in no record and no rating. The
+ratings now leave exhibitions out too (lib/ingest.ts `recomputeRatings`).
+
 The file is applied after every load and update (lib/ingest.ts, just before the ratings are recomputed), so the supplier sending a copy again
 does not bring it back. A database that is already loaded (the live one) gets it once by hand, after the deploy that carries the new file:
 
