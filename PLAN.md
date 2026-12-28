@@ -4641,3 +4641,11 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - Left, likely the same person or unclear: Abraham Okine (2003-2005 v Tubbs and Briggs; an official 21 fights may span to 2025), Jhovany Collado
   (born 1979 by the profile: 22 in 2001, 47 now), Viktor Plotnikov (born 1976, an official 56 fights), Rollin Williams (an official 46 fights,
   1988-2015 possible), Gustavo Rodriguez (2006-2009 at light fly, 2026 at super feather: weight drift over 17 years is possible).
+
+## 422. Round 293: three namesake groups checked as the same person (2026-12-28)
+
+- On the owner's word, three of the five groups left by round 292 are marked `checked` (round 288's kind), so wiki:wrong-era leaves them out:
+  Abraham Okine 2003-2005 (v Tony Tubbs, v Shannon Briggs; an official 21 fights to 2025), Jhovany Collado 2001 (v Eric Aiken; born 1979 by
+  the profile) and Viktor Plotnikov 1994 (v Hacine Cherifi; born 1976, an official 56 fights). The source given is the opponent's Wikidata item,
+  whose Wikipedia record holds the fight.
+- Still undecided: Rollin Williams and Gustavo Rodriguez.

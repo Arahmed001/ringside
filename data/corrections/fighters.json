@@ -1752,5 +1752,29 @@
     "newId": "split:wendy-juanico-rodriguez-2007",
     "reason": "Added from Wikipedia onto Wendy Juanico Rodriguez, who boxed in 2025 (2 held against an official 5); the site holds no other Wendy Juanico Rodriguez who boxed in 2007, so they move to a profile of their own: v Regina Halmich 2007-07-28.",
     "decided": "owner, 2026-12-28 (round 292)"
+  },
+  {
+    "checked": "bda-f-696eaab4395402f876624954",
+    "from": "2003",
+    "until": "2005",
+    "source": "https://www.wikidata.org/wiki/Q1091361",
+    "reason": "Abraham Okine: the Wikipedia fights of 2003-2005 (v Tony Tubbs 2003-07-25; v Shannon Briggs 2005-06-10) are this person's, a heavyweight journeyman whose official 21 fights run up to 2025 (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-28 (round 293)"
+  },
+  {
+    "checked": "bda-f-69bad4fccd38883c6d6eaad5",
+    "from": "2001",
+    "until": "2001",
+    "source": "https://www.wikidata.org/wiki/Q1965800",
+    "reason": "Jhovany Collado: the Wikipedia fight of 2001 (v Eric Aiken 2001-01-12) is this person's; the profile gives a birth year of 1979, so 21 or 22 then and 47 now, with an official 21 fights (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-28 (round 293)"
+  },
+  {
+    "checked": "bda-f-6828e07b162efadfc8bce073",
+    "from": "1994",
+    "until": "1994",
+    "source": "https://www.wikidata.org/wiki/Q176226",
+    "reason": "Viktor Plotnikov: the Wikipedia fight of 1994 (v Hacine Cherifi 1994-10-25) is this person's; born 1976 by the profile, with an official 56 fights over a long career (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
+    "decided": "owner, 2026-12-28 (round 293)"
   }
 ]
