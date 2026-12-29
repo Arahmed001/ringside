@@ -4763,3 +4763,21 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Scotia. Evidence: ~/ringside-real/scrape-logs/r301-dates.txt.
 - On a copy: 3 card dates changed; the report goes from 57 to 37 local fights (21 on another date, 16 from one record).
 - tests/r301.test.ts (3 tests); tests/r299.test.ts counts only its own card dates; docs/operator-handbook.md.
+
+## 431. Round 302: card dates checked and found right (the owner's option 1, 2026-12-29)
+
+- fights.json `dateChecked` (`{ dateChecked: <event id>, date, source https }`): a source confirms the card's held date where one fighter's own record
+  puts the fight on another day. Nothing in the database changes. corrections:status shows it as a note while the card holds that date, "waiting"
+  once the supplier redates the card (check it again), "nothing to do" without the card. lib/fight-corrections.ts `checkedCardDates`,
+  `dateCheckedState`.
+- fights:unconfirmed leaves out, and counts, a record's mismatch on a checked card while the card holds the checked date (the script reads the
+  committed entries; `unconfirmedFights` takes them as a map). A table of events without external ids (older tests) reads none.
+- Fourteen entries from round 301's second sources, each source opened again this round: both Calzaghe Cardiff cards (Calzaghe's record),
+  Makabu vs Mchunu (Mchunu's), Kabayel (German Wikipedia), Liakhovich (Russian), Tatli (Finnish), Knockout Boxing Night 2020 (dziennik.pl's report
+  of 5 December; the Polish article's text says 5 December, its table 4), Donovan vs. El Hadri (irish-boxing.com, "this Saturday"), Knockout
+  Boxing Night 28 (Polish Wikipedia), Gaballo (Philippine Star), Rozicki vs. Durodola (the WBC's preview), Mosquea (The Ring, "Thursday night"),
+  Rozicki vs. Mellado (Real Combat Media), Conceição vs. Martinez (round 301's new date; Shaw's record says the 21st).
+- Left listed: Kalajdzic (the preview's site no longer resolves), Hysa (the article is gone), de los Santos, Molina, Seferi, Abu Bakar (no
+  independent source) and Night of Champions IX (round 301).
+- On a copy: the 14 notes show, and the local report goes from 37 to 23 fights (7 on another date, 16 from one record).
+- docs/fight-corrections.md, docs/operator-handbook.md; tests/r302.test.ts (4 tests); the r299 and fight-corrections tests read the new message.

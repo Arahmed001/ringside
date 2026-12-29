@@ -55,8 +55,10 @@ function otherDate(rec: CachedRecord, date: string, other: Side): string | null 
   return null;
 }
 
-export type LeftOut = { amateur: number; "other sport": number; slip?: number };
-export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: LeftOut): Unconfirmed[] {
+export type LeftOut = { amateur: number; "other sport": number; slip?: number; checked?: number };
+/** `checked` (round 302): cards whose held date a source confirms (fights.json dateChecked: event id to date); a fight a record puts on another date
+ *  is left out, and counted, while its card holds the checked date. */
+export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: LeftOut, checked: Map<string, string> = new Map()): Unconfirmed[] {
   const sides = new Map((main.prepare("SELECT id, name, slug, aliases, nickname, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; nickname: string | null; t: string | null }[])
     .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], ring: ringName(b.nickname, b.name), titled: !!b.t } as Side]));
   const records = new Map<number, CachedRecord | null>();
@@ -69,8 +71,9 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
     if (!anyRecords.has(id)) anyRecords.set(id, cachedRecord(main, id, dir));
     return anyRecords.get(id)!;
   };
-  const bouts = main.prepare(`SELECT b.id, b.external_id ext, b.red_id r, b.blue_id u, b.status, b.event_id eid, e.date, e.name ev FROM bouts b JOIN events e ON e.id = b.event_id
-    WHERE e.date < ? AND (b.status IS NULL OR b.status <> 'cancelled') ORDER BY e.date, b.id`).all(today) as { id: number; ext: string | null; r: number; u: number; status: string | null; eid: number; date: string; ev: string }[];
+  const eventExt = (main.prepare("PRAGMA table_info(events)").all() as { name: string }[]).some((c) => c.name === "external_id");
+  const bouts = main.prepare(`SELECT b.id, b.external_id ext, b.red_id r, b.blue_id u, b.status, b.event_id eid, ${eventExt ? "e.external_id" : "NULL"} eext, e.date, e.name ev FROM bouts b JOIN events e ON e.id = b.event_id
+    WHERE e.date < ? AND (b.status IS NULL OR b.status <> 'cancelled') ORDER BY e.date, b.id`).all(today) as { id: number; ext: string | null; r: number; u: number; status: string | null; eid: number; eext: string | null; date: string; ev: string }[];
   const byCard = new Map<number, typeof bouts>();
   for (const b of bouts) byCard.set(b.eid, [...(byCard.get(b.eid) ?? []), b]);
   /** Whether a fighter on this card, other than `skip`, has their fight of the card on its own date in their record. */
@@ -100,6 +103,7 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
       if (kind === "neither" && me === blue && (() => { const rr = recordOf(red.id); return !!rr && inside(rr, b.date); })()) continue;
       if (why) { if (left) left[why]++; continue; } // counted only where it would have been listed
       const recordDate = otherDate(rec, b.date, them);
+      if (recordDate && b.eext && checked.get(b.eext) === b.date) { if (left) left.checked = (left.checked ?? 0) + 1; continue; }
       if (recordDate && cardConfirmed(b.eid, b.date, me.id)) { if (left) left.slip = (left.slip ?? 0) + 1; continue; }
       out.push({ boutId: b.id, ext: b.ext, date: b.date, event: b.ev, fighter: { id: me.id, name: me.name, slug: me.slug, page: rec.page },
         opponent: { id: them.id, name: them.name, slug: them.slug }, kind, recordDate });

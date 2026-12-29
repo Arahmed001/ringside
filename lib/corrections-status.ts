@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
-import { cardDateState, loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
+import { cardDateState, dateCheckedState, loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
 import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
 
 /**
  * Round 280 (the owner's option 5, 2026-12-27): whether each committed correction (data/corrections/fights.json and fighters.json) has taken effect in
  * a database. Reads only. "applied": the database shows it; "pending": it would change something (it runs after the next load or update, or with
  * `npm run fight-corrections`); "waiting": what it needs is not held (the copy or profile to keep); "nothing to do": neither side is held; "note": an
- * entry that only records a decision ("different").
+ * entry that only records a decision ("different"; round 302: "dateChecked" while the card holds the checked date).
  */
 export type CorrectionState = "applied" | "pending" | "waiting" | "nothing to do" | "note";
 export interface CorrectionStatus { file: "fights.json" | "fighters.json"; kind: string; label: string; state: CorrectionState; detail: string; decided: string }
@@ -33,6 +33,11 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const st = cardDateState(db, c), label = `date of card ${c.cardDate}: ${c.from} to ${c.to}`;
       push("fights.json", "cardDate", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "other" ? "waiting" : "nothing to do",
         st === "same" ? "the card holds this date" : st === "differs" ? "the card holds the old date" : st === "other" ? "the card holds a third date: left alone" : "the card is not held", c.decided);
+    } else if (c.dateChecked !== undefined) {
+      // round 302: records a decision (the held date is right); it speaks while the card holds that date
+      const st = dateCheckedState(db, c), label = `date of card ${c.dateChecked} checked: ${c.date}`;
+      push("fights.json", "dateChecked", label, st === "same" ? "note" : st === "other" ? "waiting" : "nothing to do",
+        st === "same" ? "the card holds the checked date" : st === "other" ? "the card holds another date now: check it again" : "the card is not held", c.decided);
     } else if (c.moveCard) {
       const f = card(c.moveCard.from), t = card(c.moveCard.to), label = `move card ${c.moveCard.from} to ${c.moveCard.to}`;
       push("fights.json", "moveCard", label, !f && t ? "applied" : f && t ? "pending" : f ? "waiting" : "nothing to do",

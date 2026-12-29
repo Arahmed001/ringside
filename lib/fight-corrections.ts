@@ -16,6 +16,9 @@ import { METHODS } from "./methods";
  *   { "cardDate": "<event id>", "from": "2011-03-10", "to": "2011-03-12", "source": "https://...", ... }
  *        the card's date as the source gives it (round 299): changed only while the card is dated `from`, so a card the supplier has since redated is
  *        left alone (and reported) rather than overwritten
+ *   { "dateChecked": "<event id>", "date": "2017-02-04", "source": "https://...", ... }
+ *        round 302: the card's held date checked against a source and found right; nothing changes. fights:unconfirmed leaves out the fights
+ *        a fighter's record puts on another date while the card holds this date (a card the supplier redates is checked again)
  *
  * Nothing is done when the copy to keep is missing (the only copy is never removed), and an entry whose rows are already gone is a no-op.
  */
@@ -34,6 +37,9 @@ export interface FightCorrection {
   cardDate?: string;
   from?: string;
   to?: string;
+  /** round 302: a card (an event id) whose held date a source confirms: `date` is that date */
+  dateChecked?: string;
+  date?: string;
   /** the page the result or date is read from (https) */
   source?: string;
   /** why, for people: what the two copies were and which is right */
@@ -72,8 +78,13 @@ export function correctionProblems(c: FightCorrection): string[] {
     else if (c.from === c.to) p.push("cardDate from and to are the same date");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardDate needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined) p.push("an entry needs drop/keep, moveCard, result or cardDate");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (c.dateChecked !== undefined) {
+    const a = id(c.dateChecked, "dateChecked"); if (a) p.push(a);
+    if (!(typeof c.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && !Number.isNaN(Date.parse(c.date)))) p.push("dateChecked needs the date (yyyy-mm-dd)");
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("dateChecked needs the source page (https)");
+  }
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate or dateChecked");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -258,6 +269,15 @@ export function findDuplicateFights(db: DatabaseSync, days = 7, list: FightCorre
     const a = copy(p.a), b = copy(p.b);
     return { red: a.red, blue: a.blue, copies: [a.c, b.c], corrected: covered.has(p.a) && covered.has(p.b) };
   });
+}
+
+/** Round 302: the cards whose held date a source confirms (dateChecked entries): event id to the checked date. */
+export const checkedCardDates = (list: FightCorrection[]) => new Map(list.filter((c) => c.dateChecked && c.date).map((c) => [c.dateChecked!, c.date!]));
+
+/** Whether a dateChecked entry still speaks: "same" (the card holds the checked date), "other" (the supplier has since redated it), "missing". */
+export function dateCheckedState(db: DatabaseSync, c: FightCorrection): "missing" | "same" | "other" {
+  const ev = db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.dateChecked ?? "") as { date: string } | undefined;
+  return !ev ? "missing" : ev.date === c.date ? "same" : "other";
 }
 
 /** Whether a cardDate entry is in place ("same": the card is dated `to`), would change it ("differs": dated `from`), finds the card dated otherwise

@@ -68,6 +68,18 @@ The card's date changes from `from` to `to`, for every fight on it. It changes o
 dated it otherwise, the entry leaves it alone and says so ("waiting" in `corrections:status`). `npm run fights:unconfirmed` finds such cards:
 its first part lists fights a fighter's record has on another date.
 
+### A card's date checked and found right (round 302)
+
+```json
+{ "dateChecked": "<card id>", "date": "2017-02-04", "source": "https://...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+Records that a source (another fighter's record, another language's Wikipedia, a report of the time) confirms the card's held date, when one
+fighter's own record puts the fight on another day. Nothing in the database changes. `fights:unconfirmed` leaves that record's mismatch out, and
+counts it, while the card holds this date; `corrections:status` shows it as a note, or "waiting" if the supplier has since redated the card (check it
+again). Cards one record dates wrongly where another record on the same card has the held date are left out by the report without an entry
+(round 301).
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like
