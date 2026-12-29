@@ -41,6 +41,7 @@
     "bouts:twice": "tsx scripts/bouts-twice.ts",
     "wiki:wrong-era": "tsx scripts/wiki-wrong-era.ts",
     "fights:unconfirmed": "tsx scripts/fights-unconfirmed.ts",
+    "cards:day-off": "tsx scripts/cards-day-off.ts",
     "corrections:status": "tsx scripts/corrections-status.ts",
     "news:refresh": "tsx scripts/news-refresh.ts",
     "first-look": "tsx scripts/first-look.ts",

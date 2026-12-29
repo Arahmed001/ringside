@@ -90,6 +90,12 @@ Moves a card held at the wrong city and country to the place the source gives (t
 stays). Like `cardDate`, it changes the card only while it is held at `was`: a card the supplier has since placed somewhere else is left alone and
 reported as waiting. Use the city as our other cards there spell it (the first was Venue 88: "General Santos City", as on the other three cards there).
 
+### Cards held a day off (round 304)
+
+`npm run cards:day-off` lists cards every record that has the fight puts a day off the held date (mostly US Saturday-night cards held under
+Sunday's date: the evening read as UTC). Only part of the supplier's cards are shifted, so each card is decided on its own: a `cardDate` entry
+(the records and a report of the time as the source), or `dateChecked` when the held day is right.
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like

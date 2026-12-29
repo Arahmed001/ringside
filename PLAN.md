@@ -4803,3 +4803,19 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - On a copy: every new entry applies, and the report goes from 23 to 19 fights (3 on another date, 16 from one record).
 - docs/fight-corrections.md, docs/operator-handbook.md; tests/r303.test.ts (4 tests); the r301 and r302 tests read their own entries; the r299 and
   fight-corrections tests read the new message.
+
+## 433. Round 304: cards held a day off (the owner's option 1, 2026-12-29)
+
+- `npm run cards:day-off` (lib/day-off-cards.ts, scripts/cards-day-off.ts): past cards whose fighters' Wikipedia records put the fight a day off the
+  held date and none on the held day. Each fighter's record with their fight of the card against the same opponent (same name, alias or two-word
+  ring name; never a shared word) is a vote for the day it gives; fighters without a stored article are read by name. Totals by country and held
+  weekday, then each card (records' day, votes, fights covered, pages). Cards with a dateChecked entry for the held date are left out and counted.
+  Cache only; changes nothing. fights:unconfirmed never shows these cards: a record a day off counts there as having the fight.
+- On a copy of real.db with the corrections applied: 170 cards. 157 held a day late (59 on two records or more): United States 133, Mexico 9,
+  Canada 7; held on Sunday 115, Saturday 24, Friday 13 (Mayweather vs. Pacquiao held 3 May 2015, Wilder vs. Fury 2 December 2018, Pacquiao vs. Cotto
+  15 November 2009). 13 held a day early, each on one record only.
+- Only part of the feed is shifted: the older supplier batch (ids bda-e-671...) and cards outside the Americas agree with the records almost always;
+  in the later batches about one American card in four the records cover is a day late (2020s US cards of one batch: 73 on the held day, 40 a day
+  late). So each card is decided on its own, not by shifting a batch.
+- Seen in passing: 14 cards in Georgia, US cities (Atlanta, Duluth...) have the country Georgia.
+- docs/operator-handbook.md, docs/fight-corrections.md; tests/r304.test.ts (3 tests).
