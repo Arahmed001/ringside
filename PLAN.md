@@ -4819,3 +4819,18 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   late). So each card is decided on its own, not by shifting a batch.
 - Seen in passing: 14 cards in Georgia, US cities (Atlanta, Duluth...) have the country Georgia.
 - docs/operator-handbook.md, docs/fight-corrections.md; tests/r304.test.ts (3 tests).
+
+## 434. Round 305: cards two records put a day late, redated (the owner's yes, 2026-12-29)
+
+- On production cards:day-off found 334 cards (306 a day late, 174 on two records or more; 28 early, 7 on two or more), three times the local
+  copy's. The owner's decision: two fighters' records or more agreeing on the day off are the source for a fights.json `cardDate`.
+- A sample of 16 cards checked against reports of the time (~/ringside-real/scrape-logs/r305-dayoff-sample.txt): the records are right on 15. The
+  one miss is a card held a day early (Ramirez vs. Commey, Saturday 25 March 2023: the two records' 26th is wrong; recorded with `dateChecked`).
+  So only cards held a day late go on the records alone; a day-early card needs a report each.
+- `npm run cards:day-off -- --entries` prints one line per card two records or more put a day late (`--min-records N`; `--early` adds the
+  early ones): card id, held date, records' date, how many records, one page. Run on production, its lines become the next round's entries.
+- 59 entries from the local copy (decided "owner, 2026-12-29 (round 305: two records or more)", source one record's page): Mayweather vs.
+  Pacquiao, Wilder vs. Fury, Pacquiao vs. Cotto and the rest. Four day-early cards from the sample, each on its report: Tszyu vs. Ocampo (AP, "on
+  Sunday"), Martinez vs. Ioka 2 (SI), Canelo vs. Scull (theScore, "Saturday night in Riyadh"), Paro vs. Navarro (AAP, "Wednesday night").
+- On a copy: all apply (72 card dates with the earlier rounds'), no new fights listed twice, and no card is left on two records or more.
+- docs/fight-corrections.md, docs/operator-handbook.md; tests/r305.test.ts (2 tests); the r303 test reads its own two checked dates.

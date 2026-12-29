@@ -2,6 +2,9 @@
  * npm run cards:day-off                 cards every fighter's Wikipedia record that has the fight puts a day off the held date: the totals, by country and
  *                                       weekday, then each card
  * npm run cards:day-off -- --limit 50   at most this many cards listed in each part (default 200)
+ * npm run cards:day-off -- --entries    instead, one short line per card two records or more put a day late (--min-records N to change that; --early
+ *                                       adds the cards held a day early, which need a report of the time each: round 305's sample found one), for the
+ *                                       round that turns them into fights.json cardDate entries: card id, held date, records' date, records, a page
  *
  * Round 304 (the owner's option 1). Read from the Wikipedia page cache only (lib/day-off-cards.ts): nothing is fetched, and nothing in the database or
  * the correction files is changed. A card listed here is a question: the owner decides each one (a fights.json cardDate, a dateChecked, or left).
@@ -32,6 +35,14 @@ function main() {
   try {
     const left = { checked: 0 };
     const all = dayOffCards(db, arg("--cache-dir") ? path.resolve(arg("--cache-dir")!) : wikiCacheDir(), undefined, checkedCardDates(loadFightCorrections()), left);
+    if (process.argv.includes("--entries")) {
+      const min = Number(arg("--min-records") ?? 2);
+      if (!Number.isInteger(min) || min < 1 || min > 50) { console.error("--min-records takes a number from 1 to 50."); process.exit(1); }
+      const list = all.filter((x) => x.votes >= min && x.ext && (x.way === "late" || process.argv.includes("--early"))).sort((a, b) => a.date.localeCompare(b.date));
+      console.log(`cards:day-off --entries  (reads only: nothing is changed)\n${plural(list.length, "card")} on ${min} record(s) or more${process.argv.includes("--early") ? "" : ", held a day late"}; each line: card, held date, records' date, records, one page`);
+      for (const x of list) console.log(`entry ${x.ext} ${x.date} ${x.recordDate} ${x.votes} ${x.pages[0].replace(/ /g, "_")}`);
+      return;
+    }
     const late = all.filter((x) => x.way === "late"), early = all.filter((x) => x.way === "early");
     console.log(`cards:day-off  (reads only: nothing is changed)\n\n${plural(all.length, "card")} whose fighters' Wikipedia records put the fight a day off the held date (none has the held day):`);
     console.log(`  ${plural(late.length, "card")} held a day late (the records say the day before), ${late.filter((x) => x.votes > 1).length} of them on two records or more`);

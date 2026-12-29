@@ -96,6 +96,10 @@ reported as waiting. Use the city as our other cards there spell it (the first w
 Sunday's date: the evening read as UTC). Only part of the supplier's cards are shifted, so each card is decided on its own: a `cardDate` entry
 (the records and a report of the time as the source), or `dateChecked` when the held day is right.
 
+Round 305 (the owner's decision, 2026-12-29): when two fighters' records or more agree on the day off, those records are the source: one record's
+page in `source`, how many agree in `reason`, decided "owner, yyyy-mm-dd (round 305: two records or more)". `npm run cards:day-off -- --entries`
+lists those cards one per line for the round that writes the entries; a card on one record still needs a report of the time.
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like

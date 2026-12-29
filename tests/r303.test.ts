@@ -66,6 +66,6 @@ test("round 303: the open cases' committed entries load", () => {
   assert.equal(dates.get("bda-e-69e8f2bb69f35d5d3ab42398"), "2026-04-25>2026-04-24");
   assert.equal(dates.get("bda-e-69c2b8084d375216220136d5"), "2026-03-28>2026-03-27");
   assert.equal(dates.get("bda-e-69621e6469fe8e5d3fd1b5b9"), "2019-02-19>2019-02-15");
-  const checked = L.filter((c) => c.dateChecked).slice(14);
+  const checked = L.filter((c) => c.dateChecked).slice(14, 16); // round 303's two
   assert.deepEqual(checked.map((c) => [c.dateChecked, c.date]), [["bda-e-696e69a15b6771c8a18f2870", "2024-07-11"], ["bda-e-68a5877d08771d8e22865907", "2025-08-23"]]);
 });
