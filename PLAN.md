@@ -4866,3 +4866,16 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - On a copy: 576 cards placed (Bethnal Green 70 more England, so 190 there; Manchester, Liverpool, Wembley; Glasgow to Scotland, Cardiff to Wales,
   Belfast to Northern Ireland); 201 stay "United Kingdom", most with a venue as the city ("The O2 Arena") or too few other cards.
 - docs/real-data-readiness.md; tests/r308.test.ts.
+
+## 438. Round 309: the British places list (the owner's option 1, 2026-12-29)
+
+- After round 308, 201 cards stayed "United Kingdom": about 92 with a venue as the city ("The O2 Arena", "Copper Box Arena") and about 109 towns
+  with too few other cards (Stratford, Wakefield, Redditch).
+- data/corrections/uk-places.json: 91 names, each `held` -> `city` (for a venue) and `country`, with its Wikipedia article as the source (all checked
+  to exist; Telford International Centre has none, so Telford). Two were never British: Detroit (MotorCity Casino) and the Prudential Center
+  (Newark), both United States. Names that could be more than one place are left out: Motorpoint Arena (Cardiff or Nottingham), The SSE Arena
+  (Belfast or Wembley), Exhibition Centre, Town Hall, Utilita, Velodrome, Planet Ice, Marquee, PLAYFOOTBALL, Whitchurch, Newport.
+- lib/card-places.ts `placeListedUkCards`, before `placeUkNations`, after every load and in fight-corrections; only a card held in the
+  "United Kingdom" is touched.
+- On a copy: 183 cards placed from the list, then 576 by the nation rule; 18 stay "United Kingdom" (the left-out names).
+- docs/real-data-readiness.md; tests/r309.test.ts.

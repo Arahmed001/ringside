@@ -1,0 +1,502 @@
+{
+  "about": "Round 308/309: British places the supplier gives as \"United Kingdom\" with a venue for the city, or a town the city rule cannot settle. A card held in the United Kingdom whose city is `held` (case and spaces aside) takes `city` (when given) and `country`. Applied after every load and in npm run fight-corrections (lib/card-places.ts placeListedUkCards). Names that could be more than one place (Motorpoint Arena, The SSE Arena, Utilita, Exhibition Centre, Town Hall...) are left out on purpose.",
+  "decided": "owner, 2026-12-29 (round 309)",
+  "places": [
+    {
+      "held": "The O2 Arena",
+      "city": "Greenwich",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/The_O2_Arena"
+    },
+    {
+      "held": "IndigoThe O2",
+      "city": "Greenwich",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Indigo_at_The_O2"
+    },
+    {
+      "held": "Copper Box Arena",
+      "city": "Hackney Wick",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Copper_Box_Arena"
+    },
+    {
+      "held": "Queen Elizabeth Olympic Park",
+      "city": "Hackney Wick",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Copper_Box_Arena"
+    },
+    {
+      "held": "Wembley (SSE) Arena",
+      "city": "Wembley",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wembley_Arena"
+    },
+    {
+      "held": "Wembley Arena",
+      "city": "Wembley",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wembley_Arena"
+    },
+    {
+      "held": "Royal Albert Hall",
+      "city": "Kensington",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Royal_Albert_Hall"
+    },
+    {
+      "held": "Resorts World Arena",
+      "city": "Birmingham",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Resorts_World_Arena"
+    },
+    {
+      "held": "Barclaycard Arena (formerly NIA)",
+      "city": "Birmingham",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Utilita_Arena_Birmingham"
+    },
+    {
+      "held": "Manchester Arena",
+      "city": "Manchester",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Manchester_Arena"
+    },
+    {
+      "held": "Echo Arena",
+      "city": "Liverpool",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/M%26S_Bank_Arena"
+    },
+    {
+      "held": "Liverpool Arena",
+      "city": "Liverpool",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/M%26S_Bank_Arena"
+    },
+    {
+      "held": "Merseyside",
+      "city": "Liverpool",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Merseyside"
+    },
+    {
+      "held": "Newcastle Arena",
+      "city": "Newcastle",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Utilita_Arena_Newcastle"
+    },
+    {
+      "held": "Vertu Motors Arena",
+      "city": "Newcastle",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Vertu_Motors_Arena"
+    },
+    {
+      "held": "Elland Road Stadium",
+      "city": "Leeds",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Elland_Road"
+    },
+    {
+      "held": "Leads",
+      "city": "Leeds",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/First_Direct_Arena"
+    },
+    {
+      "held": "Eco-Power Stadium",
+      "city": "Doncaster",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Eco-Power_Stadium"
+    },
+    {
+      "held": "King Power Stadium (Leicester City FC)",
+      "city": "Leicester",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/King_Power_Stadium"
+    },
+    {
+      "held": "Lamex Stadium",
+      "city": "Stevenage",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Broadhall_Way"
+    },
+    {
+      "held": "Hillsborough Leisure Centre",
+      "city": "Sheffield",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Hillsborough,_Sheffield"
+    },
+    {
+      "held": "Park Community Arena",
+      "city": "Sheffield",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/English_Institute_of_Sport,_Sheffield"
+    },
+    {
+      "held": "GL1 Leisure Centre",
+      "city": "Gloucester",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Gloucester"
+    },
+    {
+      "held": "Harrow Leisure Centre",
+      "city": "Harrow",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Harrow,_London"
+    },
+    {
+      "held": "Grange St Paul's Hotel",
+      "city": "London",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/London"
+    },
+    {
+      "held": "Telford International Centre",
+      "city": "Telford",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Telford"
+    },
+    {
+      "held": "Bournemouth International Centre",
+      "city": "Bournemouth",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Bournemouth_International_Centre"
+    },
+    {
+      "held": "Brighton Centre",
+      "city": "Brighton",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Brighton_Centre"
+    },
+    {
+      "held": "Production Park Studios",
+      "city": "South Kirkby",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/South_Kirkby"
+    },
+    {
+      "held": "Bolton Whites Hotel (formerly De Vere Whites)",
+      "city": "Bolton",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Toughsheet_Community_Stadium"
+    },
+    {
+      "held": "BT Sport Studio",
+      "city": "Bethnal Green",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/York_Hall"
+    },
+    {
+      "held": "Brentwood Essex",
+      "city": "Brentwood",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Brentwood,_Essex"
+    },
+    {
+      "held": "Millennium Stadium",
+      "city": "Cardiff",
+      "country": "Wales",
+      "source": "https://en.wikipedia.org/wiki/Millennium_Stadium"
+    },
+    {
+      "held": "Motorpoint Arena Cardiff",
+      "city": "Cardiff",
+      "country": "Wales",
+      "source": "https://en.wikipedia.org/wiki/Motorpoint_Arena_Cardiff"
+    },
+    {
+      "held": "Meadowbank Sports Centre",
+      "city": "Edinburgh",
+      "country": "Scotland",
+      "source": "https://en.wikipedia.org/wiki/Meadowbank_Sports_Centre"
+    },
+    {
+      "held": "The SSE Arena (Odyssey Arena)",
+      "city": "Belfast",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/SSE_Arena,_Belfast"
+    },
+    {
+      "held": "Odyssey Arena",
+      "city": "Belfast",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/SSE_Arena,_Belfast"
+    },
+    {
+      "held": "Falls Park",
+      "city": "Belfast",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/Falls_Park"
+    },
+    {
+      "held": "Windsor Park",
+      "city": "Belfast",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/Windsor_Park"
+    },
+    {
+      "held": "Titanic Quarter",
+      "city": "Belfast",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/Titanic_Quarter"
+    },
+    {
+      "held": "Detroit",
+      "country": "United States",
+      "source": "https://en.wikipedia.org/wiki/MotorCity_Casino_Hotel"
+    },
+    {
+      "held": "Prudential Center",
+      "city": "Newark",
+      "country": "United States",
+      "source": "https://en.wikipedia.org/wiki/Prudential_Center"
+    },
+    {
+      "held": "Abergavenny",
+      "country": "Wales",
+      "source": "https://en.wikipedia.org/wiki/Abergavenny"
+    },
+    {
+      "held": "Merthyr Tydfil",
+      "country": "Wales",
+      "source": "https://en.wikipedia.org/wiki/Merthyr_Tydfil"
+    },
+    {
+      "held": "Pontypool",
+      "country": "Wales",
+      "source": "https://en.wikipedia.org/wiki/Pontypool"
+    },
+    {
+      "held": "Ballymena",
+      "country": "Northern Ireland",
+      "source": "https://en.wikipedia.org/wiki/Ballymena"
+    },
+    {
+      "held": "Dundee",
+      "country": "Scotland",
+      "source": "https://en.wikipedia.org/wiki/Dundee"
+    },
+    {
+      "held": "Aldershot",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Aldershot"
+    },
+    {
+      "held": "Ashton under Lyne",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Ashton-under-Lyne"
+    },
+    {
+      "held": "Bedford",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Bedford"
+    },
+    {
+      "held": "Bilston",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Bilston"
+    },
+    {
+      "held": "Blackburn",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Blackburn"
+    },
+    {
+      "held": "Bluewater",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Bluewater_Shopping_Centre"
+    },
+    {
+      "held": "Bracknell",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Bracknell"
+    },
+    {
+      "held": "Canning Town",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Canning_Town"
+    },
+    {
+      "held": "Carshalton",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Carshalton"
+    },
+    {
+      "held": "Clevedon",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Clevedon"
+    },
+    {
+      "held": "Colchester",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Colchester"
+    },
+    {
+      "held": "Colne",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Colne"
+    },
+    {
+      "held": "Denaby Main",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Denaby_Main"
+    },
+    {
+      "held": "Elephant and Castle",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Elephant_and_Castle"
+    },
+    {
+      "held": "Ellesmere Port",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Ellesmere_Port"
+    },
+    {
+      "held": "Gateshead",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Gateshead"
+    },
+    {
+      "held": "Gillingham",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Gillingham,_Kent"
+    },
+    {
+      "held": "Headingley",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Headingley"
+    },
+    {
+      "held": "Kent",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Kent"
+    },
+    {
+      "held": "Kings Cross",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/King%27s_Cross,_London"
+    },
+    {
+      "held": "Limehouse",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Limehouse"
+    },
+    {
+      "held": "Maidstone",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Maidstone"
+    },
+    {
+      "held": "Mayfair",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Mayfair"
+    },
+    {
+      "held": "Middlesbrough",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Middlesbrough"
+    },
+    {
+      "held": "Milton Keynes",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Milton_Keynes"
+    },
+    {
+      "held": "Muswell Hill",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Muswell_Hill"
+    },
+    {
+      "held": "Peterborough",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Peterborough"
+    },
+    {
+      "held": "Plymouth",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Plymouth"
+    },
+    {
+      "held": "Preston",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Preston,_Lancashire"
+    },
+    {
+      "held": "Purfleet",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Purfleet"
+    },
+    {
+      "held": "Redditch",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Redditch"
+    },
+    {
+      "held": "South Kirkby",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/South_Kirkby"
+    },
+    {
+      "held": "Stratford",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Stratford,_London"
+    },
+    {
+      "held": "Sunderland",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Sunderland"
+    },
+    {
+      "held": "Taunton",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Taunton"
+    },
+    {
+      "held": "Trafford Park",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Trafford_Park"
+    },
+    {
+      "held": "Wakefield",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wakefield"
+    },
+    {
+      "held": "Walsall",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Walsall"
+    },
+    {
+      "held": "Watford",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Watford"
+    },
+    {
+      "held": "Westminster",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/City_of_Westminster"
+    },
+    {
+      "held": "Wetherby",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wetherby"
+    },
+    {
+      "held": "Widnes",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Widnes"
+    },
+    {
+      "held": "Wigan",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wigan"
+    },
+    {
+      "held": "Wythenshawe",
+      "country": "England",
+      "source": "https://en.wikipedia.org/wiki/Wythenshawe"
+    }
+  ]
+}

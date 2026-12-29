@@ -29,9 +29,10 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const fighters = loadFighterCorrections(), f = applyFighterCorrections(db, fighters);
     const r = applyFightCorrections(db, list);
     const merged = mergeStoredDuplicates(db);
-    const { placeStoredCards, fixCardCountries, placeUkNations } = await import("../lib/card-places");
+    const { placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } = await import("../lib/card-places");
     const placed = placeStoredCards(db);
     const countries = fixCardCountries(db);
+    const ukListed = placeListedUkCards(db);
     const ukNations = placeUkNations(db);
     const { countriesFromWikidata } = await import("../lib/fighter-places");
     const nations = countriesFromWikidata(db);
@@ -53,11 +54,13 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const c of placed) console.log(`  ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`);
     console.log(`${countries.length} card(s) with a wrong country put right (Georgia for a US Georgia city, a two-letter code):`);
     for (const c of countries) console.log(`  ${c.name}: ${c.city}, ${c.from} -> ${c.country}`);
+    console.log(`${ukListed.length} "United Kingdom" card(s) placed from data/corrections/uk-places.json (a venue as the city, a town):`);
+    for (const c of ukListed) console.log(`  ${c.name}: ${c.from} -> ${c.city}, ${c.country}`);
     console.log(`${ukNations.length} "United Kingdom" card(s) put in the nation their city's other cards name:`);
     for (const c of ukNations) console.log(`  ${c.name}: ${c.city} -> ${c.nation}`);
     console.log(`${nations.length} fighter(s) with no country given their Wikidata country:`);
     for (const x of nations) console.log(`  ${x.name}: ${x.country} (Wikidata ${x.qid})`);
-    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !merged.length && !placed.length && !countries.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !merged.length && !placed.length && !countries.length && !ukListed.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

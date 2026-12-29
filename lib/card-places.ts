@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { placeOnly } from "./providers/boxing-data-api";
 
@@ -110,6 +112,43 @@ export function placeUkNations(db: DatabaseSync): NationPlaced[] {
     if (n < MIN_NATION_CARDS) continue;
     set.run(nation, e.id);
     out.push({ id: e.id, name: e.name, city: e.city, nation });
+  }
+  return out;
+}
+
+/**
+ * Round 309 (the owner's option 1, 2026-12-29): British places the city rule above cannot settle, from a committed list
+ * (data/corrections/uk-places.json): a venue given as the city ("The O2 Arena": Greenwich, England) or a town with too few other cards (Wakefield:
+ * England), and two cards the supplier put in the United Kingdom that are not there (Detroit; the Prudential Center, Newark). Only a card held in the
+ * "United Kingdom" is touched, so the list never moves a card the supplier placed itself. Runs before `placeUkNations`, after every load and in
+ * `npm run fight-corrections`.
+ */
+export interface UkPlace { held: string; city?: string; country: string; source: string }
+export const ukPlacesFile = () => path.join(/* turbopackIgnore: true */ process.cwd(), "data", "corrections", "uk-places.json");
+export function loadUkPlaces(file = ukPlacesFile()): UkPlace[] {
+  if (!fs.existsSync(file)) return [];
+  const doc = JSON.parse(fs.readFileSync(file, "utf8")) as { places?: UkPlace[] };
+  const list = doc.places ?? [];
+  list.forEach((p, i) => {
+    if (typeof p.held !== "string" || !p.held.trim() || typeof p.country !== "string" || !p.country.trim() || (p.city !== undefined && (typeof p.city !== "string" || !p.city.trim())) || !/^https:\/\//.test(p.source ?? ""))
+      throw new Error(`${file}: place ${i + 1} needs held, country and an https source (city when given)`);
+  });
+  return list;
+}
+export interface ListedPlaced { id: number; name: string; from: string; city: string; country: string }
+
+export function placeListedUkCards(db: DatabaseSync, list: UkPlace[] = loadUkPlaces()): ListedPlaced[] {
+  if (!list.length) return [];
+  const byName = new Map(list.map((p) => [p.held.trim().toLowerCase(), p]));
+  const rows = db.prepare("SELECT id, name, city FROM events WHERE country = 'United Kingdom' AND city IS NOT NULL").all() as { id: number; name: string; city: string }[];
+  const set = db.prepare("UPDATE events SET city = ?, country = ? WHERE id = ? AND country = 'United Kingdom'");
+  const out: ListedPlaced[] = [];
+  for (const e of rows) {
+    const p = byName.get(e.city.trim().toLowerCase());
+    if (!p) continue;
+    const city = p.city ?? e.city;
+    set.run(city, p.country, e.id);
+    out.push({ id: e.id, name: e.name, from: e.city, city, country: p.country });
   }
   return out;
 }
