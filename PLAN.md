@@ -4879,3 +4879,14 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   "United Kingdom" is touched.
 - On a copy: 183 cards placed from the list, then 576 by the nation rule; 18 stay "United Kingdom" (the left-out names).
 - docs/real-data-readiness.md; tests/r309.test.ts.
+
+## 439. Round 310: single-record day-late cards, batch 1 (the owner's option 1, 2026-12-29)
+
+- Production's `cards:day-off --entries --min-records 1` listed 130 day-late cards (saved in the round's scratch notes); one record is not enough on
+  its own (Pacquiao-Algieri in Macau is held on the right local date and Lomachenko's record has the US one), so each card is checked against a
+  report from the time: a newspaper, the promoter, a sanctioning body or a commission's results sheet (California fight faxes through the Wayback
+  Machine, Florida's results PDFs).
+- The first 30 (2013-2020): 26 cardDate entries (the record was right; every one a US or Mexican evening stored a day late), 1 dateChecked
+  (Dubois-Snijders, London, 29 August 2020: the supplier was right), 3 left open with no report found (Alvarez-Strode, Tuxtla 2016; Carbajal-Morales,
+  Phoenix 2019; Molina-Zepeda, 2020, a WBC preview only). Decided "owner, 2026-12-29 (round 310: one record, checked against a report from the time)".
+- On a copy: 218 card dates applied (192 + 26). tests/r310.test.ts. Next batches: the other 100 from production's list.
