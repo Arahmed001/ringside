@@ -35,3 +35,50 @@ export function placeStoredCards(db: DatabaseSync): CardPlaced[] {
   }
   return out;
 }
+
+/**
+ * Round 307 (the owner's option 1, 2026-12-29): cards the supplier gives a wrong country of a kind a rule can settle. Runs after every load and in
+ * `npm run fight-corrections`, so a card the supplier sends again is put right again.
+ * - "Georgia" for a city of the US state (State Farm Arena, Atlanta): the United States, only for the cities named below (never Tbilisi or Batumi).
+ * - A two-letter code for the country ("MX", "CA", "SC"): the country the code names, or the United States when it is a US state's code too ("CA"
+ *   California or Canada, "SC" South Carolina or Seychelles); when it could be either, the one the city's other cards name, and only when they name
+ *   one of them and not the other. Anything else is left as it is.
+ */
+const US_GEORGIA_CITIES = new Set(["atlanta", "augusta", "athens", "savannah", "columbus", "macon", "albany", "valdosta", "warner robins", "rome", "gainesville",
+  "dalton", "marietta", "smyrna", "kennesaw", "alpharetta", "roswell", "sandy springs", "duluth", "lawrenceville", "norcross", "decatur", "east point",
+  "college park", "jonesboro", "morrow", "riverdale", "douglasville", "woodbury", "stone mountain", "lithonia", "conyers", "mcdonough", "fayetteville",
+  "peachtree city", "newnan", "carrollton", "canton", "cumming", "buford", "snellville", "tucker", "brookhaven", "dunwoody", "chamblee", "union city",
+  "fairburn", "stockbridge", "hampton", "griffin", "lagrange", "brunswick", "statesboro", "milledgeville", "thomasville", "tifton", "hinesville",
+  "kingsland", "evans", "martinez", "grovetown", "pooler"]);
+const US_STATE_CODES = new Set(("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD " +
+  "TN TX UT VT VA WA WV WI WY DC PR").split(" "));
+const regionName = (code: string): string | null => {
+  try { const n = new Intl.DisplayNames(["en"], { type: "region" }).of(code); return n && n !== code ? n : null; } catch { return null; }
+};
+
+export interface CountryFixed { id: number; name: string; city: string; from: string; country: string }
+
+export function fixCardCountries(db: DatabaseSync): CountryFixed[] {
+  const rows = db.prepare(`SELECT id, name, city, country FROM events WHERE city IS NOT NULL AND (country = 'Georgia' OR (length(country) = 2 AND country = upper(country)) OR country IN ('US', 'USA'))`)
+    .all() as { id: number; name: string; city: string; country: string }[];
+  if (!rows.length) return [];
+  const others = db.prepare("SELECT country, count(*) n FROM events WHERE lower(trim(city)) = ? AND id <> ? AND country = ? GROUP BY country");
+  const named = (city: string, id: number, country: string) => ((others.get(city.trim().toLowerCase(), id, country) as { n: number } | undefined)?.n ?? 0) > 0;
+  const out: CountryFixed[] = [];
+  const set = db.prepare("UPDATE events SET country = ? WHERE id = ? AND country = ?");
+  for (const e of rows) {
+    let to: string | null = null;
+    if (e.country === "Georgia") to = US_GEORGIA_CITIES.has(e.city.trim().toLowerCase()) ? "United States" : null;
+    else if (e.country === "US" || e.country === "USA") to = "United States";
+    else {
+      const iso = regionName(e.country), state = US_STATE_CODES.has(e.country) ? "United States" : null;
+      const candidates = [...new Set([iso, state].filter((x): x is string => !!x))];
+      if (candidates.length === 1) to = candidates[0];
+      else if (candidates.length > 1) { const said = candidates.filter((c) => named(e.city, e.id, c)); to = said.length === 1 ? said[0] : null; }
+    }
+    if (!to || to === e.country) continue;
+    set.run(to, e.id, e.country);
+    out.push({ id: e.id, name: e.name, city: e.city, from: e.country, country: to });
+  }
+  return out;
+}

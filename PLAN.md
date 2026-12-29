@@ -4843,3 +4843,15 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - On a copy of real.db: 116 cards redated (one card is production's only), no new fights listed twice, none left on two records or more; 45 cards
   stay listed (34 late, 11 early), each on one record.
 - tests/r306.test.ts.
+
+## 436. Round 307: cards in the wrong country (the owner's option 1, 2026-12-29)
+
+- lib/card-places.ts `fixCardCountries`, run after every load (lib/ingest.ts, after the card places) and in `npm run fight-corrections`: a card
+  with the country "Georgia" in a city of the US state (a fixed list: Atlanta, Jonesboro, Augusta, Marietta, Douglasville, Woodbury...; never
+  Tbilisi, Tsnori or Poti) goes to the United States; "US"/"USA" to the United States; a two-letter code to the country it names, and when the code is
+  also a US state's ("CA" California or Canada, "SC" South Carolina or Seychelles) only to the one the city's other cards name. Otherwise left.
+- 23 fights.json `cardPlace` entries for the held cards (same city, the right country): 20 "Georgia" cards (Davis vs. Gamboa at State Farm Arena,
+  Shields vs. Scott, the OTX cards...), Pomona "CA" and Columbia "SC" to the United States, Ciudad Nezahualcóyotl "MX" to Mexico.
+- On a copy: the entries apply (24 card places with round 303's), the rule alone finds the same 23 cards, and only the 10 cards in Georgia's own
+  cities keep the country Georgia.
+- docs/real-data-readiness.md, docs/fight-corrections.md; tests/r307.test.ts (2 tests).

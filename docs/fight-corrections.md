@@ -89,6 +89,8 @@ again). Cards one record dates wrongly where another record on the same card has
 Moves a card held at the wrong city and country to the place the source gives (the venue too, when `place.venue` is given; otherwise the held venue
 stays). Like `cardDate`, it changes the card only while it is held at `was`: a card the supplier has since placed somewhere else is left alone and
 reported as waiting. Use the city as our other cards there spell it (the first was Venue 88: "General Santos City", as on the other three cards there).
+Round 307: 23 cards with the country "Georgia" in a US Georgia city, or a two-letter code ("CA", "SC", "MX"), keep their city and get the
+right country; a rule after every load (lib/card-places.ts `fixCardCountries`) does the same for cards the supplier sends later.
 
 ### Cards held a day off (round 304)
 

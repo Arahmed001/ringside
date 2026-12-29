@@ -29,8 +29,9 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const fighters = loadFighterCorrections(), f = applyFighterCorrections(db, fighters);
     const r = applyFightCorrections(db, list);
     const merged = mergeStoredDuplicates(db);
-    const { placeStoredCards } = await import("../lib/card-places");
+    const { placeStoredCards, fixCardCountries } = await import("../lib/card-places");
     const placed = placeStoredCards(db);
+    const countries = fixCardCountries(db);
     const { countriesFromWikidata } = await import("../lib/fighter-places");
     const nations = countriesFromWikidata(db);
     recomputeRatings(db);
@@ -49,9 +50,11 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const m of merged) console.log(`  ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`);
     console.log(`${placed.length} card(s) with no country placed from their own text or their city:`);
     for (const c of placed) console.log(`  ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`);
+    console.log(`${countries.length} card(s) with a wrong country put right (Georgia for a US Georgia city, a two-letter code):`);
+    for (const c of countries) console.log(`  ${c.name}: ${c.city}, ${c.from} -> ${c.country}`);
     console.log(`${nations.length} fighter(s) with no country given their Wikidata country:`);
     for (const x of nations) console.log(`  ${x.name}: ${x.country} (Wikidata ${x.qid})`);
-    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !merged.length && !placed.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !merged.length && !placed.length && !countries.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

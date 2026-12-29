@@ -1761,5 +1761,327 @@
     "source": "https://en.wikipedia.org/wiki/Amari_Jones",
     "reason": "2 fighters' Wikipedia records put this card on 2026-11-20 (Friday) and none has the held 2026-11-21: held a day late (cards:day-off on production, round 306)",
     "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardPlace": "bda-e-696e84c081e2d0f6d61d87f5",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Joseph vs. Anderson at Buckhead Fight Club, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-696f8143e9c179ea4360fd05",
+    "was": {
+      "city": "Ciudad Nezahualcoyotl",
+      "country": "MX"
+    },
+    "place": {
+      "city": "Ciudad Nezahualcoyotl",
+      "country": "Mexico"
+    },
+    "source": "https://en.wikipedia.org/wiki/Ciudad_Nezahualcóyotl",
+    "reason": "Sangre de Campeones at Arena San Juan de Pantitlan, Ciudad Nezahualcoyotl: MX is the code for Mexico (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-696fe9c70a37337aabf5879c",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Davis vs. Gamboa at State Farm Arena, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-696e5e73d0b623de594ca5b6",
+    "was": {
+      "city": "Jonesboro",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Jonesboro",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Bigg Time: Pro Boxing Championship Series 1 at Champion Boxing Gym, Jonesboro: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-6970c0c983b93e0e52c8dfce",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Atlanta Alamo at Atlanta Marriott Century Center, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-696e8e1c81e2d0f6d61d97f5",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Summer Time Brawl at Center Stage, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69a4854396070df80d8be6fd",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Night of Champions at Georgia International Convention Centre, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69a578d98fc7a3ec01a688fd",
+    "was": {
+      "city": "Columbia",
+      "country": "SC"
+    },
+    "place": {
+      "city": "Columbia",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Columbia,_South_Carolina",
+    "reason": "Super Brawl at Jamil Shrine Arena, Columbia: SC is South Carolina here (Columbia's other card is in the United States) (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-697284c00b15a729e4e57149",
+    "was": {
+      "city": "Pomona",
+      "country": "CA"
+    },
+    "place": {
+      "city": "Pomona",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Pomona,_California",
+    "reason": "Boxfest Round 29 at The Derby Room Pomona at Fairplex, Pomona: CA is California here (the city's other cards are in the United States) (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69a56c368fc7a3ec01a67d3e",
+    "was": {
+      "city": "Augusta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Augusta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "The Awakening: Hernandez vs. Irias at The Heal Complex, Augusta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69a576818fc7a3ec01a686b2",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Atlanta Premier Boxing III at The Omni, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69750deadff9ec056b35663b",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "OTX 6 at Overtime Elite Arena, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69a56d168fc7a3ec01a67e22",
+    "was": {
+      "city": "Augusta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Augusta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Best of the Best at The Heal Complex, Augusta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69750cb0dff9ec056b3563b9",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "OTX 10 at OTE Arena, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-69750cfcdff9ec056b356454",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "OTX 11: The Road to Gold at Corey Studios at Corey Tower, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-696f75f99af1d753a8739c92",
+    "was": {
+      "city": "Jonesboro",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Jonesboro",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "The South Got Something 2 Say About Boxing at Champion Boxing Gym, Jonesboro: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-682d1d1fb8e8205a5ec36610",
+    "was": {
+      "city": "Douglasville",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Douglasville",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Memorial Day Weekend Bash at Defiant Wolf Boxing and Fitness Center, Douglasville: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-68647f92e9915845ec1eb3e6",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "OTX 15 at Atlanta, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-68a5f4f37782c3f9c666f4c7",
+    "was": {
+      "city": "Jonesboro",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Jonesboro",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "The South Got Something 2 Say About Boxing IV at Champion Boxing Gym, Jonesboro: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-698d199d88c4525e2baddd9f",
+    "was": {
+      "city": "Woodbury",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Woodbury",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "The Fight in the Field at Serenity Park, Woodbury: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-6a3c70635cddd4c4fbb079a0",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "Shields vs. Scott at State Farm Arena, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-6abda4587d979ca122f4e300",
+    "was": {
+      "city": "Marietta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Marietta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "APE Fight Night at Cobb County Civic Center, Marietta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-6abe85696fe223f2e8390c76",
+    "was": {
+      "city": "Atlanta",
+      "country": "Georgia"
+    },
+    "place": {
+      "city": "Atlanta",
+      "country": "United States"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)",
+    "reason": "HBCU Fight Night at Forbes Arena, Atlanta: Georgia is the US state here, not the country (round 307)",
+    "decided": "owner, 2026-12-29"
   }
 ]
