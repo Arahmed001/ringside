@@ -126,5 +126,13 @@
     "source": "https://en.wikipedia.org/wiki/Julio_C%C3%A9sar_Ch%C3%A1vez_Jr.",
     "reason": "Chavez Jr. vs. Duddy (San Antonio) was on 26 June 2010: the Wikipedia records of Chávez Jr., John Duddy, Marco Antonio Barrera and José Benavidez Jr. all give that date.",
     "decided": "owner, 2026-12-28"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e6074d0b623de594caa0e",
+      "to": "bda-e-671ab48736de0e5f41678e97"
+    },
+    "reason": "Jennings vs. Dimitrenko (Atlantic City) was on 18 August 2018, where the card is held with the main event alone; its other fights (Shakur Stevenson v Carlos Ruiz, Jesse Hart v Mike Gavronski, LaManna v Strode) and a second copy of Jennings v Dimitrenko sat on a card dated 18 May 2018. The Wikipedia records of Stevenson, Jennings and Hart all give 18 August (https://en.wikipedia.org/wiki/Shakur_Stevenson). The fights move to the 18 August card and the copy of the main event is merged.",
+    "decided": "owner, 2026-12-29"
   }
 ]

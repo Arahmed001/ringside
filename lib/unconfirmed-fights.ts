@@ -28,25 +28,32 @@ export type Unconfirmed = {
 };
 
 const DAY = 86400000;
+/** A nickname that reads as a name (two words or more, letters only, not the name itself), or null. */
+export function ringName(nickname: string | null, name: string): string | null {
+  const n = nickname?.trim();
+  return n && n.split(/\s+/).length >= 2 && /^[\p{L}\p{M}.' -]+$/u.test(n) && n.toLowerCase() !== name.toLowerCase() ? n : null;
+}
 const NEAR_DAYS = 90;
 
-type Side = { id: number; name: string; slug: string | null; aliases: string[]; titled: boolean };
+/** `ring`: a nickname of two words or more, the name a fighter boxes under (round 300: "Knockout CP Freshmart" for Thammanoon Niyomtrong, "Charlie Ota"
+ *  for Charles Bellamy), which their opponents' Wikipedia records use; only the same name counts for it, never a shared word ("Iron Mike"). */
+type Side = { id: number; name: string; slug: string | null; aliases: string[]; ring: string | null; titled: boolean };
 const namesOf = (s: Side) => [s.name, ...s.aliases];
 const inside = (rec: CachedRecord, date: string) => { const sp = recordSpan(rec); return !!sp && date > sp.first && date < sp.last; };
-const hasFight = (rec: CachedRecord, date: string, other: Side) => namesOf(other).some((n) => !!matchFor(rec, date, n));
+const hasFight = (rec: CachedRecord, date: string, other: Side) => namesOf(other).some((n) => !!matchFor(rec, date, n)) || (!!other.ring && !!matchFor(rec, date, other.ring)?.strong);
 /** The record's date for this opponent near the held date (but not within a day), or null. */
 function otherDate(rec: CachedRecord, date: string, other: Side): string | null {
   const t = Date.parse(date);
   for (const r of [...rec.rows].sort((a, b) => Math.abs(Date.parse(a.date) - t) - Math.abs(Date.parse(b.date) - t))) {
     if (Math.abs(Date.parse(r.date) - t) > NEAR_DAYS * DAY) break;
-    if (namesOf(other).some((n) => matchFor({ page: rec.page, rows: [r] }, r.date, n)?.strong)) return r.date;
+    if ([...namesOf(other), ...(other.ring ? [other.ring] : [])].some((n) => matchFor({ page: rec.page, rows: [r] }, r.date, n)?.strong)) return r.date;
   }
   return null;
 }
 
 export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: { amateur: number; "other sport": number }): Unconfirmed[] {
-  const sides = new Map((main.prepare("SELECT id, name, slug, aliases, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; t: string | null }[])
-    .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], titled: !!b.t } as Side]));
+  const sides = new Map((main.prepare("SELECT id, name, slug, aliases, nickname, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; nickname: string | null; t: string | null }[])
+    .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], ring: ringName(b.nickname, b.name), titled: !!b.t } as Side]));
   const records = new Map<number, CachedRecord | null>();
   const recordOf = (id: number) => {
     if (!records.has(id)) records.set(id, sides.get(id)?.titled ? cachedRecord(main, id, dir) : null);

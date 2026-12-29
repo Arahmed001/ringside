@@ -4723,3 +4723,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - On a copy of the local database: 7 card dates changed, TCL and BKB bouts unrated; the report goes from 45 + the 7 cards' fights to 63 on 48
   fighters with the newly cached pages (43 on another date, 0 neither, 20 from one record; 1 amateur and 10 other-sport fights left out).
 - 2 Arabic strings; docs/fight-corrections.md, docs/operator-handbook.md; tests/r299.test.ts (7 tests).
+
+## 429. Round 300: the star-undercard check (the owner's option 2, 2026-12-29)
+
+- From production's `fights:unconfirmed` after round 299 (115 fights on 93 fighters): eight fights of well-known fighters their own Wikipedia record
+  seemed to leave out (Lomachenko, Naoya Inoue, Shakur Stevenson, Jermell Charlo, Nakatani, Collazo, Kell Brook, Catterall). None is a namesake or
+  a wrong fighter. Missing pages were fetched into the cache one at a time (the watch's reader, contact header).
+- Five are the same fight under the opponent's ring name, which our profile holds as a nickname and the opponent's own article gives as the birth
+  name: Suriya Tatakhun = Chonlatarn Piriyapinyo, Karoon Jarupianlerd = Petchbarngborn Kokietgym, Charles Bellamy = Charlie Ota, Thammanoon
+  Niyomtrong = Knockout CP Freshmart (his record has Collazo), Dawid Kowalski = Karl David. Tasana Salapat (nickname "Petch CP Freshmart") is
+  Petch Sor Chitpattana (birth name Thasana Saraphath), whose record has Nakatani; a second ring name we do not hold, so it stays listed.
+- lib/unconfirmed-fights.ts `ringName`: a nickname of two words or more (letters only, not the name) counts as a name, but only for the same name
+  (never a shared word: "Iron Mike" does not match "Mike Smith"). Locally it clears 7 fights (the 5 above, Brook v Jo Jo Dan, Tapales v Pungluang
+  Sor Singyu).
+- Shakur Stevenson v Carlos Ruiz sat on a "Jennings vs. Dimitrenko" card dated 2018-05-18 with Hart v Gavronski, LaManna v Strode and a second copy
+  of Jennings v Dimitrenko; the card is also held on 2018-08-18 with the main event alone, so that fight was counted twice. Stevenson's, Jennings's
+  and Hart's records all give 18 August. fights.json `moveCard` moves the four fights to the 18 August card; the importer's twice-listed rule then
+  merges the copy (keeps the TKO 9 bout Wikipedia gives, removes the KO 9 one). On a copy: 4 fights moved off 1 card, 1 copy merged, the 3 fights
+  leave the report.
+- Left as they are: Catterall v Jesus Noe Rodriguez (his record says Noe Nunez; same card, round and method, but no second source ties the names).
+- tests/r300.test.ts (3 tests), docs/operator-handbook.md.
