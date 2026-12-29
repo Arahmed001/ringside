@@ -2,7 +2,7 @@ import { applyCorrections } from "./accounts/corrections";
 import { outOfRecords } from "./bare-knuckle";
 import { isExhibition } from "./exhibitions";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
-import { placeStoredCards, fixCardCountries } from "./card-places";
+import { placeStoredCards, fixCardCountries, placeUkNations } from "./card-places";
 import { countriesFromWikidata } from "./fighter-places";
 import { applyFighterCorrections } from "./fighter-merge";
 import type { DatabaseSync } from "node:sqlite";
@@ -220,6 +220,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
   // round 307: cards in a US Georgia city given the country Georgia, and countries given as a two-letter code ("MX", "CA")
   try { for (const c of fixCardCountries(db)) console.log(`[card-places] ${c.name}: ${c.city}, ${c.from} -> ${c.country}`); } catch (e) { console.error("card countries not fixed:", (e as Error).message); }
+  // round 308: "United Kingdom" cards to the nation their city's other cards name (Bethnal Green: England)
+  try { for (const c of placeUkNations(db)) console.log(`[card-places] ${c.name}: ${c.city}, United Kingdom -> ${c.nation}`); } catch (e) { console.error("UK cards not placed in their nation:", (e as Error).message); }
   // fighters the supplier gave no country, whose Wikidata person names one
   try { for (const f of countriesFromWikidata(db)) console.log(`[fighter-places] ${f.name}: ${f.country} (Wikidata ${f.qid})`); } catch (e) { console.error("fighter countries not filled:", (e as Error).message); }
   // round 234: a fight added from Wikipedia that the vendor has now brought itself is taken away, so it is not shown twice

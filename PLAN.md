@@ -4855,3 +4855,14 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
 - On a copy: the entries apply (24 card places with round 303's), the rule alone finds the same 23 cards, and only the 10 cards in Georgia's own
   cities keep the country Georgia.
 - docs/real-data-readiness.md, docs/fight-corrections.md; tests/r307.test.ts (2 tests).
+
+## 437. Round 308: British cards to their nation (the owner's option 1, 2026-12-29)
+
+- The supplier's older cards say "United Kingdom", its newer ones the nation: 777 cards against 745 (Bethnal Green 115 against 75 England). The
+  United Kingdom's page already took both (lib/format.ts `inCountry`), but the nations' pages and card lines did not agree.
+- lib/card-places.ts `placeUkNations`, after every load (lib/ingest.ts) and in `npm run fight-corrections`: a "United Kingdom" card goes to the
+  nation its city's other cards name twice or more, and no other nation (a city with England and Wales cards, Newport, stays). Fighters are never
+  moved: a fighter's country is not read from where they box.
+- On a copy: 576 cards placed (Bethnal Green 70 more England, so 190 there; Manchester, Liverpool, Wembley; Glasgow to Scotland, Cardiff to Wales,
+  Belfast to Northern Ireland); 201 stay "United Kingdom", most with a venue as the city ("The O2 Arena") or too few other cards.
+- docs/real-data-readiness.md; tests/r308.test.ts.

@@ -82,3 +82,34 @@ export function fixCardCountries(db: DatabaseSync): CountryFixed[] {
   }
   return out;
 }
+
+/**
+ * Round 308 (the owner's option 1, 2026-12-29): the supplier's older cards say "United Kingdom" where its newer ones name the nation (Bethnal Green:
+ * 115 cards "United Kingdom", 75 "England"). A "United Kingdom" card goes to England, Scotland, Wales or Northern Ireland when its city's other cards
+ * name that nation at least twice and no other nation; anything else stays "United Kingdom" (lib/format.ts `inCountry` keeps it on the United
+ * Kingdom's page either way). Fighters are never moved: a fighter's country is not read from where they box. Runs after every load and in
+ * `npm run fight-corrections`.
+ */
+const NATIONS = ["England", "Scotland", "Wales", "Northern Ireland"] as const;
+const MIN_NATION_CARDS = 2;
+export interface NationPlaced { id: number; name: string; city: string; nation: string }
+
+export function placeUkNations(db: DatabaseSync): NationPlaced[] {
+  const rows = db.prepare("SELECT id, name, city FROM events WHERE country = 'United Kingdom' AND city IS NOT NULL AND trim(city) <> ''").all() as { id: number; name: string; city: string }[];
+  if (!rows.length) return [];
+  const byCity = new Map<string, Map<string, number>>();
+  for (const r of db.prepare(`SELECT lower(trim(city)) city, country, count(*) n FROM events WHERE country IN (${NATIONS.map(() => "?").join(", ")}) GROUP BY 1, 2`).all(...NATIONS) as { city: string; country: string; n: number }[]) {
+    const m = byCity.get(r.city) ?? new Map<string, number>(); m.set(r.country, r.n); byCity.set(r.city, m);
+  }
+  const out: NationPlaced[] = [];
+  const set = db.prepare("UPDATE events SET country = ? WHERE id = ? AND country = 'United Kingdom'");
+  for (const e of rows) {
+    const m = byCity.get(e.city.trim().toLowerCase());
+    if (!m || m.size !== 1) continue;
+    const [nation, n] = [...m][0];
+    if (n < MIN_NATION_CARDS) continue;
+    set.run(nation, e.id);
+    out.push({ id: e.id, name: e.name, city: e.city, nation });
+  }
+  return out;
+}
