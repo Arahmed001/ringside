@@ -108,7 +108,7 @@ test("round 299: a cardDate entry changes the card's date once, never a card dat
 });
 
 test("round 299: the committed card dates load", () => {
-  const dates = fc.loadFightCorrections().filter((c) => c.cardDate);
+  const dates = fc.loadFightCorrections().filter((c) => c.cardDate && c.decided === "owner, 2026-12-28");
   assert.equal(dates.length, 7);
   assert.ok(dates.some((c) => c.cardDate === "bda-e-69621e7769fe8e5d3fd1b5cf" && c.from === "2011-03-10" && c.to === "2011-03-12"));
   assert.ok(dates.every((c) => c.source?.startsWith("https://en.wikipedia.org/wiki/")));

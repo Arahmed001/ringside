@@ -4743,3 +4743,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   leave the report.
 - Left as they are: Catterall v Jesus Noe Rodriguez (his record says Noe Nunez; same card, round and method, but no second source ties the names).
 - tests/r300.test.ts (3 tests), docs/operator-handbook.md.
+
+## 430. Round 301: the dates round (the owner's option 1, 2026-12-29)
+
+- The 43 fights production's `fights:unconfirmed` lists on another date in the fighter's record. Round 299's card votes split them: about 20 cards
+  where another fighter's Wikipedia record on the same card has our date (the odd record's slip: Charlo, Usyk, Pascal, Zayas, Tony Harrison...),
+  and 23 resting on one record.
+- lib/unconfirmed-fights.ts: such a fight is left out and counted as the record's slip when another fighter's record on the same card has the card's
+  own date. A confirming fighter without a stored article is read from their page by name, and speaks only with the same opponent name on that
+  date (a namesake's page never has that). Locally 20 fights leave the list.
+- The 23 single-record cards were checked against second sources (other-language Wikipedia records, the card's other fighters, news of the time;
+  never BoxRec, Tapology, BoxingScene or FightNews). 14 back our date (both Calzaghe Cardiff cards, Mchunu, Kabayel, Liakhovich, Kalajdzic, Tatli,
+  Masternak, McCarthy, Włodarczyk, Gaballo, Rozicki twice, Hysa, Mosquea). Three cards change (fights.json `cardDate`): Baranchyk vs Ramos
+  2017-03-10 -> 02-10 (his English and Russian records, The Ring), Conceição vs. Martinez 2022-01-30 -> 01-29 (Conceição's record, TSS; the 30th is
+  the UTC date), Tapales vs Jet 2025-04-13 -> 04-27 (moved from Siem Reap to General Santos; 2025 in Philippine sports, Daily Tribune).
+- Left: Night of Champions IX (Novytskyi v Flores was held 24 April 2026, not 28 March, but nothing says whether the card's other ten fights moved
+  with it), de los Santos v Antigua, Molina v Guivas, Seferi v Mwakisopile and Abu Bakar v Haji (no independent source). Places the research
+  found wrong but no correction kind covers: Baranchyk's Miami is in Oklahoma, Tapales vs Jet was in General Santos, Rozicki's Sydney is in Nova
+  Scotia. Evidence: ~/ringside-real/scrape-logs/r301-dates.txt.
+- On a copy: 3 card dates changed; the report goes from 57 to 37 local fights (21 on another date, 16 from one record).
+- tests/r301.test.ts (3 tests); tests/r299.test.ts counts only its own card dates; docs/operator-handbook.md.

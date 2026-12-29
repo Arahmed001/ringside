@@ -134,5 +134,29 @@
     },
     "reason": "Jennings vs. Dimitrenko (Atlantic City) was on 18 August 2018, where the card is held with the main event alone; its other fights (Shakur Stevenson v Carlos Ruiz, Jesse Hart v Mike Gavronski, LaManna v Strode) and a second copy of Jennings v Dimitrenko sat on a card dated 18 May 2018. The Wikipedia records of Stevenson, Jennings and Hart all give 18 August (https://en.wikipedia.org/wiki/Shakur_Stevenson). The fights move to the 18 August card and the copy of the main event is merged.",
     "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-671ab48736de0e5f41679238",
+    "from": "2017-03-10",
+    "to": "2017-02-10",
+    "source": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%80%D0%B0%D0%BD%D1%87%D0%B8%D0%BA,_%D0%98%D0%B2%D0%B0%D0%BD_%D0%90%D0%BD%D0%B0%D1%82%D0%BE%D0%BB%D1%8C%D0%B5%D0%B2%D0%B8%D1%87",
+    "reason": "Baranchyk vs Ramos (ShoBox, Buffalo Run Casino, Miami, Oklahoma) was on 10 February 2017: Ivan Baranchyk's English and Russian Wikipedia records both give that date, as does The Ring's report.",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-696f6f409af1d753a8738da6",
+    "from": "2022-01-30",
+    "to": "2022-01-29",
+    "source": "https://en.wikipedia.org/wiki/Robson_Concei%C3%A7%C3%A3o",
+    "reason": "Conceição vs. Martinez (Hard Rock Hotel & Casino, Tulsa) was on Saturday 29 January 2022: Robson Conceição's Wikipedia record and article give that date, and TSS's results of that night list Stephan Shaw stopping Joey Dawejko; 30 January is the date in UTC, and Shaw's own record (21 January) is a slip.",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-67caa7ecd3bee8ab112933d7",
+    "from": "2025-04-13",
+    "to": "2025-04-27",
+    "source": "https://en.wikipedia.org/wiki/2025_in_Philippine_sports",
+    "reason": "Tapales vs Jet, planned for Siem Reap in mid-April, was moved and held in General Santos on 27 April 2025: Marlon Tapales's Wikipedia record, 2025 in Philippine sports, and the Daily Tribune (12 and 28 April 2025) all give that date.",
+    "decided": "owner, 2026-12-29"
   }
 ]

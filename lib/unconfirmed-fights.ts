@@ -12,6 +12,10 @@ import { outOfRecords } from "./bare-knuckle";
  * Round 299: Team Combat League bouts are out of records too, and two kinds of card a professional record never holds are left out and counted:
  * amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov Memorial, Cuba vs. Mexico) and other combat sports
  * (kickboxing's Bigger's Better, MMA cards). These stay in records as they are; only this report leaves them out.
+ * Round 300: a record naming the opponent by their ring name has the fight. Round 301: a fight the record has on another date is left out, and
+ * counted as the record's slip, when another fighter's record on the same card has the card's own date (Shields's, Daniels's and Veyre's records
+ * date Shields vs Daniels 27 July 2025; Tony Harrison's alone says the 25th): one record against another that agrees with the card. A confirming
+ * fighter without a stored article is read from their page by name, and speaks only with the same opponent name on that date.
  */
 const AMATEUR = /^\d{4} .*\b(?:Championships|Futures Cup|Games)\b|^World Boxing Cup\b|\bKadyrov Memorial\b|^Cuba vs\.? Mexico$/i;
 const OTHER_SPORT = /^Bigger's Better\b|\bMMAX?\b/i;
@@ -51,7 +55,8 @@ function otherDate(rec: CachedRecord, date: string, other: Side): string | null 
   return null;
 }
 
-export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: { amateur: number; "other sport": number }): Unconfirmed[] {
+export type LeftOut = { amateur: number; "other sport": number; slip?: number };
+export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), today = new Date().toISOString().slice(0, 10), left?: LeftOut): Unconfirmed[] {
   const sides = new Map((main.prepare("SELECT id, name, slug, aliases, nickname, wikipedia_title t FROM boxers").all() as { id: number; name: string; slug: string | null; aliases: string | null; nickname: string | null; t: string | null }[])
     .map((b) => [b.id, { id: b.id, name: b.name, slug: b.slug, aliases: b.aliases ? (JSON.parse(b.aliases) as string[]) : [], ring: ringName(b.nickname, b.name), titled: !!b.t } as Side]));
   const records = new Map<number, CachedRecord | null>();
@@ -59,8 +64,27 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
     if (!records.has(id)) records.set(id, sides.get(id)?.titled ? cachedRecord(main, id, dir) : null);
     return records.get(id)!;
   };
-  const bouts = main.prepare(`SELECT b.id, b.external_id ext, b.red_id r, b.blue_id u, b.status, e.date, e.name ev FROM bouts b JOIN events e ON e.id = b.event_id
-    WHERE e.date < ? AND (b.status IS NULL OR b.status <> 'cancelled') ORDER BY e.date, b.id`).all(today) as { id: number; ext: string | null; r: number; u: number; status: string | null; date: string; ev: string }[];
+  const anyRecords = new Map<number, CachedRecord | null>();
+  const anyRecordOf = (id: number) => {
+    if (!anyRecords.has(id)) anyRecords.set(id, cachedRecord(main, id, dir));
+    return anyRecords.get(id)!;
+  };
+  const bouts = main.prepare(`SELECT b.id, b.external_id ext, b.red_id r, b.blue_id u, b.status, b.event_id eid, e.date, e.name ev FROM bouts b JOIN events e ON e.id = b.event_id
+    WHERE e.date < ? AND (b.status IS NULL OR b.status <> 'cancelled') ORDER BY e.date, b.id`).all(today) as { id: number; ext: string | null; r: number; u: number; status: string | null; eid: number; date: string; ev: string }[];
+  const byCard = new Map<number, typeof bouts>();
+  for (const b of bouts) byCard.set(b.eid, [...(byCard.get(b.eid) ?? []), b]);
+  /** Whether a fighter on this card, other than `skip`, has their fight of the card on its own date in their record. */
+  const cardConfirmed = (eid: number, date: string, skip: number) => (byCard.get(eid) ?? []).some((o) => [[o.r, o.u], [o.u, o.r]].some(([x, y]) => {
+    if (x === skip) return false;
+    const them = sides.get(y);
+    if (!them) return false;
+    const rec = recordOf(x);
+    if (rec) return hasFight(rec, date, them);
+    // a fighter without a stored article: their page by name speaks only with the same opponent name on the date (a namesake's page never has that)
+    const any = anyRecordOf(x);
+    return !!any && [...namesOf(them), ...(them.ring ? [them.ring] : [])].some((n) => !!matchFor(any, date, n)?.strong);
+  }));
+
   const out: Unconfirmed[] = [];
   for (const b of bouts) {
     const red = sides.get(b.r), blue = sides.get(b.u);
@@ -75,8 +99,10 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
       // listed once: under the first side whose record lacks it (for "neither", both do)
       if (kind === "neither" && me === blue && (() => { const rr = recordOf(red.id); return !!rr && inside(rr, b.date); })()) continue;
       if (why) { if (left) left[why]++; continue; } // counted only where it would have been listed
+      const recordDate = otherDate(rec, b.date, them);
+      if (recordDate && cardConfirmed(b.eid, b.date, me.id)) { if (left) left.slip = (left.slip ?? 0) + 1; continue; }
       out.push({ boutId: b.id, ext: b.ext, date: b.date, event: b.ev, fighter: { id: me.id, name: me.name, slug: me.slug, page: rec.page },
-        opponent: { id: them.id, name: them.name, slug: them.slug }, kind, recordDate: otherDate(rec, b.date, them) });
+        opponent: { id: them.id, name: them.name, slug: them.slug }, kind, recordDate });
     }
   }
   return out;
