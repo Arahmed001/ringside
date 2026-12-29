@@ -55,7 +55,7 @@ test("round 301: the slip count is optional and the report runs without it", () 
 });
 
 test("round 301: the three card dates a second source settles load", () => {
-  const d = loadFightCorrections().filter((c) => c.cardDate && c.decided === "owner, 2026-12-29");
+  const d = loadFightCorrections().filter((c) => c.cardDate && c.decided === "owner, 2026-12-29").slice(0, 3); // round 301's, the first three that day
   assert.deepEqual(d.map((c) => [c.from, c.to]), [["2017-03-10", "2017-02-10"], ["2022-01-30", "2022-01-29"], ["2025-04-13", "2025-04-27"]]);
   assert.ok(d.every((c) => /^https:\/\/(en|ru)\.wikipedia\.org\/wiki\//.test(c.source ?? "")));
 });

@@ -256,5 +256,63 @@
     "source": "https://en.wikipedia.org/wiki/Robson_Concei%C3%A7%C3%A3o",
     "reason": "Conceição vs. Martinez (Tulsa) was on 29 January 2022 (round 301's cardDate): Robson Conceição's record and TSS's results of that night give it; Stephan Shaw's record (21 January) is a slip.",
     "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardPlace": "bda-e-67caa7ecd3bee8ab112933d7",
+    "was": {
+      "city": "Siem Reap",
+      "country": "Cambodia"
+    },
+    "place": {
+      "city": "General Santos City",
+      "country": "Philippines"
+    },
+    "source": "https://tribune.net.ph/2025/04/28/tapales-topples-triple-j",
+    "reason": "Tapales vs Jet was first set for Cambodia, then moved to General Santos City after the Cambodian organisers cancelled (Daily Tribune, 12 Apr 2025); the Tribune's report (29 Apr 2025) has the fight at Venue 88 in General Santos City, where our other Venue 88 cards are",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "drop": "bda-b-69c2b84b4d375216220136fb",
+    "keep": "bda-b-69e8f2c369f35d5d3ab423a1",
+    "reason": "Novytskyi vs. Flores was advertised to head Night of Champions IX (Long Beach, 27 March 2026: Dan Rafael's schedule of 17 March) but took place on 24 April 2026 at Thunder Studios (fight.tv, 25 Apr 2026: 'Last night at Thunder Studios'); the copy on the March card has no result, the April one the KO in round 4",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-69e8f2bb69f35d5d3ab42398",
+    "from": "2026-04-25",
+    "to": "2026-04-24",
+    "source": "https://www.fight.tv/post/andrii-rampage-novytskyi-the-heavyweight-machine-is-16-0",
+    "reason": "fight.tv's report of Saturday 25 Apr 2026 says 'Last night at Thunder Studios' and gives the knockout on April 24, 2026 (a Friday; Fakty ICTV of 25 Apr agrees); the held 25th is the next day in UTC",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-69c2b8084d375216220136d5",
+    "from": "2026-03-28",
+    "to": "2026-03-27",
+    "source": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-595",
+    "reason": "Dan Rafael's fight schedule (17 Mar 2026) lists the Long Beach card on March 27 (a Friday), with Bejarano Jacinto vs. Sital and Romero vs. Lewis; the WBC's preview has fight night Friday, March 27; the held 28th is the next day in UTC",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-69621e6469fe8e5d3fd1b5b9",
+    "from": "2019-02-19",
+    "to": "2019-02-15",
+    "source": "https://heavyweightheroes.wordpress.com/2019/06/29/23-02-2019-joe-joyce-vs-bermane-stiverne/",
+    "reason": "Heavyweight Heroes (29 Jun 2019): 'On 15th February' Molina beat Nick Guivas by unanimous decision in Brownsville; Molina's own record has 15 February 2019 (a Friday); nothing supports the held 19th (a Tuesday)",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "dateChecked": "bda-e-696e69a15b6771c8a18f2870",
+    "date": "2024-07-11",
+    "source": "https://alfapress.al/english/sport/nelson-hysa-fiton-titullin-europian-wbo-shtrin-qe-ne-raundin-e-pare-gjerma-i116493",
+    "reason": "Alfapress (Sat 13 Jul 2024): Hysa beat Fuchs 'on Thursday evening' in Skanderbeg Square, Tirana, i.e. 11 July; Ringside24 (10 Jul) has the Forte vs. Lorente card on Thursday, July 11, with Bermeta vs. Mathew; Hysa's record's 20 July is wrong",
+    "decided": "owner, 2026-12-29"
+  },
+  {
+    "dateChecked": "bda-e-68a5877d08771d8e22865907",
+    "date": "2025-08-23",
+    "source": "https://philboxing.com/news/story-176449.html",
+    "reason": "PhilBoxing (9 Apr 2026): Abu Bakar stopped Kasimu Hamad Haji in the 4th round 'last August 23'; Powcast (21 Aug 2025): 'This Saturday, August 23'; Abu Bakar's record's 10 August is wrong (the venue, San Juan or Elorde Sports Complex, Paranaque, is left as held)",
+    "decided": "owner, 2026-12-29"
   }
 ]

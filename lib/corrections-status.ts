@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { cardDateState, dateCheckedState, loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
+import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
 import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
 
 /**
@@ -38,6 +38,10 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const st = dateCheckedState(db, c), label = `date of card ${c.dateChecked} checked: ${c.date}`;
       push("fights.json", "dateChecked", label, st === "same" ? "note" : st === "other" ? "waiting" : "nothing to do",
         st === "same" ? "the card holds the checked date" : st === "other" ? "the card holds another date now: check it again" : "the card is not held", c.decided);
+    } else if (c.cardPlace !== undefined) {
+      const st = cardPlaceState(db, c), label = `place of card ${c.cardPlace}: ${c.was?.city}, ${c.was?.country} to ${c.place?.venue ? `${c.place.venue}, ` : ""}${c.place?.city}, ${c.place?.country}`;
+      push("fights.json", "cardPlace", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "other" ? "waiting" : "nothing to do",
+        st === "same" ? "the card holds this place" : st === "differs" ? "the card holds the old place" : st === "other" ? "the card holds a third place: left alone" : "the card is not held", c.decided);
     } else if (c.moveCard) {
       const f = card(c.moveCard.from), t = card(c.moveCard.to), label = `move card ${c.moveCard.from} to ${c.moveCard.to}`;
       push("fights.json", "moveCard", label, !f && t ? "applied" : f && t ? "pending" : f ? "waiting" : "nothing to do",

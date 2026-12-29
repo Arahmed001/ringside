@@ -19,6 +19,9 @@ import { METHODS } from "./methods";
  *   { "dateChecked": "<event id>", "date": "2017-02-04", "source": "https://...", ... }
  *        round 302: the card's held date checked against a source and found right; nothing changes. fights:unconfirmed leaves out the fights
  *        a fighter's record puts on another date while the card holds this date (a card the supplier redates is checked again)
+ *   { "cardPlace": "<event id>", "was": { "city": "Siem Reap", "country": "Cambodia" }, "place": { "city": "General Santos City", "country": "Philippines" }, "source": "https://...", ... }
+ *        round 303: the card's place as the source gives it (city and country, and the venue when given): changed only while the card is held at `was`,
+ *        so a card the supplier has since moved is left alone (and reported)
  *
  * Nothing is done when the copy to keep is missing (the only copy is never removed), and an entry whose rows are already gone is a no-op.
  */
@@ -40,6 +43,10 @@ export interface FightCorrection {
   /** round 302: a card (an event id) whose held date a source confirms: `date` is that date */
   dateChecked?: string;
   date?: string;
+  /** round 303: a card (an event id) held at the wrong place: `was` is the held city and country, `place` the right one (venue too, when given) */
+  cardPlace?: string;
+  was?: { city: string; country: string };
+  place?: { venue?: string; city: string; country: string };
   /** the page the result or date is read from (https) */
   source?: string;
   /** why, for people: what the two copies were and which is right */
@@ -83,8 +90,16 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (!(typeof c.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && !Number.isNaN(Date.parse(c.date)))) p.push("dateChecked needs the date (yyyy-mm-dd)");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("dateChecked needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate or dateChecked");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (c.cardPlace !== undefined) {
+    const a = id(c.cardPlace, "cardPlace"); if (a) p.push(a);
+    const text = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 120;
+    if (!c.was || !text(c.was.city) || !text(c.was.country)) p.push("cardPlace needs was: the held city and country");
+    if (!c.place || !text(c.place.city) || !text(c.place.country) || (c.place.venue !== undefined && !text(c.place.venue))) p.push("cardPlace needs place: the right city and country (and venue, if given)");
+    else if (c.was && c.was.city === c.place.city && c.was.country === c.place.country && c.place.venue === undefined) p.push("cardPlace was and place are the same");
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardPlace needs the source page (https)");
+  }
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked or cardPlace");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -98,13 +113,13 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
   return list;
 }
 
-export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; waiting: string[] }
+export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
 /** Applies the corrections in order, in one transaction. `waiting` names the entries that found nothing to keep (left alone). Ratings are the caller's to recompute. */
 export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] = loadFightCorrections()): FightCorrectionResult {
-  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, waiting: [] };
+  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, waiting: [] };
   if (!list.length) return out;
   const boutId = (ext: string) => (db.prepare("SELECT id FROM bouts WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
   const eventId = (ext: string) => (db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
@@ -140,6 +155,13 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         if (st !== "differs") continue;
         db.prepare("UPDATE events SET date = ? WHERE external_id = ? AND date = ?").run(c.to!, c.cardDate, c.from!);
         out.cardsRedated++;
+      } else if (c.cardPlace !== undefined) {
+        const st = cardPlaceState(db, c);
+        if (st === "other") { const ev = db.prepare("SELECT city, country FROM events WHERE external_id = ?").get(c.cardPlace) as { city: string | null; country: string | null }; out.waiting.push(`card ${c.cardPlace} (held at ${ev.city}, ${ev.country}, not ${c.was!.city}, ${c.was!.country})`); continue; }
+        if (st !== "differs") continue;
+        db.prepare("UPDATE events SET venue = COALESCE(?, venue), city = ?, country = ? WHERE external_id = ? AND city = ? AND country = ?")
+          .run(c.place!.venue ?? null, c.place!.city, c.place!.country, c.cardPlace, c.was!.city, c.was!.country);
+        out.cardsPlaced++;
       }
     }
     db.exec("COMMIT");
@@ -286,4 +308,13 @@ export function cardDateState(db: DatabaseSync, c: FightCorrection): "missing" |
   const ev = db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.cardDate ?? "") as { date: string } | undefined;
   if (!ev) return "missing";
   return ev.date === c.to ? "same" : ev.date === c.from ? "differs" : "other";
+}
+
+/** Round 303: whether a cardPlace entry is in place ("same": the card is at `place`), would change it ("differs": held at `was`), finds the card
+ *  somewhere else ("other": left alone and reported), or the card is not held ("missing"). */
+export function cardPlaceState(db: DatabaseSync, c: FightCorrection): "missing" | "same" | "differs" | "other" {
+  const ev = db.prepare("SELECT venue, city, country FROM events WHERE external_id = ?").get(c.cardPlace ?? "") as { venue: string | null; city: string | null; country: string | null } | undefined;
+  if (!ev || !c.place || !c.was) return "missing";
+  if (ev.city === c.place.city && ev.country === c.place.country && (c.place.venue === undefined || ev.venue === c.place.venue)) return "same";
+  return ev.city === c.was.city && ev.country === c.was.country ? "differs" : "other";
 }

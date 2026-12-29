@@ -80,6 +80,16 @@ counts it, while the card holds this date; `corrections:status` shows it as a no
 again). Cards one record dates wrongly where another record on the same card has the held date are left out by the report without an entry
 (round 301).
 
+### A card's place (round 303)
+
+```json
+{ "cardPlace": "<card id>", "was": { "city": "Siem Reap", "country": "Cambodia" }, "place": { "city": "General Santos City", "country": "Philippines" }, "source": "https://...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+Moves a card held at the wrong city and country to the place the source gives (the venue too, when `place.venue` is given; otherwise the held venue
+stays). Like `cardDate`, it changes the card only while it is held at `was`: a card the supplier has since placed somewhere else is left alone and
+reported as waiting. Use the city as our other cards there spell it (the first was Venue 88: "General Santos City", as on the other three cards there).
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like

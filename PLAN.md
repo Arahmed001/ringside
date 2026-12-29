@@ -4781,3 +4781,25 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   independent source) and Night of Champions IX (round 301).
 - On a copy: the 14 notes show, and the local report goes from 37 to 23 fights (7 on another date, 16 from one record).
 - docs/fight-corrections.md, docs/operator-handbook.md; tests/r302.test.ts (4 tests); the r299 and fight-corrections tests read the new message.
+
+## 432. Round 303: the open cases (the owner's option 1, 2026-12-29)
+
+- fights.json `cardPlace` (`{ cardPlace: <event id>, was: { city, country }, place: { venue?, city, country }, source https }`): a card held at the
+  wrong city and country moves to the source's place (the venue too, when given), only while it is held at `was`; a card the supplier has since
+  placed elsewhere is left alone and reported as waiting. lib/fight-corrections.ts `cardPlaceState`; corrections:status shows it; the
+  fight-corrections line counts the places changed.
+- Tapales vs Jet: Siem Reap, Cambodia to General Santos City, Philippines (the fight moved from Cambodia; the Daily Tribune's report has it at Venue
+  88 in General Santos City, where our other three Venue 88 cards are).
+- The seven fights round 302 left on another date, researched again (~/ringside-real/scrape-logs/r303-open-cases.txt):
+  - Night of Champions IX: the copy of Novytskyi vs. Flores on it (no result) is dropped for the fight held, with its KO, on the "Novytskyi vs.
+    Flores" card of 24 April (fight.tv, "Last night at Thunder Studios"); that card's held 25th becomes the 24th, and Night of Champions IX's 28 March
+    becomes Friday 27 March (Dan Rafael's schedule; the held dates are the next day in UTC). Its undercard has no results; whether it went ahead
+    is not confirmed.
+  - Molina vs. Guivas: 19 to 15 February 2019 (Heavyweight Heroes, "On 15th February", and Molina's record).
+  - dateChecked: Hysa vs. Fuchs on 11 July 2024 (Alfapress, "on Thursday evening"; Ringside24), Abu Bakar vs. Haji on 23 August 2025 (PhilBoxing,
+    Powcast; the venue, San Juan or Parañaque, is left as held).
+  - Left listed: de los Santos (only the WBA's profile, unreadable, and an aggregator), Kalajdzic (the preview no longer resolves), Seferi (no
+    independent dated source).
+- On a copy: every new entry applies, and the report goes from 23 to 19 fights (3 on another date, 16 from one record).
+- docs/fight-corrections.md, docs/operator-handbook.md; tests/r303.test.ts (4 tests); the r301 and r302 tests read their own entries; the r299 and
+  fight-corrections tests read the new message.
