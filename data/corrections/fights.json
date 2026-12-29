@@ -825,5 +825,941 @@
     "source": "https://wbcboxing.com/en/jose-carlos-ramirez-is-back-with-a-ko-victory/",
     "reason": "the WBC (26 Mar 2023): Ramirez stopped Commey 'on Saturday night at the Save Mart Center in Fresno' (25 March); the two records' 26 March is wrong",
     "decided": "owner, 2026-12-29"
+  },
+  {
+    "cardDate": "bda-e-697116f99804a959acc125ba",
+    "from": "1996-11-23",
+    "to": "1996-11-22",
+    "source": "https://en.wikipedia.org/wiki/Junior_Jones",
+    "reason": "2 fighters' Wikipedia records put this card on 1996-11-22 (Friday) and none has the held 1996-11-23: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fbcd7112ecc42c354d7f5",
+    "from": "1997-01-19",
+    "to": "1997-01-18",
+    "source": "https://en.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+    "reason": "3 fighters' Wikipedia records put this card on 1997-01-18 (Saturday) and none has the held 1997-01-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fbbfa112ecc42c354d61c",
+    "from": "1997-11-21",
+    "to": "1997-11-20",
+    "source": "https://en.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+    "reason": "2 fighters' Wikipedia records put this card on 1997-11-20 (Thursday) and none has the held 1997-11-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e5b61d0b623de594c9f0b",
+    "from": "2011-12-18",
+    "to": "2011-12-17",
+    "source": "https://en.wikipedia.org/wiki/Bowie_Tupou",
+    "reason": "2 fighters' Wikipedia records put this card on 2011-12-17 (Saturday) and none has the held 2011-12-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f955b112ecc42c3548397",
+    "from": "2013-09-15",
+    "to": "2013-09-14",
+    "source": "https://en.wikipedia.org/wiki/Danny_Garcia_(boxer)",
+    "reason": "3 fighters' Wikipedia records put this card on 2013-09-14 (Saturday) and none has the held 2013-09-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696a9689d7f47a46953abec0",
+    "from": "2013-11-17",
+    "to": "2013-11-16",
+    "source": "https://en.wikipedia.org/wiki/Alexander_Ustinov",
+    "reason": "2 fighters' Wikipedia records put this card on 2013-11-16 (Saturday) and none has the held 2013-11-17: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696158da6d169b2d09bddd2f",
+    "from": "2013-12-01",
+    "to": "2013-11-30",
+    "source": "https://en.wikipedia.org/wiki/Adonis_Stevenson",
+    "reason": "4 fighters' Wikipedia records put this card on 2013-11-30 (Saturday) and none has the held 2013-12-01: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696162556d169b2d09bde6a6",
+    "from": "2015-02-06",
+    "to": "2015-02-05",
+    "source": "https://en.wikipedia.org/wiki/Darnell_Wilson",
+    "reason": "3 fighters' Wikipedia records put this card on 2015-02-05 (Thursday) and none has the held 2015-02-06: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f98d0112ecc42c3548b53",
+    "from": "2016-05-08",
+    "to": "2016-05-07",
+    "source": "https://en.wikipedia.org/wiki/Amir_Khan_(boxer)",
+    "reason": "5 fighters' Wikipedia records put this card on 2016-05-07 (Saturday) and none has the held 2016-05-08: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb78b112ecc42c354cc58",
+    "from": "2016-12-11",
+    "to": "2016-12-10",
+    "source": "https://en.wikipedia.org/wiki/John_Molina_Jr.",
+    "reason": "4 fighters' Wikipedia records put this card on 2016-12-10 (Saturday) and none has the held 2016-12-11: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fed1e0a37337aabf58de5",
+    "from": "2017-12-16",
+    "to": "2017-12-15",
+    "source": "https://en.wikipedia.org/wiki/Aaron_Herrera_(boxer)",
+    "reason": "3 fighters' Wikipedia records put this card on 2017-12-15 (Friday) and none has the held 2017-12-16: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fc7ec112ecc42c354ef11",
+    "from": "2018-12-01",
+    "to": "2018-11-30",
+    "source": "https://en.wikipedia.org/wiki/Edwin_De_Los_Santos",
+    "reason": "2 fighters' Wikipedia records put this card on 2018-11-30 (Friday) and none has the held 2018-12-01: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697298e97ccf75e7e5f31b3e",
+    "from": "2018-12-08",
+    "to": "2018-12-07",
+    "source": "https://en.wikipedia.org/wiki/Rolando_Romero",
+    "reason": "2 fighters' Wikipedia records put this card on 2018-12-07 (Friday) and none has the held 2018-12-08: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69755d8cdff9ec056b3579ce",
+    "from": "2018-12-09",
+    "to": "2018-12-08",
+    "source": "https://en.wikipedia.org/wiki/Juan_Francisco_Estrada",
+    "reason": "2 fighters' Wikipedia records put this card on 2018-12-08 (Saturday) and none has the held 2018-12-09: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e6cb45b6771c8a18f2eed",
+    "from": "2019-01-12",
+    "to": "2019-01-11",
+    "source": "https://en.wikipedia.org/wiki/Devin_Haney",
+    "reason": "2 fighters' Wikipedia records put this card on 2019-01-11 (Friday) and none has the held 2019-01-12: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6971177e9804a959acc126e7",
+    "from": "2019-01-19",
+    "to": "2019-01-18",
+    "source": "https://en.wikipedia.org/wiki/Demetrius_Andrade",
+    "reason": "3 fighters' Wikipedia records put this card on 2019-01-18 (Friday) and none has the held 2019-01-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e880f81e2d0f6d61d8d86",
+    "from": "2019-03-10",
+    "to": "2019-03-09",
+    "source": "https://en.wikipedia.org/wiki/Callum_Johnson",
+    "reason": "4 fighters' Wikipedia records put this card on 2019-03-09 (Saturday) and none has the held 2019-03-10: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696ea8f3395402f8766245ce",
+    "from": "2019-04-28",
+    "to": "2019-04-27",
+    "source": "https://en.wikipedia.org/wiki/Efe_Ajagba",
+    "reason": "2 fighters' Wikipedia records put this card on 2019-04-27 (Saturday) and none has the held 2019-04-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697353a797d31bba28dfed11",
+    "from": "2019-08-18",
+    "to": "2019-08-17",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Barboza_Jr.",
+    "reason": "5 fighters' Wikipedia records put this card on 2019-08-17 (Saturday) and none has the held 2019-08-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb505112ecc42c354c6b6",
+    "from": "2019-09-22",
+    "to": "2019-09-21",
+    "source": "https://en.wikipedia.org/wiki/Alfredo_Angulo",
+    "reason": "3 fighters' Wikipedia records put this card on 2019-09-21 (Saturday) and none has the held 2019-09-22: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697114979804a959acc1201c",
+    "from": "2019-10-19",
+    "to": "2019-10-18",
+    "source": "https://en.wikipedia.org/wiki/Artur_Beterbiev",
+    "reason": "3 fighters' Wikipedia records put this card on 2019-10-18 (Friday) and none has the held 2019-10-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69729a427ccf75e7e5f31e9d",
+    "from": "2019-11-03",
+    "to": "2019-11-02",
+    "source": "https://en.wikipedia.org/wiki/David_Morrell_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2019-11-02 (Saturday) and none has the held 2019-11-03: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696ea30d395402f876623ba2",
+    "from": "2019-12-01",
+    "to": "2019-11-30",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Barboza_Jr.",
+    "reason": "5 fighters' Wikipedia records put this card on 2019-11-30 (Saturday) and none has the held 2019-12-01: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6972b0e4f300ffb57ba4c1af",
+    "from": "2019-12-14",
+    "to": "2019-12-13",
+    "source": "https://en.wikipedia.org/wiki/Bektemir_Melikuziev",
+    "reason": "3 fighters' Wikipedia records put this card on 2019-12-13 (Friday) and none has the held 2019-12-14: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697117e69804a959acc127d8",
+    "from": "2020-01-26",
+    "to": "2020-01-25",
+    "source": "https://en.wikipedia.org/wiki/Danny_Garcia_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2020-01-25 (Saturday) and none has the held 2020-01-26: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fe8f90a37337aabf5863d",
+    "from": "2020-08-30",
+    "to": "2020-08-29",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Barboza_Jr.",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-08-29 (Saturday) and none has the held 2020-08-30: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69a417068fb75b5a6be0b4c3",
+    "from": "2020-09-05",
+    "to": "2020-09-04",
+    "source": "https://en.wikipedia.org/wiki/Anthony_Olascuaga",
+    "reason": "2 fighters' Wikipedia records put this card on 2020-09-04 (Friday) and none has the held 2020-09-05: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fef6d0a37337aabf59213",
+    "from": "2020-09-13",
+    "to": "2020-09-12",
+    "source": "https://en.wikipedia.org/wiki/Egidijus_Kavaliauskas",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-09-12 (Saturday) and none has the held 2020-09-13: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696214e669fe8e5d3fd1ac6e",
+    "from": "2020-10-04",
+    "to": "2020-10-03",
+    "source": "https://en.wikipedia.org/wiki/Guido_Vianello",
+    "reason": "2 fighters' Wikipedia records put this card on 2020-10-03 (Saturday) and none has the held 2020-10-04: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f9ee9112ecc42c35497f7",
+    "from": "2020-10-18",
+    "to": "2020-10-17",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Barboza_Jr.",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-10-17 (Saturday) and none has the held 2020-10-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb117112ecc42c354be43",
+    "from": "2020-10-31",
+    "to": "2020-10-30",
+    "source": "https://en.wikipedia.org/wiki/Bektemir_Melikuziev",
+    "reason": "2 fighters' Wikipedia records put this card on 2020-10-30 (Friday) and none has the held 2020-10-31: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6962165169fe8e5d3fd1adbe",
+    "from": "2020-11-08",
+    "to": "2020-11-07",
+    "source": "https://en.wikipedia.org/wiki/Alexander_Flores",
+    "reason": "4 fighters' Wikipedia records put this card on 2020-11-07 (Saturday) and none has the held 2020-11-08: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69677a174dc89af5dc6bff87",
+    "from": "2020-11-29",
+    "to": "2020-11-28",
+    "source": "https://en.wikipedia.org/wiki/Badou_Jack",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-11-28 (Saturday) and none has the held 2020-11-29: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6961644e6d169b2d09bde8a5",
+    "from": "2020-12-19",
+    "to": "2020-12-18",
+    "source": "https://en.wikipedia.org/wiki/Alfonso_L%C3%B3pez_III",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-12-18 (Friday) and none has the held 2020-12-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f9b1a112ecc42c3548ff5",
+    "from": "2020-12-27",
+    "to": "2020-12-26",
+    "source": "https://en.wikipedia.org/wiki/Alantez_Fox",
+    "reason": "3 fighters' Wikipedia records put this card on 2020-12-26 (Saturday) and none has the held 2020-12-27: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e06dc38eb761fac3c54b5",
+    "from": "2021-02-28",
+    "to": "2021-02-27",
+    "source": "https://en.wikipedia.org/wiki/Diego_Pacheco_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-02-27 (Saturday) and none has the held 2021-02-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6972964c7ccf75e7e5f314a6",
+    "from": "2021-02-28",
+    "to": "2021-02-27",
+    "source": "https://en.wikipedia.org/wiki/Anthony_Dirrell",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-02-27 (Saturday) and none has the held 2021-02-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696778f34dc89af5dc6bfdbb",
+    "from": "2021-04-18",
+    "to": "2021-04-17",
+    "source": "https://en.wikipedia.org/wiki/Regis_Prograis",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-04-17 (Saturday) and none has the held 2021-04-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f74619af1d753a87398fe",
+    "from": "2021-06-27",
+    "to": "2021-06-26",
+    "source": "https://en.wikipedia.org/wiki/Guido_Vianello",
+    "reason": "4 fighters' Wikipedia records put this card on 2021-06-26 (Saturday) and none has the held 2021-06-27: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697113ba9804a959acc11dec",
+    "from": "2021-08-08",
+    "to": "2021-08-07",
+    "source": "https://en.wikipedia.org/wiki/Devon_Alexander",
+    "reason": "3 fighters' Wikipedia records put this card on 2021-08-07 (Saturday) and none has the held 2021-08-08: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e94f181e2d0f6d61da467",
+    "from": "2021-08-15",
+    "to": "2021-08-14",
+    "source": "https://en.wikipedia.org/wiki/Andrew_Moloney",
+    "reason": "4 fighters' Wikipedia records put this card on 2021-08-14 (Saturday) and none has the held 2021-08-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fe77f0a37337aabf58376",
+    "from": "2021-11-14",
+    "to": "2021-11-13",
+    "source": "https://en.wikipedia.org/wiki/David_Benavidez",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-11-13 (Saturday) and none has the held 2021-11-14: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e7c698d4d0417ea24fa42",
+    "from": "2021-11-20",
+    "to": "2021-11-19",
+    "source": "https://en.wikipedia.org/wiki/Demetrius_Andrade",
+    "reason": "4 fighters' Wikipedia records put this card on 2021-11-19 (Friday) and none has the held 2021-11-20: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb7be112ecc42c354ccd3",
+    "from": "2021-11-21",
+    "to": "2021-11-20",
+    "source": "https://en.wikipedia.org/wiki/Isaac_Dogboe",
+    "reason": "3 fighters' Wikipedia records put this card on 2021-11-20 (Saturday) and none has the held 2021-11-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e04f838eb761fac3c5064",
+    "from": "2021-11-28",
+    "to": "2021-11-27",
+    "source": "https://en.wikipedia.org/wiki/Azinga_Fuzile",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-11-27 (Saturday) and none has the held 2021-11-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69735b0d97d31bba28dffedf",
+    "from": "2021-12-06",
+    "to": "2021-12-05",
+    "source": "https://en.wikipedia.org/wiki/Carlos_Adames",
+    "reason": "6 fighters' Wikipedia records put this card on 2021-12-05 (Sunday) and none has the held 2021-12-06: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f84cbe9c179ea4361050a",
+    "from": "2021-12-18",
+    "to": "2021-12-17",
+    "source": "https://en.wikipedia.org/wiki/Artur_Beterbiev",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-12-17 (Friday) and none has the held 2021-12-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6970ba3383b93e0e52c8cff2",
+    "from": "2021-12-19",
+    "to": "2021-12-18",
+    "source": "https://en.wikipedia.org/wiki/Gilberto_Ram%C3%ADrez",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-12-18 (Saturday) and none has the held 2021-12-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69729ac07ccf75e7e5f31fea",
+    "from": "2021-12-19",
+    "to": "2021-12-18",
+    "source": "https://en.wikipedia.org/wiki/Alberto_Puello",
+    "reason": "4 fighters' Wikipedia records put this card on 2021-12-18 (Saturday) and none has the held 2021-12-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696779784dc89af5dc6bfe7a",
+    "from": "2021-12-19",
+    "to": "2021-12-18",
+    "source": "https://en.wikipedia.org/wiki/J'Leon_Love",
+    "reason": "2 fighters' Wikipedia records put this card on 2021-12-18 (Saturday) and none has the held 2021-12-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69612fdd6d169b2d09bdc3c1",
+    "from": "2022-01-30",
+    "to": "2022-01-29",
+    "source": "https://en.wikipedia.org/wiki/Ilunga_Makabu",
+    "reason": "3 fighters' Wikipedia records put this card on 2022-01-29 (Saturday) and none has the held 2022-01-30: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb0d4112ecc42c354bda9",
+    "from": "2022-02-20",
+    "to": "2022-02-19",
+    "source": "https://en.wikipedia.org/wiki/Jaime_Mungu%C3%ADa",
+    "reason": "2 fighters' Wikipedia records put this card on 2022-02-19 (Saturday) and none has the held 2022-02-20: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fe8ab0a37337aabf585a7",
+    "from": "2022-02-27",
+    "to": "2022-02-26",
+    "source": "https://en.wikipedia.org/wiki/Gary_Antuanne_Russell",
+    "reason": "2 fighters' Wikipedia records put this card on 2022-02-26 (Saturday) and none has the held 2022-02-27: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69a41e1d8fb75b5a6be0c117",
+    "from": "2022-04-10",
+    "to": "2022-04-09",
+    "source": "https://en.wikipedia.org/wiki/Emmanuel_Tagoe",
+    "reason": "3 fighters' Wikipedia records put this card on 2022-04-09 (Saturday) and none has the held 2022-04-10: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69a45e02b4da0cbea26373b1",
+    "from": "2022-04-10",
+    "to": "2022-04-09",
+    "source": "https://en.wikipedia.org/wiki/Erickson_Lubin",
+    "reason": "4 fighters' Wikipedia records put this card on 2022-04-09 (Saturday) and none has the held 2022-04-10: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6970ba6583b93e0e52c8d076",
+    "from": "2022-05-15",
+    "to": "2022-05-14",
+    "source": "https://en.wikipedia.org/wiki/Gilberto_Ram%C3%ADrez",
+    "reason": "3 fighters' Wikipedia records put this card on 2022-05-14 (Saturday) and none has the held 2022-05-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69616aec6d169b2d09bdeee0",
+    "from": "2022-05-21",
+    "to": "2022-05-20",
+    "source": "https://en.wikipedia.org/wiki/Arlen_L%C3%B3pez",
+    "reason": "2 fighters' Wikipedia records put this card on 2022-05-20 (Friday) and none has the held 2022-05-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696feefc0a37337aabf59143",
+    "from": "2022-10-09",
+    "to": "2022-10-08",
+    "source": "https://en.wikipedia.org/wiki/Carlos_Adames",
+    "reason": "5 fighters' Wikipedia records put this card on 2022-10-08 (Saturday) and none has the held 2022-10-09: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69729a567ccf75e7e5f31ed0",
+    "from": "2022-11-06",
+    "to": "2022-11-05",
+    "source": "https://en.wikipedia.org/wiki/David_Morrell_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2022-11-05 (Saturday) and none has the held 2022-11-06: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f8c3ed417f3366db7b960",
+    "from": "2022-12-11",
+    "to": "2022-12-10",
+    "source": "https://en.wikipedia.org/wiki/David_Avanesyan",
+    "reason": "2 fighters' Wikipedia records put this card on 2022-12-10 (Saturday) and none has the held 2022-12-11: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697297087ccf75e7e5f31676",
+    "from": "2022-12-18",
+    "to": "2022-12-17",
+    "source": "https://en.wikipedia.org/wiki/Bakhram_Murtazaliev",
+    "reason": "5 fighters' Wikipedia records put this card on 2022-12-17 (Saturday) and none has the held 2022-12-18: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696ea8b8395402f87662454f",
+    "from": "2023-01-15",
+    "to": "2023-01-14",
+    "source": "https://en.wikipedia.org/wiki/Brian_Norman_Jr.",
+    "reason": "4 fighters' Wikipedia records put this card on 2023-01-14 (Saturday) and none has the held 2023-01-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fcd24112ecc42c354f98c",
+    "from": "2023-03-26",
+    "to": "2023-03-25",
+    "source": "https://en.wikipedia.org/wiki/Caleb_Plant",
+    "reason": "3 fighters' Wikipedia records put this card on 2023-03-25 (Saturday) and none has the held 2023-03-26: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fe8b70a37337aabf585c0",
+    "from": "2023-07-16",
+    "to": "2023-07-15",
+    "source": "https://en.wikipedia.org/wiki/Artem_Harutyunyan_(boxer)",
+    "reason": "4 fighters' Wikipedia records put this card on 2023-07-15 (Saturday) and none has the held 2023-07-16: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e6df75b6771c8a18f31ae",
+    "from": "2023-08-27",
+    "to": "2023-08-26",
+    "source": "https://en.wikipedia.org/wiki/Bruce_Carrington",
+    "reason": "4 fighters' Wikipedia records put this card on 2023-08-26 (Saturday) and none has the held 2023-08-27: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696e09e138eb761fac3c5b71",
+    "from": "2023-10-15",
+    "to": "2023-10-14",
+    "source": "https://en.wikipedia.org/wiki/Guido_Vianello",
+    "reason": "4 fighters' Wikipedia records put this card on 2023-10-14 (Saturday) and none has the held 2023-10-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69a570d98fc7a3ec01a681b2",
+    "from": "2023-12-03",
+    "to": "2023-12-02",
+    "source": "https://en.wikipedia.org/wiki/Ryan_Garcia",
+    "reason": "2 fighters' Wikipedia records put this card on 2023-12-02 (Saturday) and none has the held 2023-12-03: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69a414ccdf6f0d317421da08",
+    "from": "2023-12-10",
+    "to": "2023-12-09",
+    "source": "https://en.wikipedia.org/wiki/Devin_Haney",
+    "reason": "2 fighters' Wikipedia records put this card on 2023-12-09 (Saturday) and none has the held 2023-12-10: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69677ab14dc89af5dc6c0084",
+    "from": "2023-12-15",
+    "to": "2023-12-14",
+    "source": "https://en.wikipedia.org/wiki/Kubrat_Pulev",
+    "reason": "2 fighters' Wikipedia records put this card on 2023-12-14 (Thursday) and none has the held 2023-12-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6972965b7ccf75e7e5f314cb",
+    "from": "2023-12-17",
+    "to": "2023-12-16",
+    "source": "https://en.wikipedia.org/wiki/Alberto_Puello",
+    "reason": "4 fighters' Wikipedia records put this card on 2023-12-16 (Saturday) and none has the held 2023-12-17: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb06c112ecc42c354bcc1",
+    "from": "2024-01-28",
+    "to": "2024-01-27",
+    "source": "https://en.wikipedia.org/wiki/Alantez_Fox",
+    "reason": "4 fighters' Wikipedia records put this card on 2024-01-27 (Saturday) and none has the held 2024-01-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f74fc9af1d753a8739a6a",
+    "from": "2024-02-17",
+    "to": "2024-02-16",
+    "source": "https://en.wikipedia.org/wiki/Euri_Cede%C3%B1o",
+    "reason": "2 fighters' Wikipedia records put this card on 2024-02-16 (Friday) and none has the held 2024-02-17: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696f7f3ce9c179ea4360f88b",
+    "from": "2024-09-21",
+    "to": "2024-09-20",
+    "source": "https://en.wikipedia.org/wiki/Charly_Suarez",
+    "reason": "5 fighters' Wikipedia records put this card on 2024-09-20 (Friday) and none has the held 2024-09-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-696fb0f3112ecc42c354bded",
+    "from": "2024-12-15",
+    "to": "2024-12-14",
+    "source": "https://en.wikipedia.org/wiki/Bruno_Surace",
+    "reason": "3 fighters' Wikipedia records put this card on 2024-12-14 (Saturday) and none has the held 2024-12-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-675f97f89777a49a554299ba",
+    "from": "2025-03-02",
+    "to": "2025-03-01",
+    "source": "https://en.wikipedia.org/wiki/Gary_Antuanne_Russell",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-03-01 (Saturday) and none has the held 2025-03-02: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6793490f977383b02eb52e95",
+    "from": "2025-03-23",
+    "to": "2025-03-22",
+    "source": "https://en.wikipedia.org/wiki/Elijah_Garcia_(boxer)",
+    "reason": "3 fighters' Wikipedia records put this card on 2025-03-22 (Saturday) and none has the held 2025-03-23: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-67934922977383b02eb52ea5",
+    "from": "2025-03-30",
+    "to": "2025-03-29",
+    "source": "https://en.wikipedia.org/wiki/Brian_Norman_Jr.",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-03-29 (Saturday) and none has the held 2025-03-30: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-67b43e6b58770d9404118cf6",
+    "from": "2025-04-06",
+    "to": "2025-04-05",
+    "source": "https://en.wikipedia.org/wiki/Abdullah_Mason",
+    "reason": "6 fighters' Wikipedia records put this card on 2025-04-05 (Saturday) and none has the held 2025-04-06: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-67934940977383b02eb52ebe",
+    "from": "2025-04-13",
+    "to": "2025-04-12",
+    "source": "https://en.wikipedia.org/wiki/Eimantas_Stanionis",
+    "reason": "3 fighters' Wikipedia records put this card on 2025-04-12 (Saturday) and none has the held 2025-04-13: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-67dd8dd5bb023f7425eaeb63",
+    "from": "2025-05-11",
+    "to": "2025-05-10",
+    "source": "https://en.wikipedia.org/wiki/Azat_Hovhannisyan",
+    "reason": "6 fighters' Wikipedia records put this card on 2025-05-10 (Saturday) and none has the held 2025-05-11: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-681017105eec4a2114f825fa",
+    "from": "2025-05-31",
+    "to": "2025-05-30",
+    "source": "https://en.wikipedia.org/wiki/Bektemir_Melikuziev",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-05-30 (Friday) and none has the held 2025-05-31: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-68195190535debdd8d43303d",
+    "from": "2025-06-22",
+    "to": "2025-06-21",
+    "source": "https://en.wikipedia.org/wiki/Cain_Sandoval",
+    "reason": "3 fighters' Wikipedia records put this card on 2025-06-21 (Saturday) and none has the held 2025-06-22: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-682ae68fbe5f88bb23e390be",
+    "from": "2025-06-29",
+    "to": "2025-06-28",
+    "source": "https://en.wikipedia.org/wiki/Jean_Pascal",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-06-28 (Saturday) and none has the held 2025-06-29: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6862b626bbf57221351965ce",
+    "from": "2025-07-02",
+    "to": "2025-07-01",
+    "source": "https://en.wikipedia.org/wiki/Evan_Holyfield",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-07-01 (Tuesday) and none has the held 2025-07-02: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-681e2837f5b946f4b581d359",
+    "from": "2025-07-20",
+    "to": "2025-07-19",
+    "source": "https://en.wikipedia.org/wiki/Brandon_Figueroa",
+    "reason": "8 fighters' Wikipedia records put this card on 2025-07-19 (Saturday) and none has the held 2025-07-20: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-682a0c0d9912d4416a13bfc3",
+    "from": "2025-07-27",
+    "to": "2025-07-26",
+    "source": "https://en.wikipedia.org/wiki/Aar%C3%B3n_Alameda",
+    "reason": "3 fighters' Wikipedia records put this card on 2025-07-26 (Saturday) and none has the held 2025-07-27: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-682e6a8fd96cc719a920275d",
+    "from": "2025-08-03",
+    "to": "2025-08-02",
+    "source": "https://en.wikipedia.org/wiki/Joseph_Diaz",
+    "reason": "3 fighters' Wikipedia records put this card on 2025-08-02 (Saturday) and none has the held 2025-08-03: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6855f6dc69cfe22ce67508e5",
+    "from": "2025-08-24",
+    "to": "2025-08-23",
+    "source": "https://en.wikipedia.org/wiki/Abass_Baraou",
+    "reason": "6 fighters' Wikipedia records put this card on 2025-08-23 (Saturday) and none has the held 2025-08-24: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-688d55e66b760265be4610c4",
+    "from": "2025-09-07",
+    "to": "2025-09-06",
+    "source": "https://en.wikipedia.org/wiki/Eduardo_N%C3%BA%C3%B1ez_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-09-06 (Saturday) and none has the held 2025-09-07: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-689af6c586626438952812c9",
+    "from": "2025-09-21",
+    "to": "2025-09-20",
+    "source": "https://en.wikipedia.org/wiki/Gabriela_Fundora",
+    "reason": "4 fighters' Wikipedia records put this card on 2025-09-20 (Saturday) and none has the held 2025-09-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-689fcdf158bc79939699ec50",
+    "from": "2025-09-21",
+    "to": "2025-09-20",
+    "source": "https://en.wikipedia.org/wiki/Tiara_Brown",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-09-20 (Saturday) and none has the held 2025-09-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-68b0ee741637dd6e47199bfa",
+    "from": "2025-09-28",
+    "to": "2025-09-27",
+    "source": "https://en.wikipedia.org/wiki/Nelvie_Tiafack",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-09-27 (Saturday) and none has the held 2025-09-28: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-68b3914c4933396ec418a8ee",
+    "from": "2025-10-04",
+    "to": "2025-10-03",
+    "source": "https://en.wikipedia.org/wiki/Cain_Sandoval",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-10-03 (Friday) and none has the held 2025-10-04: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-689a84dee65c8c28d72bb4ad",
+    "from": "2025-10-12",
+    "to": "2025-10-11",
+    "source": "https://en.wikipedia.org/wiki/Alexis_Barriere",
+    "reason": "5 fighters' Wikipedia records put this card on 2025-10-11 (Saturday) and none has the held 2025-10-12: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-68f0387ae288d19ae4239484",
+    "from": "2025-10-19",
+    "to": "2025-10-18",
+    "source": "https://en.wikipedia.org/wiki/Mauricio_Lara",
+    "reason": "2 fighters' Wikipedia records put this card on 2025-10-18 (Saturday) and none has the held 2025-10-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-698a75bccb81ae939f9107fc",
+    "from": "2026-03-15",
+    "to": "2026-03-14",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Barboza_Jr.",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-03-14 (Saturday) and none has the held 2026-03-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-699ceac7759c1e4c0dc68081",
+    "from": "2026-03-22",
+    "to": "2026-03-21",
+    "source": "https://en.wikipedia.org/wiki/Austin_Williams_(boxer)",
+    "reason": "4 fighters' Wikipedia records put this card on 2026-03-21 (Saturday) and none has the held 2026-03-22: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-697952a9254aad4e0a5ccdd3",
+    "from": "2026-03-29",
+    "to": "2026-03-28",
+    "source": "https://en.wikipedia.org/wiki/Brian_Mendoza",
+    "reason": "6 fighters' Wikipedia records put this card on 2026-03-28 (Saturday) and none has the held 2026-03-29: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69b9ecbc33b36c44e62317c4",
+    "from": "2026-04-26",
+    "to": "2026-04-25",
+    "source": "https://en.wikipedia.org/wiki/Jarrell_Miller",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-04-25 (Saturday) and none has the held 2026-04-26: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69eb96dcb868c912904768ee",
+    "from": "2026-05-23",
+    "to": "2026-05-22",
+    "source": "https://en.wikipedia.org/wiki/Amari_Jones",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-05-22 (Friday) and none has the held 2026-05-23: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69d59bbd2bb29019c204f586",
+    "from": "2026-05-31",
+    "to": "2026-05-30",
+    "source": "https://en.wikipedia.org/wiki/Omari_Jones",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-05-30 (Saturday) and none has the held 2026-05-31: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-69f2a1cc2db7a04b90e05967",
+    "from": "2026-06-14",
+    "to": "2026-06-13",
+    "source": "https://en.wikipedia.org/wiki/Nataly_Delgado",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-06-13 (Saturday) and none has the held 2026-06-14: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a0511181f52bb31bfefcc5f",
+    "from": "2026-06-15",
+    "to": "2026-06-14",
+    "source": "https://en.wikipedia.org/wiki/Abraham_Perez",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-06-14 (Sunday) and none has the held 2026-06-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a090568b2611e750decd222",
+    "from": "2026-06-20",
+    "to": "2026-06-19",
+    "source": "https://en.wikipedia.org/wiki/Amir_Anderson",
+    "reason": "4 fighters' Wikipedia records put this card on 2026-06-19 (Friday) and none has the held 2026-06-20: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a18672a259bcf09abdb87d7",
+    "from": "2026-06-21",
+    "to": "2026-06-20",
+    "source": "https://en.wikipedia.org/wiki/Joshua_Edwards_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-06-20 (Saturday) and none has the held 2026-06-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a2f4146c564ba24211ec602",
+    "from": "2026-07-19",
+    "to": "2026-07-18",
+    "source": "https://en.wikipedia.org/wiki/Aar%C3%B3n_Alameda",
+    "reason": "4 fighters' Wikipedia records put this card on 2026-07-18 (Saturday) and none has the held 2026-07-19: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a09056db2611e750decd228",
+    "from": "2026-08-02",
+    "to": "2026-08-01",
+    "source": "https://en.wikipedia.org/wiki/Charles_Conwell",
+    "reason": "6 fighters' Wikipedia records put this card on 2026-08-01 (Saturday) and none has the held 2026-08-02: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a18d7bd3f905622bd99d821",
+    "from": "2026-08-09",
+    "to": "2026-08-08",
+    "source": "https://en.wikipedia.org/wiki/Cherneka_Johnson",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-08-08 (Saturday) and none has the held 2026-08-09: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a43e8b8b2081e28abe86395",
+    "from": "2026-08-23",
+    "to": "2026-08-22",
+    "source": "https://en.wikipedia.org/wiki/Carlos_Utria",
+    "reason": "4 fighters' Wikipedia records put this card on 2026-08-22 (Saturday) and none has the held 2026-08-23: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a3f133858ab62930262b4d3",
+    "from": "2026-08-30",
+    "to": "2026-08-29",
+    "source": "https://en.wikipedia.org/wiki/Carlos_Ocampo",
+    "reason": "6 fighters' Wikipedia records put this card on 2026-08-29 (Saturday) and none has the held 2026-08-30: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a638cc52d858fd78b222ce7",
+    "from": "2026-09-12",
+    "to": "2026-09-11",
+    "source": "https://en.wikipedia.org/wiki/Abass_Baraou",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-09-11 (Friday) and none has the held 2026-09-12: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a999b51c29c949878a8de06",
+    "from": "2026-10-03",
+    "to": "2026-10-02",
+    "source": "https://en.wikipedia.org/wiki/Alan_Sanchez_(boxer)",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-10-02 (Friday) and none has the held 2026-10-03: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a81df3dda9069837444ec9e",
+    "from": "2026-10-25",
+    "to": "2026-10-24",
+    "source": "https://en.wikipedia.org/wiki/Emanuel_Navarrete",
+    "reason": "3 fighters' Wikipedia records put this card on 2026-10-24 (Saturday) and none has the held 2026-10-25: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6a8e2dad0ed2958eaadbbaea",
+    "from": "2026-11-09",
+    "to": "2026-11-08",
+    "source": "https://en.wikipedia.org/wiki/Alycia_Baumgardner",
+    "reason": "4 fighters' Wikipedia records put this card on 2026-11-08 (Sunday) and none has the held 2026-11-09: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6ac127958c18c6510a9312dc",
+    "from": "2026-11-13",
+    "to": "2026-11-12",
+    "source": "https://en.wikipedia.org/wiki/Erik_Bazinyan",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-11-12 (Thursday) and none has the held 2026-11-13: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6ab3f92234f2261a600bc511",
+    "from": "2026-11-15",
+    "to": "2026-11-14",
+    "source": "https://en.wikipedia.org/wiki/Alexander_Flores",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-11-14 (Saturday) and none has the held 2026-11-15: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
+  },
+  {
+    "cardDate": "bda-e-6ac980ba6b5a5284efac7ef8",
+    "from": "2026-11-21",
+    "to": "2026-11-20",
+    "source": "https://en.wikipedia.org/wiki/Amari_Jones",
+    "reason": "2 fighters' Wikipedia records put this card on 2026-11-20 (Friday) and none has the held 2026-11-21: held a day late (cards:day-off on production, round 306)",
+    "decided": "owner, 2026-12-29 (round 306: two records or more)"
   }
 ]

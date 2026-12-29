@@ -4834,3 +4834,12 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Sunday"), Martinez vs. Ioka 2 (SI), Canelo vs. Scull (theScore, "Saturday night in Riyadh"), Paro vs. Navarro (AAP, "Wednesday night").
 - On a copy: all apply (72 card dates with the earlier rounds'), no new fights listed twice, and no card is left on two records or more.
 - docs/fight-corrections.md, docs/operator-handbook.md; tests/r305.test.ts (2 tests); the r303 test reads its own two checked dates.
+
+## 435. Round 306: production's day-late cards (2026-12-29)
+
+- The owner ran `cards:day-off -- --entries` on production after round 305's 63 dates: 117 more cards two fighters' records or more put a day
+  late (Barrios vs. Pacquiao on 8 records, Davis vs. Cruz, Canelo vs. Khan, Stevenson vs. Bellew...). Each is a fights.json `cardDate` entry, as in
+  round 305 (source one record's page; decided "owner, 2026-12-29 (round 306: two records or more)").
+- On a copy of real.db: 116 cards redated (one card is production's only), no new fights listed twice, none left on two records or more; 45 cards
+  stay listed (34 late, 11 early), each on one record.
+- tests/r306.test.ts.
