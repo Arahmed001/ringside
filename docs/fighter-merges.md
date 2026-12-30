@@ -132,3 +132,10 @@ All 2,653 links on the Mac database were tested against the career, the country 
   Beterbiev, Lennox Lewis), not other people.
 - 10 disagree on height by 10 cm or more: Wikidata typos, except Dmitry Ivanov (linked on name and country to a Russian amateur born 1983, 178 cm,
   no BoxRec; ours is a 190 cm professional heavyweight born 1982), taken back.
+
+## Women the supplier does not mark (round 322)
+
+The supplier says "m", "f" or nothing; nothing is read as male. `{ "female": ["<fighter id> <name>", "..."], "reason": "...", "decided": "owner, yyyy-mm-dd" }`
+sets the fighters named to female, after every load too. `npm run fighters:sex` (on production:
+`fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fighters:sex'"`) lists the fights still held between a man and a woman. Names alone mislead
+(Kasumi Yamamoto and Raider Muleba are women): look at the opponents and the card first.

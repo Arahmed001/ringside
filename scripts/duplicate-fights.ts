@@ -50,6 +50,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const x of f.placed) console.log(`  country: ${x}`);
     for (const x of f.renamed ?? []) console.log(`  rename: ${x}`);
     for (const x of f.born ?? []) console.log(`  born: ${x}`);
+    if (f.women) console.log(`  women: ${f.women} profile(s) set to female`);
     for (const x of f.split ?? []) console.log(`  split: ${x}`);
     for (const w of [...f.waiting, ...f.refused]) console.log(`  ${w}`);
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s), ${r.resultsSet} result(s) set, ${r.cardsRedated} card date(s) changed, ${r.cardsPlaced} card place(s) changed; ratings recomputed.`);

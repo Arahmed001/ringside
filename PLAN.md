@@ -5094,3 +5094,17 @@ Korea and Mexico, and veterans (Hasim Rahman did lose in Hammond in September 20
 **Open.** Francisco Martos (born 1973, professional from 2021, 17-1-1) and Jose Iniguez (15 or 16 in 2009, a flyweight then, a middleweight in 2019) could not be settled.
 **Found on the way:** about 659 profiles stored as men have a woman for an opponent: the supplier leaves the sex out for them and the importer then says male
 (Mikaela Lauren, Bo Mi Re Shin). They stand in the men's lists and rankings.
+
+## 451. Round 322: women stored as men (the owner's choice, 2026-12-30)
+
+The supplier says "m" or leaves the sex out for many women, and the importer reads nothing as male: 659 fighters stored as men had boxed a woman (rebuilt copy
+of production). They stood in the men's lists and rankings, and their women opponents seemed to have boxed men.
+
+- **1,218 profiles set to female**, by a new correction kind, `female`, in three lists by how it is known: 647 boxed a fighter the supplier itself marks as a woman;
+  263 boxed one of those, or an opponent of one; 308 are in small groups the supplier marks nobody in, known by their names and their opponents' names only.
+- **A report**, `npm run fighters:sex`: the fights still held between a man and a woman.
+- **Left as they are**: seven cases where the "woman" may be the wrong one: Grace Nsimba, Clever Vuyana, Fuki Matsumoto, Janis Cook, Roxie Lam, Mizuki Kobayashi
+  and Ji Yeon Jang, with their opponents (Sora Amemiya boxed on a women's card, which held men's fights too).
+- **Not looked for**: women whose whole group the supplier leaves unmarked and whose names are not plainly women's.
+- **Round 321's ids put right**: three fights (Jose Soto and Juan Rodriguez v Jeison Rosario, Rafael Guzman v Mikey Garcia) did not move on production, as a fight
+  added from Wikipedia keeps the id its opponent had then, `wikidata:Q...`, and both have been merged into the supplier's profiles since.

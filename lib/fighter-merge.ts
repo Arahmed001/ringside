@@ -63,6 +63,8 @@ export interface FighterCorrection {
   splitInto?: string;
   /** round 288: the Wikipedia-added fights on this profile from `from` to `until` (years) are this person's, checked by the owner: wiki:wrong-era stops listing them */
   checked?: string;
+  /** round 322: fighters who are women, each as "<fighter id> <name>" (the name is for the reader): the supplier left their sex out, which was read as male */
+  female?: string[];
   from?: string;
   until?: string;
   reason: string;
@@ -76,6 +78,9 @@ export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? p
 
 /** Round 318: a year from 1800, or a real calendar date in it. */
 const bornText = (s: string) => /^(18|19|20)\d\d$/.test(s) || (/^(18|19|20)\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s);
+
+/** Round 322: the fighter id of a line of a `female` entry. */
+export const femaleId = (line: string) => line.split(" ", 1)[0];
 
 export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   const p: string[] = [];
@@ -102,8 +107,9 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked, c.born].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, born, split or checked");
+  if (c.female !== undefined && (!Array.isArray(c.female) || !c.female.length || !c.female.every((x) => typeof x === "string" && /^\S+ \S/.test(x) && okId(femaleId(x))) || new Set(c.female.map(femaleId)).size !== c.female.length)) p.push("female needs a list of \"<fighter id> <name>\", each once");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked, c.born, c.female].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, born, female, split or checked");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -126,7 +132,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title", "death_date", "roles"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
+export interface FighterMergeResult { /** round 322: profiles set to female now */ women?: number; merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -150,6 +156,7 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   unknownYears(db, out);
   fixDetails(db, list, out);
   childProfessionals(db, out);
+  setWomen(db, list, out);
   applySplits(db, list, out);
   if (!merges.length) return out;
   const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
@@ -289,6 +296,23 @@ function childProfessionals(db: DatabaseSync, out: FighterMergeResult): void {
     db.prepare("UPDATE boxers SET turned_pro = NULL WHERE id = ?").run(r.id);
     out.cleared.push(`${r.name} (${r.ext}): turned_pro (${r.pro}, but born ${r.born})`);
   }
+}
+
+/** Round 322: the `female` entries. Each load writes the sex anew, so this runs after each. */
+function setWomen(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
+  const ids = list.flatMap((c) => c.female ?? []).map(femaleId);
+  if (!ids.length) return;
+  const set = db.prepare("UPDATE boxers SET sex = 'female' WHERE external_id = ? AND sex IS NOT 'female'");
+  db.exec("BEGIN IMMEDIATE");
+  try { out.women = ids.reduce((n, id) => n + Number(set.run(id).changes), 0); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; }
+}
+
+/** Round 322, read-only: fights held between a man and a woman. One of the two has the wrong sex, or the fight is a namesake's. */
+export function mixedFights(db: DatabaseSync): { date: string; card: string; man: string; manExt: string; woman: string; womanExt: string }[] {
+  return db.prepare(`SELECT e.date, e.name card, m.name man, m.external_id manExt, w.name woman, w.external_id womanExt FROM bouts v
+    JOIN events e ON e.id = v.event_id JOIN boxers r ON r.id = v.red_id JOIN boxers b ON b.id = v.blue_id
+    JOIN boxers w ON w.id = CASE WHEN r.sex = 'female' THEN r.id ELSE b.id END JOIN boxers m ON m.id = CASE WHEN r.sex = 'female' THEN b.id ELSE r.id END
+    WHERE w.sex = 'female' AND m.sex IS NOT 'female' ORDER BY w.name, e.date`).all() as never;
 }
 
 /** The `unlink`, `clear`, `country`, `rename` and `born` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
