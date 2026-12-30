@@ -250,7 +250,7 @@ export const historySource: WatchSource = {
 interface NewCard { externalId: string; name: string; date: string; venue: string | null; city: string | null; country: string | null }
 
 /** Writes an approved fight and, when it is not there yet, its card. The fight is refused (`stale`) as wikipedia:fights's is, and a card written for it is then taken away again. */
-export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
+export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }, moved?: Map<string, string>): ApplyOutcome {
   const c = ((p.evidence ?? {}) as { apply?: { newCard?: NewCard; eventExternalId?: string } }).apply?.newCard;
   if (p.kind !== "fight_added" || !c?.externalId?.startsWith(HISTORY_EVENT_PREFIX) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date ?? "") || !c.name) return { ok: false, error: "bad_proposal" };
   // round 236: the vendor holds this fight under another date (same two boxers and outcome within SHIFT_DAYS): not written, nor put back by a replay
@@ -266,6 +266,9 @@ export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: s
     const ap2 = (p.evidence as { apply: { method?: string; endRound?: number } }).apply;
     if (on) return on.w === (wa ?? 0) && on.m === (ap2.method ?? null) && on.r === (ap2.endRound ?? null) ? { ok: true, changed: false } : { ok: false, error: "stale" };
   }
+  // round 315: this fight's card was merged into the supplier's card of the same night (a fights.json moveCard): the fight goes there, and no card is made
+  const to = moved?.get(c.externalId);
+  if (to && main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(to)) return applyFight(main, p, to);
   const had = !!main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(c.externalId);
   if (!had) main.prepare("INSERT INTO events (external_id, name, date, venue, city, country) VALUES (?,?,?,?,?,?)").run(c.externalId, c.name, c.date, c.venue ?? null, c.city ?? null, c.country ?? null);
   const out = applyFight(main, p);
@@ -296,11 +299,11 @@ export function dropWikiDuplicates(main: DatabaseSync): number {
 }
 
 /** Puts every approved fight and its card back after the database was loaded again (as replayFights does for wikipedia:fights). */
-export function replayHistory(main: DatabaseSync, acc: DatabaseSync): { applied: number; alreadyThere: number; skipped: number } {
+export function replayHistory(main: DatabaseSync, acc: DatabaseSync, moved?: Map<string, string>): { applied: number; alreadyThere: number; skipped: number } {
   const rows = acc.prepare("SELECT kind, target_key, new_json, evidence_json FROM proposals WHERE source = ? AND status = 'approved' AND kind = 'fight_added'").all(HISTORY_SOURCE_ID) as { kind: string; target_key: string; new_json: string | null; evidence_json: string | null }[];
   const out = { applied: 0, alreadyThere: 0, skipped: 0 };
   for (const r of rows) {
-    const res = applyHistory(main, { kind: r.kind, targetKey: r.target_key, old: null, new: JSON.parse(r.new_json ?? "null"), evidence: JSON.parse(r.evidence_json ?? "{}") });
+    const res = applyHistory(main, { kind: r.kind, targetKey: r.target_key, old: null, new: JSON.parse(r.new_json ?? "null"), evidence: JSON.parse(r.evidence_json ?? "{}") }, moved);
     if (res.ok && res.changed) out.applied++; else if (res.ok) out.alreadyThere++; else out.skipped++;
   }
   return out;

@@ -67,7 +67,7 @@ export function correctionProblems(c: FightCorrection): string[] {
   const id = (s: unknown, kind: string) => typeof s === "string" && /^[\w-]{3,80}$/.test(s) ? null : `${kind} must be an id`;
   if (!!c.drop !== !!c.keep) p.push("drop and keep go together");
   if (c.drop && c.keep) { const a = id(c.drop, "drop") ?? id(c.keep, "keep"); if (a) p.push(a); if (c.drop === c.keep) p.push("drop and keep are the same fight"); }
-  if (c.moveCard) { const a = id(c.moveCard.from, "moveCard.from") ?? id(c.moveCard.to, "moveCard.to"); if (a) p.push(a); if (c.moveCard.from === c.moveCard.to) p.push("moveCard from and to are the same card"); }
+  if (c.moveCard) { const a = (/^wikipedia:event:[\w:.-]{1,180}$/.test(String(c.moveCard.from)) ? null : id(c.moveCard.from, "moveCard.from")) ?? id(c.moveCard.to, "moveCard.to"); if (a) p.push(a); if (c.moveCard.from === c.moveCard.to) p.push("moveCard from and to are the same card"); }
   if (c.result !== undefined) {
     // a Wikipedia fight's id (wikipedia:...) and a Wikidata profile's (wikidata:Q...) have colons and can be long
     const wide = (s: unknown, kind: string) => typeof s === "string" && /^[\w:.-]{1,200}$/.test(s) ? null : `${kind} must be an id`;
@@ -171,6 +171,9 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
   }
   return out;
 }
+
+/** The cards merged into another (moveCard entries): from -> to. */
+export const movedCards = (list: FightCorrection[]) => new Map(list.filter((c) => c.moveCard).map((c) => [c.moveCard!.from, c.moveCard!.to]));
 
 type ResultRow = { id: number; red: string; blue: string; redId: number; blueId: number; winner: number | null; method: string | null; endRound: number | null; roundTime: string | null };
 const resultRow = (db: DatabaseSync, ext: string) => db.prepare(`SELECT b.id, r.external_id red, u.external_id blue, b.red_id redId, b.blue_id blueId, b.winner_id winner,

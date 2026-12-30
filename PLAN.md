@@ -4950,3 +4950,23 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   dateChecked ("note") entries, not "nothing to do".
 - Options 2-3 (the day-early cards and what is left of the day-late ones) need production's cards:day-off -- --early --entries --min-records 1.
 - On a copy: 1 profile merged, 9 fights moved off 3 cards; corrections:status 537 committed, 361 applied, 0 pending. tests/r314.test.ts.
+
+## 444. Round 315: production's 20 cards held twice, and the day-early cards (the owner's order, 2026-12-30)
+
+- The 20 pairs of production's cards:twins (~/ringside-real/scrape-logs/r314-prod-twins.txt), a moveCard each, "owner, 2026-12-30 (round 315: the cards
+  held twice)": 16 split by the supplier (the fights go to the card with the main event; Navarrete-Villa to the one with the right city, Kelly-Bastida to
+  the one with the event's name), and 4 fights added from Wikipedia on cards of their own (Light v Bryant, Cain v Gomez, Clarke v Duffus, Dacres v
+  Webster). Those 4 are no copies: the supplier's card has the same venue and holds the fighter's first bout of that night as cancelled.
+- KSI had a second profile under his own name, Olajide Olatunji (both Logan Paul fights and the Fournier no contest): merged into the linked one; the
+  second copy of the 2019 Paul fight is dropped.
+- moveCard.from may be a `wikipedia:event:` card. `watch --replay` after a load puts such a fight on the card its own was merged into
+  (lib/watch/history.ts, `movedCards`); before, it would have made the card again.
+- `npm run cards:twins -- --like`: split cards with no fighter in common, which the first list cannot see (one city, one date, a name in both cards'
+  names). On the local copy: 262, 198 at the same venue: almost all an undercard on the newer card and the main event on the older one. Not all: Broner
+  vs. Vargas (Barclays Center) and Vargas vs. Vazquez (Kings Theatre), Brooklyn, 21 April 2018, were two cards. For the owner, after production's list.
+- The 23 day-early cards (r314-prod-dayoff.txt), each against a report from the time: 9 dates set a day later (Visser-Siliga, Thurman-Jarvis,
+  Kurihara-Llover, Jerusalem-Shigeoka II, Lerena-Radchenko, Showdown in Bacolod, Merhy-Pesic, Gallen-Williams, Paro-Papot); 9 confirmed as held, the
+  record is wrong (Fury-Firtha, Spong-Leon, Tatli-Patera, Hysa-Sour, Kalajdzic-Barrera, Franklin-Vargas, Zepeda-Redkach, Nyika-Karpency, Zayas-Sosa);
+  5 open, with only record databases found: Ustinov-Mileiko 2007, Makhmudov-Barajas 2017, Hamburg 7 September 2019 (Iglesias), Khanewal July 2026
+  (Akram), Yordan-Torres October 2026.
+- On a copy: corrections:status 577 committed, 392 applied, 0 pending; no pair left in the first list. tests/r315.test.ts.

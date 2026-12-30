@@ -348,14 +348,14 @@ export const fightsSource: WatchSource = {
 };
 
 /** Writes one approved fight. Refuses (`stale`) when the two now meet on a card held within three days, or either already fights that night, so a fight the vendor has since brought is never doubled. */
-export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome {
+export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }, onCard?: string): ApplyOutcome {
   const a = ((p.evidence ?? {}) as { apply?: { eventExternalId?: string; redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null; method?: string; endRound?: number; rounds?: number; weightClass?: string; titles?: { ext: string; title: string }[] } }).apply;
   if (p.kind !== "fight_added" || !a?.eventExternalId || !a.redExternalId || !a.blueExternalId || !a.method || !a.rounds || !a.weightClass) return { ok: false, error: "bad_proposal" };
   const ext = `${WIKI_BOUT_PREFIX}${a.eventExternalId}:${a.redExternalId}:${a.blueExternalId}`;
   // an article title found for a boxer with none: stored unless the boxer has one by now or another boxer holds it
   const storeTitles = () => { for (const t of a.titles ?? []) if (t.ext && t.title && (t.ext === a.redExternalId || t.ext === a.blueExternalId) && !main.prepare("SELECT 1 x FROM boxers WHERE REPLACE(wikipedia_title, ' ', '_') = REPLACE(?, ' ', '_')").get(t.title)) main.prepare("UPDATE boxers SET wikipedia_title = ? WHERE external_id = ? AND (wikipedia_title IS NULL OR wikipedia_title = '')").run(t.title, t.ext); };
   if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) { storeTitles(); return { ok: true, changed: false }; }
-  const ev = main.prepare("SELECT id, date FROM events WHERE external_id = ?").get(a.eventExternalId) as { id: number; date: string } | undefined;
+  const ev = main.prepare("SELECT id, date FROM events WHERE external_id = ?").get(onCard ?? a.eventExternalId) as { id: number; date: string } | undefined;
   const id = (x: string) => (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id;
   const red = id(a.redExternalId), blue = id(a.blueExternalId);
   if (!ev || !red || !blue) return { ok: false, error: "gone" };

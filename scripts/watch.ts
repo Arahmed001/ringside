@@ -36,6 +36,7 @@ import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
 import { replayHistory, wikiDuplicates } from "../lib/watch/history";
+import { loadFightCorrections, movedCards } from "../lib/fight-corrections";
 import { replayFixtures } from "../lib/watch/fixtures";
 import { replayPhotos } from "../lib/photos/web";
 import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
@@ -96,7 +97,7 @@ async function main() {
       const fd = await fixNewDivisions(m, { cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")), gapMs: 1500 });
       console.log(`divisions of new fighters: ${fd.set.length} set, ${fd.left.length} not known; ${fd.deaths.length} death date(s) written`);
     }
-    const hx = replayHistory(m, acc); // round 234: fights on cards the vendor does not have, with their cards
+    const hx = replayHistory(m, acc, movedCards(loadFightCorrections())); // round 234: fights on cards the vendor does not have, with their cards (round 315: or on the card theirs was merged into)
     if (r.applied || fx.applied || hx.applied) recomputeRatings(m);
     console.log(`approved fights on new cards (Wikipedia): ${hx.applied} put back, ${hx.alreadyThere} already in place, ${hx.skipped} left alone (the vendor has brought the fight, or a boxer is gone)`);
     console.log(`approved Wikipedia fights: ${fx.applied} put back, ${fx.alreadyThere} already in place, ${fx.skipped} left alone (the vendor has brought the fight, or a boxer or card is gone)`);

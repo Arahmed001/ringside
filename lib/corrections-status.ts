@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, resultState, type FightCorrection } from "./fight-corrections";
+import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, movedCards, resultState, type FightCorrection } from "./fight-corrections";
 import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
 
 /**
@@ -19,7 +19,7 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
   const card = (ext: string) => db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined;
   const boxer = (ext: string) => db.prepare("SELECT * FROM boxers WHERE external_id = ?").get(ext) as Record<string, unknown> | undefined;
   const out: CorrectionStatus[] = [];
-  const movedTo = new Map(fights.filter((c) => c.moveCard).map((c) => [c.moveCard!.from, c.moveCard!.to]));
+  const movedTo = movedCards(fights);
   /** the card `ext` went to by a moveCard, when `ext` is gone and that card is held */
   const mergedInto = (ext: string) => { const to = movedTo.get(ext); if (!to || card(ext)) return undefined; return db.prepare("SELECT id, date FROM events WHERE external_id = ?").get(to) as { id: number; date: string } | undefined; };
   const push = (file: CorrectionStatus["file"], kind: string, label: string, state: CorrectionState, detail: string, decided: string) => out.push({ file, kind, label, state, detail, decided });

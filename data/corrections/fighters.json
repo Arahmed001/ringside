@@ -1802,5 +1802,11 @@
     "into": "bda-f-682a0c269912d4416a13bfcf",
     "reason": "Jorge Garcia Perez (Los Mochis, Mexico) under two profiles: 'Jorge Garcia Perez' with only the split-decision win over Charles Conwell (19 April 2025), and 'Jorge Garcia' (Mexico) with his career (Abdukakhorov in December 2024, Essaoudi, Knapp, Zayas in July 2025). The Ring's report of the Conwell fight (https://www.ringmagazine.com/news/charles-conwell-shocked-by-jorge-garcia-perez-loses-split-decision-VnSJtIzXbQSQCmW3xo0uz): Garcia Perez 'was coming off the best win of his career ... in December, a unanimous decision win in Mexico against Kudratillo Abdukakhorov'. One career, kept on the profile with the fights.",
     "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
+  },
+  {
+    "merge": "bda-f-6967799a4dc89af5dc6bfeaf",
+    "into": "bda-f-6715fc1faf69bb50508b7b10",
+    "reason": "KSI under two profiles: 'KSI' (United Kingdom, born 19 June 1993, linked to Wikidata), and 'Olajide Olatunji', his own name, with the two Logan Paul fights (25 August 2018, 9 November 2019) and the Joe Fournier no contest (13 May 2023). KSI v Logan Paul of 9 November 2019 is on both, and Wikipedia gives KSI as the opponent of Paul in 2018 and of Fournier in 2023 (https://en.wikipedia.org/wiki/KSI_vs_Joe_Fournier). One career, kept on the linked profile.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
   }
 ]

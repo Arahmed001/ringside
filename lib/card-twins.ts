@@ -55,3 +55,32 @@ export function cardTwins(db: DatabaseSync): CardTwins[] {
   }
   return out.sort((x, y) => x.date.localeCompare(y.date) || x.a.id - y.a.id);
 }
+
+export type LikeCards = { date: string; city: string; a: TwinCard & { venue: string | null }; b: TwinCard & { venue: string | null }; sameVenue: boolean };
+
+/**
+ * Round 315: the split cards the pairs above miss, because no fighter is on both: "Canelo vs. Trout" (the undercard) and "Trout vs Alvarez" (the main
+ * event), San Antonio, one night. Two cards on the same date in the same city with a fighter's name in common in the cards' names and no fighter in
+ * common. `sameVenue` says whether the venue is written the same; when it is not, it can be another name for it ("AO Arena", "Manchester Arena") or
+ * two real cards (Barclays Center and Kings Theatre, Brooklyn, 21 April 2018), so each of those needs a look.
+ */
+export function likeCards(db: DatabaseSync): LikeCards[] {
+  const rows = db.prepare(`SELECT e.id, e.external_id ext, e.name, e.date, e.venue, e.city, e.country, COUNT(b.id) fights FROM events e JOIN bouts b ON b.event_id = e.id
+    WHERE TRIM(COALESCE(e.city, '')) <> '' GROUP BY e.id ORDER BY e.date, e.id`).all() as unknown as (TwinCard & { date: string; venue: string | null })[];
+  const fighters = new Map<number, Set<number>>();
+  for (const b of db.prepare("SELECT event_id e, red_id r, blue_id u FROM bouts").all() as { e: number; r: number; u: number }[]) {
+    if (!fighters.has(b.e)) fighters.set(b.e, new Set());
+    fighters.get(b.e)!.add(b.r).add(b.u);
+  }
+  const groups = new Map<string, typeof rows>();
+  for (const r of rows) { const k = `${r.date}|${norm(r.city)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(r); }
+  const venue = (s: string | null) => norm(s).replace(/[^a-z0-9]/g, "");
+  const out: LikeCards[] = [];
+  for (const g of groups.values()) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+    const [a, b] = [g[i], g[j]], wa = nameWords(a.name);
+    if (![...nameWords(b.name)].some((w) => wa.has(w)) || [...fighters.get(a.id)!].some((f) => fighters.get(b.id)!.has(f))) continue;
+    const card = (c: typeof a) => ({ id: c.id, ext: c.ext, name: c.name, city: c.city, country: c.country, fights: c.fights, venue: c.venue });
+    out.push({ date: a.date, city: a.city!, a: card(a), b: card(b), sameVenue: !!venue(a.venue) && venue(a.venue) === venue(b.venue) });
+  }
+  return out;
+}

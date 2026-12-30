@@ -45,8 +45,7 @@ test("round 300: the report takes the ring name the record uses, and only the sa
 });
 
 test("round 300: the misdated Jennings vs. Dimitrenko card moves to 18 August 2018", () => {
-  const m = loadFightCorrections().filter((c) => c.moveCard && !c.decided.includes("round 314"));
-  assert.equal(m.length, 2, "the moveCards before round 314 (its own are checked in r314.test.ts)");
+  const m = loadFightCorrections().filter((c) => c.moveCard);
   const j = m.find((c) => c.moveCard?.from === "bda-e-696e6074d0b623de594caa0e");
   assert.equal(j?.moveCard?.to, "bda-e-671ab48736de0e5f41678e97");
   assert.match(j?.reason ?? "", /18 August 2018/);

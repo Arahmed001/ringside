@@ -2944,5 +2944,306 @@
     },
     "reason": "The card of its own that held only the split-decision Conwell v Garcia Perez ('Fundora vs Amaya') is the Fundora vs. Badillo card of 19 April 2025 at Frontwave Arena (The Ring: Garcia Perez beat Conwell in 'the chief support bout on the bill topped by Gabriela Fundora'): the fight moves there, and the other card goes.",
     "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fece00a37337aabf58d75",
+      "to": "bda-e-671ab48736de0e5f41678d96"
+    },
+    "reason": "The Santa Cruz vs. Rivera card (Microsoft Theater, Los Angeles, 16 February 2019) is held twice: the main event and four more fights on one card, and Balderas v Cen Torres, Tapales v Vargas Parra, Centeno Jr. v Cortes and the cancelled Santa Cruz v Miguel Flores on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9a3e112ecc42c3548e59",
+      "to": "bda-e-671ab48736de0e5f41678d1a"
+    },
+    "reason": "The Canelo vs. Jacobs card (T-Mobile Arena, Las Vegas, 4 May 2019) is held twice: the main event and three more fights on one card, and Roach Jr. v Oquendo-Arnaldi and the cancelled Lemieux v Ryder on the other (Ryder fought Akkawy that night). One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6970c3d083b93e0e52c8e6e6",
+      "to": "bda-e-671ab48736de0e5f41678cae"
+    },
+    "reason": "The Dickens vs. May card (Olympia, Liverpool, 12 July 2019) is held twice: the main event and two more fights on one card, and Glover v Svacina and the cancelled Murray v Poulsen on the other (Murray fought Pavanito that night). One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "drop": "bda-b-671cdcc53012a998846ecd4d",
+    "keep": "bda-b-696fba9d112ecc42c354d310",
+    "reason": "KSI v Logan Paul (Staples Center, Los Angeles, 9 November 2019) is held twice, both a split decision for KSI: on a card of its own under 'KSI', and on the full card under his own name, Olajide Olatunji (the two profiles are merged in fighters.json). Kept: the one on the full card.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678bf4",
+      "to": "bda-e-696fba8a112ecc42c354d2e6"
+    },
+    "reason": "The card of its own that held only KSI v Logan Paul (Staples Center, Los Angeles, 9 November 2019) is the KSI vs. Paul 2 card, which has that fight and the undercard (Haney v Santiago, Saunders v Cóceres, Pacheco v Casper): the emptied card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696ea30d395402f876623ba2",
+      "to": "bda-e-671ab48736de0e5f41678bd7"
+    },
+    "reason": "The Valdez vs. Lopez card (Cosmopolitan, Las Vegas, 30 November 2019) is held twice: Valdez v Adam Lopez, Teixeira v Adames and Frampton v McCreary on one card, and the undercard with the cancelled Valdez v Andrés Gutiérrez on the other, still named 'Valdez vs. Gutierrez' and moved to 30 November from 1 December in an earlier round. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696135196d169b2d09bdc766",
+      "to": "bda-e-671ab48736de0e5f41678b0e"
+    },
+    "reason": "The Dubois vs. Snijders card (BT Sport Studio, Stratford, 29 August 2020) is held twice: the main event and three more fights on one card, and Hutchinson v Ben Thomas and two cancelled fights (Dubois v Pfeifer, Hutchinson v Blackledge) on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678ae8",
+      "to": "bda-e-6973541197d31bba28dfee1d"
+    },
+    "reason": "The Navarrete vs. Villa card (The Bubble, MGM Grand, Las Vegas, 9 October 2020) is held twice: the main event on a card of its own with the city as 'The Bubble', and Alimkhanuly v Coria with the cancelled Navarrete v Magdaleno and Sparrow v Adorno on the card in Las Vegas. One night, one card: the main event moves to the card with the right city, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69737322a426c9175a07f20c",
+      "to": "bda-e-671ab48736de0e5f41678adc"
+    },
+    "reason": "The Estrada vs. Cuadras II card (Mexico City, 23 October 2020) is held twice: the main event, González v Israel Gonzalez and Martinez v Calleros on one card, and Williams v Herrera, Pacheco v Mendez and the cancelled Martinez v Maximino Flores on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6971f3a3387edc057c221535",
+      "to": "bda-e-671ab48736de0e5f416789aa"
+    },
+    "reason": "The Holyfield vs. Belfort card (Seminole Hard Rock, Hollywood, Florida, 11 September 2021) is held twice: the main event on one card, and Haye v Fournier and the cancelled De la Hoya v Belfort on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fa020112ecc42c3549a81",
+      "to": "bda-e-671ab48736de0e5f416788cc"
+    },
+    "reason": "The Butler vs. Sultan card (M&S Bank Arena, Liverpool, 22 April 2022) is held twice: the main event and Dickens v Gago on one card, and McGrail v Lopez, Fielding v Laine and the cancelled Casimero v Butler on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69620ffd69fe8e5d3fd1a753",
+      "to": "bda-e-671ab48736de0e5f416788a4"
+    },
+    "reason": "The Kambosos Jr. vs. Haney card (Marvel Stadium, Melbourne, 5 June 2022) is held twice: the main event on one card, and the undercard (both Moloneys, Browne v Fa, Nyika v Maatalla) with the cancelled Kambosos v Lomachenko on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678874",
+      "to": "bda-e-6962276569fe8e5d3fd1bdf3"
+    },
+    "reason": "The Kelly vs. Bastida card (Vertu Motors Arena, Newcastle, 30 July 2022) is held twice: Harlem Eubank v Chavez on a card of its own, and Steve Robinson v Phil Williams with the cancelled Eubank v Farrell on 'North East Takeover: Kelly vs. Bastida'. One night, one card: the fight moves to the card with the event's name and more fights (neither holds the main event), and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69737300a426c9175a07f1c0",
+      "to": "bda-e-671ab48736de0e5f41678814"
+    },
+    "reason": "The Estrada vs. Chocolatito III card (Desert Diamond Arena, Glendale, 3 December 2022) is held twice: the main event and Martinez v Carmona on one card, and Williams v Madsen, Pacheco v Luna and the cancelled Martinez v Arroyo on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f7f97e9c179ea4360f95a",
+      "to": "bda-e-671ab48736de0e5f416787f5"
+    },
+    "reason": "The Navarrete vs. Wilson card (Desert Diamond Arena, Glendale, 3 February 2023) is held twice: the main event on one card, and Barboza Jr. v Pedraza, Torrez Jr. v Bryant and the cancelled Valdez v Navarrete on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167863f",
+      "to": "bda-e-69613f0a6d169b2d09bdcc5e"
+    },
+    "reason": "The Joshua vs. Dubois card (Wembley Stadium, 21 September 2024) is held twice: the main event and four more fights on one card, and Josh Kelly v Ishmael Davis on a card of its own beside the cancelled Liam Smith v Kelly it replaced. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e64a1d0b623de594cb380",
+      "to": "bda-e-67a860f061c262d58dd9c053"
+    },
+    "reason": "The Canelo vs. Scull card (Riyadh, 3 May 2025) is held twice: the main event and Jack v Mikaelyan on one card, and Munguia v Surace, Riakporhe v Espindola, Bakole v Ajagba and the cancelled Jack v Rozicki on the other. One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2020-11-13:bda-f-6715fc1faf69bb50508b7b2a:bda-f-6970a55925516599019e00e1",
+      "to": "bda-e-6970a4e325516599019dffc2"
+    },
+    "reason": "David Light v Lance Bryant, added from Light's Wikipedia record on a card of its own, was on the supplier's Mikhailovich vs. Heywood card of the same night at the same place (SkyCity Theatre, Auckland, 13 November 2020), which holds Light's bout with Nikolas Charalampous as cancelled: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2022-04-16:bda-f-6715fc1faf69bb50508b79d5:bda-f-6a24609d929cec4a4456ab49",
+      "to": "bda-e-671ab48736de0e5f416788d3"
+    },
+    "reason": "Andrew Cain v Pablo Gomez, added from Cain's Wikipedia record on a card of its own, was on the supplier's Cunningham vs Couviour card of the same night at the same place (International Centre, Telford, 16 April 2022), which holds Cain's bout with Liam Davies as cancelled: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2023-02-18:bda-f-6715fc1faf69bb50508b79fb:bda-f-6828add9162efadfc8bc85d2",
+      "to": "bda-e-6973495e95b280199fa42f33"
+    },
+    "reason": "Cheavon Clarke v Israel Duffus, added from Clarke's Wikipedia record on a card of its own, was on the supplier's Wood vs. Lara card of the same night at the same place (Nottingham Arena, 18 February 2023), which holds Clarke's bout with Dec Spelman as cancelled: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2024-07-20:bda-f-68288fd8162efadfc8bc4e34:bda-f-6828a9d2162efadfc8bc7eca",
+      "to": "bda-e-6962209a69fe8e5d3fd1b7f3"
+    },
+    "reason": "Solomon Dacres v Michael Webster, added from Dacres's Wikipedia record on a card of its own, was on the supplier's Magnificent Seven card of the same night at the same place (Resorts World Arena, Birmingham, 20 July 2024), which holds Dacres's bout with David Adeleye as cancelled: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "cardDate": "bda-e-69677d674dc89af5dc6c0539",
+    "from": "2019-06-22",
+    "to": "2019-06-23",
+    "source": "https://www.citizen.co.za/rekord/sports-news/local-sports/2019/06/24/challenger-quickly-sent-canvas-new-ruann-visser/",
+    "reason": "Rekord (24 Jun 2019): Visser defended his title, the card's main event, 'in Pretoria on Sunday': held 2019-06-23, a day after the supplier's 2019-06-22, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-679348eb977383b02eb52e76",
+    "from": "2025-03-11",
+    "to": "2025-03-12",
+    "source": "https://boxingnewsonline.net/news/keith-thurman-stops-brock-jarvis-in-three-to-end-long-lay-off/",
+    "reason": "Boxing News, published 12 Mar 2025 at 11:32 UTC, that evening in Sydney: Thurman stopped Jarvis at the Hordern Pavilion; FightMag's results page dates the card March 12: held 2025-03-12, a day after the supplier's 2025-03-11, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-67a1c977bf8e5b6d173928fb",
+    "from": "2025-03-23",
+    "to": "2025-03-24",
+    "source": "https://tribune.net.ph/2025/03/25/lethal-lefty-llover-takes-japan-by-storm-with-sensational-ko",
+    "reason": "Daily Tribune (25 Mar 2025): Llover beat Kurihara 'on Monday at the Korakuen Hall in Tokyo': held 2025-03-24, a day after the supplier's 2025-03-23, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-678f546a88c9ce5ae6b1898e",
+    "from": "2025-03-29",
+    "to": "2025-03-30",
+    "source": "https://cebudailynews.inquirer.net/630442/jerusalem-dismantles-shigeoka-in-rematch-retains-wbc-world-title",
+    "reason": "Cebu Daily News (30 Mar 2025): Jerusalem beat Shigeoka 'on Sunday, March 30, in Tokoname': held 2025-03-30, a day after the supplier's 2025-03-29, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-67c16d8b3ffaef9b626dd0d1",
+    "from": "2025-04-30",
+    "to": "2025-05-01",
+    "source": "https://www.sowetan.co.za/sport/boxing/2025-05-02-kevin-lerena-earns-devastating-ko-in-first-wbc-title-defence/",
+    "reason": "Sowetan (2 May 2025): Lerena stopped Radchenko 'in Pretoria on Thursday night': held 2025-05-01, a day after the supplier's 2025-04-30, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-682df99b6a0ae25e9ad8a3b3",
+    "from": "2025-05-24",
+    "to": "2025-05-25",
+    "source": "https://philboxing.com/news/story-174051.html",
+    "reason": "PhilBoxing (Friday 30 May 2025): the Showdown in Bacolod at the SMX Convention Center was 'last Sunday': held 2025-05-25, a day after the supplier's 2025-05-24, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-6847ecf040f3c4ef94a29f03",
+    "from": "2025-06-13",
+    "to": "2025-06-14",
+    "source": "https://www.rtbf.be/article/boxe-ryad-merhy-empoche-le-titre-wbc-silver-et-s-approche-d-un-championnat-du-monde-11562038",
+    "reason": "RTBF (15 Jun 2025): Merhy, weighed in on Friday, beat Pesic 'samedi' (Saturday): held 2025-06-14, a day after the supplier's 2025-06-13, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-6840df01e4d411fce32a73ff",
+    "from": "2025-07-15",
+    "to": "2025-07-16",
+    "source": "https://aapnews.aap.com.au/news/gallen-wins-points-verdict-in-hyped-fight-with-sbw",
+    "reason": "AAP (16 Jul 2025): Gallen beat Williams in 'Wednesday's' fight at Qudos Bank Arena, with Nyika's win over Charalampous on the undercard: held 2025-07-16, a day after the supplier's 2025-07-15, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "cardDate": "bda-e-689e108c88b94515085fadd2",
+    "from": "2025-09-17",
+    "to": "2025-09-18",
+    "source": "https://aapnews.aap.com.au/news/one-eyed-paro-rallies-to-win-on-welterweight-debut",
+    "reason": "AAP (18 Sep 2025): Paro beat Papot 'in Brisbane on Thursday', at Pat Rafter Arena: held 2025-09-18, a day after the supplier's 2025-09-17, as the record says (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-69612c246d169b2d09bdbfd1",
+    "date": "2011-09-17",
+    "source": "https://www.irishexaminer.com/sport/arid-20167933.html",
+    "reason": "Irish Examiner (Monday 19 Sep 2011): Fury stopped Firtha at the King's Hall, Belfast, 'on Saturday': held 2011-09-17 as the supplier has it; the one record's 2011-09-18 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-69615c136d169b2d09bde05a",
+    "date": "2016-09-03",
+    "source": "https://www.boxingnews24.com/2016/09/inaugural-icbl-azteca-open-tremendous-success-aguascalientes-mexico",
+    "reason": "The promoter's report (6 Sep 2016): held 'this past Saturday, September 3, in Aguascalientes', with Spong's third-round win: held 2016-09-03 as the supplier has it; the one record's 2016-09-04 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-671ab48736de0e5f416791c7",
+    "date": "2017-05-06",
+    "source": "https://www.brusselstimes.com/42327/belgian-francesco-patera-achieves-a-surprise-result-and-becomes-the-european-lightweight-champion",
+    "reason": "The Brussels Times (Sunday 7 May 2017): Patera won the title in Turku 'on Saturday evening': held 2017-05-06 as the supplier has it; the one record's 2017-05-07 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-696e695b5b6771c8a18f27d6",
+    "date": "2023-01-22",
+    "source": "https://www.shkodrasport.com/lajmi-i-mbremjes-nelson-hysa-ngjitet-ne-vendin-e-157-te-ne-bote/",
+    "reason": "Shkodra Sport (Wednesday 25 Jan 2023): Hysa's win over Sour was 'e së dielës' (Sunday's): held 2023-01-22 as the supplier has it; the one record's 2023-01-23 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-671ab48736de0e5f416786cf",
+    "date": "2024-03-13",
+    "source": "https://www.ringmagazine.com/news/radivoje-kalajdzic-stops-sullivan-barrera-in-final-seconds-of-10-round-bout-6XWjNXelgrUO5NaKo7WsKY",
+    "reason": "The Ring: Kalajdzic stopped Barrera on 'Wednesday night' in Plant City; Boxing News 24 had the result on Thursday 14 March 2024: held 2024-03-13 as the supplier has it; the one record's 2024-03-14 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-6967880d4dc89af5dc6c1755",
+    "date": "2024-05-23",
+    "source": "https://www.clickondetroit.com/sports/local/2024/05/25/metro-detroit-contenders-dominate-3rd-boxing-event-at-wayne-state-university",
+    "reason": "ClickOnDetroit (25 May 2024): the Wayne State card with Franklin v Vargas was 'on Thursday, May 23': held 2024-05-23 as the supplier has it; the one record's 2024-05-24 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-671ab48736de0e5f41678649",
+    "date": "2024-09-06",
+    "source": "https://boxingnewsonline.net/news/jose-zepeda-knocks-out-ivan-redkach-in-two-rounds",
+    "reason": "Boxing News (7 Sep 2024): Zepeda beat Redkach in Temecula 'last night'; The Ring: 'Friday night': held 2024-09-06 as the supplier has it; the one record's 2024-09-07 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-696e6141d0b623de594cabce",
+    "date": "2024-09-14",
+    "source": "https://aapnews.aap.com.au/news/nyika-yearns-for-tougher-test-after-cruisy-headline-act",
+    "reason": "AAP (14 Sep 2024): Nyika beat Karpency at the Viaduct Events Centre 'on Saturday': held 2024-09-14 as the supplier has it; the one record's 2024-09-15 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "dateChecked": "bda-e-69a416398fb75b5a6be0b34b",
+    "date": "2024-09-27",
+    "source": "https://www.boxingnews24.com/2024/09/boxing-results-xander-zayas-beats-damian-sosa-in-one-sided-mismatch",
+    "reason": "Boxing News 24 (28 Sep 2024): Zayas beat Sosa 'on Friday night' at The Theater at Madison Square Garden: held 2024-09-27 as the supplier has it; the one record's 2024-09-28 is wrong (round 315)",
+    "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
   }
 ]
