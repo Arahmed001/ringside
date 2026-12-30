@@ -36,6 +36,10 @@ the same career record; profiles that differ on any of those stay apart until a 
 ibhof_id, olympedia_id, country (set to "Unknown", as the importer stores a fighter without one: the pages expect a country), and the supplier's
 stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 
+9. **One boxer, two opponents on one date** (round 317): the same outcome on two cards. That is one fight held twice, so the two opponents are one person,
+   whatever their names say (Can Xu beat both "Jesus Rojas" and "Jesus M. Rojas" on 26 January 2019). Only the exact date counts: tournaments give a
+   boxer another opponent the next day.
+
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.
 
@@ -48,6 +52,10 @@ Decisions go in `data/corrections/fighters.json` (committed):
   `into` are filled from it (birth date, place, stance, identifiers...), the first fight and the year turned pro are the earlier of the two. In the
   accounts database, follows, picks, suggested team history, reports, owner links, posts and photo submissions move too, and its forum thread joins the
   kept profile's. Its old page address leads to the kept one (permanent redirect; the API and links by address find the kept profile).
+  Round 317: `merge` may name a profile made from Wikidata (`wikidata:Q...`). The names of the profile that goes become other names of the one kept (a
+  search for "Ken Shiro" finds Kenshiro Teraji), its death date and roles are kept, and a birth date of another year than the kept profile's own is not
+  taken. A fight the two held twice stays once, the supplier's copy (`npm run fight-corrections` lists them; differences go to /review/handover).
+  Approvals that name the old id lead to the kept profile, and the watch does not propose the person again.
 - `{ "different": ["<fighter id>", "<fighter id>"], ... }`: two people who only look alike; the report stops listing them as open.
 - `{ "unlink": "<fighter id>", "wikidata": "Q...", ... }`: a Wikidata entity that is someone else's. The link is taken back with everything it brought in
   (birth date and place, BoxRec, Hall of Fame and Olympedia numbers, article, nickname, headshot, honours, the Wikidata Arabic name) where the value

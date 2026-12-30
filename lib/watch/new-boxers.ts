@@ -1,3 +1,4 @@
+import { mergedInto } from "../boxer-id";
 import type { DatabaseSync } from "node:sqlite";
 import { sparql, type Binding } from "../importers/wikidata";
 import { slugify } from "../slug";
@@ -253,6 +254,7 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
   for (const s of staged) {
     const scope = `boxer|${s.qid}`;
     res.scope.push(scope);
+    if (mergedInto(db, `${WIKIDATA_BOXER_PREFIX}${s.qid}`)) continue; // round 317: held, under the profile theirs was merged into
     // round 237: an item with no English label takes its Wikipedia title for a name ("Hilmer Kenty"; "Whitey Bimstein"), less a "(boxer)" kind of ending
     if (/^Q\d+$/.test(s.name) && s.enwiki && !careerSubject(s.enwiki)) s.name = s.enwiki.replace(/\s*\([^)]*\)\s*$/, "").trim();
     if (/^Q\d+$/.test(s.name)) { res.refused.push({ scope: s.name, reason: "no name: no English label on Wikidata and no English Wikipedia article" }); continue; }
@@ -363,6 +365,7 @@ export function applyNewBoxer(main: DatabaseSync, p: { kind: string; targetKey: 
   // a new proposal always carries a division (round 236); the approvals of round 235 had none and are still written on a replay after a reload, and the
   // replay then gives them one (fixNewDivisions); a fighter with none shows "Division not known"
   if (main.prepare("SELECT 1 x FROM boxers WHERE external_id = ?").get(ext)) return { ok: true, changed: false };
+  if (mergedInto(main, ext)) return { ok: false, error: "stale" }; // round 317: this person's second profile was merged into the vendor's: not made again
   if (main.prepare("SELECT 1 x FROM boxers WHERE wikidata_id = ?").get(a.qid)) return { ok: false, error: "stale" };
   const taken = (s: string) => !!main.prepare("SELECT 1 x FROM boxers WHERE slug = ?").get(s);
   const base = slugify(a.name) || "boxer";

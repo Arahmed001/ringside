@@ -1,3 +1,4 @@
+import { boxerIdOf } from "../boxer-id";
 import { DIVISIONS } from "../divisions";
 import fs from "node:fs";
 import path from "node:path";
@@ -255,7 +256,7 @@ export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: s
   if (p.kind !== "fight_added" || !c?.externalId?.startsWith(HISTORY_EVENT_PREFIX) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date ?? "") || !c.name) return { ok: false, error: "bad_proposal" };
   // round 236: the vendor holds this fight under another date (same two boxers and outcome within SHIFT_DAYS): not written, nor put back by a replay
   const ap = (p.evidence as { apply?: { redExternalId?: string; blueExternalId?: string; winnerExternalId?: string | null } }).apply ?? {};
-  const idOf = (x?: string | null) => (x ? (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id ?? null : null);
+  const idOf = (x?: string | null) => boxerIdOf(main, x); // round 317: or the profile it was merged into
   const [ra, ba, wa] = [idOf(ap.redExternalId), idOf(ap.blueExternalId), idOf(ap.winnerExternalId)];
   if (ra && ba && main.prepare(`SELECT 1 x FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.external_id, '') NOT LIKE ? AND COALESCE(v.status, '') <> 'cancelled'
       AND ((v.red_id = ? AND v.blue_id = ?) OR (v.red_id = ? AND v.blue_id = ?)) AND ABS(julianday(e.date) - julianday(?)) <= ? AND COALESCE(v.winner_id, 0) = ?`)

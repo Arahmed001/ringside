@@ -8,7 +8,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sharedIdentifiers } from "../lib/fighter-merge";
+import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sameNightOpponents, sharedIdentifiers } from "../lib/fighter-merge";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -29,6 +29,9 @@ try {
       for (const p of c.profiles) console.log(`  ${p.ext}  /boxers/${p.slug}  ${p.country ?? "?"}, ${p.birthDate ?? "no date"}, ${p.birthPlace ?? "?"}, ${p.heightCm ?? "?"} cm, ${p.weightClass ?? "?"}; supplier record ${p.record}; ${p.fights} fight(s) here ${p.first ?? ""}..${p.last ?? ""}`);
     }
   }
+  const night = sameNightOpponents(db);
+  console.log(`\n== one boxer, two opponents on one date with the same outcome (${night.length}): one fight held twice, so the two opponents are one person`);
+  for (const n of night) console.log(`  ${n.date} ${n.boxer}: ${n.profiles.map((p) => `${p.name} (${p.ext}, born ${p.born ?? "?"})`).join(" and ")}`);
   console.log(`\n== an outside identifier on two profiles (${shared.length}): someone else's details, or one person`);
   for (const g of shared) {
     console.log(`\n${g.field} ${g.value}`);

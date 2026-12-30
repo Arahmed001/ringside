@@ -1808,5 +1808,376 @@
     "into": "bda-f-6715fc1faf69bb50508b7b10",
     "reason": "KSI under two profiles: 'KSI' (United Kingdom, born 19 June 1993, linked to Wikidata), and 'Olajide Olatunji', his own name, with the two Logan Paul fights (25 August 2018, 9 November 2019) and the Joe Fournier no contest (13 May 2023). KSI v Logan Paul of 9 November 2019 is on both, and Wikipedia gives KSI as the opponent of Paul in 2018 and of Fournier in 2023 (https://en.wikipedia.org/wiki/KSI_vs_Joe_Fournier). One career, kept on the linked profile.",
     "decided": "owner, 2026-12-30 (round 315: the cards held twice)"
+  },
+  {
+    "merge": "wikidata:Q16150603",
+    "into": "bda-f-6715fc1faf69bb50508b7a87",
+    "reason": "Abdul Barry Awad (made from Wikidata Q16150603, address abdul-barry-awad, 8 fights added from Wikipedia) and the supplier's Kid Galahad, one person: 7 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 28-3-0 on Wikipedia and 28-3-0 with the supplier, both born in 1990 (https://en.wikipedia.org/wiki/Kid_Galahad_(boxer)). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q2845638",
+    "into": "bda-f-696fbb17112ecc42c354d416",
+    "reason": "Anatoly Alexandrov (made from Wikidata Q2845638, address anatoly-alexandrov, 2 fights added from Wikipedia) and the supplier's Anatoly Aleksandrov, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 37-6-0 on Wikipedia and 37-6-0 with the supplier (https://en.wikipedia.org/wiki/Anatoly_Alexandrov_(boxer)). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q498977",
+    "into": "bda-f-6969359530a33bff7082681c",
+    "reason": "Andreas Kotelnik (made from Wikidata Q498977, address andreas-kotelnik, 6 fights added from Wikipedia) and the supplier's Andriy Kotelnik, one person: 2 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 32-4-1 on Wikipedia and 32-4-1 with the supplier, both born in 1977 (https://en.wikipedia.org/wiki/Andreas_Kotelnik). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q24044",
+    "into": "bda-f-6715fc1faf69bb50508b7b7c",
+    "reason": "Anselmo Moreno (made from Wikidata Q24044, address anselmo-moreno, 15 fights added from Wikipedia) and the supplier's Anselmo Moreno, one person: 3 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 42-6-1 on Wikipedia and 43-7-1 with the supplier (born 1985 on Wikidata, 1987 with the supplier) (https://en.wikipedia.org/wiki/Anselmo_Moreno). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q4772335",
+    "into": "bda-f-6715fc1faf69bb50508b7a16",
+    "reason": "Anthony Crolla (made from Wikidata Q4772335, address anthony-crolla, 13 fights added from Wikipedia) and the supplier's Anthony Crolla, one person: 10 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 35-7-3 on Wikipedia and 35-7-3 with the supplier (born 1983 on Wikidata, 1986 with the supplier) (https://en.wikipedia.org/wiki/Anthony_Crolla). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q603225",
+    "into": "bda-f-696fa25c112ecc42c3549f01",
+    "reason": "Antonio Margarrito (made from Wikidata Q603225, address antonio-margarrito, 15 fights added from Wikipedia) and the supplier's Antonio Margarito, one person: 6 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 41-8-0 on Wikipedia and 41-8-0 with the supplier, both born in 1978 (https://en.wikipedia.org/wiki/Antonio_Margarito). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q2619508",
+    "into": "bda-f-6715fc1faf69bb50508b7a39",
+    "reason": "Billy Dib (made from Wikidata Q2619508, address billy-dib, 5 fights added from Wikipedia) and the supplier's Billy Dib, one person: 13 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 48-6-0 on Wikipedia and 49-6-0 with the supplier (born 1982 on Wikidata, 1985 with the supplier) (https://en.wikipedia.org/wiki/Billy_Dib). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q116237",
+    "into": "bda-f-6829a69113cb841653b90ff2",
+    "reason": "Carlos Hernández (made from Wikidata Q116237, address carlos-hernandez, 2 fights added from Wikipedia) and the supplier's Carlos Hernandez, one person: 3 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 43-8-1 on Wikipedia and 43-8-1 with the supplier (born 1971 on Wikidata, 2002 with the supplier) (https://en.wikipedia.org/wiki/Carlos_Hernández_(boxer)). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q2027601",
+    "into": "bda-f-682891b5162efadfc8bc51c1",
+    "reason": "Darley Pérez (made from Wikidata Q2027601, address darley-perez, 7 fights added from Wikipedia) and the supplier's Darleys Perez, one person: 4 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 34-7-2 on Wikipedia and 34-11-2 with the supplier, both born in 1983 (https://en.wikipedia.org/wiki/Darleys_Pérez). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q963256",
+    "into": "bda-f-696fae35112ecc42c354b7e3",
+    "reason": "Dejan Zavec (made from Wikidata Q963256, address dejan-zavec, 6 fights added from Wikipedia) and the supplier's Jan Zaveck, one person: 2 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 35-4-0 on Wikipedia and 35-4-0 with the supplier, both born in 1976 (https://en.wikipedia.org/wiki/Jan_Zaveck). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q1168934",
+    "into": "bda-f-6971f2eb387edc057c2213a2",
+    "reason": "Denys Berinchyk (made from Wikidata Q1168934, address denys-berinchyk, 6 fights added from Wikipedia) and the supplier's Denis Berinchyk, one person: 5 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 19-2-0 on Wikipedia and 19-2-0 with the supplier, both born in 1988 (https://en.wikipedia.org/wiki/Denys_Berinchyk). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q1009230",
+    "into": "bda-f-6715fc1faf69bb50508b7a99",
+    "reason": "Gennady Golovkin (made from Wikidata Q1009230, address gennady-golovkin, 2 fights added from Wikipedia) and the supplier's Gennadiy Golovkin, one person: 24 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 42-2-1 on Wikipedia and 42-2-1 with the supplier, both born in 1982 (https://en.wikipedia.org/wiki/Gennady_Golovkin). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3787510",
+    "into": "bda-f-6715fc1faf69bb50508b7c07",
+    "reason": "Hugo Ruiz (made from Wikidata Q3787510, address hugo-ruiz, 6 fights added from Wikipedia) and the supplier's Hugo Ruiz, one person: 4 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 39-5-0 on Wikipedia and 39-5-0 with the supplier (born 1986 on Wikidata, 1988 with the supplier) (https://en.wikipedia.org/wiki/Hugo_Ruiz). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q122867",
+    "into": "bda-f-6715fc1faf69bb50508b7a1d",
+    "reason": "Jack Culcay-Keth (made from Wikidata Q122867, address jack-culcay-keth, 16 fights added from Wikipedia) and the supplier's Jack Culcay, one person: 6 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 33-5-0 on Wikipedia and 33-5-0 with the supplier, both born in 1985 (https://en.wikipedia.org/wiki/Jack_Culcay). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q21005622",
+    "into": "bda-f-684e0dbcd950e092852f2c1d",
+    "reason": "James Dickens (made from Wikidata Q21005622, address james-dickens, 11 fights added from Wikipedia) and the supplier's Jazza Dickens, one person: 14 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 37-6-0 on Wikipedia and 36-6-0 with the supplier, both born in 1991 (https://en.wikipedia.org/wiki/Jazza_Dickens). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q83108796",
+    "into": "bda-f-6715fc1faf69bb50508b7c03",
+    "reason": "Jeison Rosario (made from Wikidata Q83108796, address jeison-rosario, 7 fights added from Wikipedia) and the supplier's Jeison Manuel Rosario Bastardo, one person: 10 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 24-5-2 on Wikipedia and 24-5-2 with the supplier, both born in 1995 (https://en.wikipedia.org/wiki/Jeison_Rosario). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q6188522",
+    "into": "bda-f-6715fc1faf69bb50508b7b38",
+    "reason": "Jesús Magdaleno (made from Wikidata Q6188522, address jesus-magdaleno, 6 fights added from Wikipedia) and the supplier's Jessie Magdaleno, one person: 9 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 30-3-0 on Wikipedia and 30-3-0 with the supplier, both born in 1991 (https://en.wikipedia.org/wiki/Jessie_Magdaleno). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q23930021",
+    "into": "bda-f-6715fc1faf69bb50508b7a0e",
+    "reason": "Jezreel Corrales (made from Wikidata Q23930021, address jezreel-corrales, 1 fights added from Wikipedia) and the supplier's Jezzrel Corrales, one person: the career is 26-9-0 on Wikipedia and 26-8-0 with the supplier (born 1991 on Wikidata, 1992 with the supplier) (https://en.wikipedia.org/wiki/Jezreel_Corrales). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q484975",
+    "into": "bda-f-696e10e038eb761fac3c6ad5",
+    "reason": "Jorge Julio Rocha (made from Wikidata Q484975, address jorge-julio-rocha, 4 fights added from Wikipedia) and the supplier's Jorge Eliecer Julio, one person: the career is 44-5-0 on Wikipedia and 44-5-0 with the supplier (https://en.wikipedia.org/wiki/Jorge_Eliécer_Julio). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q95438",
+    "into": "bda-f-6715fc1eaf69bb50508b79b9",
+    "reason": "Jürgen Brähmer (made from Wikidata Q95438, address jurgen-brahmer, 13 fights added from Wikipedia) and the supplier's Juergen Braehmer, one person: 4 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 52-3-0 on Wikipedia and 52-3-0 with the supplier, both born in 1978 (https://en.wikipedia.org/wiki/Jürgen_Brähmer). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q30014532",
+    "into": "bda-f-6715fc1faf69bb50508b7c5e",
+    "reason": "Ken Shiro (made from Wikidata Q30014532, address ken-shiro, 5 fights added from Wikipedia) and the supplier's Kenshiro Teraji, one person: 12 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 27-2-0 on Wikipedia and 26-2-0 with the supplier, both born in 1992 (https://en.wikipedia.org/wiki/Kenshiro_Teraji). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q16438856",
+    "into": "bda-f-6715fc1faf69bb50508b7b98",
+    "reason": "Knockout CP Freshmart (made from Wikidata Q16438856, address knockout-cp-freshmart, 10 fights added from Wikipedia) and the supplier's Thammanoon Niyomtrong, one person: 5 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 30-2-0 on Wikipedia and 29-1-0 with the supplier, both born in 1990 (https://en.wikipedia.org/wiki/Knockout_CP_Freshmart). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3229123",
+    "into": "bda-f-696fbf6a112ecc42c354dd54",
+    "reason": "Lehlohonolo Ledwaba (made from Wikidata Q3229123, address lehlohonolo-ledwaba, 6 fights added from Wikipedia) and the supplier's Lehlo Ledwaba, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 36-6-1 on Wikipedia and 36-6-1 with the supplier, both born in 1971 (https://en.wikipedia.org/wiki/Lehlo_Ledwaba). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q110628587",
+    "into": "bda-f-6828e887162efadfc8bcf02b",
+    "reason": "Luis Lopez-Vargas (made from Wikidata Q110628587, address luis-lopez-vargas, 5 fights added from Wikipedia) and the supplier's Luis Alberto Lopez, one person: 4 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 33-3-0 on Wikipedia and 33-3-0 with the supplier, both born in 1993 (https://en.wikipedia.org/wiki/Luis_Alberto_Lopez). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q71919",
+    "into": "bda-f-6715fc1faf69bb50508b79ed",
+    "reason": "Manuel Charr (made from Wikidata Q71919, address manuel-charr, 19 fights added from Wikipedia) and the supplier's Mahmoud Charr, one person: 7 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 34-5-0 on Wikipedia and 34-5-0 with the supplier, both born in 1984 (https://en.wikipedia.org/wiki/Mahmoud_Charr). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3312937",
+    "into": "bda-f-6715fc1faf69bb50508b7a8a",
+    "reason": "Miguel Angel Garcia (made from Wikidata Q3312937, address miguel-angel-garcia, 9 fights added from Wikipedia) and the supplier's Mikey Garcia, one person: 12 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 40-2-0 on Wikipedia and 40-2-0 with the supplier, both born in 1987 (https://en.wikipedia.org/wiki/Mikey_Garcia). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3068148",
+    "into": "bda-f-69cd96b53dda0e68972f6de1",
+    "reason": "Moisés Fuentes (made from Wikidata Q3068148, address moises-fuentes, 9 fights added from Wikipedia) and the supplier's Moises Fuentes, one person: 2 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 25-7-1 on Wikipedia and 25-7-1 with the supplier (born 1985 on Wikidata, 1987 with the supplier) (https://en.wikipedia.org/wiki/Moisés_Fuentes). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q22004523",
+    "into": "bda-f-68eaf09a74571a318a0887ff",
+    "reason": "Noel Mikaelian (made from Wikidata Q22004523, address noel-mikaelian, 6 fights added from Wikipedia) and the supplier's Noel Mikaelyan, one person: 14 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 28-4-0 on Wikipedia and 28-4-0 with the supplier, both born in 1990 (https://en.wikipedia.org/wiki/Noel_Mikaelian). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q23963",
+    "into": "bda-f-6715fc1faf69bb50508b7c11",
+    "reason": "Orlando Salido (made from Wikidata Q23963, address orlando-salido, 16 fights added from Wikipedia) and the supplier's Orlando Salido, one person: 5 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 44-14-4 on Wikipedia and 44-14-4 with the supplier (born 1980 on Wikidata, 1978 with the supplier) (https://en.wikipedia.org/wiki/Orlando_Salido). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q25540781",
+    "into": "bda-f-6715fc1faf69bb50508b7bcf",
+    "reason": "Petchmanee Kokietgym (made from Wikidata Q25540781, address petchmanee-kokietgym, 5 fights added from Wikipedia) and the supplier's Panya Pradabsri, one person: 3 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 44-3-0 on Wikipedia and 44-2-0 with the supplier, both born in 1991 (https://en.wikipedia.org/wiki/Panya_Pradabsri). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3379023",
+    "into": "bda-f-696fb274112ecc42c354c12d",
+    "reason": "Philip Holiday (made from Wikidata Q3379023, address philip-holiday, 4 fights added from Wikipedia) and the supplier's Phillip Holiday, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 39-7-1 on Wikipedia and 39-7-1 with the supplier, both born in 1970 (https://en.wikipedia.org/wiki/Philip_Holiday). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q130529840",
+    "into": "bda-f-6715fc1faf69bb50508b79d4",
+    "reason": "Phumelele Cafu (made from Wikidata Q130529840, address phumelele-cafu, 7 fights added from Wikipedia) and the supplier's Phumelele Cafu, one person: 5 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 11-1-3 on Wikipedia and 12-1-3 with the supplier (born 2004 on Wikidata, 1998 with the supplier) (https://en.wikipedia.org/wiki/Phumelele_Cafu). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q1396347",
+    "into": "bda-f-68d43651f1e825ef127e797f",
+    "reason": "Popó (made from Wikidata Q1396347, address popo, 14 fights added from Wikipedia) and the supplier's Acelino Freitas, one person: the career is 41-2-0 on Wikipedia and 41-2-0 with the supplier, both born in 1975 (https://en.wikipedia.org/wiki/Acelino_Freitas). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3081951",
+    "into": "bda-f-6715fc1faf69bb50508b7c32",
+    "reason": "Pungluang Sor Singyu (made from Wikidata Q3081951, address pungluang-sor-singyu, 11 fights added from Wikipedia) and the supplier's Panya Uthok, one person: 3 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 54-11-0 on Wikipedia and 58-18-0 with the supplier (born 1988 on Wikidata, 1989 with the supplier) (https://en.wikipedia.org/wiki/Pungluang_Sor_Singyu). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q6115254",
+    "into": "bda-f-696fb80f112ecc42c354cd86",
+    "reason": "Richard Abril (made from Wikidata Q6115254, address richard-abril, 6 fights added from Wikipedia) and the supplier's Richar Abril, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 20-3-1 on Wikipedia and 20-3-1 with the supplier, both born in 1982 (https://en.wikipedia.org/wiki/Richar_Abril). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q7342320",
+    "into": "bda-f-6715fc1eaf69bb50508b79bb",
+    "reason": "Robert Brant (made from Wikidata Q7342320, address robert-brant, 13 fights added from Wikipedia) and the supplier's Rob Brant, one person: 6 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 26-3-0 on Wikipedia and 26-3-0 with the supplier, both born in 1990 (https://en.wikipedia.org/wiki/Rob_Brant). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q37710329",
+    "into": "bda-f-68cf96221be192fb6cb39607",
+    "reason": "Sergey Lipinets (made from Wikidata Q37710329, address sergey-lipinets, 3 fights added from Wikipedia) and the supplier's Sergei Lipinets, one person: 17 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 19-5-1 on Wikipedia and 18-5-1 with the supplier, both born in 1989 (https://en.wikipedia.org/wiki/Sergey_Lipinets). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q58008403",
+    "into": "bda-f-6715fc1faf69bb50508b7bde",
+    "reason": "Shavkat Rakhimov (made from Wikidata Q58008403, address shavkat-rakhimov, 2 fights added from Wikipedia) and the supplier's Shavkatdzhon Rakhimov, one person: 11 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 17-3-1 on Wikipedia and 17-2-1 with the supplier, both born in 1994 (https://en.wikipedia.org/wiki/Shavkat_Rakhimov). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q1039235",
+    "into": "bda-f-68286006698ae58c729b3961",
+    "reason": "Sirimongkol Singwangcha (made from Wikidata Q1039235, address sirimongkol-singwangcha, 12 fights added from Wikipedia) and the supplier's Sirimongkhon Iamthuam, one person: 2 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 102-9-0 on Wikipedia and 102-10-0 with the supplier, both born in 1977 (https://en.wikipedia.org/wiki/Sirimongkol_Singmanasak). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q2447145",
+    "into": "bda-f-696fc782112ecc42c354ee44",
+    "reason": "Steven Luevano (made from Wikidata Q2447145, address steven-luevano, 4 fights added from Wikipedia) and the supplier's Steve Luevano, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 37-2-1 on Wikipedia and 37-2-1 with the supplier, both born in 1981 (https://en.wikipedia.org/wiki/Steven_Luevano). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q3518848",
+    "into": "bda-f-696e5df1d0b623de594ca49e",
+    "reason": "Terron Millett (made from Wikidata Q3518848, address terron-millett, 5 fights added from Wikipedia) and the supplier's Terron Millet, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 27-5-1 on Wikipedia and 27-5-1 with the supplier, both born in 1968 (https://en.wikipedia.org/wiki/Terron_Millett). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q2659411",
+    "into": "bda-f-69676173c3289e2f6d1bf841",
+    "reason": "Viacheslav Senchenko (made from Wikidata Q2659411, address viacheslav-senchenko, 4 fights added from Wikipedia) and the supplier's Vyacheslav Senchenko, one person: 2 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 37-2-0 on Wikipedia and 37-2-0 with the supplier, both born in 1977 (https://en.wikipedia.org/wiki/Vyacheslav_Senchenko). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q55584727",
+    "into": "bda-f-6a2c02419cba941193937d22",
+    "reason": "Vic Saludar (made from Wikidata Q55584727, address vic-saludar, 12 fights added from Wikipedia) and the supplier's Victorio Saludar, one person: the career is 28-6-0 on Wikipedia and 27-6-0 with the supplier, both born in 1990 (https://en.wikipedia.org/wiki/Vic_Saludar). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q1386524",
+    "into": "bda-f-696fb20d112ecc42c354c043",
+    "reason": "Winky Wright (made from Wikidata Q1386524, address winky-wright, 13 fights added from Wikipedia) and the supplier's Ronald Wright, one person: 3 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 51-6-1 on Wikipedia and 51-6-1 with the supplier, both born in 1971 (https://en.wikipedia.org/wiki/Winky_Wright). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q61050121",
+    "into": "bda-f-6715fc1faf69bb50508b7ca8",
+    "reason": "Xu Can (made from Wikidata Q61050121, address xu-can, 6 fights added from Wikipedia) and the supplier's Can Xu, one person: 5 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 21-5-0 on Wikipedia and 21-4-0 with the supplier, both born in 1994 (https://en.wikipedia.org/wiki/Xu_Can). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q16272092",
+    "into": "bda-f-6715fc1eaf69bb50508b7973",
+    "reason": "Zhanibek Alimkhanuly (made from Wikidata Q16272092, address zhanibek-alimkhanuly, 3 fights added from Wikipedia) and the supplier's Janibek Alimkhanuly, one person: 15 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 17-0-0 on Wikipedia and 17-0-0 with the supplier, both born in 1993 (https://en.wikipedia.org/wiki/Janibek_Alimkhanuly). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "wikidata:Q198011",
+    "into": "bda-f-6715fc1faf69bb50508b7cbf",
+    "reason": "Zou Shiming (made from Wikidata Q198011, address zou-shiming, 5 fights added from Wikipedia) and the supplier's Shiming Zou, one person: 1 fight(s) of the Wikipedia record are the supplier's, the same dates and opponents; the career is 9-2-0 on Wikipedia and 9-2-0 with the supplier (https://en.wikipedia.org/wiki/Zou_Shiming). The supplier's profile is kept.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7b31",
+    "bouts": [
+      "bda-b-671ce1493012a998846ed12f",
+      "bda-b-671cd3113012a998846ec37a",
+      "bda-b-671cce703012a998846ebe5a",
+      "bda-b-671cccc73012a998846ebc66",
+      "bda-b-671cc458198ef0907cf6e546"
+    ],
+    "splitInto": "bda-f-6828e887162efadfc8bcf02b",
+    "reason": "The supplier put five fights of the featherweight champion Luis Alberto Lopez (born 1993, 33-3) on a namesake's profile (born 2002, 6-4): v Ruben Villa 2019-05-10, Isaac Lowe 2021-12-03, Josh Warrington 2022-12-10, Michael Conlan 2023-05-27, Angelo Leo 2024-08-10. All five are in the champion's Wikipedia record (https://en.wikipedia.org/wiki/Luis_Alberto_Lopez).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7bfc",
+    "bouts": [
+      "bda-b-671d02fb3012a998846eedbc",
+      "bda-b-671ce3a83012a998846ed36d"
+    ],
+    "splitInto": "bda-f-69a557968fc7a3ec01a66878",
+    "reason": "The supplier put two fights of the Puerto Rican featherweight champion Jesus M. Rojas (born 1986, 27-3-2) on the profile of a Mexican namesake (12-11-2): the technical draw with Jorge Lara of 2015-09-08 (Rojas then unbeaten in 27, https://www.premierboxingchampions.com/lara-vs-rojas) and the title loss to Can Xu of 2019-01-26 (https://en.wikipedia.org/wiki/Xu_Can). The later fights there (Macias 2019, Mendoza 2025) stay with the Mexican.",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7c52",
+    "into": "bda-f-69cd97843dda0e68972f7505",
+    "reason": "The supplier has two profiles of one person: Kosei Tanaka (born 1997, 20-2-0), with 2018-09-24 v Sho Kimura, 2019-08-24 v Jonathan Gonzalez, 2020-12-31 v Kazuto Ioka, 2021-12-11 v Shō Ishida, 2024-10-14 v Phumelele Cafu; and Kosei Tanaka (born 1995, 20-2-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Kosei_Tanaka).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a63",
+    "into": "bda-f-69d0b954bbed9b15b52aba5c",
+    "reason": "The supplier has two profiles of one person: Esquiva Falcao (born 1990, 30-2-0), with 2021-02-20 v Artur Akavov, 2023-07-01 v Vincenzo Gualtieri; and Esquiva Falcão Florentino (born 1989, 32-3-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Esquiva_Falcão).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7c85",
+    "into": "bda-f-69a9fd7dbd7c232fe4724ffe",
+    "reason": "The supplier has two profiles of one person: Amilcar Vidal Jr (born 1997, 18-1-0), with 2023-03-04 v Elijah Garcia; and Amílcar Vidal (born 1996, 18-1-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Amílcar_Vidal).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a98",
+    "into": "bda-f-69611cce1519d8ce0157d84a",
+    "reason": "The supplier has two profiles of one person: Krzysztof Glowacki (born 1987, 32-4-0), with 2015-08-14 v Marco Huck, 2016-04-16 v Steve Cunningham, 2016-09-17 v Oleksandr Usyk, 2018-11-10 v Maksim Vlasov, 2019-06-15 v Mairis Briedis, 2021-03-20 v Lawrence Okolie, 2023-01-21 v Richard Riakporhe; and Krzysztof Głowacki (born 1986, 32-4-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Krzysztof_Głowacki).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7ca5",
+    "into": "bda-f-682e015b6a0ae25e9ad8a7ad",
+    "reason": "The supplier has two profiles of one person: Krzysztof Wlodarczyk (born 1982, 65-4-1), with 2014-09-27 v Grigory Drozd, 2017-05-20 v Noel Mikaelyan, 2017-10-21 v Murat Gassiev; and Krzysztof Włodarczyk (born 1981, 66-4-1), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Krzysztof_Włodarczyk).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a37",
+    "into": "bda-f-688d56126b760265be4610cf",
+    "reason": "The supplier has two profiles of one person: Christopher Diaz-Velez (born 1995, 29-5-0), with 2018-07-28 v Masayuki Itō; and Christopher Diaz (born 1994, 30-6-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Christopher_Díaz_(boxer)).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b79f5",
+    "into": "bda-f-682ae6a9be5f88bb23e390cb",
+    "reason": "The supplier has two profiles of one person: Michal Cieslak (born 1990, no record), with 2020-01-31 v Ilunga Makabu, 2022-02-27 v Lawrence Okolie; and Michał Cieślak (born 1989, 28-2-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Michał_Cieślak_(boxer)).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7c15",
+    "into": "bda-f-697297317ccf75e7e5f316d7",
+    "reason": "The supplier has two profiles of one person: Alexandro Santiago (born 1997, 28-4-5), with 2021-11-27 v Gary Antonio Russell, 2024-02-24 v Junto Nakatani; and Alejandro Santiago (born 1996, 30-6-5), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Alexandro_Santiago).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a09",
+    "into": "bda-f-686d4d237ecf2ea938ca6e8f",
+    "reason": "The supplier has two profiles of one person: Michael Conlan (born 1993, 19-3-0), with 2018-12-22 v Jason Cunningham, 2021-04-30 v Ionut Baluta, 2021-08-06 v TJ Doheny, 2022-03-12 v Leigh Wood, 2023-05-27 v Luis Alberto Lopez, 2023-12-02 v Jordan Gill; and Mick Conlan (born 1991, 20-4-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Michael_Conlan_(boxer)).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-696935e930a33bff70826859",
+    "into": "bda-f-6715fc1faf69bb50508b7b95",
+    "reason": "The supplier has two profiles of one person: Micki Nielson (born 1993, no record), with 2018-01-27 v Ricards Bolotniks; and Micki Nielsen (born ?, 25-2-0), kept. Those fights are all in the one Wikipedia record (https://en.wikipedia.org/wiki/Micki_Nielsen).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "merge": "bda-f-6715fc1faf69bb50508b7a0a",
+    "into": "bda-f-6972976c7ccf75e7e5f31774",
+    "reason": "The supplier has two profiles of one person: David Cuellar Contreras (born 2002, 27-1-0), with 2025-02-24 v Junto Nakatani; and David Cuellar (born 2001, 29-1-0), kept. The David Cuellar who lost to Nakatani, unbeaten in 28 and from Queretaro, is the one who stopped Karim Arce and Moises Fuentes in 2021 and Yader Cardoza in 2022, the other profile's fights (https://champinon.info/boxing/david-cuellar-contreras/).",
+    "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
   }
 ]

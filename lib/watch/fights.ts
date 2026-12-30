@@ -1,3 +1,4 @@
+import { boxerIdOf } from "../boxer-id";
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -356,7 +357,7 @@ export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: str
   const storeTitles = () => { for (const t of a.titles ?? []) if (t.ext && t.title && (t.ext === a.redExternalId || t.ext === a.blueExternalId) && !main.prepare("SELECT 1 x FROM boxers WHERE REPLACE(wikipedia_title, ' ', '_') = REPLACE(?, ' ', '_')").get(t.title)) main.prepare("UPDATE boxers SET wikipedia_title = ? WHERE external_id = ? AND (wikipedia_title IS NULL OR wikipedia_title = '')").run(t.title, t.ext); };
   if (main.prepare("SELECT 1 x FROM bouts WHERE external_id = ?").get(ext)) { storeTitles(); return { ok: true, changed: false }; }
   const ev = main.prepare("SELECT id, date FROM events WHERE external_id = ?").get(onCard ?? a.eventExternalId) as { id: number; date: string } | undefined;
-  const id = (x: string) => (main.prepare("SELECT id FROM boxers WHERE external_id = ?").get(x) as { id: number } | undefined)?.id;
+  const id = (x: string) => boxerIdOf(main, x); // round 317: or the profile it was merged into
   const red = id(a.redExternalId), blue = id(a.blueExternalId);
   if (!ev || !red || !blue) return { ok: false, error: "gone" };
   const winner = a.winnerExternalId ? id(a.winnerExternalId) : null;

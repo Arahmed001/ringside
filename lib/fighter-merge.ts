@@ -68,13 +68,12 @@ export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? p
 
 export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   const p: string[] = [];
-  const ok = (s: unknown) => typeof s === "string" && /^[\w-]{1,80}$/.test(s);
-  // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon; round 284: so may unlink, clear and country
+  // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon; round 284: so may unlink, clear and country; round 317: so may a merge
   const okId = (s: unknown) => typeof s === "string" && /^[\w:-]{1,80}$/.test(s);
   if (!!c.merge !== !!c.into) p.push("merge and into go together");
-  if (c.merge && c.into && (!ok(c.merge) || !ok(c.into))) p.push("merge and into must be fighter ids");
+  if (c.merge && c.into && (!okId(c.merge) || !okId(c.into))) p.push("merge and into must be fighter ids");
   if (c.merge && c.merge === c.into) p.push("merge and into are the same fighter");
-  if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(ok) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
+  if (c.different !== undefined && (!Array.isArray(c.different) || c.different.length !== 2 || !c.different.every(okId) || c.different[0] === c.different[1])) p.push("different needs two fighter ids");
   if (c.unlink !== undefined && (!okId(c.unlink) || typeof c.wikidata !== "string" || !/^Q\d+$/.test(c.wikidata))) p.push("unlink needs a fighter id and a wikidata Q-id");
   if (c.clear !== undefined && (!okId(c.clear) || !Array.isArray(c.fields) || !c.fields.length || !c.fields.every((f) => (CLEARABLE as readonly string[]).includes(f)))) p.push(`clear needs a fighter id and fields from: ${CLEARABLE.join(", ")}`);
   if (c.country !== undefined && (!okId(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
@@ -112,11 +111,24 @@ const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FR
 const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_stints", "honours", "earnings", "official_rankings", "title_reigns"] as const;
 /** Profile fields: blanks on the kept profile are filled from the other; the first fight and the year turned pro are the earlier of the two. */
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
-  "boxrec_id", "aliases", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title"] as const;
+  "boxrec_id", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title", "death_date", "roles"] as const;
 
 export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
+
+/** Round 317: the names of the profile that goes (its own and its other names) join the kept one's other names, so a search for "Ken Shiro" finds Kenshiro Teraji. */
+function keepNames(db: DatabaseSync, from: number, into: number): void {
+  const read = (id: number) => {
+    const r = db.prepare("SELECT name, aliases FROM boxers WHERE id = ?").get(id) as { name: string; aliases: string | null };
+    let a: unknown = [];
+    try { a = JSON.parse(r.aliases ?? "[]"); } catch { /* not a list */ }
+    return { name: r.name, aliases: Array.isArray(a) ? a.filter((x): x is string => typeof x === "string") : [] };
+  };
+  const kept = read(into), gone = read(from), names = [...kept.aliases];
+  for (const n of [gone.name, ...gone.aliases]) if (n !== kept.name && !names.includes(n)) names.push(n);
+  if (names.length > kept.aliases.length) db.prepare("UPDATE boxers SET aliases = ? WHERE id = ?").run(JSON.stringify(names), into);
+}
 
 /** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
@@ -127,6 +139,11 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   if (!merges.length) return out;
   const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
   const tables = FIGHTER_TABLES.filter((t) => tableExists(db, t));
+  const cols = new Set((db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((x) => x.name));
+  // round 317: a full birth date of another year than the kept profile's own is not taken: the page would show an age the year beside it denies
+  const fill = FILL.filter((f) => cols.has(f)).map((f) => (f === "birth_date"
+    ? `birth_date = COALESCE(birth_date, (SELECT o.birth_date FROM boxers o WHERE o.id = :from AND (boxers.birth_year IS NULL OR substr(o.birth_date, 1, 4) = CAST(boxers.birth_year AS TEXT))))`
+    : `${f} = COALESCE(${f}, (SELECT ${f} FROM boxers WHERE id = :from))`)).join(", ");
   const moved: { from: Bx; into: Bx }[] = [];
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -153,9 +170,10 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
         db.prepare("UPDATE OR IGNORE boxer_media SET boxer_id = ? WHERE boxer_id = ?").run(into.id, from.id);
         db.prepare("DELETE FROM boxer_media WHERE boxer_id = ?").run(from.id);
       }
-      db.prepare(`UPDATE boxers SET ${FILL.map((f) => `${f} = COALESCE(${f}, (SELECT ${f} FROM boxers WHERE id = :from))`).join(", ")},
+      db.prepare(`UPDATE boxers SET ${fill},
         debut_date = (SELECT min(d) FROM (SELECT debut_date d FROM boxers WHERE id IN (:from, :into) AND debut_date IS NOT NULL)),
         turned_pro = (SELECT min(t) FROM (SELECT turned_pro t FROM boxers WHERE id IN (:from, :into) AND turned_pro IS NOT NULL)) WHERE id = :into`).run({ from: from.id, into: into.id });
+      keepNames(db, from.id, into.id);
       db.prepare("DELETE FROM boxers WHERE id = ?").run(from.id);
       // the address the profile had when it was merged is kept; the supplier sending it again gives it a passing address for the moment between the load
       // and this merge, which nobody has linked to (no new alias for it)
@@ -313,6 +331,25 @@ export interface FighterCandidate {
   /** what speaks against: they met, their careers overlap on the same night, records far apart */
   against: string[];
   decided?: "different";
+}
+
+/**
+ * Round 317, read-only: one boxer with two opponents on one date, on two cards, with the same outcome both times. That is one fight held twice, so the two
+ * opponents are one person under two profiles, whatever their names say (Jesus Rojas and Jesus M. Rojas, both beaten by Can Xu on 26 January 2019).
+ */
+export function sameNightOpponents(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections()): { date: string; boxer: string; profiles: { ext: string; name: string; born: number | null }[] }[] {
+  const different = new Set(list.filter((c) => c.different).map((c) => [...c.different!].sort().join("|")));
+  const rows = db.prepare(`WITH s AS (
+      SELECT v.id, v.event_id ev, e.date d, v.red_id x, v.blue_id o, CASE WHEN v.winner_id IS NULL THEN 0 WHEN v.winner_id = v.red_id THEN 1 ELSE 2 END r FROM bouts v JOIN events e ON e.id = v.event_id
+        WHERE COALESCE(v.status, '') <> 'cancelled' AND v.method IS NOT NULL AND v.method <> 'NC'
+      UNION ALL
+      SELECT v.id, v.event_id, e.date, v.blue_id, v.red_id, CASE WHEN v.winner_id IS NULL THEN 0 WHEN v.winner_id = v.blue_id THEN 1 ELSE 2 END FROM bouts v JOIN events e ON e.id = v.event_id
+        WHERE COALESCE(v.status, '') <> 'cancelled' AND v.method IS NOT NULL AND v.method <> 'NC')
+    SELECT a.d date, x.name boxer, p.external_id pe, p.name pn, p.birth_year py, q.external_id qe, q.name qn, q.birth_year qy
+    FROM s a JOIN s b ON b.x = a.x AND b.d = a.d AND b.id > a.id AND b.o <> a.o AND b.ev <> a.ev AND b.r = a.r
+    JOIN boxers x ON x.id = a.x JOIN boxers p ON p.id = a.o JOIN boxers q ON q.id = b.o ORDER BY a.d, x.name`).all() as { date: string; boxer: string; pe: string; pn: string; py: number | null; qe: string; qn: string; qy: number | null }[];
+  return rows.filter((r) => !different.has([r.pe, r.qe].sort().join("|")))
+    .map((r) => ({ date: r.date, boxer: r.boxer, profiles: [{ ext: r.pe, name: r.pn, born: r.py }, { ext: r.qe, name: r.qn, born: r.qy }] }));
 }
 
 /** Read-only. Pairs that share a name and a full birth date; then a name, birth year, country and height (no full date on one side, or the same one); then a name,

@@ -4995,3 +4995,28 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   Nevada), which the list cannot see; and fighters with a supplier's profile and one made from Wikipedia (Kid Galahad / Abdul Barry Awad, Kenshiro
   Teraji / Ken Shiro, Mahmoud / Manuel Charr, Anselmo Moreno twice, Victorio / Vic Saludar, Jeison Rosario).
 - On a copy: 212 cards merged (19 of round 315), a second run changes nothing; 803 committed, 0 pending. tests/r316.test.ts.
+
+## 446. Round 317: fighters with two profiles (the owner's order, 2026-12-30)
+
+The new-fighter source (round 235) refuses a Wikidata person only when we hold the same *name* born within a year, so a fighter the supplier spells another way
+was made again: Gennady Golovkin (2 fights) beside Gennadiy Golovkin (24). The record and the rating were split in two.
+
+**Finding them.** By fights, not names: 6,107 Wikipedia records against the supplier's fights (same date, same opponent), then career totals and birth years for
+those with no fight in common, then every added profile on the live site (1,140 pages, 8,008 fights) compared fight by fight. Each live page's Wikidata id was
+checked. **47** added profiles are a fighter the supplier has. 28 more sit at a plain address beside a namesake and are other people (Muhammad Ali, Salvador
+Sanchez), as is Juan Guzman (1951, and one boxing in 2025).
+
+**The supplier's own doubles**, met on the way: 11 people under two supplier profiles, the older from its first batch (Kosei Tanaka, Michael Conlan, Krzysztof
+Wlodarczyk and Glowacki, Michal Cieslak, Alejandro Santiago, Esquiva Falcao, Amilcar Vidal, Christopher Diaz, Micki Nielsen, David Cuellar), and two profiles
+holding a namesake's fights (five of Luis Alberto Lopez's, two of Jesus M. Rojas's), moved with `split`.
+
+**Changes.** `merge`/`different` take `wikidata:` ids; a merge keeps the old names as other names, the death date and the roles, and does not take a birth date
+of another year; `fight-corrections` removes a fight the two profiles held twice (the supplier's copy stays, differences to /review/handover);
+`lib/boxer-id.ts` leads an old id to the kept profile for approvals and replays; the watch does not propose or make a merged person again; `watch --replay`
+merges again after it puts the added fighters back; `duplicate-fighters` lists one boxer with two opponents on one date.
+
+**Checked** on a copy of the real data with production's 47 profiles and their 355 fights rebuilt from the live pages: 58 merged, 7 fights moved to the right
+namesake, 13 fights held twice removed, no added profile and no empty card left, no such fight left, and a second run changes nothing.
+
+**Open.** The supplier's birth year is not Wikidata's for some of those kept (Carlos Hernandez 2002 for 1971, Salido, Moreno, Hugo Ruiz, Moises Fuentes, Uthok,
+Corrales, Dib, Crolla, Cafu): the supplier's stays until each is checked. Eduardo Ramirez (1993 and 1995) are left as two.
