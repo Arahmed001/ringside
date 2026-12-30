@@ -139,3 +139,9 @@ The supplier says "m", "f" or nothing; nothing is read as male. `{ "female": ["<
 sets the fighters named to female, after every load too. `npm run fighters:sex` (on production:
 `fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fighters:sex'"`) lists the fights still held between a man and a woman. Names alone mislead
 (Kasumi Yamamoto and Raider Muleba are women): look at the opponents and the card first.
+
+**The rule (round 323).** After every load, and in `npm run fight-corrections`, a fighter stored as a man whose every opponent is a woman is set to female, and
+each one is printed (`women by the rule: ...`): one who is a man means an opponent wrongly marked as a woman. A fighter with an opponent of each sex is never
+moved: they stay on `npm run fighters:sex` for a person. `{ "sexUnclear": ["<fighter id> <name>", "..."], "reason": "...", "decided": "..." }` names fighters the
+supplier marks as women who may be men: the rule neither moves them nor counts them as women, and the report lists their fights last. To keep the rule off a
+man, put the opponent wrongly marked as a woman in `sexUnclear`.

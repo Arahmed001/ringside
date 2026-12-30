@@ -4345,5 +4345,56 @@
     ],
     "reason": "The supplier leaves the sex out for them and for all their opponents, which was read as male. Known by their names and their opponents' names, or by a card for women; no other source (PLAN §451).",
     "decided": "owner, 2026-12-30 (round 322: women stored as men)"
+  },
+  {
+    "female": [
+      "bda-f-69cc33d2a224f47507780d59 Paulina Cardona",
+      "bda-f-6ac61691bd6176b106cb51ed Maria Andrea Miranda",
+      "bda-f-6ad859b9e117da16e643e5d9 Jehiely Garcia",
+      "bda-f-6a623b562fca894cc34a33e5 Karla Chavez",
+      "bda-f-6aca618f00ae7e1e75960b13 Angie Castillo",
+      "bda-f-6ac9fb7aaea39c2e92428f14 Anahi Rodriguez",
+      "bda-f-6ad8542ee117da16e643dfc5 Yerlin Isaura Quinones",
+      "bda-f-6ac9fb74aea39c2e92428f0b Diana Alvarado",
+      "bda-f-6acad31a5e325d5c5e2716a4 Carla Battista",
+      "bda-f-6ac8ac37603d3c483beaaf06 Sofia Robles",
+      "bda-f-682d8ccadfaa96c6600023e1 Patience Mastara",
+      "bda-f-6ad884416716f4a6717dda1a Svetlana Yakhontova",
+      "bda-f-6ac6b41bbfc8608ca2e1f4c2 Yomner Yasser",
+      "bda-f-6ac6169dbd6176b106cb51ff Marina Sakharov",
+      "bda-f-6acc648ca90efe7b98e93b2f Ye Ji Han",
+      "bda-f-6ac6b41fbfc8608ca2e1f4c8 Azariah Cottrell",
+      "bda-f-6ad887cbc3c044b3bdaa30ee Shu Liu",
+      "bda-f-6acdf0c96508e6ccb86a5122 Erika Jeanette Hernandez",
+      "bda-f-69f29e332db7a04b90e05574 Asha Ngedere",
+      "bda-f-6ad851568b5bea04da788e2c Wenjun Chen",
+      "bda-f-6ac616a0bd6176b106cb5201 Anzhelika Tsoy",
+      "bda-f-6ad859afe117da16e643e5cb Kubra Cicek",
+      "bda-f-6ad85ae7fe7013d9fb4d00f6 Dulce Diaz Garcia",
+      "bda-f-6ac61692bd6176b106cb51ee Songul Ayten",
+      "bda-f-6ad885719885dbea2923fb0c Momoko Hasebe",
+      "bda-f-69cc33cca224f47507780d51 Cris Cyborg",
+      "bda-f-6ac40d52baa8e671b73a97db Monthawee Srisongkhram",
+      "bda-f-69a9e135f6440922829f7897 Raven Chapman",
+      "bda-f-6ad87b56a26863948f370a27 Yoana Rodriguez Castillo",
+      "bda-f-69e9b9c89b904769767ac6c5 Tatiana Milagros Flores",
+      "bda-f-6ac6168dbd6176b106cb51e7 Josefina Gatica",
+      "bda-f-6a623b562fca894cc34a33e4 Leyser Palacios"
+    ],
+    "reason": "Women on production's own list of fights between a man and a woman (npm run fighters:sex, 2026-12-30): every opponent held is a woman; checked one by one against the live profiles. Leyser Palacios (a women's gold medallist for Nicaragua) boxed Karla Chavez, and Azariah Cottrell's name was checked against reports of her debut",
+    "decided": "owner, 2026-12-31"
+  },
+  {
+    "sexUnclear": [
+      "bda-f-682d8e40dfaa96c6600024bb Clever Vuyana",
+      "bda-f-698197506889e73d2d59e99a Fuki Matsumoto",
+      "bda-f-68655a93c2634a706dbafe7a Grace Nsimba",
+      "bda-f-68e698c29e4ebe4abac63344 Janis Cook",
+      "bda-f-68d4174dba9c30196e413132 Ji Yeon Jang",
+      "bda-f-6a395d193e4e87d1b8314369 Mizuki Kobayashi",
+      "bda-f-68db926a7dadd337582e5f89 Roxie Lam"
+    ],
+    "reason": "The supplier marks them as women, but the opponents it gives them look like men: either may be wrong, so the rule for women neither moves them nor counts them as women",
+    "decided": "owner, 2026-12-31"
   }
 ]

@@ -79,6 +79,8 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
     } else if (c.female) {
       const held = c.female.map((x) => boxer(femaleId(x))).filter((b) => !!b), left = held.filter((b) => b!.sex !== "female").length;
       push("fighters.json", "female", `${c.female.length} fighters are women`, !held.length ? "nothing to do" : left ? "pending" : "applied", `${held.length} held, ${left} still male`, c.decided);
+    } else if (c.sexUnclear) {
+      push("fighters.json", "sexUnclear", `${c.sexUnclear.length} fighters whose sex is unclear`, "note", "a decision only: the rule for women leaves them and their opponents alone", c.decided);
     } else if (c.born) {
       const b = boxer(c.born), n = b ? bornFields(c.to!, b.birth_date as string | null) : null;
       push("fighters.json", "born", `${c.born}: born ${c.to}`, !b ? "nothing to do" : b.birth_date === n!.date && b.birth_year === n!.year ? "applied" : "pending",

@@ -5108,3 +5108,16 @@ of production). They stood in the men's lists and rankings, and their women oppo
 - **Not looked for**: women whose whole group the supplier leaves unmarked and whose names are not plainly women's.
 - **Round 321's ids put right**: three fights (Jose Soto and Juan Rodriguez v Jeison Rosario, Rafael Guzman v Mikey Garcia) did not move on production, as a fight
   added from Wikipedia keeps the id its opponent had then, `wikidata:Q...`, and both have been merged into the supplier's profiles since.
+
+## 452. Round 323: the women still stored as men, and a rule for new ones (the owner's choice, 2026-12-31)
+
+Production's `npm run fighters:sex` still listed 46 fights after round 322, most of them on profiles newer than the copy that round was worked out on. The supplier
+will go on sending women unmarked, so names added by hand would never end.
+
+- **32 more profiles set to female**: the 31 likely women on production's list, each one's opponents read on the live site, and Leyser Palacios, whom Karla Chavez boxed.
+- **A rule after every load**: a fighter stored as a man whose every opponent is a woman is set to female, and is named in the load's log and by `fight-corrections`. It
+  cannot run on from its own guesses: whoever boxed a fighter it moves was a woman already. A fighter with opponents of both sexes is left for a person.
+- **Tried on the data from before round 322**, without its lists: 462 profiles moved, 459 of them on the lists. The other three had each boxed one of the seven
+  doubtful "women". (The lists were partly made by the same reasoning, so this shows the rule agrees with them, not that each one is right.)
+- **A new kind, `sexUnclear`**: those seven. The rule neither moves them nor counts them as women, and `fighters:sex` lists their 13 fights apart.
+- **Not reached by the rule**: two unmarked women who boxed each other. If either also boxed a marked woman, `fighters:sex` shows it.

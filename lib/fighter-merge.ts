@@ -65,6 +65,8 @@ export interface FighterCorrection {
   checked?: string;
   /** round 322: fighters who are women, each as "<fighter id> <name>" (the name is for the reader): the supplier left their sex out, which was read as male */
   female?: string[];
+  /** round 323: fighters the supplier marks as women who may be men, each as "<fighter id> <name>": the rule for women (womenByOpponents) neither moves them nor counts them as women */
+  sexUnclear?: string[];
   from?: string;
   until?: string;
   reason: string;
@@ -108,8 +110,9 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
   if (c.female !== undefined && (!Array.isArray(c.female) || !c.female.length || !c.female.every((x) => typeof x === "string" && /^\S+ \S/.test(x) && okId(femaleId(x))) || new Set(c.female.map(femaleId)).size !== c.female.length)) p.push("female needs a list of \"<fighter id> <name>\", each once");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked, c.born, c.female].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, born, female, split or checked");
+  if (c.sexUnclear !== undefined && (!Array.isArray(c.sexUnclear) || !c.sexUnclear.length || !c.sexUnclear.every((x) => typeof x === "string" && /^\S+ \S/.test(x) && okId(femaleId(x))) || new Set(c.sexUnclear.map(femaleId)).size !== c.sexUnclear.length)) p.push("sexUnclear needs a list of \"<fighter id> <name>\", each once");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked, c.born, c.female, c.sexUnclear].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, born, female, sexUnclear, split or checked");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -132,7 +135,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title", "death_date", "roles"] as const;
 
-export interface FighterMergeResult { /** round 322: profiles set to female now */ women?: number; merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
+export interface FighterMergeResult { /** round 322: profiles set to female now */ women?: number; /** round 323: set to female by the rule, not by an entry */ womenByRule?: string[]; merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -149,8 +152,15 @@ function keepNames(db: DatabaseSync, from: number, into: number): void {
   if (names.length > kept.aliases.length) db.prepare("UPDATE boxers SET aliases = ? WHERE id = ?").run(JSON.stringify(names), into);
 }
 
-/** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
+/** Every kind of entry, then the rule for women, which needs the fights on the right profiles (after the splits and merges). */
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
+  const out = applyEntries(db, list, acc);
+  womenByOpponents(db, list, out);
+  return out;
+}
+
+/** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
+function applyEntries(db: DatabaseSync, list: FighterCorrection[], acc?: DatabaseSync | null): FighterMergeResult {
   const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], placed: [], waiting: [], refused: [] };
   const merges = list.filter((c) => c.merge && c.into);
   unknownYears(db, out);
@@ -305,6 +315,26 @@ function setWomen(db: DatabaseSync, list: FighterCorrection[], out: FighterMerge
   const set = db.prepare("UPDATE boxers SET sex = 'female' WHERE external_id = ? AND sex IS NOT 'female'");
   db.exec("BEGIN IMMEDIATE");
   try { out.women = ids.reduce((n, id) => n + Number(set.run(id).changes), 0); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; }
+}
+
+/**
+ * Round 323: a fighter stored as a man whose every opponent is a woman is a woman the supplier did not mark. One pass is all there can be: whoever
+ * boxed a fighter moved here was a woman already, so a guess never leads to another. A fighter with opponents of both sexes is left for a person (`npm run fighters:sex`), and so is anyone who boxed a `sexUnclear` fighter.
+ */
+function womenByOpponents(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
+  if (!tableExists(db, "bouts") || !(db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).some((c) => c.name === "sex")) return;
+  const unclear = new Set(list.flatMap((c) => c.sexUnclear ?? []).map(femaleId));
+  const boxers = new Map((db.prepare("SELECT id, name, external_id ext, sex FROM boxers").all() as { id: number; name: string; ext: string; sex: string | null }[]).map((b) => [b.id, b]));
+  const women = new Set([...boxers.values()].filter((b) => b.sex === "female" && !unclear.has(b.ext)).map((b) => b.id));
+  const met = new Map<number, Set<number>>();
+  const add = (a: number, b: number) => { const s = met.get(a); if (s) s.add(b); else met.set(a, new Set([b])); };
+  for (const f of db.prepare("SELECT red_id r, blue_id b FROM bouts WHERE red_id IS NOT NULL AND blue_id IS NOT NULL").all() as { r: number; b: number }[]) { add(f.r, f.b); add(f.b, f.r); }
+  const found = [...met].filter(([id, o]) => { const b = boxers.get(id); return !!b && b.sex !== "female" && !unclear.has(b.ext) && [...o].every((x) => women.has(x)); }).map(([id]) => id);
+  if (!found.length) return;
+  const set = db.prepare("UPDATE boxers SET sex = 'female' WHERE id = ?");
+  db.exec("BEGIN IMMEDIATE");
+  try { for (const id of found) set.run(id); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; }
+  out.womenByRule = found.map((id) => `${boxers.get(id)!.name} (${boxers.get(id)!.ext}), who only boxed ${[...met.get(id)!].slice(0, 3).map((x) => boxers.get(x)!.name).join(", ")}${met.get(id)!.size > 3 ? ` and ${met.get(id)!.size - 3} more` : ""}`);
 }
 
 /** Round 322, read-only: fights held between a man and a woman. One of the two has the wrong sex, or the fight is a namesake's. */
