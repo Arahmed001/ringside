@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { cachedRecord, matchFor, recordSpan, wikiCacheDir, type CachedRecord } from "./wiki-record";
 import { isExhibition } from "./exhibitions";
-import { outOfRecords } from "./bare-knuckle";
+import { isAmateur, isBareKnuckle, isTeamCombat } from "./bare-knuckle";
 
 /**
  * Round 298 (the owner's option 1, 2026-12-28): held fights that a fighter's own Wikipedia record leaves out, inside the dates that record covers
@@ -11,16 +11,16 @@ import { outOfRecords } from "./bare-knuckle";
  * date to check rather than a fight that may not have happened. Cancelled fights, exhibitions and bare-knuckle bouts (in no boxing record) are skipped.
  * Round 299: Team Combat League bouts are out of records too, and two kinds of card a professional record never holds are left out and counted:
  * amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov Memorial, Cuba vs. Mexico, and round 320: the World Series of Boxing, the police's Ministry of Internal Affairs Cup) and other combat sports
- * (kickboxing's Bigger's Better, MMA cards). These stay in records as they are; only this report leaves them out.
+ * (kickboxing's Bigger's Better, MMA cards). Other sports stay in records as they are; only this report leaves them out. Round 324: amateur bouts are out of
+ * records too (lib/bare-knuckle.ts), and still counted here.
  * Round 300: a record naming the opponent by their ring name has the fight. Round 301: a fight the record has on another date is left out, and
  * counted as the record's slip, when another fighter's record on the same card has the card's own date (Shields's, Daniels's and Veyre's records
  * date Shields vs Daniels 27 July 2025; Tony Harrison's alone says the 25th): one record against another that agrees with the card. A confirming
  * fighter without a stored article is read from their page by name, and speaks only with the same opponent name on that date.
  */
-const AMATEUR = /^\d{4} .*\b(?:Championships|Futures Cup|Games)\b|^World Boxing Cup\b|\bKadyrov Memorial\b|^Cuba vs\.? Mexico$|^World Series of Boxing\b|^Ministry of Internal Affairs Cup\b/i;
 const OTHER_SPORT = /^Bigger's Better\b|\bMMAX?\b/i;
-/** Why a card's fights are left out of the report though they stay in records: an amateur tournament, another combat sport, or null. */
-export const notInProRecord = (eventName: string): "amateur" | "other sport" | null => AMATEUR.test(eventName) ? "amateur" : OTHER_SPORT.test(eventName) ? "other sport" : null;
+/** Why a card's fights are left out of the report: an amateur tournament, another combat sport, or null. */
+export const notInProRecord = (eventName: string): "amateur" | "other sport" | null => isAmateur(eventName) ? "amateur" : OTHER_SPORT.test(eventName) ? "other sport" : null;
 export type Unconfirmed = {
   boutId: number; ext: string | null; date: string; event: string;
   fighter: { id: number; name: string; slug: string | null; page: string };
@@ -91,7 +91,7 @@ export function unconfirmedFights(main: DatabaseSync, dir = wikiCacheDir(), toda
   const out: Unconfirmed[] = [];
   for (const b of bouts) {
     const red = sides.get(b.r), blue = sides.get(b.u);
-    if (!red || !blue || outOfRecords(b.ev) || isExhibition(b.date, red.name, blue.name)) continue;
+    if (!red || !blue || isBareKnuckle(b.ev) || isTeamCombat(b.ev) || isExhibition(b.date, red.name, blue.name)) continue;
     const why = notInProRecord(b.ev);
     for (const [me, them] of [[red, blue], [blue, red]] as const) {
       const rec = recordOf(me.id);

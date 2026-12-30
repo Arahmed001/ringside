@@ -3406,6 +3406,20 @@
   ]
  },
  {
+  "key": "Amateur",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx",
+   "app/[locale]/events/[id]/page.tsx",
+   "components/ui.tsx"
+  ]
+ },
+ {
+  "key": "Amateur bout: in neither fighter’s professional record",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "amateur pedigree",
   "files": [
    "lib/coverage.ts"
@@ -17566,6 +17580,12 @@
  },
  {
   "key": "The record and the knockouts are the career totals from the data supplier. Ringside holds none of those {total} fights yet, so there is no fight list, and the rating is the starting one.",
+  "files": [
+   "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "The record counts professional fights only. The data supplier’s total for this fighter, {total}, appears to count amateur bouts, so it is not shown as the record. The amateur bouts held are in the list below.",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
   ]

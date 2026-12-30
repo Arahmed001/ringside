@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { isAmateurTally, notCountedEvents } from "../in-records";
 import { groupKeyOf } from "./group-key";
 import { heldFight } from "./held";
 
@@ -21,16 +22,23 @@ export const gapFillIds = (main: DatabaseSync, acc: DatabaseSync, source: string
  * compare with: no total, a disputed one, or a total of nothing (no total, as the loader reads it). Used by gapFill and by the disputed fights (totals-say.ts).
  */
 export function recordRoom(main: DatabaseSync): (ext: string) => { w: number; l: number; d: number; name: string } | { why: string; name: string } {
-  const boxer = main.prepare("SELECT id, name, vendor_wins vw, vendor_losses vl, vendor_draws vd, COALESCE(record_disputed, 0) disp FROM boxers WHERE external_id = ?");
-  const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l, SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d
-    FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`);
+  const cols = new Set((main.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((c) => c.name)), col = (c: string) => (cols.has(c) ? c : "NULL");
+  const boxer = main.prepare(`SELECT id, name, vendor_wins vw, vendor_losses vl, vendor_draws vd, ${col("vendor_ko_wins")} ko, ${col("turned_pro")} tp, COALESCE(record_disputed, 0) disp FROM boxers WHERE external_id = ?`);
+  const sql = `SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l, SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d
+    FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`;
+  const all = main.prepare(sql), tally = main.prepare(`${sql} AND b.event_id NOT IN ${notCountedEvents(main)}`);
   return (ext) => {
-    const b = boxer.get(ext) as { id: number; name: string; vw: number | null; vl: number | null; vd: number | null; disp: number } | undefined;
+    const b = boxer.get(ext) as { id: number; name: string; vw: number | null; vl: number | null; vd: number | null; ko: number | null; tp: number | null; disp: number } | undefined;
     if (!b) return { why: "not held", name: ext };
     if (b.vw === null) return { why: "has no official total", name: b.name };
     if (b.disp === 1) return { why: "has a disputed official total", name: b.name };
     if (b.vw + (b.vl ?? 0) + (b.vd ?? 0) === 0) return { why: "has an official total of nothing", name: b.name };
-    const c = tally.get(b.id, b.id, b.id, b.id) as { w: number | null; l: number | null; d: number | null };
+    type Tally = { w: number | null; l: number | null; d: number | null };
+    // round 324: amateur bouts are not in the total; one that counted them leaves no room to work out
+    const sum = (t: Tally) => (t.w ?? 0) + (t.l ?? 0) + (t.d ?? 0);
+    const a = all.get(b.id, b.id, b.id, b.id) as Tally, c = tally.get(b.id, b.id, b.id, b.id) as Tally, amateurHeld = sum(a) - sum(c);
+    const full = amateurHeld > 0 && (a.w ?? 0) === b.vw && (a.l ?? 0) === (b.vl ?? 0) && (a.d ?? 0) === (b.vd ?? 0);
+    if (full || isAmateurTally({ amateurHeld, proHeld: sum(c), turnedPro: b.tp || null, koWins: b.ko, draws: b.vd ?? 0 })) return { why: "has an official total that counts amateur bouts", name: b.name };
     return { w: b.vw - (c.w ?? 0), l: (b.vl ?? 0) - (c.l ?? 0), d: (b.vd ?? 0) - (c.d ?? 0), name: b.name };
   };
 }

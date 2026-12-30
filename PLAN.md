@@ -5121,3 +5121,19 @@ will go on sending women unmarked, so names added by hand would never end.
   doubtful "women". (The lists were partly made by the same reasoning, so this shows the rule agrees with them, not that each one is right.)
 - **A new kind, `sexUnclear`**: those seven. The rule neither moves them nor counts them as women, and `fighters:sex` lists their 13 fights apart.
 - **Not reached by the rule**: two unmarked women who boxed each other. If either also boxed a marked woman, `fighters:sex` shows it.
+
+## 453. Round 324: fighters with more fights held than their total (the owner's choice, 2026-12-31)
+
+Asked for as "the 80 fighters" who hold at least two more wins or losses than the supplier's total. Counted with the newest fights they are 107, on a copy close to production.
+
+- **The main cause: amateur bouts.** 1,768 held bouts are at amateur tournaments, and they counted as professional fights for 1,047 fighters. They are now in no record
+  or rating, and keep their result with the label "Amateur" (`isAmateur`, lib/bare-knuckle.ts). 107 became 66.
+- **228 disputed marks taken off**: the held professional fights do not go past those totals. 902 marks became 674. It runs after every load and in `fight-corrections`.
+- **Amateur tallies shown as professional records**: for some 570 fighters known only from amateur tournaments, and 5 others, the supplier's total counts amateur bouts
+  (Busenaz Surmeneli, 22-4). The record is now of the professional fights held, and a note gives the total. The signs are: amateur bouts held, no professional fight,
+  no known debut, no knockouts or draws in the total. A short total could still be a professional's whose fights are not held; the note is there for that.
+- **Two profiles that held other people's fights**: Jesse Oltmanns Jr had two of his father's (v Deontay Wilder 2012, v Keith Tapia 2015); the American Ruben Garcia
+  had Antonio Tostado Garcia's (v Anselmo Moreno 2021) and the Madrid boxer Ruben Garcia's (v Moussa Gholam 2018). Moved.
+- **Left**: the other fighters, most of whose totals are older than their fights, or are nothing at all. No source says which fight would be wrong, so none was changed.
+- **Not changed**: bouts on cards of other sports (Bigger's Better, MMA) still count in records; Oltmanns v Charles Johnson (2021) stays with the son, with no
+  source for which of the two it was.

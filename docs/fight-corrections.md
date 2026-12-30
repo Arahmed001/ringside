@@ -102,6 +102,14 @@ Round 305 (the owner's decision, 2026-12-29): when two fighters' records or more
 page in `source`, how many agree in `reason`, decided "owner, yyyy-mm-dd (round 305: two records or more)". `npm run cards:day-off -- --entries`
 lists those cards one per line for the round that writes the entries; a card on one record still needs a report of the time.
 
+### Amateur tournaments (round 324)
+
+Bouts at amateur tournaments (`isAmateur`, lib/bare-knuckle.ts: World Boxing Cup, "2026 European Boxing Elite Championships", SEA Games and the like) are in no
+professional record or rating. They keep their result on the page, with the label "Amateur". Bouts already held are kept; the importer goes on skipping only
+the event names it knew (`AMATEUR_EVENT`). Counts made against a supplier's total leave them out too (`lib/in-records.ts`), and a disputed mark that no
+longer fits is taken off after a load and by `npm run fight-corrections`. A supplier's total that is an amateur tally is not shown as the record; the page
+gives it in a note.
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like

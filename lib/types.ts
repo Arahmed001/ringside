@@ -26,6 +26,8 @@ export interface Boxer {
   rating: number;
   /** The career record as the data supplier states it (null when it gave none); see `careerRecord` in lib/world.ts for when a page shows it. */
   /** Marked by a load that kept the fighter although the supplier's own fight list gives more wins, losses or draws than its career total: the page shows the total and says they disagree (see `careerView`). */
+  /** the supplier's total when it is taken for an amateur tally: the record shown is then of the professional fights held (lib/in-records.ts, round 324) */
+  amateurTotal?: { wins: number; losses: number; draws: number };
   recordDisputed: boolean;
   vendorRecord: { wins: number; losses: number; draws: number; /** career knockouts and times stopped as the supplier states them, when it does */ koWins?: number; stopped?: number } | null;
   photoUrl: string | null;
@@ -110,6 +112,8 @@ export interface BoutRow {
   bareKnuckle?: boolean;
   /** on a Team Combat League card (lib/bare-knuckle.ts, round 299): also `exhibition` */
   teamCombat?: boolean;
+  /** at an amateur tournament (lib/bare-knuckle.ts, round 324): also `exhibition`, so in no record; the result it had, for the pages to show with its label */
+  amateur?: { winnerId: number | null; method: Method | null };
   /** a named main event the vendor does not have, added from a Wikipedia record table on the owner's approval (lib/watch/fights.ts, round 221) */
   fromWikipedia?: boolean;
 }

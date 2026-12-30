@@ -1,5 +1,6 @@
 import { applyCorrections } from "./accounts/corrections";
 import { outOfRecords } from "./bare-knuckle";
+import { clearSettledMarks } from "./in-records";
 import { isExhibition } from "./exhibitions";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
 import { placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } from "./card-places";
@@ -216,6 +217,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { const r = applyFightCorrections(db); for (const w of r.waiting) console.warn(`[fight-corrections] waiting: ${w}`); } catch (e) { console.error("fight corrections not applied:", (e as Error).message); }
   // and copies of one fight that came in on different nights (an update merges only within its own batch)
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }
+  // round 324: a mark that no longer fits comes off, as amateur bouts are in no record
+  try { const n = clearSettledMarks(db).length; if (n) console.log(`[records] ${n} record(s) no longer marked disputed: the held fights that count fit the supplier's total`); } catch (e) { console.error("disputed marks not reviewed:", (e as Error).message); }
   // cards the supplier placed in one piece ("Mexico", "Las Vegas"): a country from their own text, or from their city
   try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
   // round 307: cards in a US Georgia city given the country Georgia, and countries given as a two-letter code ("MX", "CA")

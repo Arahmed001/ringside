@@ -198,7 +198,7 @@ const HONOURS_SHOWN = 8;
   }
 
   // the one-page print version: the five latest results with how each ended, the next fight, the belts and the headline numbers
-  const printRows: PrintRow[] = done.flatMap((x) => {
+  const printRows: PrintRow[] = done.filter((x) => !x.amateur).flatMap((x) => {
     const r = resultFor(x, b.id);
     return r === null ? [] : [{ date: fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), opponent: t.name(x.redId === b.id ? x.blueName : x.redName), result: r, how: methodLabel(x.method, x.endRound, t) }];
   }).slice(0, 5);
@@ -278,6 +278,9 @@ const HONOURS_SHOWN = 8;
                 ? t("The record and the knockouts are the career totals from the data supplier. Ringside holds {held} of those {total} fights, so the fight list, rating and rates on this page are built from those {held} only.", { held: career.held, total: career.total })
                 : t("The record is the career total from the data supplier. Ringside holds {held} of those {total} fights, so the fight list, knockouts, rating and rates on this page are built from those {held} only.", { held: career.held, total: career.total })}
             </p>
+          )}
+          {b.amateurTotal && (
+            <p className="mt-3 max-w-2xl text-xs leading-snug text-muted">{t("The record counts professional fights only. The data supplier’s total for this fighter, {total}, appears to count amateur bouts, so it is not shown as the record. The amateur bouts held are in the list below.", { total: `${b.amateurTotal.wins}-${b.amateurTotal.losses}-${b.amateurTotal.draws}` })}</p>
           )}
           {career.source === "loaded" && b.vendorRecord === null && b.bouts > 0 && suppliesTotals(w) && (
             <p className="mt-3 max-w-2xl text-xs leading-snug text-muted">

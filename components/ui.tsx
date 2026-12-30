@@ -61,23 +61,25 @@ export async function BoxerCard({ b, rank, badge, featured }: { b: BoxerFull; ra
   );
 }
 
-export async function ResultPill({ r }: { r: "W" | "L" | "D" | "NC" }) {
+export async function ResultPill({ r, uncounted }: { r: "W" | "L" | "D" | "NC"; /** in no record: no colour */ uncounted?: boolean }) {
   const t = await getT();
-  const c = r === "W" ? "bg-win/15 text-win" : r === "L" ? "bg-red/15 text-red-ink" : "bg-white/10 text-muted";
+  const c = uncounted ? "bg-white/10 text-muted" : r === "W" ? "bg-win/15 text-win" : r === "L" ? "bg-red/15 text-red-ink" : "bg-white/10 text-muted";
   return <span className={`grid h-6 min-w-6 place-items-center rounded-md px-1 text-xs font-bold ${c}`}>{t(RES[r])}</span>;
 }
 
 export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRow; focusId?: number; /** a line under the opponent: what they were going into this fight */ context?: React.ReactNode; /** the card the fight was on, for the details that open under the line */ event?: Pick<EventRow, "venue" | "city" | "country"> }) {
   const t = await getT();
   const opp = focusId === bout.redId ? { n: bout.blueName, s: bout.blueSlug } : { n: bout.redName, s: bout.redSlug };
-  const r = bout.method === "NC" ? "NC" : bout.winnerId === null ? "D" : bout.winnerId === focusId ? "W" : "L";
+  // round 324: an amateur bout is in no record; its own result is shown, without the colours of one that counts
+  const method = bout.amateur ? bout.amateur.method : bout.method, won = bout.amateur ? bout.amateur.winnerId : bout.winnerId;
+  const r = method === "NC" ? "NC" : won === null ? "D" : won === focusId ? "W" : "L";
   const mine = focusId === bout.redId ? bout.kdRed : bout.kdBlue, theirs = focusId === bout.redId ? bout.kdBlue : bout.kdRed;
   const facts: [string, React.ReactNode][] = [
     [t("Event"), <Link key="e" href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link>],
     // only the known parts: a venue stored as "Unknown", or a card with no country, is left out
     ...(event && placeLine(t, [event.venue]) ? [[t("Venue"), [placeLine(t, [event.venue, event.city]), hasCountry(event.country) ? countryName(event.country, t.locale) : ""].filter(Boolean).join(t.locale === "ar" ? "، " : ", ")] as [string, React.ReactNode]] : []),
     ...(bout.title ? [[t("Title"), t.name(bout.title)] as [string, React.ReactNode]] : []),
-    ...(bout.rounds > 0 ? [[t("Scheduled distance"), t.n(bout.rounds, "{n} round", "{n} rounds")] as [string, React.ReactNode]] : []),
+    ...(bout.rounds > 0 && !bout.amateur ? [[t("Scheduled distance"), t.n(bout.rounds, "{n} round", "{n} rounds")] as [string, React.ReactNode]] : []),
     ...(bout.method && bout.endRound ? [[t("Ended"), bout.roundTime ? t("Round {r}, {time}", { r: bout.endRound, time: bout.roundTime }) : t("Round {r}", { r: bout.endRound })] as [string, React.ReactNode]] : []),
     ...(bout.method && (mine || theirs) ? [[t("Knockdowns"), t("{a} scored · {b} suffered", { a: mine, b: theirs })] as [string, React.ReactNode]] : []),
   ];
@@ -87,9 +89,9 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
       columns={7}
       cells={<>
         <td className="py-2.5 pe-3 tabular text-muted max-sm:w-[4.5rem] sm:whitespace-nowrap">{fmtDate(bout.date, { month: "short", year: "numeric", day: "numeric" }, t.locale)}</td>
-        <td className="pe-3">{bout.method ? <Link href={`/bouts/${bout.id}`} title={t("Full bout details")}><ResultPill r={r} /></Link> : <Link href={`/bouts/${bout.id}`} className={`chip ${bout.status === "cancelled" ? "!border-red/40 !text-red-ink" : ""}`}>{bout.status === "cancelled" ? t("Cancelled") : t("TBA")}</Link>}</td>
+        <td className="pe-3">{bout.method ? <Link href={`/bouts/${bout.id}`} title={t("Full bout details")}><ResultPill r={r} uncounted={!!bout.amateur} /></Link> : <Link href={`/bouts/${bout.id}`} className={`chip ${bout.status === "cancelled" ? "!border-red/40 !text-red-ink" : ""}`}>{bout.status === "cancelled" ? t("Cancelled") : t("TBA")}</Link>}</td>
         <td className="pe-3"><Link href={`/boxers/${opp.s}`} className="hover:text-gold">{t.name(opp.n)}</Link>{context && <div className="tabular text-xs text-muted">{context}</div>}</td>
-        <td className="whitespace-nowrap pe-3 tabular text-muted">{methodLabel(bout.method, bout.endRound, t)}</td>
+        <td className="whitespace-nowrap pe-3 tabular text-muted">{methodLabel(method, bout.endRound, t)}{bout.amateur && <div className="text-xs">{t("Amateur")}</div>}</td>
         <td className="hidden pe-3 text-muted sm:table-cell"><Link href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link></td>
         <td className="hidden pe-3 text-end text-xs text-gold md:table-cell">{bout.title ? t.name(bout.title) : ""}{bout.fromWikipedia && <span className="ms-2 text-muted" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}</td>
       </>}

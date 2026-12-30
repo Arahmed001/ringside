@@ -4396,5 +4396,41 @@
     ],
     "reason": "The supplier marks them as women, but the opponents it gives them look like men: either may be wrong, so the rule for women neither moves them nor counts them as women",
     "decided": "owner, 2026-12-31"
+  },
+  {
+    "split": "bda-f-6957c9e17f8ab6acbf0e4fed",
+    "bouts": [
+      "bda-b-696a893cd7f47a46953ab1ff",
+      "bda-b-696e0a5e38eb761fac3c5c8c"
+    ],
+    "name": "Jesse Oltmanns",
+    "newId": "split:jesse-oltmanns-2012",
+    "reason": "Deontay Wilder's opponent of 26 May 2012, 10-2 before the fight (https://boxrec.com/wiki/index.php/Fight:1697668), and Keith Tapia's of 30 January 2015 are the father: Jesse Oltmanns Sr., 11-6 by June 2017, when he and his son Jesse Jr. boxed on one card (https://www.wnep.com/article/sports/high-school/coaches-corner/historic-night-of-professional-boxing-coming-to-tannersville-june-9th/523-721c7628-2512-480a-a462-3465034ba2e2). Without the two, the son's fights fit his total on production, 3-2; the 2021 fight fits it too and stays his.",
+    "decided": "owner, 2026-12-31 (round 324: more fights held than the total)"
+  },
+  {
+    "split": "bda-f-6829a42313cb841653b90b6a",
+    "bouts": [
+      "wikipedia:wikipedia:event:2021-05-21:bda-f-6829a42313cb841653b90b6a:wikidata:Q24044:bda-f-6829a42313cb841653b90b6a:wikidata:Q24044",
+      "wikipedia:wikipedia:event:2021-05-21:wikidata:Q24044:bda-f-6829a42313cb841653b90b6a:wikidata:Q24044:bda-f-6829a42313cb841653b90b6a",
+      "wikipedia:wikipedia:event:2021-05-21:bda-f-6829a42313cb841653b90b6a:bda-f-6715fc1faf69bb50508b7b7c:bda-f-6829a42313cb841653b90b6a:bda-f-6715fc1faf69bb50508b7b7c",
+      "wikipedia:wikipedia:event:2021-05-21:bda-f-6715fc1faf69bb50508b7b7c:bda-f-6829a42313cb841653b90b6a:bda-f-6715fc1faf69bb50508b7b7c:bda-f-6829a42313cb841653b90b6a"
+    ],
+    "splitInto": "bda-f-69e3ace0f19fca8ab4bfcf15",
+    "reason": "Anselmo Moreno's opponent of 21 May 2021 was the Mexican Ruben Tostado Garcia (https://en.wikipedia.org/wiki/Anselmo_Moreno), whom the WBA calls Antonio Tostado, 25-7 (https://wbaboxing.com/boxing-news/chemito-and-corrales-back-in-the-ring-in-panama): held as Antonio Tostado Garcia, a Mexican featherweight, 28-16-1. This profile is an American, 0-0-0 by the supplier's total. The ids carry each order and each id Moreno has been held under.",
+    "decided": "owner, 2026-12-31 (round 324: more fights held than the total)"
+  },
+  {
+    "split": "bda-f-6829a42313cb841653b90b6a",
+    "bouts": [
+      "wikipedia:wikipedia:event:2018-04-14:bda-f-6829a42313cb841653b90b6a:bda-f-68286979418f4e010bf89337:bda-f-6829a42313cb841653b90b6a:bda-f-68286979418f4e010bf89337",
+      "wikipedia:wikipedia:event:2018-04-14:bda-f-68286979418f4e010bf89337:bda-f-6829a42313cb841653b90b6a:bda-f-68286979418f4e010bf89337:bda-f-6829a42313cb841653b90b6a",
+      "wikipedia:wikipedia:event:2018-04-14:bda-f-6829a42313cb841653b90b6a:wikidata:Q96782294:bda-f-6829a42313cb841653b90b6a:wikidata:Q96782294",
+      "wikipedia:wikipedia:event:2018-04-14:wikidata:Q96782294:bda-f-6829a42313cb841653b90b6a:wikidata:Q96782294:bda-f-6829a42313cb841653b90b6a"
+    ],
+    "name": "Ruben Garcia",
+    "newId": "split:ruben-garcia-2018",
+    "reason": "Moussa Gholam's opponent of 14 April 2018 near Barcelona was the Madrid boxer Ruben Garcia \"Peli\" (https://www.espabox.com/moussa-gholam-muy-contundente-en-su-primer-combate-en-madrid/), 4-2-2 before the fight (https://champinon.info/boxing/moussa-gholam/). This profile is an American, 0-0-0 by the supplier's total. The ids carry each order and each id Gholam may have been held under.",
+    "decided": "owner, 2026-12-31 (round 324: more fights held than the total)"
   }
 ]

@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { notCountedEvents } from "../in-records";
 import { heldTwice } from "../bouts-twice";
 import { cachedRecord, recordReaches, rowFor, wikiCacheDir } from "../wiki-record";
 
@@ -46,8 +47,9 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     FROM boxers x ${marks ? "LEFT JOIN disputed_marks m ON m.boxer_id = x.id" : ""} WHERE x.record_disputed = 1 AND x.vendor_wins IS NOT NULL`).all() as
     { id: number; name: string; slug: string | null; ext: string; y: number | null; w: number; l: number; d: number | null; at: string | null }[])
     .filter((r) => !o.markedSince || (r.at !== null && r.at >= o.markedSince));
+  const out0 = notCountedEvents(main); // round 324: bouts in no record do not count against a total
   const tally = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l,
-    SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`);
+    SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND b.event_id NOT IN ${out0}`);
   const span = main.prepare(`SELECT MIN(e.date) first, MAX(e.date) last FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ? OR b.blue_id = ?)
     AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL`);
   const pairs = heldTwice(main, { fighterIds: rows.map((r) => r.id) });
@@ -56,7 +58,7 @@ export function disputedTotals(main: DatabaseSync, acc: DatabaseSync | null, o: 
     WHERE (b.red_id = ?1 OR b.blue_id = ?1) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date IS NOT NULL ORDER BY e.date`);
   const today = new Date().toISOString().slice(0, 10);
   const byResult = main.prepare(`SELECT b.id bout, e.date, o.name opponent, b.method FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers o ON o.id = CASE WHEN b.red_id = ? THEN b.blue_id ELSE b.red_id END
-    WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL
+    WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND b.event_id NOT IN ${out0}
       AND ((b.winner_id = ? AND ? = 'w') OR (b.winner_id IS NOT NULL AND b.winner_id <> ? AND ? = 'l') OR (b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') AND ? = 'd'))
     ORDER BY e.date DESC LIMIT 8`);
   // (the parameters: the fighter four times, the result, the fighter, the result twice)

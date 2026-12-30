@@ -10,7 +10,8 @@ import { snapshotUpcomingSafe } from "./ledger";
 import { currentYear, todayIso } from "./clock";
 import { countsInRecord, isStoppage } from "./methods";
 import { isExhibition } from "./exhibitions";
-import { isBareKnuckle, isTeamCombat } from "./bare-knuckle";
+import { isAmateurTally } from "./in-records";
+import { isAmateur, isBareKnuckle, isTeamCombat } from "./bare-knuckle";
 import { buildOfficial, type OfficialIndex, type OfficialRow } from "./official";
 import { officialRankingsShown } from "./site-info";
 import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn } from "./types";
@@ -333,13 +334,14 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       const red = nameOf.get(b.red_id as number), blue = nameOf.get(b.blue_id as number);
       // round 270 (fix): a fight whose card or fighter is not in the world is left out, never the whole build stopped
       if (!ev || !red || !blue) { skipped.push(b.id as number); return null; }
-      const bareKnuckle = isBareKnuckle(ev.name), teamCombat = isTeamCombat(ev.name);
+      const bareKnuckle = isBareKnuckle(ev.name), teamCombat = isTeamCombat(ev.name), amateur = isAmateur(ev.name);
       // round 297: a bare-knuckle bout is kept out of records and ratings the way an exhibition is; round 299: a Team Combat League bout too
-      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat;
+      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat || amateur;
       return {
         exhibition: exhibition || undefined,
         bareKnuckle: bareKnuckle || undefined,
         teamCombat: teamCombat || undefined,
+        amateur: amateur ? { winnerId: (b.winner_id as number) ?? null, method: S((b.method as Method) ?? null) } : undefined,
         id: b.id as number, eventId: ev.id, eventName: ev.name, date: ev.date,
         status: S((b.status as Status | null) ?? (b.method ? "completed" : ev.date > today ? "scheduled" : "completed")),
         upcoming: ev.upcoming && (b.status as string | null) !== "cancelled" && !b.method,
@@ -511,6 +513,15 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       if (x.winnerId === null) draws++;
       else if (x.winnerId === b.id) { wins++; if (isStoppage(x.method)) kos++; }
       else { losses++; if (isStoppage(x.method)) koLosses++; }
+    }
+    // round 324: a supplier's total that is an amateur tally (isAmateurTally), or that comes to exactly the held fights with the amateur ones, is no
+    // professional total: the professional fights held stand, and the page gives the total in a note
+    const v = b.vendorRecord, am = v ? (boutsByBoxer.get(b.id) ?? []).filter((x) => x.amateur && countsInRecord(x.amateur.method)) : [];
+    if (v && am.length) {
+      const aw = am.filter((x) => x.amateur!.winnerId === b.id).length, ad = am.filter((x) => x.amateur!.winnerId === null).length, al = am.length - aw - ad;
+      const all = v.wins === wins + aw && v.losses === losses + al && v.draws === draws + ad;
+      const tally = isAmateurTally({ amateurHeld: am.length, proHeld: list.length, turnedPro: b.turnedPro, koWins: v.koWins, draws: v.draws });
+      if (all || tally) b = { ...b, vendorRecord: { wins, losses, draws }, amateurTotal: { wins: v.wins, losses: v.losses, draws: v.draws } };
     }
     let streak: BoxerFull["streak"] = { type: "-", count: 0 };
     for (let i = list.length - 1; i >= 0; i--) {

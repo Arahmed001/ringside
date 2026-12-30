@@ -107,7 +107,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/rankings/${b.weightClass.toLowerCase().replace(/\s+/g, "-")}${red.sex === "female" ? "?sex=female" : ""}`} className="chip">{divisionLabel(b.weightClass, red.sex, t)}</Link>
-          <span className="chip">{t.n(b.rounds, "{n} round", "{n} rounds")}</span>
+          {!b.amateur && <span className="chip">{t.n(b.rounds, "{n} round", "{n} rounds")}</span>}
           <BoutScore w={w} boutId={b.id} />
           {b.fromWikipedia && <span className="chip" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}
           {b.contractLb && <span className="chip !border-gold/40 !text-gold">{t("Catchweight {n} lb", { n: b.contractLb })}</span>}
@@ -120,13 +120,14 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
         {b.upcoming && b.status !== "cancelled" && <p className="mt-4 flex flex-wrap items-center gap-2 text-sm"><Link href={`/previews/${b.id}`} className="chip !border-gold/40 hover:!text-gold">{t("Read the preview")}</Link><AddToCalendar kind="bout" id={b.id} />{locked && <Link href="/accountability" className="chip hover:!text-gold">{t("Prediction on file since {date}: {a} / {b}", { date: fmtDate(locked.lockedOn, undefined, t.locale), a: pct(locked.pRed), b: pct(1 - locked.pRed) })}</Link>}</p>}
         <div className="card mt-5 p-4 sm:p-6">
           <div className="ltr-fixed grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-4">
-            <Side f={red} color="#e5322d" win={winner?.id === red.id} />
+            <Side f={red} color="#e5322d" win={(b.amateur?.winnerId ?? winner?.id) === red.id} />
             <div className="max-w-[5.5rem] text-center sm:max-w-none">
               <div className="font-display text-3xl font-extrabold text-gold">{t("VS")}</div>
               {b.exhibition ? (
                 <div className="mt-3">
-                  <div className="font-display text-2xl font-bold">{b.bareKnuckle ? t("Bare knuckle") : b.teamCombat ? t("Team Combat League") : t("Exhibition")}</div>
-                  <div className="text-xs text-muted">{b.bareKnuckle ? t("Not boxing: in neither fighter’s boxing record") : b.teamCombat ? t("Team format: in neither fighter’s boxing record") : t("Not in either fighter’s record")}</div>
+                  {b.amateur?.method && <div className="font-display text-xl font-bold">{methodLabel(b.amateur.method, b.endRound, t)}</div>}
+                  <div className="font-display text-2xl font-bold">{b.bareKnuckle ? t("Bare knuckle") : b.teamCombat ? t("Team Combat League") : b.amateur ? t("Amateur") : t("Exhibition")}</div>
+                  <div className="text-xs text-muted">{b.bareKnuckle ? t("Not boxing: in neither fighter’s boxing record") : b.teamCombat ? t("Team format: in neither fighter’s boxing record") : b.amateur ? t("Amateur bout: in neither fighter’s professional record") : t("Not in either fighter’s record")}</div>
                 </div>
               ) : b.method && (
                 <div className="mt-3">
@@ -136,7 +137,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
                 </div>
               )}
             </div>
-            <Side f={blue} color="#4a8cff" win={winner?.id === blue.id} />
+            <Side f={blue} color="#4a8cff" win={(b.amateur?.winnerId ?? winner?.id) === blue.id} />
           </div>
           {(b.kdRed > 0 || b.kdBlue > 0) && (
             <div className="mt-5 flex justify-center gap-2 text-xs">

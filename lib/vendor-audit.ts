@@ -2,7 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { DIVISION_NAMES } from "./divisions";
 import { farDivisionFights } from "./division-far";
 import { canonicalCountry, flag } from "./format";
-import { AMATEUR_EVENT } from "./providers/boxing-data-api";
+import { AMATEUR_EVENT } from "./bare-knuckle";
+import { notCountedEvents } from "./in-records";
 import { latestUpdate } from "./freshness";
 import { lagDays } from "./vendor-backfill";
 
@@ -78,8 +79,9 @@ export function auditDatabase(db: DatabaseSync, today: string): Check[] {
   // judged from the day of the load, as the loader judged it: a fighter whose last fight was inside the lag window then was left unmarked on purpose (the supplier's totals trail its results)
   const loadDay = (latestUpdate(db)?.at ?? today).slice(0, 10), lagWindow = lagDays("load");
   const lagFrom = new Date(Date.parse(loadDay + "T12:00:00Z") - lagWindow * 86400000).toISOString().slice(0, 10);
-  const excess = db.prepare(`WITH f AS (SELECT b.red_id id, b.winner_id w, b.method m, e.date d FROM bouts b JOIN events e ON e.id = b.event_id WHERE COALESCE(b.status,'') <> 'cancelled' AND b.method IS NOT NULL
-      UNION ALL SELECT b.blue_id, b.winner_id, b.method, e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE COALESCE(b.status,'') <> 'cancelled' AND b.method IS NOT NULL),
+  const notCounted = notCountedEvents(db);
+  const excess = db.prepare(`WITH f AS (SELECT b.red_id id, b.winner_id w, b.method m, e.date d FROM bouts b JOIN events e ON e.id = b.event_id WHERE COALESCE(b.status,'') <> 'cancelled' AND b.method IS NOT NULL AND e.id NOT IN ${notCounted}
+      UNION ALL SELECT b.blue_id, b.winner_id, b.method, e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE COALESCE(b.status,'') <> 'cancelled' AND b.method IS NOT NULL AND e.id NOT IN ${notCounted}),
     t AS (SELECT id, SUM(CASE WHEN w = id THEN 1 ELSE 0 END) wins, SUM(CASE WHEN w IS NOT NULL AND w <> id THEN 1 ELSE 0 END) losses, SUM(CASE WHEN m = 'DRAW' THEN 1 ELSE 0 END) draws, MAX(d) last FROM f GROUP BY id)
     SELECT x.name, t.last FROM t JOIN boxers x ON x.id = t.id WHERE x.vendor_wins IS NOT NULL AND COALESCE(x.record_disputed, 0) = 0 AND (t.wins > x.vendor_wins OR t.losses > x.vendor_losses OR t.draws > x.vendor_draws)
       AND NOT (x.vendor_wins + x.vendor_losses + x.vendor_draws = 0 AND EXISTS (SELECT 1 FROM bouts q WHERE (q.red_id = x.id OR q.blue_id = x.id) AND COALESCE(q.status,'') <> 'cancelled' AND COALESCE(q.rounds, 10) > 3))`) /* a supplier total of nothing beside a professional fight is no total, as the loader reads it (lib/vendor-verify.ts) */.all() as { name: string; last: string }[];

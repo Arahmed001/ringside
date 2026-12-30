@@ -3904,5 +3904,8 @@
  "Bare knuckle": "ملاكمة بالقبضات العارية",
  "Not boxing: in neither fighter’s boxing record": "ليست ملاكمة نظامية: لا تُحتسب في سجل أيٍّ من الملاكمَين",
  "Team Combat League": "دوري القتال الجماعي",
- "Team format: in neither fighter’s boxing record": "نزال ضمن فرق: ليس في سجل الملاكمة لأيّ من الملاكمَين"
+ "Team format: in neither fighter’s boxing record": "نزال ضمن فرق: ليس في سجل الملاكمة لأيّ من الملاكمَين",
+ "Amateur": "هواة",
+ "Amateur bout: in neither fighter’s professional record": "نزال هواة: ليس في السجل الاحترافي لأيّ من الملاكمَين",
+ "The record counts professional fights only. The data supplier’s total for this fighter, {total}, appears to count amateur bouts, so it is not shown as the record. The amateur bouts held are in the list below.": "يشمل السجل النزالات الاحترافية فقط. حصيلة مزوّد البيانات لهذا الملاكم، {total}، تحتسب على ما يبدو نزالات الهواة، لذلك لا تُعرض بوصفها السجل. نزالات الهواة المتوفرة في القائمة أدناه."
 }
