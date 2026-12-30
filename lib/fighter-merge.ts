@@ -27,6 +27,9 @@ import { takeBackWikidataLink, WIKIDATA_LINK_COLUMNS, type WikidataLinkRow } fro
  *   { "rename": "<fighter id>", "to": "Alejandro García", "source": "https://...", ... }  round 285: the name a profile shows; the slug (its address) stays,
  *                                                               and the old name is kept among its aliases so a search still finds it
  *
+ *   { "born": "<fighter id>", "to": "1998-11-17", "source": "https://...", ... }  round 318: the birth date, or only the year ("1988"), from the page named: both
+ *                                                               birth fields are set, again after every load (the supplier sends its own year each time)
+ *
  * Nothing is merged when the two met in the ring (then they are two people) or the profile to keep is missing.
  */
 export interface FighterCorrection {
@@ -40,6 +43,8 @@ export interface FighterCorrection {
   country?: string;
   /** round 285: the profile's name becomes `to` (the slug stays; the old name goes to its aliases) */
   rename?: string;
+  /** round 318: the birth date (yyyy-mm-dd) or year (yyyy) in `to` replaces what the profile holds */
+  born?: string;
   to?: string;
   source?: string;
   instead?: string;
@@ -66,6 +71,9 @@ export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence"
 
 export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
 
+/** Round 318: a year from 1800, or a real calendar date in it. */
+const bornText = (s: string) => /^(18|19|20)\d\d$/.test(s) || (/^(18|19|20)\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s);
+
 export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   const p: string[] = [];
   // round 282: a split may name a profile made from Wikidata ("wikidata:Q3"), whose id has a colon; round 284: so may unlink, clear and country; round 317: so may a merge
@@ -79,6 +87,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.country !== undefined && (!okId(c.country) || typeof c.to !== "string" || !placeable(c.to) || placeable(c.to) !== c.to)) p.push("country needs a fighter id and, in to, a country as the site spells it");
   if (c.rename !== undefined && (!okId(c.rename) || typeof c.to !== "string" || c.to.trim().length < 3 || c.to.trim() !== c.to || c.to.length > 80)) p.push("rename needs a fighter id and, in to, the new name");
   if (c.rename !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("rename needs the source page (https)");
+  if (c.born !== undefined && (!okId(c.born) || typeof c.to !== "string" || !bornText(c.to))) p.push("born needs a fighter id and, in to, a real date (yyyy-mm-dd) or a year (yyyy)");
+  if (c.born !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("born needs the source page (https)");
   if (c.country !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("country needs the source page (https)");
   if (c.checked !== undefined && (!okId(c.checked) || typeof c.from !== "string" || typeof c.until !== "string" || !/^\d{4}$/.test(c.from) || !/^\d{4}$/.test(c.until) || c.from > c.until)) p.push("checked needs a fighter id and the years from and until (yyyy, from <= until)");
   if (c.checked !== undefined && (typeof c.source !== "string" || !/^https:\/\/\S+$/.test(c.source))) p.push("checked needs the source page (https)");
@@ -89,8 +99,8 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
-  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked].filter((x) => x !== undefined).length;
-  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, split or checked");
+  const kinds = [c.merge, c.different, c.unlink, c.clear, c.country, c.split, c.rename, c.checked, c.born].filter((x) => x !== undefined).length;
+  if (!kinds) p.push("an entry needs merge/into, different, unlink, clear, country, rename, born, split or checked");
   if (kinds > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
@@ -113,7 +123,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title", "death_date", "roles"] as const;
 
-export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[] }
+export interface FighterMergeResult { merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -134,6 +144,7 @@ function keepNames(db: DatabaseSync, from: number, into: number): void {
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
   const out: FighterMergeResult = { merged: [], unlinked: [], cleared: [], placed: [], waiting: [], refused: [] };
   const merges = list.filter((c) => c.merge && c.into);
+  unknownYears(db, out);
   fixDetails(db, list, out);
   applySplits(db, list, out);
   if (!merges.length) return out;
@@ -246,17 +257,37 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
   }
 }
 
-/** The `unlink`, `clear`, `country` and `rename` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
+/**
+ * Round 318: the supplier writes 1900 for a birth year it does not know (16 fighters, all boxing in 2025 or later). The importer reads it as unknown now;
+ * what an earlier load stored goes here, as a load never empties a field. A year a full birth date bears out stays.
+ */
+function unknownYears(db: DatabaseSync, out: FighterMergeResult): void {
+  const cols = new Set((db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((x) => x.name));
+  if (!cols.has("birth_year") || !cols.has("birth_date")) return;
+  const rows = db.prepare("SELECT id, name, external_id ext FROM boxers WHERE birth_year = 1900 AND birth_date IS NULL AND external_id LIKE 'bda-f-%'").all() as { id: number; name: string; ext: string }[];
+  for (const r of rows) {
+    db.prepare("UPDATE boxers SET birth_year = NULL WHERE id = ?").run(r.id);
+    out.cleared.push(`${r.name} (${r.ext}): birth_year (the supplier's 1900 means unknown)`);
+  }
+}
+
+/** The `unlink`, `clear`, `country`, `rename` and `born` entries, in one transaction, in the file's order; each says what it changed, and nothing the second time. */
 function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
-  const todo = list.filter((c) => c.unlink || c.clear || c.country || c.rename);
+  const todo = list.filter((c) => c.unlink || c.clear || c.country || c.rename || c.born);
   if (!todo.length) return;
   db.exec("BEGIN IMMEDIATE");
   try {
     for (const c of todo) {
-      const ext = (c.unlink ?? c.clear ?? c.country ?? c.rename)!;
+      const ext = (c.unlink ?? c.clear ?? c.country ?? c.rename ?? c.born)!;
       const b = db.prepare("SELECT id, name, wikidata_id, country FROM boxers WHERE external_id = ?").get(ext) as { id: number; name: string; wikidata_id: string | null; country: string | null } | undefined;
       if (!b) continue;
-      if (c.rename) {
+      if (c.born) {
+        const h = db.prepare("SELECT birth_date d, birth_year y FROM boxers WHERE id = ?").get(b.id) as { d: string | null; y: number | null };
+        const now = bornFields(c.to!, h.d);
+        if (h.d === now.date && h.y === now.year) continue;
+        db.prepare("UPDATE boxers SET birth_date = ?, birth_year = ? WHERE id = ?").run(now.date, now.year, b.id);
+        (out.born ??= []).push(`${b.name} (${ext}): ${c.to} (was ${[h.d, h.y].filter((x) => x !== null).join(", year ") || "not known"})`);
+      } else if (c.rename) {
         if (b.name === c.to) continue; // already renamed
         const row = db.prepare("SELECT aliases FROM boxers WHERE id = ?").get(b.id) as { aliases: string | null };
         let aliases: string[] = [];
@@ -285,6 +316,17 @@ function fixDetails(db: DatabaseSync, list: FighterCorrection[], out: FighterMer
     }
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
+}
+
+/** What a `born` entry leaves: a date gives both fields; a year alone keeps a held date of that year and drops one of another. */
+export function bornFields(to: string, held: string | null): { date: string | null; year: number } {
+  return { date: to.length > 4 ? to : held?.slice(0, 4) === to ? held : null, year: Number(to.slice(0, 4)) };
+}
+
+/** Round 318, read-only: profiles whose full birth date is of another year than their birth year. The page shows the date; ages in fights use the year. */
+export function twoBirthYears(db: DatabaseSync): { ext: string; name: string; date: string; year: number; wikidata: string | null }[] {
+  return db.prepare(`SELECT external_id ext, name, birth_date date, birth_year year, wikidata_id wikidata FROM boxers
+    WHERE birth_date IS NOT NULL AND birth_year IS NOT NULL AND substr(birth_date, 1, 4) <> CAST(birth_year AS TEXT) ORDER BY name`).all() as never;
 }
 
 /** What people attached to the removed profile in the accounts database: follows, picks, suggested team history, reports, owner links, its forum thread, posts and pictures. */

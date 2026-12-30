@@ -5020,3 +5020,25 @@ namesake, 13 fights held twice removed, no added profile and no empty card left,
 
 **Open.** The supplier's birth year is not Wikidata's for some of those kept (Carlos Hernandez 2002 for 1971, Salido, Moreno, Hugo Ruiz, Moises Fuentes, Uthok,
 Corrales, Dib, Crolla, Cafu): the supplier's stays until each is checked. Eduardo Ramirez (1993 and 1995) are left as two.
+
+## 447. Round 318: the differing birth years (the owner's order, 2026-12-30)
+
+A profile holds a birth year from the supplier and, once linked to Wikidata, a full birth date from there. The page shows the date; ages in fights and
+predictions use the year. In 45 profiles the two were of different years, and round 317 left ten merged fighters whose supplier year is not Wikidata's.
+
+**Checked.** Every linked, merged or fight-matched fighter whose supplier year is not Wikidata's, against the English Wikipedia article as it stands and
+Wikidata's own statements and their sources. **Neither side is always right**: for Devin Haney, Julio Cesar Chavez Jr., Casimero, Fortuna, Pedro Guevara,
+Hatice Akbas and Nupur Sheoran the supplier's year is right and the date we showed was wrong; Crolla, Dib and Cafu needed no change. So no rule copies one
+over the other: each is an entry with its page.
+
+**Changes.** New kind `born` in fighters.json (a date or a year, with its source), applied after every load; 62 entries. 55 change the year (Carlos Hernandez
+2002 to 1971, David Price 1993 to 1983, Mea Motu 1999 to 1989, Usanakorn 1995 to 1987, most others by one) and 7 the date. The supplier writes **1900** for a
+year it does not know (16 fighters boxing now): read as unknown, and taken off the profiles that have it. `duplicate-fighters` lists a birth date and year that
+disagree; `corrections:status` knows the kind.
+
+**Checked** on a copy of the real data and on last round's rebuilt production: 62 set, 16 emptied, no profile left with two birth years, a second run changes nothing.
+
+**Open.** The sources disagree: Hugo Ruiz (1988 or 1986), David Rodela (1982 or 1986), Taylor Mabika (1979 or 1975), Kajetan Kalinowski (2001 or 1999), Daniel
+Valladares (1994 or 1995). Ten fighters have no birth year here and one on Wikipedia (Tony Booth, Dennis Ceylan, Mike Holden...). Nine hold a fight from before
+they were 16 by their year (Liam Walsh 2016, Yahir Aguiar 2012, Joel Perez v Cotto 2003...): a namesake's fight or a wrong year. Birth dates of the right year but a
+wrong day were not looked for.

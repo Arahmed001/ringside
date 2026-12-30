@@ -2179,5 +2179,439 @@
     "into": "bda-f-6972976c7ccf75e7e5f31774",
     "reason": "The supplier has two profiles of one person: David Cuellar Contreras (born 2002, 27-1-0), with 2025-02-24 v Junto Nakatani; and David Cuellar (born 2001, 29-1-0), kept. The David Cuellar who lost to Nakatani, unbeaten in 28 and from Queretaro, is the one who stopped Karim Arce and Moises Fuentes in 2021 and Yader Cardoza in 2022, the other profile's fights (https://champinon.info/boxing/david-cuellar-contreras/).",
     "decided": "owner, 2026-12-30 (round 317: fighters with two profiles)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7c32",
+    "to": "1988",
+    "source": "https://en.wikipedia.org/wiki/Pungluang_Sor_Singyu",
+    "reason": "The supplier gives 1989; Wikipedia (8 September 1988) and Wikidata (16 April 1988) agree on the year only.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a0e",
+    "to": "1991-07-12",
+    "source": "https://en.wikipedia.org/wiki/Jezreel_Corrales",
+    "reason": "The supplier gives 1992; Wikipedia gives 1991-07-12, and Wikidata (Q23930021) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7b7c",
+    "to": "1985-06-28",
+    "source": "https://en.wikipedia.org/wiki/Anselmo_Moreno",
+    "reason": "The supplier gives 1987; Wikipedia gives 1985-06-28, and Wikidata (Q24044) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6829a69113cb841653b90ff2",
+    "to": "1971-01-23",
+    "source": "https://en.wikipedia.org/wiki/Carlos_Hern%C3%A1ndez_(boxer)",
+    "reason": "The supplier gives 2002; Wikipedia gives 1971-01-23, and Wikidata (Q116237) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-69cd96b53dda0e68972f6de1",
+    "to": "1985-09-20",
+    "source": "https://en.wikipedia.org/wiki/Mois%C3%A9s_Fuentes",
+    "reason": "The supplier gives 1987; Wikipedia gives 1985-09-20, and Wikidata (Q3068148) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7c11",
+    "to": "1980-11-16",
+    "source": "https://en.wikipedia.org/wiki/Orlando_Salido",
+    "reason": "The supplier gives 1978; Wikipedia gives 1980-11-16, and Wikidata (Q23963) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68be1d390d81aeb81e9c0149",
+    "to": "2001-06-24",
+    "source": "https://en.wikipedia.org/wiki/Hatice_Akba%C5%9F",
+    "reason": "The supplier's year, 2001, is right: Wikipedia gives 2001-06-24. The date on the profile came from Wikidata (Q112081403: 2002-01-01), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a18",
+    "to": "1998-05-23",
+    "source": "https://en.wikipedia.org/wiki/Isaac_Cruz",
+    "reason": "The supplier gives 1997; Wikipedia gives 1998-05-23, and Wikidata (Q109426256) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b79ee",
+    "to": "1986-02-16",
+    "source": "https://en.wikipedia.org/wiki/Julio_C%C3%A9sar_Ch%C3%A1vez_Jr.",
+    "reason": "The supplier's year, 1986, is right: Wikipedia gives 1986-02-16. The date on the profile came from Wikidata (Q401295: 1985-02-11), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828b942162efadfc8bc9c45",
+    "to": "2001-01-10",
+    "source": "https://en.wikipedia.org/wiki/Dzhambulat_Bizhamov",
+    "reason": "The supplier gives 2000; Wikipedia gives 2001-01-10, and Wikidata (Q85858408) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a24",
+    "to": "1999-01-12",
+    "source": "https://en.wikipedia.org/wiki/Adrian_Curiel",
+    "reason": "The supplier gives 2000; Wikipedia gives 1999-01-12, and Wikidata (Q123332288) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68286ace418f4e010bf89591",
+    "to": "1999-07-12",
+    "source": "https://en.wikipedia.org/wiki/Hayato_Tsutsumi",
+    "reason": "The supplier gives 2000; Wikipedia gives 1999-07-12, and Wikidata (Q66364972) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68287ded162efadfc8bc2c32",
+    "to": "1999-05-03",
+    "source": "https://www.wikidata.org/wiki/Q87797941",
+    "reason": "The supplier gives 2000; Wikidata (Q87797941), whose date the profile already shows, gives 1999-05-03.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-684a19cb087b7779037c10d2",
+    "to": "2001-11-12",
+    "source": "https://en.wikipedia.org/wiki/F%C3%A1tima_Herrera",
+    "reason": "The supplier gives 2000; Wikipedia gives 2001-11-12, and Wikidata (Q128288177) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b79e2",
+    "to": "1989-02-13",
+    "source": "https://en.wikipedia.org/wiki/John_Riel_Casimero",
+    "reason": "The supplier's year, 1989, is right: Wikipedia gives 1989-02-13. The date on the profile came from Wikidata (Q3078771: 1990-02-13), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1eaf69bb50508b796c",
+    "to": "1995-09-03",
+    "source": "https://en.wikipedia.org/wiki/Seigo_Yuri_Akui",
+    "reason": "The supplier gives 1996; Wikipedia gives 1995-09-03, and Wikidata (Q64782605) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828cad6162efadfc8bcb91d",
+    "to": "1995-02-23",
+    "source": "https://en.wikipedia.org/wiki/Rogelio_Romero",
+    "reason": "The supplier gives 1996; Wikipedia gives 1995-02-23, and Wikidata (Q107634088) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828b891162efadfc8bc9b09",
+    "to": "1980-04-12",
+    "source": "https://en.wikipedia.org/wiki/Deivi_Julio",
+    "reason": "The supplier gives 1981; Wikipedia gives 1980-04-12, and Wikidata (Q3428079) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-69c12fa864d4000e00d927d7",
+    "to": "1989-11-19",
+    "source": "https://en.wikipedia.org/wiki/Charles_Manyuchi",
+    "reason": "The supplier gives 1988; Wikipedia gives 1989-11-19, and Wikidata (Q19538826) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7aa8",
+    "to": "1989-06-07",
+    "source": "https://en.wikipedia.org/wiki/Pedro_Guevara_(boxer)",
+    "reason": "The supplier's year, 1989, is right: Wikipedia gives 1989-06-07. The date on the profile came from Wikidata (Q7159624: 1988-01-10), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68289592162efadfc8bc58ac",
+    "to": "1991-02-17",
+    "source": "https://en.wikipedia.org/wiki/Pooja_Rani",
+    "reason": "The supplier gives 1992; Wikipedia gives 1991-02-17, and Wikidata (Q18161951) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68285f66698ae58c729b3811",
+    "to": "1989-02-15",
+    "source": "https://en.wikipedia.org/wiki/Stevie_Morgan_(boxer)",
+    "reason": "The supplier gives 1990; Wikipedia gives 1989-02-15, and Wikidata (Q127684540) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-69266d9f007f475af317b20a",
+    "to": "1990-12-21",
+    "source": "https://www.wikidata.org/wiki/Q28076699",
+    "reason": "The supplier gives 1991; Wikidata (Q28076699), whose date the profile already shows, gives 1990-12-21.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7ab4",
+    "to": "1998-11-17",
+    "source": "https://en.wikipedia.org/wiki/Devin_Haney",
+    "reason": "The supplier's year, 1998, is right: Wikipedia gives 1998-11-17. The date on the profile came from Wikidata (Q64009596: 1997-11-17), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828bb2d162efadfc8bc9fad",
+    "to": "1983-06-09",
+    "source": "https://en.wikipedia.org/wiki/John_Watson_(boxer)",
+    "reason": "The supplier gives 1984; Wikipedia gives 1983-06-09, and Wikidata (Q6263223) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-691545df0d08940c43f3caaa",
+    "to": "1983-09-03",
+    "source": "https://en.wikipedia.org/wiki/Adrian_Taihia",
+    "reason": "The supplier gives 1982; Wikipedia gives 1983-09-03, and Wikidata (Q4685383) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a76",
+    "to": "1989-07-15",
+    "source": "https://en.wikipedia.org/wiki/Javier_Fortuna",
+    "reason": "The supplier's year, 1989, is right: Wikipedia gives 1989-07-15. The date on the profile came from Wikidata (Q1191026: 1990-07-07), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68286c23418f4e010bf89825",
+    "to": "1983-04-21",
+    "source": "https://en.wikipedia.org/wiki/Tomoko_Okuda",
+    "reason": "The supplier gives 1984; Wikipedia gives 1983-04-21, and Wikidata (Q85270572) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828bd19162efadfc8bca2d1",
+    "to": "1997-05-07",
+    "source": "https://en.wikipedia.org/wiki/Yaroslav_Khartsyz",
+    "reason": "The supplier gives 1998; Wikipedia gives 1997-05-07, and Wikidata (Q107688367) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68671a43b9ab8175c942ccf9",
+    "to": "1983-09-18",
+    "source": "https://en.wikipedia.org/wiki/Rodolfo_L%C3%B3pez",
+    "reason": "The supplier gives 1984; Wikipedia gives 1983-09-18, and Wikidata (Q3065142) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68671b3847ab506daa081a3d",
+    "to": "1998-09-26",
+    "source": "https://en.wikipedia.org/wiki/Nupur_Sheoran",
+    "reason": "The supplier's year, 1998, is right: Wikipedia gives 1998-09-26. The date on the profile came from Wikidata (Q135316861: 1999-01-01), whose year is another.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828887c162efadfc8bc41bb",
+    "to": "1998-04-10",
+    "source": "https://en.wikipedia.org/wiki/Bekzad_Nurdauletov",
+    "reason": "The supplier gives 1999; Wikipedia gives 1998-04-10, and Wikidata (Q68101315) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68640aeea01c7cd0d66ede5a",
+    "to": "1981-01-13",
+    "source": "https://en.wikipedia.org/wiki/David_Saucedo",
+    "reason": "The supplier gives 1982; Wikipedia gives 1981-01-13, and Wikidata (Q5239498) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68286e3c418f4e010bf89c4a",
+    "to": "1985-08-01",
+    "source": "https://en.wikipedia.org/wiki/Mary_Romero_(boxer)",
+    "reason": "The supplier gives 1986; Wikipedia gives 1985-08-01, and Wikidata (Q106510418) the year 1985.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68286105698ae58c729b3b66",
+    "to": "1992-07-28",
+    "source": "https://en.wikipedia.org/wiki/Licia_Boudersa",
+    "reason": "The supplier gives 1993; Wikipedia gives 1992-07-28, and Wikidata (Q109046093) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68287f84162efadfc8bc2faf",
+    "to": "1989-10-23",
+    "source": "https://www.wikidata.org/wiki/Q28717998",
+    "reason": "The supplier gives 1990; Wikidata (Q28717998), whose date the profile already shows, gives 1989-10-23.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a5a",
+    "to": "1989-07-29",
+    "source": "https://en.wikipedia.org/wiki/Marlen_Esparza",
+    "reason": "The supplier gives 1990; Wikipedia gives 1989-07-29, and Wikidata (Q453395) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7c28",
+    "to": "1997-04-16",
+    "source": "https://en.wikipedia.org/wiki/Yudai_Shigeoka",
+    "reason": "The supplier gives 1998; Wikipedia gives 1997-04-16, and Wikidata (Q81027412) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7cb3",
+    "to": "1987-06-10",
+    "source": "https://en.wikipedia.org/wiki/Daud_Yordan",
+    "reason": "The supplier gives 1986; Wikipedia gives 1987-06-10, and Wikidata (Q5227863) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7af4",
+    "to": "1984-06-18",
+    "source": "https://en.wikipedia.org/wiki/Natasha_Jonas",
+    "reason": "The supplier gives 1985; Wikipedia gives 1984-06-18, and Wikidata (Q377449) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a42",
+    "to": "1995-04-16",
+    "source": "https://en.wikipedia.org/wiki/Rhiannon_Dixon",
+    "reason": "The supplier gives 1996; Wikipedia gives 1995-04-16, and Wikidata (Q125464884) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7b40",
+    "to": "1992-09-29",
+    "source": "https://en.wikipedia.org/wiki/Florian_Marku",
+    "reason": "The supplier gives 1993; Wikipedia gives 1992-09-29, and Wikidata (Q27787805) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a5e",
+    "to": "1992-06-26",
+    "source": "https://en.wikipedia.org/wiki/Seniesa_Estrada",
+    "reason": "The supplier gives 1993; Wikipedia gives 1992-06-26, and Wikidata (Q72874383) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a2f",
+    "to": "1984-08-21",
+    "source": "https://en.wikipedia.org/wiki/Giovanni_De_Carolis",
+    "reason": "The supplier gives 1985; Wikipedia gives 1984-08-21, and Wikidata (Q16559905) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7b04",
+    "to": "1998-07-22",
+    "source": "https://en.wikipedia.org/wiki/Otabek_Kholmatov",
+    "reason": "The supplier gives 1999; Wikipedia gives 1998-07-22, and Wikidata (Q119840379) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828d788162efadfc8bccf9b",
+    "to": "1990-09-18",
+    "source": "https://www.wikidata.org/wiki/Q6188715",
+    "reason": "The supplier gives 1989; Wikidata (Q6188715), whose date the profile already shows, gives 1990-09-18.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-69cd97593dda0e68972f7384",
+    "to": "1989-09-12",
+    "source": "https://www.wikidata.org/wiki/Q6298886",
+    "reason": "The supplier gives 1988; Wikidata (Q6298886), whose date the profile already shows, gives 1989-09-12.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7ae7",
+    "to": "1985-01-01",
+    "source": "https://en.wikipedia.org/wiki/Luke_Jackson_(boxer)",
+    "reason": "The supplier gives 1986; Wikipedia gives 1985-01-01, and Wikidata (Q2029994) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-696fed320a37337aabf58e00",
+    "to": "1990-09-11",
+    "source": "https://en.wikipedia.org/wiki/Aaron_Herrera_(boxer)",
+    "reason": "The supplier gives 1989; Wikipedia gives 1990-09-11, and Wikidata (Q4662093) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7a08",
+    "to": "1986-10-11",
+    "source": "https://en.wikipedia.org/wiki/Jamie_Conlan",
+    "reason": "The supplier gives 1987; Wikipedia gives 1986-10-11; Wikidata (Q20676287) gives 1986-10-10, the same year.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6972a6ebf300ffb57ba4a7ce",
+    "to": "1988-05-28",
+    "source": "https://en.wikipedia.org/wiki/Arturo_Badillo",
+    "reason": "The supplier gives 1987; Wikipedia gives 1988-05-28, and Wikidata (Q3624497) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7c83",
+    "to": "1980-12-24",
+    "source": "https://en.wikipedia.org/wiki/Simpiwe_Vetyeka",
+    "reason": "The supplier gives 1981; Wikipedia gives 1980-12-24, and Wikidata (Q15304464) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-696f9d16112ecc42c3549430",
+    "to": "1985-09-05",
+    "source": "https://en.wikipedia.org/wiki/Nilson_Julio_Tapia",
+    "reason": "The supplier gives 1984; Wikipedia gives 1985-09-05, and Wikidata (Q7037461) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b79f1",
+    "to": "1987-05-17",
+    "source": "https://en.wikipedia.org/wiki/Isaac_Chilemba",
+    "reason": "The supplier gives 1988; Wikipedia gives 1987-05-17, and Wikidata (Q4140048) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6715fc1faf69bb50508b7bd0",
+    "to": "1983-07-06",
+    "source": "https://en.wikipedia.org/wiki/David_Price_(boxer)",
+    "reason": "The supplier gives 1993; Wikipedia gives 1983-07-06, and Wikidata (Q1176177) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-688220c8d26dd373cdaa1363",
+    "to": "2001-01-17",
+    "source": "https://en.wikipedia.org/wiki/Taylor_Bevan",
+    "reason": "The supplier gives 2000; Wikipedia gives 2001-01-17, and Wikidata (Q113464183) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68285f28698ae58c729b378d",
+    "to": "1989-12-30",
+    "source": "https://en.wikipedia.org/wiki/Mea_Motu",
+    "reason": "The supplier gives 1999; Wikipedia gives 30 December 1989, and Wikidata the year 1989.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-68289fd3162efadfc8bc6c99",
+    "to": "1990-08-16",
+    "source": "https://en.wikipedia.org/wiki/S%C5%82awomir_Bohdziewicz",
+    "reason": "The supplier gives 1991; Wikipedia gives 1990-08-16, and Wikidata (Q132560772) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828e8cf162efadfc8bcf0c3",
+    "to": "1974-05-08",
+    "source": "https://en.wikipedia.org/wiki/Ali_Ismayilov",
+    "reason": "The supplier gives 1975; Wikipedia gives 1974-05-08, and Wikidata (Q4724897) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828679f418f4e010bf8902d",
+    "to": "1987-12-31",
+    "source": "https://en.wikipedia.org/wiki/Usanakorn_Thawilsuhannawang",
+    "reason": "The supplier gives 1995; Wikipedia gives 1987-12-31, and Wikidata (Q122658212) the year 1987. He boxed in 2008.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-69a776efcf518f50ea7ee44b",
+    "to": "1970-11-15",
+    "source": "https://en.wikipedia.org/wiki/Miguel_%C3%81ngel_Gonz%C3%A1lez_(boxer)",
+    "reason": "The supplier gives 1971; Wikipedia gives 1970-11-15, and Wikidata (Q1932740) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "born": "bda-f-6828835e162efadfc8bc3797",
+    "to": "1995-07-14",
+    "source": "https://en.wikipedia.org/wiki/Apinun_Khongsong",
+    "reason": "The supplier gives 1996; Wikipedia gives 1995-07-14, and Wikidata (Q37996959) the same.",
+    "decided": "owner, 2026-12-30 (round 318: differing birth years)"
   }
 ]

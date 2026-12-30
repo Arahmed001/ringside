@@ -386,7 +386,7 @@ export function mapFighter(f: ApiFighter, notes: Notes): ProviderBoxer | null {
   const name = cleanText(f.name, notes); // text only, without controls or direction overrides, cut at 200: a number or an object is no name
   if (!f.id || !name) return null;
   let birthYear: number | null = null;
-  if (Number.isInteger(f.birth_year) && f.birth_year! >= 1900 && f.birth_year! <= currentYear() - 10) birthYear = f.birth_year!; // the feed's own birth year
+  if (Number.isInteger(f.birth_year) && f.birth_year! > 1900 && f.birth_year! <= currentYear() - 10) birthYear = f.birth_year!; // the feed's own birth year; 1900 is how it writes "not known" (round 318)
   else notes.birthYearUnknown++;
   const stance = STANCES[(typeof f.stance === "string" ? f.stance : "").toLowerCase()] ?? null;
   if (!stance) notes.stanceUnknown++;

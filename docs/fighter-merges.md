@@ -40,6 +40,9 @@ stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
    whatever their names say (Can Xu beat both "Jesus Rojas" and "Jesus M. Rojas" on 26 January 2019). Only the exact date counts: tournaments give a
    boxer another opponent the next day.
 
+10. **A birth date of another year than the birth year** (round 318): the date came from Wikidata, the year from the supplier, and either can be wrong.
+    Check a third source (the Wikipedia article as it stands today, Olympedia, a report) and enter `born`.
+
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.
 
@@ -47,6 +50,8 @@ against: the two fought each other, or both fought on the same night.
 
 Decisions go in `data/corrections/fighters.json` (committed):
 
+- `{ "born": "<fighter id>", "to": "1998-11-17", "source": "https://...", "reason": "...", "decided": "who, yyyy-mm-dd" }` (round 318): the birth date, or
+  only the year (`"1988"`) when the sources agree on no day. Both birth fields are set, again after every load, as the supplier sends its own year each time.
 - `{ "merge": "<fighter id>", "into": "<fighter id>", "reason": "...", "decided": "who, yyyy-mm-dd" }`: the profile `merge` goes. Its fights,
   results, weigh-ins, corners, punch stats, purses, team history, honours, earnings, rankings, title reigns and pictures move to `into`; blanks on
   `into` are filled from it (birth date, place, stance, identifiers...), the first fight and the year turned pro are the earlier of the two. In the

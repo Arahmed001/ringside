@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, movedCards, resultState, type FightCorrection } from "./fight-corrections";
-import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
+import { bornFields, loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
 
 /**
  * Round 280 (the owner's option 5, 2026-12-27): whether each committed correction (data/corrections/fights.json and fighters.json) has taken effect in
@@ -76,6 +76,10 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const b = boxer(c.country);
       const state: CorrectionState = !b ? "nothing to do" : b.country === c.to ? "applied" : "pending";
       push("fighters.json", "country", `${c.country}: ${c.to}`, state, !b ? "the profile is not held" : `held as ${String(b.country ?? "no country")}`, c.decided);
+    } else if (c.born) {
+      const b = boxer(c.born), n = b ? bornFields(c.to!, b.birth_date as string | null) : null;
+      push("fighters.json", "born", `${c.born}: born ${c.to}`, !b ? "nothing to do" : b.birth_date === n!.date && b.birth_year === n!.year ? "applied" : "pending",
+        !b ? "the profile is not held" : `held as ${String(b.birth_date ?? "no date")}, year ${String(b.birth_year ?? "not known")}`, c.decided);
     } else if (c.rename) {
       const b = boxer(c.rename);
       push("fighters.json", "rename", `${c.rename}: ${c.to}`, !b ? "nothing to do" : b.name === c.to ? "applied" : "pending", !b ? "the profile is not held" : `named ${String(b.name)}`, c.decided);
