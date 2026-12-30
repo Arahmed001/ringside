@@ -4918,3 +4918,17 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   here ("Fundora vs Amaya") and as a unanimous decision against a "Jorge Garcia" profile on "Fundora vs. Badillo"; The Ring has a split decision
   under Gabriela Fundora. bouts:twice does not pair them (two opponent profiles), a drop/keep and a profile merge for a later round.
 - On a copy: 264 card dates applied (237 + 27). tests/r312.test.ts. Next: lines 91-130.
+
+## 442. Round 313: single-record day-late cards, batch 4, the last (the owner's round 310 option, 2026-12-30)
+
+- Lines 91-130 of production's 130 (August 2025 to November 2026), checked as in rounds 310-312 against a report from the time (The Ring,
+  BoxingNews24, Boxing247, FightMag's live results, the WBA's results and scorecards, Florida's results PDFs, the Albuquerque Journal, Times of
+  San Diego, El Imparcial, Claro Sports, Depor, TVMax, Diario Social RD, Philstar and the Daily Tribune).
+- 32 cardDate entries (the record was right every time), none where the supplier was right. One (Ballo v Torres, Long Beach, 10 October 2026)
+  is a card only production holds. Decided "owner, 2026-12-30 (round 313: one record, checked against a report from the time)".
+- 8 left open: Country Box (Nashville, 2 September 2025: Tennessee's results PDF refuses automated fetches), Ring de Honor 5 (Bogota, September
+  2025: a WBC preview only), Night of Champions V (Long Beach, October 2025: only the promoter's later past-events page), Santa Marta (November
+  2025: no report), Country Box (Nashville, April 2026: a schedule only), Chetumal (May 2026: Toro's release gives no date and names other
+  fights), Choke de Campeones (Mayaguez, May 2026: a preview only; the reports are on FightNews), Soplaviento (August 2026: no report).
+- That ends production's list of 130 single-record day-late cards: 104 dates set, 1 held date confirmed, 25 open over rounds 310-313.
+- On a copy: 295 card dates applied (264 + 31; the production-only card is "nothing to do" here). tests/r313.test.ts.
