@@ -19,7 +19,9 @@ const inName = (words: Set<string>, eventName: string, boxer: string) => {
   if (s.length > 1 && (/^[\p{L}]+$/u.test(s) ? words.has(s) : fold(eventName).includes(s))) return true;
   // a surname of two words written as one on the card ("Ahmed El Biali" on "Elbiali vs. Pascal")
   const w = fold(boxer).replace(/\b(jr|sr|ii|iii|iv)\.?$/i, "").trim().split(/\s+/);
-  return w.length >= 3 && words.has(w[w.length - 2] + w[w.length - 1]);
+  if (w.length >= 3 && words.has(w[w.length - 2] + w[w.length - 1])) return true;
+  // a full Spanish name, the father's surname before the mother's (Jeison Manuel Rosario Bastardo on "Williams vs. Rosario"; round 316)
+  return w.length >= 4 && w[w.length - 2].length > 3 && words.has(w[w.length - 2]);
 };
 
 /** A card name of the form "X vs. Y" (with anything after it: "Cacace vs. Ball: Weight for It"). */

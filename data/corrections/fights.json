@@ -3245,5 +3245,1813 @@
     "source": "https://www.boxingnews24.com/2024/09/boxing-results-xander-zayas-beats-damian-sosa-in-one-sided-mismatch",
     "reason": "Boxing News 24 (28 Sep 2024): Zayas beat Sosa 'on Friday night' at The Theater at Madison Square Garden: held 2024-09-27 as the supplier has it; the one record's 2024-09-28 is wrong (round 315)",
     "decided": "owner, 2026-12-30 (round 315: one record, checked against a report from the time)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:1997-10-11:bda-f-696e0e8f38eb761fac3c65c6:wikidata:Q471383",
+      "to": "bda-e-696fc2d9112ecc42c354e47d"
+    },
+    "reason": "Chris Eubank v Joe Calzaghe, added from Wikipedia on a card of its own, is the main event of the supplier's Calzaghe vs. Eubank card of the same night at the same place (Sheffield Arena, Sheffield, 11 October 1997), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:1998-11-14:bda-f-6715fc1faf69bb50508b7af6:wikidata:Q367695",
+      "to": "bda-e-696fb304112ecc42c354c265"
+    },
+    "reason": "Roy Jones Jr v Otis Grant, added from Wikipedia on a card of its own, is the main event of the supplier's Jones Jr. vs. Grant card of the same night at the same place (Foxwoods Resort, Mashantucket, 14 November 1998), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2006-03-04:bda-f-696e0a6638eb761fac3c5c9c:wikidata:Q471383",
+      "to": "bda-e-6971f77e387edc057c221e3f"
+    },
+    "reason": "Jeff Lacy v Joe Calzaghe, added from Wikipedia on a card of its own, is the main event of the supplier's Calzaghe vs. Lacy: Judgement Day card of the same night at the same place (M.E.N Arena, Manchester, 4 March 2006), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2006-09-02:bda-f-696f9bf4112ecc42c35491cb:wikidata:Q1101727",
+      "to": "bda-e-696fc3a6112ecc42c354e62a"
+    },
+    "reason": "Glen Johnson v Clinton Woods, added from Wikipedia on a card of its own, is the main event of the supplier's Woods vs. Johnson 3 card of the same night at the same place (Bolton Arena, Bolton, 2 September 2006), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2006-10-14:bda-f-6969442430a33bff70827154:wikidata:Q471383",
+      "to": "bda-e-696ffcd90a37337aabf59cc6"
+    },
+    "reason": "Sakio Bika v Joe Calzaghe, added from Wikipedia on a card of its own, is the main event of the supplier's Calzaghe vs. Bika card of the same night at the same place (M.E.N Arena, Manchester, 14 October 2006), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2007-05-19:wikidata:Q2388114:wikidata:Q4922320",
+      "to": "bda-e-696f96a0112ecc42c3548672"
+    },
+    "reason": "Ulises Solís v José Antonio Aguirre, added from Wikipedia on a card of its own, is the main event of the supplier's Solis vs. Aguirre card of the same night at the same place (Auditorio Benito Juarez, Guadalajara, 19 May 2007), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696165f46d169b2d09bdea0b",
+      "to": "bda-e-671ab48736de0e5f41679a0d"
+    },
+    "reason": "The Taylor vs Pavlik card (Boardwalk Hall, Atlantic City, 29 September 2007) is held twice: Kelly Pavlik v Jermain Taylor on one card, and Andre Berto v David Estrada and Chazz Witherspoon v Ron Guerrero on the other, \"Taylor vs. Pavlik\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fc773112ecc42c354ee24",
+      "to": "bda-e-671ab48736de0e5f41679a07"
+    },
+    "reason": "The Pavlik vs Hopkins card (Boardwalk Hall, Atlantic City, 18 October 2008) is held twice: Bernard Hopkins v Kelly Pavlik on one card, and Danny García v Deon Nash, Steve Luevano v Billy Dib and Daniel Jacobs v Tyrone Watson on the other, \"Pavlik vs. Hopkins\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69751478dff9ec056b3570fa",
+      "to": "bda-e-671ab48736de0e5f416799fa"
+    },
+    "reason": "The Pavlik vs Martinez card (Boardwalk Hall, Atlantic City, 17 April 2010) is held twice: Kelly Pavlik v Sergio Martínez on one card, and Glen Tapia v James Winchester, Mike Jones v Hector Munoz and Matvey Korobov v Joshua Snyder on the other, \"Pavlik vs. Martinez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e5b61d0b623de594c9f0b",
+      "to": "bda-e-671ab48736de0e5f416799e9"
+    },
+    "reason": "The Ward vs Froch card (Boardwalk Hall, Atlantic City, 17 December 2011) is held twice: Andre Ward v Carl Froch on one card, and Kell Brook v Luis Galarza and Bowie Tupou v Donnell Holmes on the other, \"Super Six World Boxing Classic Finale: Ward vs. Froch\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e6631d0b623de594cb6f9",
+      "to": "bda-e-671ab48736de0e5f416799e7"
+    },
+    "reason": "The Martinez vs Macklin card (Madison Square Garden, New York, 17 March 2012) is held twice: Sergio Martínez v Matthew Macklin on one card, and Magomed Abdusalamov v Jason Pettaway on the other, \"Martinez vs. Macklin\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696165d96d169b2d09bde9f2",
+      "to": "bda-e-671ab48736de0e5f416799e4"
+    },
+    "reason": "The Hopkins vs Dawson card (Boardwalk Hall, Atlantic City, 28 April 2012) is held twice: Chad Dawson v Bernard Hopkins on one card, and Julian Williams v Hector Rosario, Phil Lo Greco v Hector Orozco, Shawn Porter v Patrick Thompson and Seth Mitchell v Chazz Witherspoon on the other, \"Hopkins vs. Dawson II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2012-06-20:bda-f-6715fc1faf69bb50508b7add:bda-f-69a55b168fc7a3ec01a66ba9",
+      "to": "bda-e-696e41e2df65f4c52ebdab2c"
+    },
+    "reason": "Kazuto Ioka v Akira Yaegashi, added from Wikipedia on a card of its own, is the main event of the supplier's Ioka vs. Yaegashi card of the same night at the same place (Bodymaker Colosseum, Osaka, 20 June 2012), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e111038eb761fac3c6b3d",
+      "to": "bda-e-671ab48736de0e5f416799da"
+    },
+    "reason": "The Ward vs Dawson card (Oracle Arena, Oakland, 8 September 2012) is held twice: Andre Ward v Chad Dawson on one card, and Antonio DeMarco v John Molina Jr. and Malik Scott v Bowie Tupou on the other, \"Ward vs. Dawson\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416799d8",
+      "to": "bda-e-696fc97b112ecc42c354f25d"
+    },
+    "reason": "The Chavez Jr vs. Martinez card (Thomas & Mack Center, Las Vegas, 15 September 2012) is held twice: Román Martínez v Miguel Beltran Jr., Guillermo Rigondeaux v Roberto Marroquin, Matthew Macklin v Joachim Alcine and Michael Medina v James Winchester on one card, and Sergio Martínez v Julio César Chávez Jr. on the other, \"Martinez vs Cesar Jr\". The same night at the same place, both cards named for the same show: one card. The other card is kept because its name is right.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2013-03-23:bda-f-6715fc1eaf69bb50508b7960:wikidata:Q65289",
+      "to": "bda-e-6972adc6f300ffb57ba4b9ed"
+    },
+    "reason": "Arthur Abraham v Robert Stieglitz, added from Wikipedia on a card of its own, is the main event of the supplier's Abraham vs. Stieglitz 2 card of the same night at the same place (GETEC Arena, Magdeburg, 23 March 2013), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9638112ecc42c354858b",
+      "to": "bda-e-671ab48736de0e5f416799c1"
+    },
+    "reason": "The Trout vs Alvarez card (Alamodome, San Antonio, 20 April 2013) is held twice: Austin Trout v Canelo Álvarez on one card, and Terrell Gausha v William Waters, Julian Williams v Dashon Johnson and Jermall Charlo v Orlando Lora on the other, \"Canelo vs. Trout\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fb757112ecc42c354cbdf",
+      "to": "bda-e-671ab48736de0e5f416799b2"
+    },
+    "reason": "The Garcia vs Lopez card (American Airlines Center, Dallas, 15 June 2013) is held twice: Mikey Garcia v Juan Manuel López on one card, and Óscar Valdez v Gil Garcia, Matvey Korobov v Ossie Duran and Terence Crawford v Alejandro Sanabria on the other, \"Garcia vs. Lopez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e5c51d0b623de594ca123",
+      "to": "bda-e-671ab48736de0e5f4167999a"
+    },
+    "reason": "The Galahad vs Dickens card (Magna Centre, Rotherham, 14 September 2013) is held twice: Kid Galahad v Jazza Dickens on one card, and Hughie Fury v Shane McPhilliben and Chris Eubank Jr. v Alexey Ribchev on the other, \"Galahad vs. Dickens\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696787554dc89af5dc6c1600",
+      "to": "bda-e-671ab48736de0e5f41679992"
+    },
+    "reason": "The Klitschko vs Povetkin card (Olimpiyskiy, Moscow, 5 October 2013) is held twice: Wladimir Klitschko v Alexander Povetkin on one card, and Ruslan Chagaev v Jovo Pudar and Grigory Drozd v Mateusz Masternak on the other, \"Klitschko vs. Povetkin\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696a8aadd7f47a46953ab37e",
+      "to": "bda-e-671ab48736de0e5f4167998e"
+    },
+    "reason": "The Hopkins vs Murat card (Boardwalk Hall, Atlantic City, 26 October 2013) is held twice: Bernard Hopkins v Karo Murat on one card, and Deontay Wilder v Nicolai Firtha on the other, \"Hopkins vs. Murat\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fed380a37337aabf58e0e",
+      "to": "bda-e-671ab48736de0e5f41679987"
+    },
+    "reason": "The Ward vs Rodriguez card (Citizens Business Bank Arena, Ontario, 16 November 2013) is held twice: Andre Ward v Edwin Rodríguez on one card, and John Molina Jr. v Jorge Pimentel on the other, \"Ward vs. Rodriguez: The Return\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2014-04-19:bda-f-696fa266112ecc42c3549f16:wikidata:Q4772335",
+      "to": "bda-e-696e58d5d0b623de594c9946"
+    },
+    "reason": "John Murray v Anthony Crolla, added from Wikipedia on a card of its own, is the main event of the supplier's Crolla vs. Murray card of the same night at the same place (Phones 4U Arena, Manchester, 19 April 2014), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fb71c112ecc42c354cb5e",
+      "to": "bda-e-671ab48736de0e5f416798ee"
+    },
+    "reason": "The Crawford vs Gamboa card (CenturyLink Center, Omaha, 28 June 2014) is held twice: Terence Crawford v Yuriorkis Gamboa on one card, and Cody Crowley v Ronnie Peterson, Konstantin Ponomarev v Joseph De Los Santos and Matvey Korobov v José Uzcátegui on the other, \"Crawford vs. Gamboa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fe0120a37337aabf577d9",
+      "to": "bda-e-671ab48736de0e5f41679821"
+    },
+    "reason": "The Lemieux vs Rosado card (Barclays Center, Brooklyn, 6 December 2014) is held twice: David Lemieux v Gabriel Rosado on one card, and Zachary Ochoa v Jose Miguel Castro, Lamont Roach Jr. v Alexander Charneco, Eddie Gomez v James Winchester, Hugo Centeno Jr. v James De la Rosa and Thomas Dulorme v Henry Lundy on the other, \"Lemieux vs. Rosado\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69750dd4dff9ec056b35660f",
+      "to": "bda-e-671ab48736de0e5f416797e7"
+    },
+    "reason": "The Monroe Jr vs Vera card (Turning Stone Resort & Casino, Verona, 16 January 2015) is held twice: Willie Monroe Jr. v Brian Vera on one card, and Vitor Jones-Freitas v Michael Doyle and Brandon Adams v Lekan Byfield on the other, \"Monroe Jr. vs. Vera\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6967830e4dc89af5dc6c0eb6",
+      "to": "bda-e-671ab48736de0e5f416797bd"
+    },
+    "reason": "The Frampton vs Avalos card (Odyssey Arena, Belfast, 28 February 2015) is held twice: Carl Frampton v Chris Avalos on one card, and Anthony Cacace v Santiago Bustos, Paddy Gallagher v Miguel Aguilar and Dillian Whyte v Beka Lobjanidze on the other, \"Frampton vs. Avalos\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696aa082d7f47a46953ac817",
+      "to": "bda-e-671ab48736de0e5f41679790"
+    },
+    "reason": "The Kovalev vs Pascal card (Bell Centre, Montreal, 14 March 2015) is held twice: Sergey Kovalev v Jean Pascal on one card, and Isaac Chilemba v Vasily Lepikhin, Dierry Jean v Carlos Manuel Reyes and Vyacheslav Glazkov v Steve Cunningham on the other, \"Kovalev vs. Pascal\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fb7ef112ecc42c354cd3e",
+      "to": "bda-e-671ab48736de0e5f41679758"
+    },
+    "reason": "The Crawford vs Dulorme card (University of Texas, Arlington, 18 April 2015) is held twice: Terence Crawford v Thomas Dulorme on one card, and Benjamin Whitaker v Skender Halili on the other, \"Crawford vs. Dulorme\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69677be04dc89af5dc6c0297",
+      "to": "bda-e-671ab48736de0e5f41679746"
+    },
+    "reason": "The Klitschko vs Jennings card (Madison Square Garden, New York, 25 April 2015) is held twice: Wladimir Klitschko v Bryant Jennings on one card, and Charles Martin v Tom Dallas and Iago Kiladze v Rayford Johnson on the other, \"Klitschko vs. Jennings\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-697283160b15a729e4e56dc3",
+      "to": "bda-e-671ab48736de0e5f416796e4"
+    },
+    "reason": "The Ward vs Smith card (Oracle Arena, Oakland, 20 June 2015) is held twice: Andre Ward v Paul Smith on one card, and Antonio Nieves v Stephon Young and Fanlong Meng v Alberto Avina on the other, \"Ward vs. Smith\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416796ea",
+      "to": "bda-e-696e0c3d38eb761fac3c60b2"
+    },
+    "reason": "The Lemieux vs. N'Dam card (Bell Centre, Montreal, 20 June 2015) is held twice: Steven Butler v Jaime Herrera, Dierry Jean v Jerry Belmontes and Luis Ortiz v Byron Polley on one card, and David Lemieux v Hassan N'Dam N'Jikam on the other, \"Lemieux vs Jikam\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e58e8d0b623de594c9973",
+      "to": "bda-e-671ab48736de0e5f416796b2"
+    },
+    "reason": "The Quigg vs Martinez card (Manchester Arena, Manchester, 18 July 2015) is held twice: Scott Quigg v Kiko Martínez on one card, and Liam Taylor v Mark McKray, Chris Jenkins v Tyrone Nurse, Marcus Morrison v Laszlo Fazekas and Jack Massey v Martyn Grainger on the other, \"Quigg vs. Martinez: High Stakes\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69615a6e6d169b2d09bdde75",
+      "to": "bda-e-671ab48736de0e5f41679679"
+    },
+    "reason": "The Huck vs Glowacki card (Prudential Center, Newark, 14 August 2015) is held twice: Marco Huck v Krzysztof Glowacki on one card, and Maciej Sulęcki v Jose Miguel Rodriguez Berrio, Artur Szpilka v Yasmany Consuegra and Antonio Tarver v Steve Cunningham on the other, \"Huck vs. Glowacki\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e4463df65f4c52ebdb095",
+      "to": "bda-e-671ab48736de0e5f41679675"
+    },
+    "reason": "The Bute vs Luisa card (Bell Centre, Montreal, 15 August 2015) is held twice: Lucian Bute v Andrea Di Luisa on one card, and Bogdan Dinu v Ed Perry, Erik Bazinyan v LeeAnthony Spitzka and Caleb Plant v Zoltan Sera on the other, \"Bute vs. Di Luisa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696147ee6d169b2d09bdd047",
+      "to": "bda-e-671ab48736de0e5f41679622"
+    },
+    "reason": "The Chudinov vs Buglioni card (Wembley Arena, Wembley, 26 September 2015) is held twice: Fedor Chudinov v Frank Buglioni on one card, and Billy Long v Christian Gomez, Bradley Skeete v Mark Thompson and Derek Chisora v Marcelo Nascimento on the other, \"Chudinov vs. Buglioni\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6976056f16469a9ee0338654",
+      "to": "bda-e-671ab48736de0e5f41679599"
+    },
+    "reason": "The Perez vs Crolla II card (Manchester Arena, Manchester, 21 November 2015) is held twice: Tyrone Nurse v Chris Jenkins, Brian Rose v Ruslans Pojonisevs, Ryan Burnett v Jason Booth and Anthony Crolla v Darleys Perez on one card, and Marcus Morrison v Simone Lucas on the other, \"Crolla vs. Perez 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696167816d169b2d09bdeb86",
+      "to": "bda-e-671ab48736de0e5f41679544"
+    },
+    "reason": "The Barthelemy vs Shafikov card (Palms Casino Resort, Las Vegas, 18 December 2015) is held twice: Rances Barthelemy v Denis Shafikov on one card, and Mickey Bey v Naim Nelson, Gervonta Davis v Luis Sanchez, Ronald Gavril v Mariano Hilario and Isiah Thomas v Murat Gassiev on the other, \"Barthelemy vs. Shafikov\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2016-02-27:bda-f-6715fc1faf69bb50508b7a7a:bda-f-6715fc1faf69bb50508b7bd8",
+      "to": "bda-e-6976074816469a9ee0338a81"
+    },
+    "reason": "Carl Frampton v Scott Quigg, added from Wikipedia on a card of its own, is the main event of the supplier's Frampton vs. Quigg card of the same night at the same place (Manchester Arena, Manchester, 27 February 2016), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e08b538eb761fac3c58d3",
+      "to": "bda-e-671ab48736de0e5f41679453"
+    },
+    "reason": "The Berto vs Ortiz card (StubHub Center, Carson, 30 April 2016) is held twice: Andre Berto v Victor Ortiz on one card, and Terrell Gausha v Orlando Lora on the other, \"Ortiz vs. Berto 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69728ae90b15a729e4e57b1c",
+      "to": "bda-e-671ab48736de0e5f4167944c"
+    },
+    "reason": "The Crolla vs Barroso card (Manchester Arena, Manchester, 7 May 2016) is held twice: Anthony Crolla v Ismael Barroso on one card, and Martin Murray v Cedric Spera, Paul Smith v Bronislav Kubín and Callum Johnson v Richard Horton on the other, \"Crolla vs. Barroso\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696facb5112ecc42c354b4c5",
+      "to": "bda-e-671ab48736de0e5f41679419"
+    },
+    "reason": "The Lara vs Martirosyan card (The Cosmopolitan of Las Vegas, Las Vegas, 21 May 2016) is held twice: Erislandy Lara v Vanes Martirosyan on one card, and Mohamed Rodriguez v Trakwon Pettis, BJ Flores v Roberto Santos, Jermell Charlo v John Jackson and Jermall Charlo v Austin Trout on the other, \"Lara vs. Martirosyan\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fcd5c112ecc42c354f9ff",
+      "to": "bda-e-671ab48736de0e5f416793fa"
+    },
+    "reason": "The Barthelemy vs Bey card (Seminole Hard Rock Hotel and Casino, Hollywood, 3 June 2016) is held twice: Rances Barthelemy v Mickey Bey on one card, and Dat Nguyen v Jesus Lule, Emmanuel Rodríguez v Alberto Guevara, Steve Geffrard v Samuel Mahiiz Mesa, Gervonta Davis v Mario Macias and Caleb Plant v Carlos Galvan on the other, \"Barthelemy vs. Bey\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696a88bbd7f47a46953ab17c",
+      "to": "bda-e-671ab48736de0e5f416793a8"
+    },
+    "reason": "The Wilder vs Arreola card (Legacy Arena, Birmingham, 16 July 2016) is held twice: Deontay Wilder v Chris Arreola on one card, and Ryan Martin v Samuel Amoako, Erickson Lubin v Ivan Montero, Manuel Félix Díaz v Sammy Vasquez, Gerald Washington v Ray Austin and Robert Alfonso v Terrell Jamal Woods on the other, \"Wilder vs. Arreola\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9679112ecc42c3548620",
+      "to": "bda-e-671ab48736de0e5f41679339"
+    },
+    "reason": "The Canelo vs Smith card (AT&T Stadium, Arlington, 17 September 2016) is held twice: Liam Smith v Canelo Álvarez on one card, and Willie Monroe Jr. v Gabriel Rosado, Alexis Salazar v Larry Smith and Anthony Yarde v Rayford Johnson on the other, \"Canelo vs. Smith\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69611cb41519d8ce0157d83c",
+      "to": "bda-e-671ab48736de0e5f41679338"
+    },
+    "reason": "The Glowacki vs Usyk card (Ergo Arena, Gdansk, 17 September 2016) is held twice: Krzysztof Glowacki v Oleksandr Usyk on one card, and Paweł Stępień v Norbert Dabrowksi and Michał Cieślak v Iulian Ilie on the other, \"Glowacki vs. Usyk\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69734f4295b280199fa43cf9",
+      "to": "bda-e-671ab48736de0e5f41679305"
+    },
+    "reason": "The Gavin vs Eggington card (Barclaycard Arena, Birmingham, 22 October 2016) is held twice: Sam Eggington v Frankie Gavin on one card, and Don Broadhurst v Louis Norman, Ryan Kelly v Tommy Carter and Joe Sherriff v Tsvetozar Iliev on the other, \"Eggington vs. Gavin\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6972aea3f300ffb57ba4bc14",
+      "to": "bda-e-671ab48736de0e5f416792a4"
+    },
+    "reason": "The Oubaali vs Miranda card (Gymnase du Clos de l'Arche,, Noisy-le-Grand, 17 December 2016) is held twice: Nordine Oubaali v Julio César Miranda on one card, and Christopher Rebrassé v Carlos Esteban and Hadillah Mohoumadi v Ruslan Shchelev on the other, \"Oubaali vs. Miranda\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696ea798395402f87662431b",
+      "to": "bda-e-671ab48736de0e5f4167924c"
+    },
+    "reason": "The McDonnell vs Vargas card (Ice Arena, Hull, 25 February 2017) is held twice: Rey Vargas v Gavin McDonnell on one card, and Luke Campbell v Jairo Lopez, Dec Spelman v Nathan King and Dave Allen v Łukasz Rusiewicz on the other, \"McDonnell vs. Vargas\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6962235469fe8e5d3fd1ba52",
+      "to": "bda-e-671ab48736de0e5f4167921d"
+    },
+    "reason": "The Taylor vs Joubert card (Meadowbank Sports Centre, Edinburgh, 24 March 2017) is held twice: Josh Taylor v Warren Joubert on one card, and Nick Webb v Andre Bunga on the other, \"Taylor vs. Joubert\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696137fb6d169b2d09bdc7fb",
+      "to": "bda-e-671ab48736de0e5f416791ef"
+    },
+    "reason": "The Tete vs Villanueva card (Leicester Arena, Leicester, 22 April 2017) is held twice: Zolani Tete v Arthur Villanueva on one card, and Ekow Essuman v Casey Blair, Thomas Stalker v Chris Adaway, Tyrone Nurse v Joe Hughes, Chris Blaney v Christian Gomez, Anthony Yarde v Darren Snow and Daniel Dubois v Blaise Mendouo on the other, \"Tete vs. Villanueva\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a47b4396070df80d8bd7d2",
+      "to": "bda-e-671ab48736de0e5f416791d1"
+    },
+    "reason": "The Redkach vs Mendez card (Sportsmans Lodge, Studio City, 2 May 2017) is held twice: Argenis Mendez v Ivan Redkach on one card, and Juan Funez v Matt Murphy on the other, \"Redkach vs. Mendez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f97ab112ecc42c35488b6",
+      "to": "bda-e-671ab48736de0e5f416791c5"
+    },
+    "reason": "The Canelo vs Chavez Jr card (T Mobile Arena, Las Vegas, 6 May 2017) is held twice: Canelo Álvarez v Julio César Chávez Jr. on one card, and Lucas Matthysse v Emanuel Taylor, Joseph Diaz v Manuel Ávila, Ryan Garcia v Tyrone Luckey, Joseph Aguirre v Angel Aispuro and David Lemieux v Marco Reyes on the other, \"Canelo vs Chavez Jr.\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69738c4480dd5070bff423d9",
+      "to": "bda-e-671ab48736de0e5f416791bc"
+    },
+    "reason": "The Warrington vs Martinez card (First Direct Arena, Leeds, 13 May 2017) is held twice: Josh Warrington v Kiko Martínez on one card, and Tyrone Nurse v Andy Keates, Darren Tetley v Luke Keleher and Zak Chelli v Chris Dutton on the other, \"Warrington vs. Martinez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696a9329d7f47a46953abb73",
+      "to": "bda-e-671ab48736de0e5f416791b9"
+    },
+    "reason": "The Mikhalkin vs Oosthuizen card (Barclaycard Arena, Hamburg, 19 May 2017) is held twice: Igor Mikhalkin v Thomas Oosthuizen on one card, and Sebastian Formella v Denis Krieger, Christian Ciocan v Zine-Eddine Benmakhlouf, Ali Eren Demirezen v Milos Dovedan and Hüseyin Cinkara v Aleksandar Todorovic on the other, \"Mikhalkin vs. Oosthuizen\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-697297907ccf75e7e5f317d5",
+      "to": "bda-e-671ab48736de0e5f416791ad"
+    },
+    "reason": "The Russell Jr vs Escandon card (MGM National Harbor, Oxon Hill, 20 May 2017) is held twice: Gary Russell Jr. v Óscar Escandón on one card, and Alexandru Marin v Germán Meraz, Gary Antuanne Russell v Josh Ross and Andre Dirrell v José Uzcátegui on the other, \"Russell Jr vs. Escandon\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69722750e5457f28754d27c6",
+      "to": "bda-e-671ab48736de0e5f4167917b"
+    },
+    "reason": "The Jimenez vs Garcia card (Hotel Jaragua, Santo Domingo, 24 June 2017) is held twice: Norbelto Jimenez v Donny Garcia on one card, and Alberto Puello v Patrick López, Héctor García v Miguel Encarnacion, Javier Fortuna v Mario Beltres and Felix Valera v Andy Perez on the other, \"Noches de Combates: Jimenez vs. Garcia\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6975167adff9ec056b357467",
+      "to": "bda-e-671ab48736de0e5f41679172"
+    },
+    "reason": "The Easter Jr vs Shafikov card (Huntington Center, Toledo, 30 June 2017) is held twice: Robert Easter Jr. v Denis Shafikov on one card, and Jamontay Clark v Ivan Golub and Julian Williams v Joshua Conley on the other, \"Easter Jr vs. Shafikov\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69722bcae5457f28754d3311",
+      "to": "bda-e-671ab48736de0e5f41679149"
+    },
+    "reason": "The Berchelt vs Miura card (Forum, Inglewood, 15 July 2017) is held twice: Miguel Berchelt v Takashi Miura on one card, and Recky Dulay v Jaime Arboleda, Ryan Garcia v Mario Macias and Sullivan Barrera v Joe Smith Jr. on the other, \"Berchelt vs. Miura\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2017-07-16:bda-f-696ff9c00a37337aabf597cf:bda-f-697359ab97d31bba28dffb94",
+      "to": "bda-e-6973861f80dd5070bff414b7"
+    },
+    "reason": "Glenn Foot v Akeem Ennis-Brown, added from Wikipedia on a card of its own, is the main event of the supplier's Foot vs. Ennis Brown card of the same night at the same place (Stadium of Light, Sunderland, 16 July 2017), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f97fe112ecc42c354896d",
+      "to": "bda-e-671ab48736de0e5f416790f2"
+    },
+    "reason": "The Canelo vs Golovkin card (T Mobile Arena, Las Vegas, 16 September 2017) is held twice: Gennadiy Golovkin v Canelo Álvarez on one card, and Joseph Diaz v Rafael Rivera and Serhii Bohachuk v Joan Jose Valenzuela on the other, \"GGG vs. Canelo: Supremacy\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e42cddf65f4c52ebdad41",
+      "to": "bda-e-671ab48736de0e5f416790b0"
+    },
+    "reason": "The Warrington vs Ceylan card (First Direct Arena, Leeds, 21 October 2017) is held twice: Josh Warrington v Dennis Ceylan on one card, and Jack Bateson v Kamil Jaworek, Jack Catterall v Tyrone Nurse, Tommy Langford v Miguel Aguilar and Jack Massey v Blaise Mendouo on the other, \"Warrington vs. Ceylan\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69709f8025516599019df23e",
+      "to": "bda-e-671ab48736de0e5f416790b3"
+    },
+    "reason": "The Moloney vs Zuberi card (Function Centre, Melbourne Park, 21 October 2017) is held twice: Andrew Moloney v Hashimu Zuberi on one card, and Jai Opetaia v Frankie Lopez on the other, \"Moloney vs. Zuberi\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696167926d169b2d09bdeb9d",
+      "to": "bda-e-671ab48736de0e5f416790a7"
+    },
+    "reason": "The Gassiev vs Wlodarczyk card (Prudential Center, Newark, 21 October 2017) is held twice: Murat Gassiev v Krzysztof Wlodarczyk on one card, and Skender Halili v Samuel Amoako, Maciej Sulęcki v Jack Culcay, Mateusz Masternak v Stivens Bujaj and Efe Ajagba v Luke Lyons on the other, \"Gassiev vs. Wlodarczyk: WBSS Super Series\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6972aeeef300ffb57ba4bcde",
+      "to": "bda-e-671ab48736de0e5f416790a3"
+    },
+    "reason": "The N’Dam vs Murata II card (Kokugikan, Tokyo, 22 October 2017) is held twice: Ryōta Murata v Hassan N'Dam N'Jikam on one card, and Kenshiro Teraji v Pedro Guevara on the other, \"Murata vs. N'dam II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2017-10-28:bda-f-6828bdb1162efadfc8bca3a5:wikidata:Q110628587",
+      "to": "bda-e-69a45e2ab4da0cbea26373f5"
+    },
+    "reason": "Cristian Bielma v Luis Lopez-Vargas, added from Wikipedia on a card of its own, is the main event of the supplier's Lopez vs. Bielma card of the same night at the same place (Gimnasio de Mexicali, Mexicali, 28 October 2017), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6970b83a83b93e0e52c8caeb",
+      "to": "bda-e-671ab48736de0e5f4167902f"
+    },
+    "reason": "The Taylor vs McCaskill card (York Hall, Bethnal Green, 13 December 2017) is held twice: Katie Taylor v Jessica McCaskill on one card, and Felix Cash v Greg O'Neill, Joe Cordina v Lee Connelly, Conor Benn v Cedrick Peynaud and Lawrence Okolie v Antonio Sousa on the other, \"Taylor vs. McCaskill\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6970a61b25516599019e02a6",
+      "to": "bda-e-671ab48736de0e5f4167900b"
+    },
+    "reason": "The Dogboe vs Juarez card (Bukom Boxing Arena, Accra, 6 January 2018) is held twice: Isaac Dogboe v Cesar Juarez on one card, and Abraham Tabul v Patrick Ferguson on the other, \"Dogboe vs. Juarez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e40c3df65f4c52ebda8b2",
+      "to": "bda-e-671ab48736de0e5f41678f8e"
+    },
+    "reason": "The Askin vs Simmons card (York Hall, Bethnal Green, 17 March 2018) is held twice: Matty Askin v Stephen Simmons on one card, and Ricky Heavens v Jordan Grannum and Joe Joyce v Donnie Palmer on the other, \"Askin vs. Simmons\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f72319af1d753a8739424",
+      "to": "bda-e-671ab48736de0e5f41678f87"
+    },
+    "reason": "The Gaballo vs Young card (Seminole Hard Rock Hotel and Casino, Hollywood, 23 March 2018) is held twice: Reymart Gaballo v Stephon Young on one card, and Ivan Dychko v Stephen Kirnon on the other, \"Young vs. Gaballo: Rumble at the Rock\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2018-04-07:bda-f-69750793dff9ec056b355d42:bda-f-6abbb8f9eaff842313cb7eef",
+      "to": "bda-e-697226dbe5457f28754d26a9"
+    },
+    "reason": "Janiel Rivera v Carlos Licona, added from Wikipedia on a card of its own, is the main event of the supplier's Licona vs. Rivera card of the same night at the same place (Complejo Ferial, Ponce, 7 April 2018), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678f1f",
+      "to": "bda-e-696fb135112ecc42c354be7c"
+    },
+    "reason": "The Ali vs. Munguia card (Turning Stone Resort & Casino, Verona, 12 May 2018) is held twice: Jaime Munguia v Sadam Ali on one card, and Rey Vargas v Azat Hovhannisyan on the other, \"Ali vs Munguia\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e0bff38eb761fac3c602c",
+      "to": "bda-e-671ab48736de0e5f41678eb0"
+    },
+    "reason": "The Garcia vs Easter Jr card (Staples Center, Los Angeles, 28 July 2018) is held twice: Mikey Garcia v Robert Easter Jr. on one card, and Mario Barrios v Jose Roman, Fabián Maidana v Andrey Klimov, Luis Ortiz v Răzvan Cojanu and Brandon Glanton v Daniel Najera on the other, \"Garcia vs. Easter Jr\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69612a946d169b2d09bdbde7",
+      "to": "bda-e-671ab48736de0e5f41678e95"
+    },
+    "reason": "The Frampton vs Jackson card (Windsor Park, Belfast, 18 August 2018) is held twice: Cristofer Rosales v Paddy Barnes and Carl Frampton v Luke Jackson on one card, and Sam Maxwell v Chris Truman and Tyson Fury v Francesco Pianeta on the other, \"Frampton vs. Jackson\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678e7c",
+      "to": "bda-e-696fc34e112ecc42c354e579"
+    },
+    "reason": "The Khan vs. Vargas card (Arena Birmingham, Birmingham, 8 September 2018) is held twice: Kieron Conway v Gino Kanters, Sean McComb v Lester Cantillano, Lewis Ritson v Oscar Amador, Ryan Kelly v Kelcie Ball, Steven Donnelly v Miguel Aguilar and Amir Khan v Samuel Vargas on one card, and Jason Welborn v Tommy Langford on the other, \"Khan vs Vargas\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e4071df65f4c52ebda7f4",
+      "to": "bda-e-671ab48736de0e5f41678e5a"
+    },
+    "reason": "The Figueroa vs Escandon card (Citizens Business Bank Arena, Ontario, 30 September 2018) is held twice: Brandon Figueroa v Óscar Escandón on one card, and Stephen Fulton v Germán Meraz, Viktor Slavinskyi v Mike Fowler, James DeGale v Fidel Muñoz, Joe Joyce v Iago Kiladze, Efe Ajagba v Nick Jones and Jesse Rodriguez v Edwin Reyes on the other, \"Figueroa vs. Escandon\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678e4e",
+      "to": "bda-e-69620f0669fe8e5d3fd1a663"
+    },
+    "reason": "The Vargas vs. Dulorme: Worlds Collide card (Wintrust Arena, Chicago, 6 October 2018) is held twice: Jessie Vargas v Thomas Dulorme, Jarrell Miller v Tomasz Adamek and Artur Beterbiev v Callum Johnson on one card, and Daniel Roman v Gavin McDonnell on the other, \"Vargas vs Dulorme\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6962197169fe8e5d3fd1b0ca",
+      "to": "bda-e-671ab48736de0e5f41678e41"
+    },
+    "reason": "The Ritson vs Patera card (Metro Radio Arena, Newcastle, 13 October 2018) is held twice: Lewis Ritson v Francesco Patera on one card, and Joe Laws v Chris Truman, Anthony Fowler v Gabor Gorbics, Hosea Burton v Saidou Sall, Craig Glover v Simon Vallily and Joshua Buatsi v Tony Averlant on the other, \"Ritson vs. Patera\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fb5f4112ecc42c354c8bf",
+      "to": "bda-e-671ab48736de0e5f41678e40"
+    },
+    "reason": "The Crawford vs Benavidez card (CHI Health Center, Omaha, 13 October 2018) is held twice: Terence Crawford v Jose Benavidez Jr on one card, and Carlos Adames v Joshua Conley and Shakur Stevenson v Viorel Simion on the other, \"Crawford vs. Benavidez Jr.\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6961633d6d169b2d09bde794",
+      "to": "bda-e-671ab48736de0e5f41678e46"
+    },
+    "reason": "The Bakole vs Hunter card (York Hall, Bethnal Green, 13 October 2018) is held twice: Martin Bakole v Michael Hunter on one card, and Grant Dennis v Harry Matthews and Chris Billam-Smith v Robin Dupre on the other, \"Bakole vs. Hunter\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678e32",
+      "to": "bda-e-697299bb7ccf75e7e5f31d53"
+    },
+    "reason": "The Andrade vs. Kautondokwa card (TD Garden, Boston, 20 October 2018) is held twice: Kid Galahad v Toka Kahn Clary and Demetrius Andrade v Walter Kautondokwa on one card, and Tevin Farmer v James Tennyson on the other, \"Andrade vs Kautondokwa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2018-10-27:bda-f-6715fc1faf69bb50508b7aae:bda-f-6973899f80dd5070bff41d73",
+      "to": "bda-e-6970bb7083b93e0e52c8d314"
+    },
+    "reason": "Gavin Gwynne v Myron Mills, added from Wikipedia on a card of its own, is the main event of the supplier's Gwynne vs. Mills card of the same night at the same place (Newport Centre, Newport, 27 October 2018), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2018-11-02:bda-f-6715fc1faf69bb50508b7b2a:bda-f-6828aecb162efadfc8bc878a",
+      "to": "bda-e-6973557e97d31bba28dff19d"
+    },
+    "reason": "David Light v Savenaca Naliva, added from Wikipedia on a card of its own, is the main event of the supplier's Light vs. Naliva card of the same night at the same place (ABA Stadium, Auckland, 2 November 2018), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69616a146d169b2d09bdedf3",
+      "to": "bda-e-671ab48736de0e5f41678e12"
+    },
+    "reason": "The Hooker vs Saucedo card (Chesapeake Energy Arena, Oklahoma City, 16 November 2018) is held twice: Maurice Hooker v Alex Saucedo on one card, and Trevor McCumby v Felipe Romero and Egidijus Kavaliauskas v Roberto Arriaza on the other, \"Top Rank: Hooker vs. Saucedo\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2018-11-30:bda-f-6828efe6162efadfc8bcfc0b:wikidata:Q83108796",
+      "to": "bda-e-696fc7ec112ecc42c354ef11"
+    },
+    "reason": "Juan Rodriguez v Jeison Rosario, added from Wikipedia on a card of its own, is the main event of the supplier's Rosario vs. Rodriguez card of the same night at the same place (Hotel Dominican Fiesta, Santo Domingo, 30 November 2018), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678dfc",
+      "to": "bda-e-69612e596d169b2d09bdc244"
+    },
+    "reason": "The Wilder vs. Fury card (Staples Center, Los Angeles, 1 December 2018) is held twice: Jesse Rodriguez v Axel Aragon Vega (cancelled), Tyson Fury v Deontay Wilder, Julian Williams v Francisco Javier Castro, Robert Guerrero v Adam Mate, Luis Ortiz v Travis Kauffman, Chris Arreola v Maurenzo Smith, Joe Joyce v Joe Hanks and Jesse Rodriguez v Josue Jesus Morales on one card, and Jarrett Hurd v Jason Welborn on the other, \"Wilder vs Fury\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678def",
+      "to": "bda-e-696ffc530a37337aabf59bf2"
+    },
+    "reason": "The Matchroom Boxing: Brook vs. Zerafa card (Sheffield Arena, Sheffield, 8 December 2018) is held twice: Josh Kelly v David Avanesyan (cancelled), Shakiel Thompson v Konstantin Alexandrov, Anthony Fowler v Jose Carlos Paz and Kell Brook v Michael Zerafa on one card, and Jono Carroll v Guillaume Frenois on the other, \"Brook vs Zerafa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f95ea112ecc42c35484d7",
+      "to": "bda-e-671ab48736de0e5f41678dde"
+    },
+    "reason": "The Canelo vs Fielding card (Madison Square Garden, New York, 15 December 2018) is held twice: Tevin Farmer v Francisco Fonseca, Ryan Garcia v Braulio Rodriguez, Sadam Ali v Mauricio Herrera and Rocky Fielding v Canelo Álvarez on one card, and David Lemieux v Tureano Johnson (cancelled) and Lamont Roach Jr. v Alberto Mercado on the other, \"Canelo vs. Rocky\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69621d5569fe8e5d3fd1b4a9",
+      "to": "bda-e-671ab48736de0e5f41678dd1"
+    },
+    "reason": "The Warrington vs Frampton card (Manchester Arena, Manchester, 22 December 2018) is held twice: Michael Conlan v Jason Cunningham, Martin Murray v Hassan N'Dam N'Jikam and Josh Warrington v Carl Frampton on one card, and Troy Williamson v Rafał Jackiewicz, Liam Williams v Mark Heffron, Tommy Fury v Jevgenijs Andrejevs, Billy Joe Saunders v Charles Adamu, Jack Massey v Jiri Svacina, Nathan Gorman v Răzvan Cojanu and Lyndon Arthur v Emmanuel Feuzeu on the other, \"Warrington vs. Frampton\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678d7e",
+      "to": "bda-e-696a9242d7f47a46953aba91"
+    },
+    "reason": "The Castano vs. Lara card (Barclays Center, Brooklyn, 2 March 2019) is held twice: Ricardo Nunez v Edner Cherry (cancelled), Edwin Rodríguez v Mitch Williams, Leduan Barthelemy v Angel Aispuro and Brian Castaño v Erislandy Lara on one card, and Luis Ortiz v Christian Ciocan on the other, \"Castano vs Lara\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fdf5f0a37337aabf576e9",
+      "to": "bda-e-671ab48736de0e5f41678d70"
+    },
+    "reason": "The Farmer vs Carroll card (Liacouras Center, Philadelphia, 15 March 2019) is held twice: Tevin Farmer v Jono Carroll on one card, and Avery Sparrow v Henry Lundy, John Joe Nevin v Andres Figueroa, Luke Campbell v Adrian Yung and Maciej Sulęcki v Gabriel Rosado on the other, \"Farmer vs. Carroll\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678d61",
+      "to": "bda-e-69a4269f8fb75b5a6be0cfa7"
+    },
+    "reason": "The Martinez vs. Selby card (Centro de Espectáculos del Recinto Ferial, Metepec, 23 March 2019) is held twice: Mauricio Lara v Guillermo Avila and Alexis Salazar v Ulises Banda on one card, and Julio Cesar Martinez v Andrew Selby on the other, \"Aguilar vs Selby\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696ea8f3395402f8766245ce",
+      "to": "bda-e-671ab48736de0e5f41678d27"
+    },
+    "reason": "The Easter Jr vs Barthelemy card (Cosmopolitan of Las Vegas, Las Vegas, 27 April 2019) is held twice: Robert Easter Jr. v Rances Barthelemy on one card, and Ranfis Encarnacion v Jose Bustos, Jezzrel Corrales v Richard Zamora (cancelled), Clay Burns v Yovani Rodarte, Viktor Postol v Mohamed Mimoune and Efe Ajagba v Michael Wallisch on the other, \"Easter Jr. vs. Barthelemy\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a562708fc7a3ec01a6731c",
+      "to": "bda-e-671ab48736de0e5f41678d12"
+    },
+    "reason": "The Villa vs Lopez card (Omega Products International, Corona, 10 May 2019) is held twice: Ruben Villa v Luis Alberto Lopez on one card, and Angel Ruiz v Rolando Mendivil (cancelled) and Petr Petrov v Ruben Tamayo on the other, \"Villa vs. Lopez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678d01",
+      "to": "bda-e-6967817a4dc89af5dc6c0c08"
+    },
+    "reason": "The Wilder vs. Breazeale card (Barclays Center, Brooklyn, 18 May 2019) is held twice: Deon Nicholson v Brian Howard (cancelled), Robert Alfonso v Iago Kiladze and Deontay Wilder v Dominic Breazeale on one card, and Gary Russell Jr. v Kiko Martínez on the other, \"Wilder vs Breazeale\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9e32112ecc42c3549682",
+      "to": "bda-e-671ab48736de0e5f41678ce1"
+    },
+    "reason": "The Golovkin vs Rolls card (Madison Square Garden, New York, 8 June 2019) is held twice: Gennadiy Golovkin v Steve Rolls on one card, and Ali Akhmedov v Abraham Han (cancelled), Brian Ceballo v Bakhtiyar Eyubov, Israil Madrimov v Norberto Gonzalez and Ali Akhmedov v Marcus McDaniel on the other, \"GGG vs. Rolls\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696ea526395402f876623edd",
+      "to": "bda-e-671ab48736de0e5f41678cda"
+    },
+    "reason": "The Warrington vs Galahad card (First Direct Arena, Leeds, 15 June 2019) is held twice: James Metcalf v Jason Welborn and Josh Warrington v Kid Galahad on one card, and Shakiel Thompson v Alistair Warren, Lyndon Arthur v Andrzej Sołdra, Jack Bateson v Sergio Gonzalez (cancelled), Mark Heffron v Daniel Urbański, Kody Davies v Harry Matthews, Troy Williamson v Edwin Palacios, Kamil Sokołowski v Alex Dickinson and Jack Bateson v Bayardo Ramos on the other, \"Warrington vs. Galahad\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696146736d169b2d09bdce96",
+      "to": "bda-e-671ab48736de0e5f41678cd8"
+    },
+    "reason": "The Briedis vs Glowacki card (Arena Riga, Riga, 15 June 2019) is held twice: Mairis Briedis v Krzysztof Glowacki on one card, and Petro Ivanov v Patrick Mendy (cancelled), Ricards Bolotniks v Gasan Gasanov, Yuniel Dorticos v Andrew Tabiti and Noel Mikaelyan v Isossa Mondo on the other, \"Briedis vs. Glowacki\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678cba",
+      "to": "bda-e-69620b9369fe8e5d3fd1a2a8"
+    },
+    "reason": "The Andrade vs. Sulecki card (Dunkin Donuts Center, Providence, 29 June 2019) is held twice: Demetrius Andrade v Maciej Sulęcki and Joseph Parker v Alex Leapai on one card, and Khalid Yafai v Norbelto Jimenez on the other, \"Andrade vs Sulecki\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2019-07-19:bda-f-6715fc1faf69bb50508b7ab5:bda-f-690bf1b65f617a1df1db812e",
+      "to": "bda-e-69738a4280dd5070bff41f03"
+    },
+    "reason": "Terri Harper v Nozipho Bell, added from Wikipedia on a card of its own, is the main event of the supplier's Harper vs. Bell card of the same night at the same place (Magna Centre, Rotherham, 19 July 2019), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678c87",
+      "to": "bda-e-696166be6d169b2d09bdeac5"
+    },
+    "reason": "The Hooker vs. Ramirez card (College Park Center, Arlington, 27 July 2019) is held twice: Murat Gassiev v Joey Dawejko (cancelled), Jose Ramírez v Maurice Hooker, Joey Dawejko v Rodney Hernandez and Austin Williams v Jabrandon Harris on one card, and Tevin Farmer v Guillaume Frenois on the other, \"Ramirez vs Hooker\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e0aab38eb761fac3c5d3d",
+      "to": "bda-e-671ab48736de0e5f41678c7d"
+    },
+    "reason": "The Kownacki vs Arreola card (Barclays Center, Brooklyn, 3 August 2019) is held twice: Jean Pascal v Marcus Browne, Adam Kownacki v Chris Arreola and Wale Omotoso v Curtis Stevens on one card, and Andre Berto v Miguel Cruz (cancelled) and Brian Howard v Carlos Negrón on the other, \"Kownacki vs. Arreola\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9e6a112ecc42c35496e3",
+      "to": "bda-e-671ab48736de0e5f41678c78"
+    },
+    "reason": "The Sosa vs Rhodes card (Liacouras Center, Philadelphia, 10 August 2019) is held twice: Jason Sosa v Haskell Rhodes on one card, and Carl Frampton v Emmanuel Dominguez (cancelled), Paul Kroll v Shinard Bunch, Robeisy Ramírez v Adan Gonzales and Edgar Berlanga v Gregory Trenel on the other, \"Sosa vs. Rhodes\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2019-08-24:bda-f-6715fc1faf69bb50508b7b6a:wikidata:Q55584727",
+      "to": "bda-e-69755ddfdff9ec056b357a84"
+    },
+    "reason": "Wilfredo Mendez v Vic Saludar, added from Wikipedia on a card of its own, is the main event of the supplier's Mendez vs. Saludar card of the same night at the same place (Puerto Rico Convention Center, San Juan, 24 August 2019), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f6f579af1d753a8738ddb",
+      "to": "bda-e-671ab48736de0e5f41678c64"
+    },
+    "reason": "The Clary vs Gonzalez card (Foxwoods Resort, Mashantucket, 29 August 2019) is held twice: Toka Kahn Clary v Irvin Gonzalez on one card, and Adrian Sosa v Rondale Hubbert (cancelled), Stephan Shaw v Johnnie Langston (cancelled) and Stephan Shaw v Willie Jake Jr. on the other, \"Clary vs. Gonzalez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a467f0b4da0cbea26384bb",
+      "to": "bda-e-671ab48736de0e5f41678bff"
+    },
+    "reason": "The Berchelt vs Sosa card (Dignity Health Sports Park, Carson, 2 November 2019) is held twice: Miguel Berchelt v Jason Sosa and Alex Saucedo v Rod Salka on one card, and Daniel Lewis v Alexis Gaytan on the other, \"Berchelt vs. Sosa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678c00",
+      "to": "bda-e-696e6497d0b623de594cb369"
+    },
+    "reason": "The Taylor vs. Linardatou card (Manchester Arena, Manchester, 2 November 2019) is held twice: Joshua Buatsi v Blake Caparello (cancelled) and Martin Bakole v Rodney Hernandez on one card, and Anthony Crolla v Frank Urquiaga on the other, \"Linardatou vs Taylor\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69677b394dc89af5dc6c0176",
+      "to": "bda-e-671ab48736de0e5f41678bf6"
+    },
+    "reason": "The Herring vs Roach card (Chukchansi Park, Fresno, 9 November 2019) is held twice: Jamel Herring v Lamont Roach Jr. on one card, and Robeisy Ramírez v Fernando De Anda, Gabriel Flores Jr. v Aelio Mesquita, Janibek Alimkhanuly v Albert Onolunose and Kubrat Pulev v Rydell Booker on the other, \"Herring vs. Roach\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678bef",
+      "to": "bda-e-696f9fed112ecc42c3549a11"
+    },
+    "reason": "The Fielding vs. Paziwapazi card (Olympia, Liverpool, 15 November 2019) is held twice: James Heneghan v Chris Jenkinson (cancelled) and Rocky Fielding v Dulla Mbabe on one card, and Martin Murray v Sladan Janjanin on the other, \"Fielding vs Paziwapazi\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e3ddadf65f4c52ebda23e",
+      "to": "bda-e-671ab48736de0e5f41678be6"
+    },
+    "reason": "The Boesel vs Fornling card (Halle Messe Arena, Halle an der Saale, 16 November 2019) is held twice: Erik Pfeifer v Adnan Redzovic and Dominic Boesel v Sven Fornling on one card, and Juergen Uldedaj v Joe Jones (cancelled), Peter Kadiru v Pedro Martinez and Roman Fress v David Vicena on the other, \"Boesel vs. Fornling\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69622b5469fe8e5d3fd1c1e3",
+      "to": "bda-e-671ab48736de0e5f41678be9"
+    },
+    "reason": "The Dilmaghani vs Fonseca card (York Hall, Bethnal Green, 16 November 2019) is held twice: Alex Dilmaghani v Francisco Fonseca on one card, and Lucian Atana v Phil Williams on the other, \"Dilmaghani vs. Fonseca\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696a8e0cd7f47a46953ab6b2",
+      "to": "bda-e-671ab48736de0e5f41678bdc"
+    },
+    "reason": "The Wilder vs Ortiz II card (MGM Grand, Las Vegas, 23 November 2019) is held twice: Leo Santa Cruz v Miguel Flores, Deontay Wilder v Luis Ortiz and Brandon Figueroa v Julio Ceja on one card, and Luis Nery v Emmanuel Rodríguez (cancelled) and Vito Mielnicki Jr. v Marklin Bailey on the other, \"Wilder vs. Ortiz 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678bd3",
+      "to": "bda-e-697365fda426c9175a07d2d1"
+    },
+    "reason": "The Tete vs. Casimero card (Arena Birmingham, Birmingham, 30 November 2019) is held twice: Shabaz Masoud v Stefan Nicolae, John Riel Casimero v Zolani Tete, Anthony Cacace v Sam Bowen, River Wilson-Bent v Zygimantas Butkevicius and Hamzah Sheeraz v Ryan Kelly on one card, and Lerrone Richards v Lennox Clarke on the other, \"Tete vs Casimero\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e050138eb761fac3c507b",
+      "to": "bda-e-671ab48736de0e5f41678bd4"
+    },
+    "reason": "The Besputin vs Butaev card (Casino de Monte Carlo Salle Medecin, Monte Carlo, 30 November 2019) is held twice: Alexander Besputin v Radzhab Butaev on one card, and Hughie Fury v Pavel Sour (cancelled), Sergey Kuzmin v Zhilei Zhang (cancelled), Joe Cordina v Mario Enrique Tinoco and Zhilei Zhang v Andrii Rudenko on the other, \"Besputin vs. Butaev\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678bb8",
+      "to": "bda-e-696f9e84112ecc42c354971d"
+    },
+    "reason": "The Crawford vs. Kavaliauskas card (Madison Square Garden, New York, 14 December 2019) is held twice: Mick Conlan v Vladimir Nikitin, Teófimo López v Richard Commey, Terence Crawford v Egidijus Kavaliauskas and Edgar Berlanga v Cesar Nunez on one card, and George Kambosos Jr. v Mickey Bey on the other, \"Crawford vs Kavaliauskas\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2019-12-14:bda-f-68286abf418f4e010bf89575:bda-f-6828aa11162efadfc8bc7f4a",
+      "to": "bda-e-696e4488df65f4c52ebdb0df"
+    },
+    "reason": "Tervel Pulev v DeShon Webster, added from Wikipedia on a card of its own, is the main event of the supplier's Pulev vs. Webster card of the same night at the same place (Kolodruma, Plovdiv, 14 December 2019), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678baf",
+      "to": "bda-e-696fa64d112ecc42c354a720"
+    },
+    "reason": "The Jacobs vs. Chavez Jr. card (Talking Stick Resort Arena, Phoenix, 20 December 2019) is held twice: Maurice Hooker v Pedro Campa (cancelled), Gabriel Rosado v Humberto Gutierrez Ochoa, Liam Smith v Roberto García and Daniel Jacobs v Julio César Chávez Jr. on one card, and Julio Cesar Martinez v Cristofer Rosales on the other, \"Jacobs vs Chavez Jr\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678ba9",
+      "to": "bda-e-696ea822395402f87662441b"
+    },
+    "reason": "The Harrison vs. Charlo 2 card (Toyota Arena, Ontario, 21 December 2019) is held twice: Jerry Perez v Tyrone Luckey, Eimantas Stanionis v Julio Cesar Sanchez, Hugo Centeno Jr. v Juan Macias Montiel, Efe Ajagba v Iago Kiladze and Jermell Charlo v Tony Harrison on one card, and Jhack Tepora v Óscar Escandón on the other, \"Harrison vs Charlo II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678ba1",
+      "to": "bda-e-69a473ac96070df80d8bca4e"
+    },
+    "reason": "The Shields vs. Habazin card (Ocean Resort Casino, Atlantic City, 10 January 2020) is held twice: Jaron Ennis v Bakhtiyar Eyubov on one card, and Claressa Shields v Ivana Habazin on the other, \"Shields vs Habazin II\". The same night at the same place, both cards named for the same show: one card. The other card is kept because its name is right.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678b9e",
+      "to": "bda-e-696fb035112ecc42c354bc50"
+    },
+    "reason": "The Munguia vs. O'Sullivan card (Alamodome, San Antonio, 11 January 2020) is held twice: Tristan Kalkreuth v Blake LaCaze, Joshua Franco v Jose Alejandro Burgos and Hector Tanajara v Juan Carlos Burgos on one card, and Jaime Munguia v Gary O'Sullivan on the other, \"Munguia vs Sullivan\". The same night at the same place, both cards named for the same show: one card. The other card is kept because its name is right.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678b97",
+      "to": "bda-e-696217c069fe8e5d3fd1af2f"
+    },
+    "reason": "The Williams vs. Rosario card (Liacouras Center, Philadelphia, 18 January 2020) is held twice: Jorge Cota v Thomas LaManna, Luis Orlando Del Valle v Clay Burns (cancelled), Dylan Price v Jeronil Borres (cancelled), Michael Polite-Coffie v Brandon Spencer (cancelled), Paul Kroll v Marcel Rivers, Julian Williams v Jeison Manuel Rosario Bastardo and Kyrone Davis v Antonio Todd on one card, and Chris Colbert v Jezzrel Corrales on the other, \"Williams vs Rosario\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e908c81e2d0f6d61d9c50",
+      "to": "bda-e-671ab48736de0e5f41678b98"
+    },
+    "reason": "The Alvarez vs Seals card (Turning Stone Resort & Casino, Verona, 18 January 2020) is held twice: Eleider Álvarez v Michael Seals on one card, and Devin Vargas v Victor Bisbal and Jared Anderson v Andrew Satterfield on the other, \"Alvarez vs. Seals\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678b83",
+      "to": "bda-e-69a46318b4da0cbea2637c47"
+    },
+    "reason": "The Russell Jr. vs. Nyambayar card (PPL Center, Allentown, 8 February 2020) is held twice: Jamontay Clark v Vladimir Hernandez (cancelled) and Jamontay Clark v Anthony Lenk on one card, and Gary Russell Jr. v Tugstsogt Nyambayar, Jaime Arboleda v Jayson Velez, Guillermo Rigondeaux v Liborio Solís and Gary Antonio Russell v Jesus Martinez on the other, \"Russell vs Martinez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696213d469fe8e5d3fd1ab58",
+      "to": "bda-e-671ab48736de0e5f41678b6e"
+    },
+    "reason": "The Castro vs Ruiz card (Celebrity Theater, Phoenix, 21 February 2020) is held twice: Carlos Castro v Jesus Ruiz on one card, and Kingsley Ibeh v Zeljko Stipatic on the other, \"Castro vs. Ruiz\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2020-02-22:bda-f-6715fc1faf69bb50508b7ac0:bda-f-68c135ac834391580690a439",
+      "to": "bda-e-697378b8a426c9175a07ff0d"
+    },
+    "reason": "Mark Heffron v Ondrej Budera, added from Wikipedia on a card of its own, is the main event of the supplier's Heffron vs. Budera card of the same night at the same place (Oldham Leisure Centre, Oldham, 22 February 2020), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f740a9af1d753a873984c",
+      "to": "bda-e-671ab48736de0e5f41678b60"
+    },
+    "reason": "The Lasisi vs Jimenez card (Caesars Palace Dubai, Dubai, 6 March 2020) is held twice: TJ Doheny v Ionut Baluta and Aliu Bamidele Lasisi v Norbelto Jimenez on one card, and Zhan Kossobutskiy v Marcos Antonio Aumada (cancelled) and Zhan Kossobutskiy v Abraham Tabul on the other, \"Lasisi vs. Jimenez: Rotunda Rumble III\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e5cd0d0b623de594ca23a",
+      "to": "bda-e-671ab48736de0e5f41678b59"
+    },
+    "reason": "The Quigg vs Carroll card (Manchester Arena, Manchester, 7 March 2020) is held twice: Hughie Fury v Pavel Sour, Zach Parker v Rohan Murdock and Scott Quigg v Jono Carroll on one card, and Callum Johnson v Igor Mikhalkin (cancelled), Anthony Fowler v Theophilus Tetteh, Ibrahim Nadim v Stefan Nicolae and Anthony Fowler v Jack Flatley (cancelled) on the other, \"Quigg vs. Carroll\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6962092569fe8e5d3fd19fd2",
+      "to": "bda-e-671ab48736de0e5f41678b32"
+    },
+    "reason": "The Eggington vs Cheeseman card (Matchroom Fight Camp, Brentwood, 1 August 2020) is held twice: James Tennyson v Gavin Gwynne and Sam Eggington v Ted Cheeseman on one card, and Fabio Wardley v Simon Vallily on the other, \"Eggington vs. Cheeseman\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6970b72883b93e0e52c8c817",
+      "to": "bda-e-671ab48736de0e5f41678b30"
+    },
+    "reason": "The Harper vs Jonas card (Matchroom Fight Camp, Brentwood, 7 August 2020) is held twice: Terri Harper v Natasha Jonas on one card, and Anthony Fowler v Adam Harper, Chris Billam-Smith v Nathan Thorley and Aqib Fiaz v Kane Baker (cancelled) on the other, \"Harper vs. Jonas\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678b1a",
+      "to": "bda-e-696782ee4dc89af5dc6c0e78"
+    },
+    "reason": "The Whyte vs. Povetkin card (Matchroom Fight Camp, Brentwood, 22 August 2020) is held twice: Zak Chelli v Jack Cullen, Martin Bakole v Sergey Kuzmin (cancelled), Alen Babić v Shawndell Terell Winters and Alexander Povetkin v Dillian Whyte on one card, and Katie Taylor v Delfine Persoon on the other, \"Whyte vs Povetkin\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2020-09-26:bda-f-68285e5d698ae58c729b35dc:bda-f-68285eec698ae58c729b3708",
+      "to": "bda-e-696e442cdf65f4c52ebdb02e"
+    },
+    "reason": "Nina Radovanović v Dina Thorslund, added from Wikipedia on a card of its own, is the main event of the supplier's Thorslund vs. Radovanovic card of the same night at the same place (Struer Arena, Struer, 26 September 2020), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678ad7",
+      "to": "bda-e-696fb117112ecc42c354be43"
+    },
+    "reason": "The Munguia vs. Johnson card (Fantasy Springs Casino, Indio, 30 October 2020) is held twice: Bektemir Melikuziev v Alan Campa and Jaime Munguia v Tureano Johnson on one card, and Rashidi Ellis v Alexis Rocha on the other, \"Munguia vs Johnson\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696a92ccd7f47a46953abb19",
+      "to": "bda-e-671ab48736de0e5f41678aba"
+    },
+    "reason": "The Yoka vs Hammer card (H Arena, Nantes, 27 November 2020) is held twice: Tony Yoka v Christian Ciocan on one card, and Viktor Vykhryst v Kamil Sokołowski on the other, \"Yoka vs. Hammer\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69736c9aa426c9175a07e2ee",
+      "to": "bda-e-671ab48736de0e5f41678aa6"
+    },
+    "reason": "The Eggington vs Theophane card (Fly By Nite Rehearsal Studios, Redditch, 11 December 2020) is held twice: Sam Eggington v Ashley Theophane on one card, and Aaron McKenna v Jordan Grannum on the other, \"Theophane vs. Eggington\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69729b9c7ccf75e7e5f32214",
+      "to": "bda-e-671ab48736de0e5f41678aa2"
+    },
+    "reason": "The Colbert vs Arboleda card (Mohegan Sun Casino, Uncasville, 12 December 2020) is held twice: Chris Colbert v Jaime Arboleda on one card, and Ronald Ellis v Matvey Korobov on the other, \"Colbert vs. Arboleda\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e6c385b6771c8a18f2dfa",
+      "to": "bda-e-671ab48736de0e5f41678a8d"
+    },
+    "reason": "The Canelo vs Smith card (Alamodome, San Antonio, 19 December 2020) is held twice: Canelo Álvarez v Callum Smith on one card, and Austin Williams v Isaiah Jones, Julio Cesar Martinez v Francisco Rodriguez Jr. (cancelled), Diego Pacheco v Rodolfo Gomez Jr (cancelled) and Frank Sánchez v Julian Fernandez on the other, \"Canelo vs. Smith\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2020-12-19:bda-f-6715fc1faf69bb50508b7b2a:bda-f-6865210dc09c102c4bcc449a",
+      "to": "bda-e-697355a097d31bba28dff1f1"
+    },
+    "reason": "David Light v Mose Auimatagi Jr., added from Wikipedia on a card of its own, is the main event of the supplier's Light vs. Auimatagi Jr. card of the same night at the same place (ABA Stadium, Auckland, 19 December 2020), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a73",
+      "to": "bda-e-6967812f4dc89af5dc6c0b7d"
+    },
+    "reason": "The Broner vs. Santiago card (Mohegan Sun Casino, Uncasville, 20 February 2021) is held twice: Juan Jose Velasco v Zachary Ochoa, Adrien Broner v Jovanie Santiago and Otto Wallin v Dominic Breazeale on one card, and Robert Easter Jr. v Ryan Martin on the other, \"Broner vs Santiago\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e06dc38eb761fac3c54b5",
+      "to": "bda-e-671ab48736de0e5f41678a67"
+    },
+    "reason": "The Canelo vs Yildirim card (Hard Rock Stadium, Miami, 27 February 2021) is held twice: Canelo Álvarez v Avni Yıldırım on one card, and Diego Pacheco v Rodolfo Gomez Jr, Zhilei Zhang v Jerry Forrest, Julio Cesar Martinez v McWilliams Arroyo (cancelled) and McWilliams Arroyo v Abraham Rodriguez on the other, \"Canelo vs. Yildrim\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f8481e9c179ea4361045c",
+      "to": "bda-e-671ab48736de0e5f41678a5d"
+    },
+    "reason": "The Contreras vs Socarras card (KO Addiction Boxing & Fitness Center, Plant City, 12 March 2021) is held twice: Dennis Alfredo Contreras Piedras v Hairon Socarras on one card, and Brandon Moore v Rodney Moore on the other, \"Contreras vs. Socarras\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69733f1c3864ef89230b9150",
+      "to": "bda-e-671ab48736de0e5f41678a58"
+    },
+    "reason": "The Zerafa vs Mundine card (Bendigo Stadium, Bendigo, 13 March 2021) is held twice: Michael Zerafa v Anthony Mundine on one card, and Faris Chevalier v Blake Caparello on the other, \"Zerafa vs. Mundine\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e6fd75b6771c8a18f35e6",
+      "to": "bda-e-671ab48736de0e5f41678a4c"
+    },
+    "reason": "The Ortiz Jr vs Hooker card (Dickies Arena, Fort Worth, 20 March 2021) is held twice: Vergil Ortiz Jr. v Maurice Hooker on one card, and Alonzo Butler v Arslanbek Makhmudov (cancelled) and Tristan Kalkreuth v Dustin Long on the other, \"Ortiz Jr. vs. Hooker\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a41",
+      "to": "bda-e-69620a0d69fe8e5d3fd1a0dd"
+    },
+    "reason": "The Rumble on the Rock: Povetkin vs. Whyte card (Europa Point Sports Complex, Gibraltar, 27 March 2021) is held twice: Youssef Khoumari v Kane Baker, Dillian Whyte v Alexander Povetkin, Nick Webb v Erik Pfeifer and Fabio Wardley v Éric Molina on one card, and Chris Mbwakongo v Michael McKinson and Ted Cheeseman v James Metcalf on the other, \"Povetkin vs Whyte II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f8890e9c179ea43610d0f",
+      "to": "bda-e-671ab48736de0e5f41678a3c"
+    },
+    "reason": "The Akhmadaliev vs Iwasa card (Humo Arena, Tashkent, 3 April 2021) is held twice: Murodjon Akhmadaliev v Ryōsuke Iwasa on one card, and Israil Madrimov v Emmany Kalombo and Bakhodir Jalolov v Kristaps Zutis on the other, \"Akhmadaliev vs. Iwasa\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a20",
+      "to": "bda-e-697385f180dd5070bff4143d"
+    },
+    "reason": "The Mthalane vs. Edwards card (York Hall, Bethnal Green, 30 April 2021) is held twice: Sunny Edwards v Moruti Mthalane and Troy Williamson v Kieran Smith on one card, and Michael Conlan v Ionut Baluta on the other, \"Mthalane vs Edwards\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a1c",
+      "to": "bda-e-696147fd6d169b2d09bdd05d"
+    },
+    "reason": "The Chisora vs. Parker card (Manchester Arena, Manchester, 1 May 2021) is held twice: Joseph Parker v Derek Chisora, Dmitry Bivol v Craig Richards, Chris Eubank Jr. v Marcus Morrison and Johnny Fisher v Phil Williams on one card, and Katie Taylor v Natasha Jonas on the other, \"Chisora vs Parker\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2021-05-21:bda-f-6829a42313cb841653b90b6a:wikidata:Q24044",
+      "to": "bda-e-69a56aa78fc7a3ec01a67ba6"
+    },
+    "reason": "Ruben Garcia v Anselmo Moreno, added from Wikipedia on a card of its own, is the main event of the supplier's Poker de Ases: Moreno vs. Garcia card of the same night at the same place (Los Andes Mall, Panama City, 21 May 2021), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a0a",
+      "to": "bda-e-696fdfa50a37337aabf5773e"
+    },
+    "reason": "The Ramirez vs. Taylor: Undisputed card (Virgin Hotels, Las Vegas, 22 May 2021) is held twice: Juan Tapia v Robeisy Ramírez (cancelled), Jose Zepeda v Pedro Campa (cancelled), Javier Martinez v Calvin Metcalf, Robeisy Ramírez v Ryan Lee Allen, Josh Taylor v Jose Ramírez and Jose Zepeda v Henry Lundy on one card, and Elvis Rodriguez v Kenneth Sims Jr. on the other, \"Taylor vs Ramirez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678a05",
+      "to": "bda-e-69a54be48fc7a3ec01a65e31"
+    },
+    "reason": "The Haney vs. Linares card (Michelob ULTRA Arena, Las Vegas, 29 May 2021) is held twice: Devin Haney v Jorge Linares and Khalil Coe v Nathaniel Tadd on one card, and Jason Quigley v Shane Mosley Jr. on the other, \"Haney vs Linares\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416789fd",
+      "to": "bda-e-696fbe71112ecc42c354db73"
+    },
+    "reason": "The Mayweather vs. Paul: Bragging Rights card (Hard Rock Stadium, Miami, 6 June 2021) is held twice: Viddal Riley v Quintell Thompson (cancelled), Jean Pascal v Badou Jack (cancelled), Floyd Mayweather v Logan Paul and Badou Jack v Dervin Colina on one card, and Jarrett Hurd v Luís Arias on the other, \"Mayweather vs Logan Paul\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416789b7",
+      "to": "bda-e-696134716d169b2d09bdc73d"
+    },
+    "reason": "The Paul vs. Woodley card (Rocket Mortgage FieldHouse, Cleveland, 29 August 2021) is held twice: Jake Paul v Tyron Woodley and Daniel Dubois v Joe Cusumano on one card, and Ivan Baranchyk v Montana Love on the other, \"Paul vs Woodley\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69738afa80dd5070bff420b6",
+      "to": "bda-e-671ab48736de0e5f416789b4"
+    },
+    "reason": "The Warrington vs Lara II card (Emerald Headingley Stadium, Headingley, 4 September 2021) is held twice: Katie Taylor v Jennifer Han and Mauricio Lara v Josh Warrington on one card, and Conor Benn v Adrián Granados, Mali Wright v Antony Woolery and Jack Bateson v Felix Garcia on the other, \"Lara vs. Warrington 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678964",
+      "to": "bda-e-696e7c698d4d0417ea24fa42"
+    },
+    "reason": "The Andrade vs. Quigley card (SNHU Arena, Manchester, 19 November 2021) is held twice: Khalil Coe v Aaron Casper, Murodjon Akhmadaliev v Ronny Rios (cancelled), Murodjon Akhmadaliev v Jose Velasquez, Demetrius Andrade v Jason Quigley and Demsey McKean v Don Haynesworth on one card, and Julio Cesar Martinez v McWilliams Arroyo on the other, \"Andrade vs Quigley\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a417cc8fb75b5a6be0b632",
+      "to": "bda-e-671ab48736de0e5f41678952"
+    },
+    "reason": "The Radovan vs Rose card (Harzland Halle, Ilsenburg, 3 December 2021) is held twice: Denis Radovan v Brian Rose on one card, and Patrick Wojcicki v Alexander Pavlov and Abass Baraou v Meriton Karaxha on the other, \"Radovan vs. Rose\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f892fe9c179ea43610e77",
+      "to": "bda-e-671ab48736de0e5f41678945"
+    },
+    "reason": "The Edwards vs Mama card (Coca Cola Arena, Dubai, 11 December 2021) is held twice: Donnie Nietes v Norbelto Jimenez and Sunny Edwards v Jayson Mama on one card, and Paul Butler v Joseph Agbeko (cancelled), John Riel Casimero v Paul Butler (cancelled) and Bakhodir Jalolov v Julio Cesar Calimeno on the other, \"Edwards vs. Mama\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678931",
+      "to": "bda-e-6970ba3383b93e0e52c8cff2"
+    },
+    "reason": "The Ramirez vs. Gonzalez card (AT&T Center, San Antonio, 18 December 2021) is held twice: Gilberto Ramírez v Yunieski Gonzalez on one card, and Lamont Roach Jr. v Rene Alvarado on the other, \"Ramirez vs Gonzalez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2021-12-21:bda-f-6715fc1faf69bb50508b7c00:wikidata:Q55584727",
+      "to": "bda-e-69616ad56d169b2d09bdeeca"
+    },
+    "reason": "Erick Rosa v Vic Saludar, added from Wikipedia on a card of its own, is the main event of the supplier's Saludar vs. Rosa card of the same night at the same place (Hotel Catalonia Malecon Center, Santo Domingo, 21 December 2021), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fc14b112ecc42c354e15e",
+      "to": "bda-e-671ab48736de0e5f41678912"
+    },
+    "reason": "The Jacobs vs Ryder card (Alexandra Palace, Muswell Hill, 12 February 2022) is held twice: John Ryder v Daniel Jacobs, Johnny Fisher v Gabriel Enguema and Felix Cash v Magomed Madiev on one card, and Austin Williams v Javier Maciel on the other, \"Jacobs vs. Ryder\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fa605112ecc42c354a685",
+      "to": "bda-e-671ab48736de0e5f416788c6"
+    },
+    "reason": "The Taylor vs Serrano card (Madison Square Garden, New York, 30 April 2022) is held twice: Katie Taylor v Amanda Serrano on one card, and Liam Smith v Jessie Vargas, Austin Williams v Chordale Booker and Khalil Coe v William Langston on the other, \"Taylor vs. Serrano\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e05f938eb761fac3c52c0",
+      "to": "bda-e-671ab48736de0e5f416788c3"
+    },
+    "reason": "The Canelo vs Bivol card (T Mobile Arena, Las Vegas, 7 May 2022) is held twice: Dmitry Bivol v Canelo Álvarez on one card, and Joselito Velázquez v Marco Sustaita (cancelled), Filip Hrgović v Zhilei Zhang (cancelled) and Zhilei Zhang v Scott Alexander on the other, \"Canelo vs. Bivol\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416788a8",
+      "to": "bda-e-696fae4f112ecc42c354b81e"
+    },
+    "reason": "The Davis vs. Romero card (Barclays Center, Brooklyn, 28 May 2022) is held twice: Jesus Ramos v Luke SantaMaria and Gervonta Davis v Rolando Romero on one card, and Erislandy Lara v Gary O'Sullivan on the other, \"Davis vs Romero\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2022-05-28:bda-f-696e776c8d4d0417ea24ef37:wikidata:Q71919",
+      "to": "bda-e-6967867f4dc89af5dc6c148d"
+    },
+    "reason": "Nikola Milacic v Manuel Charr, added from Wikipedia on a card of its own, was on the supplier's Charr vs. Wallisch card of the same night at the same place (Die Bucht, Hamburg, 28 May 2022), which holds Charr's first bout, with Michael Wallisch, as cancelled: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167887e",
+      "to": "bda-e-69a571fe8fc7a3ec01a682fb"
+    },
+    "reason": "The Garcia vs. Fortuna card (Crypto.com Arena, Los Angeles, 16 July 2022) is held twice: Lamont Roach Jr. v Ángel Rodríguez, Ryan Garcia v Javier Fortuna and Juan Francisco Estrada v Joshua Franco (cancelled) on one card, and Ricardo Sandoval v David Jimenez on the other, \"Garcia vs Fortuna\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f74ae9af1d753a87399b7",
+      "to": "bda-e-671ab48736de0e5f4167887a"
+    },
+    "reason": "The Gonzalez vs Dogboe card (Grand Casino, Hinckley, 23 July 2022) is held twice: Giovanni Cabrera v Gabriel Flores Jr. and Joet Gonzalez v Isaac Dogboe on one card, and Guido Vianello v Rafael Rios on the other, \"Gonzalez vs. Dogboe\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e77458d4d0417ea24eee7",
+      "to": "bda-e-671ab48736de0e5f41678873"
+    },
+    "reason": "The Garcia vs Benavidez card (Barclays Center, Brooklyn, 30 July 2022) is held twice: Gary Antuanne Russell v Rances Barthelemy and Danny García v Jose Benavidez Jr on one card, and Sergiy Derevyanchenko v Joshua Conley, Ali Eren Demirezen v Adam Kownacki and Junior Younan v Dauren Yeleussinov on the other, \"Garcia vs. Benavidez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2022-07-30:bda-f-6715fc1faf69bb50508b7b00:bda-f-697359f697d31bba28dffc3a",
+      "to": "bda-e-6962276569fe8e5d3fd1bdf3"
+    },
+    "reason": "Josh Kelly v Lucas Bastida, added from Wikipedia on a card of its own, is the main event of the supplier's North East Takeover: Kelly vs. Bastida card of the same night at the same place (Vertu Motors Arena, Newcastle, 30 July 2022), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fe0600a37337aabf57862",
+      "to": "bda-e-671ab48736de0e5f41678870"
+    },
+    "reason": "The Ortiz Jr vs McKinson card (Dickies Arena, Fort Worth, 6 August 2022) is held twice: Maurice Hooker v Blair Cobbs and Vergil Ortiz Jr. v Michael McKinson on one card, and Alex Martin v Henry Lundy and Bektemir Melikuziev v Sladan Janjanin on the other, \"Ortiz vs. McKinson\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f99c2112ecc42c3548d4e",
+      "to": "bda-e-671ab48736de0e5f41678851"
+    },
+    "reason": "The Canelo vs Golovkin III card (T Mobile Arena, Las Vegas, 17 September 2022) is held twice: Canelo Álvarez v Gennadiy Golovkin on one card, and Austin Williams v Kieron Conway, Ali Akhmedov v Gabriel Rosado, Diego Pacheco v Enrique Collazo and Jesse Rodriguez v Israel Gonzalez on the other, \"Canelo vs. GGG 3\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a41afe8fb75b5a6be0bb6e",
+      "to": "bda-e-671ab48736de0e5f41678850"
+    },
+    "reason": "The Stevenson vs Conceicao card (Prudential Center, Newark, 23 September 2022) is held twice: Shakur Stevenson v Robson Conceição on one card, and Jahi Tucker v Jose Sanchez on the other, \"Stevenson vs. Conceicao\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69620d0169fe8e5d3fd1a465",
+      "to": "bda-e-671ab48736de0e5f4167884c"
+    },
+    "reason": "The Parker vs Joyce card (AO Arena, Manchester, 24 September 2022) is held twice: Anthony Cacace v Michael Magnesi, Ekow Essuman v Samuel Antwi, Joe Joyce v Joseph Parker and Nathan Heaney v Jack Flatley on one card, and James Heneghan v Rod Douglas Jr. on the other, \"Joyce vs. Parker\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e7c8a8d4d0417ea24fa8e",
+      "to": "bda-e-671ab48736de0e5f41678841"
+    },
+    "reason": "The Paro vs Jarvis card (South Bank Piazza, South Brisbane, 15 October 2022) is held twice: Liam Paro v Brock Jarvis on one card, and Demsey McKean v Patrick Korte on the other, \"Paro vs. Jarvis\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e617ed0b623de594cac4e",
+      "to": "bda-e-671ab48736de0e5f4167883e"
+    },
+    "reason": "The Haney vs Kambosos II card (Rod Laver Arena, Melbourne, 16 October 2022) is held twice: Devin Haney v George Kambosos Jr. on one card, and Jason Moloney v Navapon Khaikanha, Faiga Opelu v Hemi Ahio, David Nyika v Titi Motusaga and Andrew Moloney v Norbelto Jimenez on the other, \"Haney vs. Kambosos 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a417858fb75b5a6be0b5a2",
+      "to": "bda-e-671ab48736de0e5f41678820"
+    },
+    "reason": "The Goulamirian vs Egorov card (La Palestre, Le cannet, 19 November 2022) is held twice: Kevin Lele Sadjo v Emre Cukur and Arsen Goulamirian v Alexey Egorov on one card, and Sofiane Oumiha v Victor Julio and Abass Baraou v Milan Prat (cancelled) on the other, \"Goulamirian vs. Egorov\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6973905280dd5070bff42e0e",
+      "to": "bda-e-671ab48736de0e5f41678812"
+    },
+    "reason": "The Warrington vs Lopez card (First Direct Arena, Leeds, 10 December 2022) is held twice: Josh Warrington v Luis Alberto Lopez on one card, and Felix Cash v Celso Neves on the other, \"Warrington vs. Lopez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416787f7",
+      "to": "bda-e-696f4dfb4ea174ed6cf2b62f"
+    },
+    "reason": "The Beterbiev vs. Yarde card (Wembley Arena, Wembley, 28 January 2023) is held twice: Willy Hutchinson v Emil Markic (cancelled), Artur Beterbiev v Anthony Yarde, Karol Itauma v Ezequiel Maderna and Moses Itauma v Marcel Bode on one card, and Artem Dalakian v David Jimenez on the other, \"Beterbiev vs Yarde\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e7d3c8d4d0417ea24fc05",
+      "to": "bda-e-671ab48736de0e5f416787f0"
+    },
+    "reason": "The Vargas vs Foster card (Alamodome, San Antonio, 11 February 2023) is held twice: Rey Vargas v O'Shaquie Foster on one card, and Mario Barrios v Jovanie Santiago, Dainier Pero v Daniel Zavala and Lenier Pero v Viktor Vykhryst on the other, \"Vargas vs. Foster\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416787ec",
+      "to": "bda-e-6973495e95b280199fa42f33"
+    },
+    "reason": "The Wood vs. Lara card (Nottingham Arena, Nottingham, 18 February 2023) is held twice: Diego Alberto Ruiz v Gamal Yafai, Kieron Conway v Jorge Silva and Cheavon Clarke v Dec Spelman (cancelled) on one card, and Leigh Wood v Mauricio Lara on the other, \"Wood vs Lara\". The same night at the same place, both cards named for the same show: one card. The card round 315 moved Clarke v Duffus to is the one kept.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f4dea4ea174ed6cf2b608",
+      "to": "bda-e-671ab48736de0e5f416787d1"
+    },
+    "reason": "The Heaney vs Flatley card (Telford International Centre, Telford, 25 March 2023) is held twice: Andrew Cain v Ionut Baluta and Nathan Heaney v Jack Flatley on one card, and Ezra Taylor v Ales Makovec and Moses Itauma v Ramon Ibarra on the other, \"Heaney vs. Flatley 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416787c0",
+      "to": "bda-e-696e6b275b6771c8a18f2bc6"
+    },
+    "reason": "The Stevenson vs. Yoshino card (Prudential Center, Newark, 8 April 2023) is held twice: Damian Knyba v Curtis Harper, Troy Isley v Roy Barringer, Jared Anderson v George Arias and Shakur Stevenson v Shuichiro Yoshino on one card, and Keyshawn Davis v Anthony Yigit on the other, \"Stevenson vs Yoshino\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6962283169fe8e5d3fd1bec3",
+      "to": "bda-e-671ab48736de0e5f416787ba"
+    },
+    "reason": "The Cordina vs Rakhimov card (Motorpoint Arena, Cardiff, 22 April 2023) is held twice: Joe Cordina v Shavkatdzhon Rakhimov, Jordan Thompson v Luke Watkins and Gavin Gwynne v Craig Woodruff on one card, and Miles Gordon-Darby v Phil Williams on the other, \"Rakhimov vs. Cordina\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69737037a426c9175a07eb8d",
+      "to": "bda-e-671ab48736de0e5f416787b6"
+    },
+    "reason": "The Frank vs Harris card (Magna Centre, Rotherham, 5 May 2023) is held twice: Tommy Frank v Jay Harris on one card, and Jimmy Tyers v Harry Matthews and Tom Summerbell v Jordan Grannum on the other, \"Frank vs. Harris\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f992f112ecc42c3548c1d",
+      "to": "bda-e-671ab48736de0e5f416787b2"
+    },
+    "reason": "The Canelo vs Ryder card (Estadio Akron, Guadalajara, 6 May 2023) is held twice: Oleksandr Gvozdyk v Ricards Bolotniks, Julio Cesar Martinez v Ronal Batista and Canelo Álvarez v John Ryder on one card, and Bek Nurmaganbet v Argenis Espana on the other, \"Canelo vs. Ryder\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6975172adff9ec056b3575cd",
+      "to": "bda-e-671ab48736de0e5f416787a7"
+    },
+    "reason": "The Taylor vs Cameron card (3Arena, Dublin, 20 May 2023) is held twice: Chantelle Cameron v Katie Taylor on one card, and James Metcalf v Dennis Hogan on the other, \"Taylor vs. Cameron\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69735aa097d31bba28dffddd",
+      "to": "bda-e-671ab48736de0e5f41678786"
+    },
+    "reason": "The Gualtieri vs Falcao card (Unihalle Wuppertal, Wuppertal, 1 July 2023) is held twice: Vincenzo Gualtieri v Esquiva Falcao on one card, and Etinosa Oliha v Julio Álamos on the other, \"Gualtieri vs. Falcao\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167877f",
+      "to": "bda-e-69a4821d96070df80d8be31a"
+    },
+    "reason": "The Schofield vs. Rhodes card (AT&T Center, San Antonio, 8 July 2023) is held twice: Eimantas Stanionis v Vergil Ortiz Jr. (cancelled), Floyd Schofield v Haskell Rhodes, Joseph Diaz v Jerry Perez, Darius Fulghum v Jeremiah Curtright and Tristan Kalkreuth v Joe Jones on one card, and Marlen Esparza v Gabriela Celeste Alaniz on the other, \"Schofield vs Rhodes\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2023-07-15:bda-f-6715fc1faf69bb50508b7b00:bda-f-6841c0988554acd4a5a002a4",
+      "to": "bda-e-6973864a80dd5070bff41537"
+    },
+    "reason": "Josh Kelly v Gabriel Corzo, added from Wikipedia on a card of its own, is the main event of the supplier's Kelly vs. Corzo card of the same night at the same place (Vertu Motors Arena, Newcastle, 15 July 2023), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678779",
+      "to": "bda-e-6961443e6d169b2d09bdcd9b"
+    },
+    "reason": "The McGregor vs. Robles card (Meadowbank Sports Centre, Edinburgh, 21 July 2023) is held twice: Mairis Briedis v John McCallum (cancelled) and Kostiantyn Dovbyshchenko v Matty Harris on one card, and Harlem Eubank v Ishmael Ellis and Erik Robles v Lee McGregor on the other, \"McGregor vs Ayala\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f4f9e4ea174ed6cf2b9fd",
+      "to": "bda-e-671ab48736de0e5f41678776"
+    },
+    "reason": "The Kambosos vs Hughes card (Firelake Arena, Shawnee, 22 July 2023) is held twice: Keyshawn Davis v Francesco Patera and George Kambosos Jr. v Maxi Hughes on one card, and Jeremiah Milton v Willie Harvey, Troy Isley v Antonio Todd, Joe Goodall v Stephan Shaw and Mike Balogun v Hemi Ahio (cancelled) on the other, \"Kambosos vs. Hughes\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f4e554ea174ed6cf2b706",
+      "to": "bda-e-671ab48736de0e5f41678773"
+    },
+    "reason": "The Davies vs Cunningham card (Telford International Centre, Telford, 29 July 2023) is held twice: Liam Davies v Jason Cunningham on one card, and Moses Itauma v Kevin Nicolas Espindola on the other, \"Davies vs. Cunningham\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f7fc2e9c179ea4360f9be",
+      "to": "bda-e-671ab48736de0e5f41678766"
+    },
+    "reason": "The Navarrete vs Valdez card (Desert Diamond Arena, Glendale, 12 August 2023) is held twice: Emanuel Navarrete v Óscar Valdez on one card, and Richard Torrez Jr. v Willie Jake Jr. on the other, \"Navarrete vs. Valdez\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a40c50df6f0d317421cb39",
+      "to": "bda-e-671ab48736de0e5f41678761"
+    },
+    "reason": "The Yafai vs Frank card (Utilita Arena, Birmingham, 19 August 2023) is held twice: Galal Yafai v Tommy Frank on one card, and Jordan Flynn v Kane Baker on the other, \"Yafai vs. Frank: Nxt Gen\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2023-09-18:wikidata:Q11708794:wikidata:Q30014532",
+      "to": "bda-e-671ab48736de0e5f4167874c"
+    },
+    "reason": "Hekkie Budler v Ken Shiro, added from Wikipedia on a card of its own, is the main event of the supplier's Teraji vs Budler card of the same night at the same place (Ariake Arena, Tokyo, 18 September 2023), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69737387a426c9175a07f300",
+      "to": "bda-e-671ab48736de0e5f4167874a"
+    },
+    "reason": "The Hitchins vs Zepeda card (Caribe Royale Orlando, Orlando, 23 September 2023) is held twice: Jessica McCaskill v Sandy Ryan and Richardson Hitchins v Jose Zepeda on one card, and Jeovanny Estela v Luis Caraballo, Conor Benn v Rodolfo Orozco, Austin Williams v Steve Rolls and Khalil Coe v Kenmon Evans on the other, \"Hitchins vs. Zepeda\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e6ce95b6771c8a18f2f47",
+      "to": "bda-e-671ab48736de0e5f41678745"
+    },
+    "reason": "The Canelo vs Charlo card (T Mobile Arena, Las Vegas, 30 September 2023) is held twice: Canelo Álvarez v Jermell Charlo on one card, and Terrell Gausha v KeAndrae Leatherwood, Mario Barrios v Yordenis Ugás, Erickson Lubin v Jesus Ramos, Bek Nurmaganbet v Abimbola Osundairo, Elijah Garcia v Armando Reséndiz, Oleksandr Gvozdyk v Isaac Rodrigues and Frank Sánchez v Scott Alexander on the other, \"Canelo vs. Charlo: Undisputed vs. Undisputed\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678719",
+      "to": "bda-e-696fe6c20a37337aabf5820a"
+    },
+    "reason": "The Benavidez vs. Andrade card (Michelob ULTRA Arena, Las Vegas, 25 November 2023) is held twice: David Benavidez v Demetrius Andrade, Michel Rivera v Sergei Lipinets and Vito Mielnicki Jr. v Alexis Salazar on one card, and Héctor García v Lamont Roach Jr., Subriel Matías v Shohjahon Ergashev and Jermall Charlo v Jose Benavidez Jr on the other, \"Benavidez vs Andrade\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f53cf4ea174ed6cf2c301",
+      "to": "bda-e-671ab48736de0e5f4167871a"
+    },
+    "reason": "The Cameron vs Taylor II card (3Arena, Dublin, 25 November 2023) is held twice: Chantelle Cameron v Katie Taylor on one card, and Thomas Carty v Dan Garber on the other, \"Cameron vs. Taylor 2\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167870d",
+      "to": "bda-e-69a414ccdf6f0d317421da08"
+    },
+    "reason": "The Haney vs. Prograis card (Chase Center, San Francisco, 9 December 2023) is held twice: Devin Haney v Regis Prograis on one card, and Liam Paro v Montana Love on the other, \"Prograis vs Haney\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2023-12-16:bda-f-6715fc1faf69bb50508b7bdc:bda-f-6972a850f300ffb57ba4ab7b",
+      "to": "bda-e-6962277a69fe8e5d3fd1be07"
+    },
+    "reason": "Jack Rafferty v Lee Appleyard, added from Wikipedia on a card of its own, is the main event of the supplier's Rafferty vs. Appleyard: 10 Year Anniversary Show card of the same night at the same place (Bowlers Exhibition Centre, Manchester, 16 December 2023), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696e5969d0b623de594c9aa4",
+      "to": "bda-e-671ab48736de0e5f416786f4"
+    },
+    "reason": "The Mayer vs Jonas card (M&S Bank Arena, Liverpool, 20 January 2024) is held twice: Natasha Jonas v Mikaela Mayer on one card, and Zak Chelli v Jack Cullen, Mark Jeffers v Germaine Brown, Aaron McKenna v Mickey Ellison, Aaron McKenna v Linus Udofia (cancelled) and Jack Massey v Steve Eloundou-Ntere on the other, \"Jonas vs. Mayer\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2024-01-27:bda-f-6715fc1faf69bb50508b7a15:bda-f-697341203864ef89230b9665",
+      "to": "bda-e-6970bfa683b93e0e52c8dd17"
+    },
+    "reason": "Lewis Crocker v Jose Felix Jr, added from Wikipedia on a card of its own, is the main event of the supplier's Crocker vs. Felix card of the same night at the same place (Ulster Hall, Belfast, 27 January 2024), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416786d2",
+      "to": "bda-e-696151756d169b2d09bdd8ba"
+    },
+    "reason": "The Joshua vs. Ngannou: Knockout Chaos card (Kingdom Arena, Riyadh, 8 March 2024) is held twice: Israil Madrimov v Magomed Kurbanov, Joseph Parker v Zhilei Zhang, Justis Huni v Kevin Lerena and Anthony Joshua v Francis NGannou on one card, and Mark Chamberlain v Gavin Gwynne and Rey Vargas v Nick Ball on the other, \"Joshua vs Ngannou\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696784044dc89af5dc6c10a6",
+      "to": "bda-e-671ab48736de0e5f416786c9"
+    },
+    "reason": "The Whyte vs Hammer card (TF Royal Hotel, Castlebar, 17 March 2024) is held twice: Dillian Whyte v Christian Ciocan on one card, and Sofiane Khati v Gary O'Sullivan and Thomas Carty v Pavel Sour on the other, \"Whyte vs. Hammer\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416786c0",
+      "to": "bda-e-696e951881e2d0f6d61da4b4"
+    },
+    "reason": "The Valdez vs. Wilson card (Desert Diamond Arena, Glendale, 29 March 2024) is held twice: Óscar Valdez v Liam Wilson, Raymond Muratalla v Xolisani Ndongeni and Richard Torrez Jr. v Don Haynesworth on one card, and Seniesa Estrada v Yokasta Valle on the other, \"Valdez vs Wilson\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416786bc",
+      "to": "bda-e-69620a6369fe8e5d3fd1a13e"
+    },
+    "reason": "The Wardley vs. Clarke card (O2 Arena, Greenwich, 31 March 2024) is held twice: Callum Simpson v Dulla Mbabe, Ben Whittaker v Leon Willings, Viddal Riley v Mikael Lawal and Fabio Wardley v Frazer Clarke on one card, and Florian Marku v Chris Mbwakongo on the other, \"Wardley vs Clarke\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f416786aa",
+      "to": "bda-e-69735be397d31bba28e000b6"
+    },
+    "reason": "The Haney vs. Garcia card (Barclays Center, Brooklyn, 20 April 2024) is held twice: Amari Jones v Armel Mbumba, Arnold Barboza Jr. v Sean McComb, Devin Haney v Ryan Garcia, Charles Conwell v Nathaniel Gallimore, Sergiy Derevyanchenko v Vaughn Alexander, Darius Fulghum v Cristian Olivas and Bektemir Melikuziev v Pierre Hubert Dibombe on one card, and John Ramírez v David Jimenez on the other, \"Haney vs R.Garcia\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9651112ecc42c35485c8",
+      "to": "bda-e-671ab48736de0e5f416786a2"
+    },
+    "reason": "The Canelo vs Munguia card (T Mobile Arena, Las Vegas, 4 May 2024) is held twice: Brandon Figueroa v Jessie Magdaleno and Canelo Álvarez v Jaime Munguia on one card, and David Picasso v Damien Vazquez, Mario Barrios v Fabián Maidana, Eimantas Stanionis v Gabriel Maestre, Vito Mielnicki Jr. v Ronald Cruz and William Scull v Sean Hemphill on the other, \"Canelo vs. Munguia\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167869b",
+      "to": "bda-e-6973564897d31bba28dff360"
+    },
+    "reason": "The Bentley vs. Dignum card (York Hall, Bethnal Green, 11 May 2024) is held twice: Denzel Bentley v Danny Dignum on one card, and Ryan Garner v Liam Dillon on the other, \"Bentley vs Dignum\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6962103769fe8e5d3fd1a790",
+      "to": "bda-e-671ab48736de0e5f4167869a"
+    },
+    "reason": "The Lomachenko vs Kambosos Jr card (RAC Arena, Perth, 12 May 2024) is held twice: Vasyl Lomachenko v George Kambosos Jr. on one card, and Carlos Cuadras v Andrew Moloney (cancelled), Pedro Guevara v Andrew Moloney, Hemi Ahio v Lucas Browne, Imam Khataev v Ricards Bolotniks and Joe Goodall v Faiga Opelu on the other, \"Lomachenko vs. Kambosos\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f7f65e9c179ea4360f8e1",
+      "to": "bda-e-671ab48736de0e5f41678697"
+    },
+    "reason": "The Navarrete vs Berinchyk card (Pechanga Arena, San Diego, 18 May 2024) is held twice: Emanuel Navarrete v Denis Berinchyk on one card, and Charlie Sheehy v Manuel Jaimes (cancelled), Brian Norman Jr. v Giovani Santillan and Richard Torrez Jr. v Brandon Moore on the other, \"Navarette vs. Berinchyk\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678691",
+      "to": "bda-e-6970a38825516599019dfc67"
+    },
+    "reason": "The Taylor vs. Catterall 2 card (First Direct Arena, Leeds, 25 May 2024) is held twice: Jack Catterall v Josh Taylor and Cheavon Clarke v Ellis Zorro on one card, and Gary Cully v Francesco Patera and Paddy Donovan v Lewis Ritson on the other, \"Taylor vs Catterall II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a56a4e8fc7a3ec01a67b31",
+      "to": "bda-e-671ab48736de0e5f41678684"
+    },
+    "reason": "The Matias vs Paro card (Coliseo Juan Aubín Cruz Abreu, Manati, 15 June 2024) is held twice: Subriel Matías v Liam Paro on one card, and Alfredo Santiago v Angel Fierro on the other, \"Matias vs. Paro\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2024-06-21:bda-f-6715fc1faf69bb50508b7a5b:bda-f-6a0da2e089dd1022c3e46b9f",
+      "to": "bda-e-671ab48736de0e5f41678680"
+    },
+    "reason": "Rafael Espinoza v Sergio Sanchez, added from Wikipedia on a card of its own, is the main event of the supplier's Espinoza vs Sanchez card of the same night at the same place (Fontainebleau Las Vegas, Winchester, Nevada, 21 June 2024), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167867f",
+      "to": "bda-e-697366f4a426c9175a07d501"
+    },
+    "reason": "The Denny vs. Cash card (Resorts World Arena, Birmingham, 22 June 2024) is held twice: Aqib Fiaz v Kane Baker (cancelled) and Tyler Denny v Felix Cash on one card, and Lewis Crocker v Conah Walker on the other, \"Denny vs Cash\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f41678673",
+      "to": "bda-e-696221f469fe8e5d3fd1b90b"
+    },
+    "reason": "The Stevenson vs. Harutyunyan card (Prudential Center, Newark, 6 July 2024) is held twice: Damian Knyba v Richard Lartey (cancelled) and Shakur Stevenson v Artem Harutyunyan on one card, and O'Shaquie Foster v Robson Conceição on the other, \"Stevenson vs Harutyunyan\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671ab48736de0e5f4167865b",
+      "to": "bda-e-69620e9569fe8e5d3fd1a5ee"
+    },
+    "reason": "The Crawford vs. Madrimov: Riyadh Season card (BMO Stadium, Los Angeles, 3 August 2024) is held twice: Andy Cruz Gómez v Antonio Moran, José Valenzuela v Isaac Cruz, David Morrell v Radivoje Kalajdzic, Andy Ruiz Jr. v Jarrell Miller, Terence Crawford v Israil Madrimov and Tim Tszyu v Vergil Ortiz Jr. (cancelled) on one card, and Jared Anderson v Martin Bakole on the other, \"Crawford vs Madrimov\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f7fd2e9c179ea4360f9e9",
+      "to": "bda-e-671ab48736de0e5f41678658"
+    },
+    "reason": "The Lopez vs Leo card (Tingley Coliseum, Albuquerque, 10 August 2024) is held twice: Luis Alberto Lopez v Angelo Leo on one card, and Richard Torrez Jr. v Joshua Temple (cancelled) and Vito Mielnicki Jr. v Laszlo Toth on the other, \"Lopez vs. Leo\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696f9727112ecc42c354879b",
+      "to": "bda-e-671ab48736de0e5f41678644"
+    },
+    "reason": "The Canelo vs Berlanga card (T Mobile Arena, Las Vegas, 14 September 2024) is held twice: Canelo Álvarez v Edgar Berlanga on one card, and Stephen Fulton v Carlos Castro, Rolando Romero v Manuel Jaimes, Ricardo Salas v Roiman Villa, Erislandy Lara v Danny García, Yoenli Hernandez v Jose Charles, Bek Nurmaganbet v Joshua Conley and Caleb Plant v Trevor McCumby on the other, \"Canelo vs. Berlanga\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2024-09-20:bda-f-6715fc1faf69bb50508b7c8f:bda-f-682cb59fd3c9dbdd50b049a6",
+      "to": "bda-e-671ab48736de0e5f41678642"
+    },
+    "reason": "Callum Walsh v Przemyslaw Runowski, added from Wikipedia on a card of its own, is the main event of the supplier's Walsh vs Runowski card of the same night at the same place (3Arena, Dublin, 20 September 2024), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "wikipedia:event:2024-10-13:bda-f-6715fc1faf69bb50508b7b16:bda-f-682869a9418f4e010bf8937a",
+      "to": "bda-e-671ab48736de0e5f4167862f"
+    },
+    "reason": "Hiroto Kyoguchi v Vince Paras, added from Wikipedia on a card of its own, is the main event of the supplier's Paras vs Kyoguchi III card of the same night at the same place (Yokohama Budokan, Yokohama, 13 October 2024), which is named after it and does not hold it: the fight moves there, and the card made for it goes.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-69a54d578fc7a3ec01a65fc6",
+      "to": "bda-e-671bcadd48e55a898f689592"
+    },
+    "reason": "The Davis vs Lemos card (Scope Arena, Norfolk, 8 November 2024) is held twice: Keyshawn Davis v Gustavo Daniel Lemos on one card, and Brian Norman Jr. v Derrieck Cuevas (cancelled) and Troy Isley v Tyler Howard on the other, \"Davis vs. Lemos\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671bcadd48e55a898f689597",
+      "to": "bda-e-696779354dc89af5dc6bfe1e"
+    },
+    "reason": "The Paul vs. Tyson card (AT&T Stadium, Arlington, 15 November 2024) is held twice: Jake Paul v Mike Tyson on one card, and Mario Barrios v Abel Ramos and Katie Taylor v Amanda Serrano on the other, \"Mike Tyson vs Jake Paul\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-671bcadd48e55a898f6895a3",
+      "to": "bda-e-696119b31519d8ce0157d554"
+    },
+    "reason": "The Usyk vs. Fury 2: Reignited card (Kingdom Arena, Riyadh, 21 December 2024) is held twice: Dennis McCann v Peter McGrail (cancelled), Israil Madrimov v Serhii Bohachuk (cancelled), Peter McGrail v Rhys Edwards, Serhii Bohachuk v Ishmael Davis, Daniel Lapin v Dylan Colin, Johnny Fisher v Dave Allen, Moses Itauma v Demsey McKean and Oleksandr Usyk v Tyson Fury on one card, and Isaac Lowe v Lee McGregor on the other, \"Usyk vs Fury II\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-6738bf141d3d56708d4b535e",
+      "to": "bda-e-696fe7940a37337aabf5839d"
+    },
+    "reason": "The Benavidez vs. Morrell card (T Mobile Arena, Las Vegas, 1 February 2025) is held twice: Stephen Fulton v Brandon Figueroa, Isaac Cruz v Angel Fierro, Jose Benavidez Jr v Danny Rosenberger, Yoenli Hernandez v Angel Ruiz and David Benavidez v David Morrell on one card, and Jesus Ramos v Jeison Manuel Rosario Bastardo on the other, \"Benavidez vs Morrell\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-67481eb6d9b1ea852824e2a0",
+      "to": "bda-e-696147c66d169b2d09bdd017"
+    },
+    "reason": "The Chisora vs. Wallin: The Last Dance card (Co-OP LIVE Arena, Manchester, 8 February 2025) is held twice: Nelson Hysa v Todorche Tsvetkov (cancelled), Willy Hutchinson v Zach Parker (cancelled), Zach Parker v Mickael Diallo, Derek Chisora v Otto Wallin and Nathan Heaney v Sofiane Khati on one card, and Masood Abdullah v Zak Miller on the other, \"Chisora vs Wallin\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-675f97f89777a49a554299ba",
+      "to": "bda-e-697516aedff9ec056b3574d9"
+    },
+    "reason": "The Davis vs. Roach card (Barclays Center, Brooklyn, 1 March 2025) is held twice: Alberto Puello v Sandor Martin, Gervonta Davis v Lamont Roach Jr. and Yoenis Tellez v Julian Williams on one card, and José Valenzuela v Gary Antuanne Russell on the other, \"Davis vs Roach\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-67d8475122bfaa7e952f88de",
+      "to": "bda-e-69a5517c8fc7a3ec01a66318"
+    },
+    "reason": "The Kambosos vs. Wyllie card (Qudos Bank Arena, Sydney, 22 March 2025) is held twice: George Kambosos Jr. v Jake Wyllie, Imam Khataev v Durval Palacios and George Kambosos Jr. v Daud Yordan (cancelled) on one card, and Skye Nicolson v Tiara Brown on the other, \"Kambosos vs Wyllie\". The same night at the same place, both cards named for the same show: one card.",
+    "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
   }
 ]

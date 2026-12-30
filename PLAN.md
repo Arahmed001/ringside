@@ -4970,3 +4970,28 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   5 open, with only record databases found: Ustinov-Mileiko 2007, Makhmudov-Barajas 2017, Hamburg 7 September 2019 (Iglesias), Khanewal July 2026
   (Akram), Yordan-Torres October 2026.
 - On a copy: corrections:status 577 committed, 392 applied, 0 pending; no pair left in the first list. tests/r315.test.ts.
+
+## 445. Round 316: the split cards at one venue (the owner's options 1-3, 2026-12-30)
+
+- Production's `cards:twins -- --like` (~/ringside-real/scrape-logs/r316-prod-like.txt): 342 pairs, 248 at the same venue. Of those, 226 are one show and
+  get a moveCard each, "owner, 2026-12-30 (round 316: the split cards at one venue)":
+  - 193 split by the supplier, the undercard on one card and the main event on the other. 176 found by rule (the fight both cards are named for is on
+    exactly one of them), 17 read one by one (GGG for Golovkin, Hammer for Ciocan, N'Dam for Jikam, a typing slip in the name...). The card with the main event
+    is kept, but for 8: where the other's name is right (Lemieux vs. N'Dam, Chavez Jr vs. Martinez, Munguia vs. O'Sullivan, Martinez vs. Selby, McGregor
+    vs. Robles, Russell Jr. vs. Nyambayar, Shields vs. Habazin), and Wood vs. Lara, where round 315 had moved a fight. Taylor vs. Linardatou: the supplier
+    holds that fight on neither card.
+  - 33 main events added from Wikipedia on a card of their own, beside the supplier's card named for the same fight, which does not hold it (Charr v
+    Milacic: the supplier's card holds Charr's first bout, with Wallisch, as cancelled).
+- 3 pairs are two shows, left alone: Dangan Vol. 3 parts 1 and 2 (31 May 2025), June Thunder afternoon and night (28 June 2025), Battle of Bangkok parts
+  1 and 2 (30 August 2025).
+- 19 open. 17 are two Wikipedia cards at one venue on one date, named for different fights (Leonard-Lalonde and Rojas-Roman 1988, Holyfield-Moorer and
+  Jones-Johnson 1994...): probably one show each, but matched here only because two names happen to be alike, so most such pairs are not on the list; a
+  question of its own. And Moloney-Kono and Moloney-Claveras (Malvern, 19 May 2018), Wang-Li and Sun-Wang (Beijing, 30 May 2026): no report found.
+- A moveCard now keeps what only the card that goes holds: its poster, promoter, venue, attendance, broadcaster (120 posters and 23 broadcasters here).
+  Nothing the kept card holds is changed.
+- The fight a card is named after is also found by the father's surname in a full Spanish name (4 words or more): Rosario Bastardo on "Williams vs.
+  Rosario". 3 of 10,154 cards change, all three rightly.
+- Seen, for later: the 94 pairs with the venue written differently; one night in two spellings of a city (New York / New York City, Las Vegas / Paradise,
+  Nevada), which the list cannot see; and fighters with a supplier's profile and one made from Wikipedia (Kid Galahad / Abdul Barry Awad, Kenshiro
+  Teraji / Ken Shiro, Mahmoud / Manuel Charr, Anselmo Moreno twice, Victorio / Vic Saludar, Jeison Rosario).
+- On a copy: 212 cards merged (19 of round 315), a second run changes nothing; 803 committed, 0 pending. tests/r316.test.ts.

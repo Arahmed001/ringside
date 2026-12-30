@@ -113,6 +113,16 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
   return list;
 }
 
+/** Round 316: what only the card that goes holds (its poster, promoter, venue, attendance, broadcaster) is kept on the card the fights move to; nothing held there is changed. */
+function fillCard(db: DatabaseSync, from: number, to: number) {
+  const cols = new Set((db.prepare("PRAGMA table_info(events)").all() as { name: string }[]).map((c) => c.name));
+  for (const f of ["venue", "poster_url", "promoter_org_id", "attendance"]) if (cols.has(f))
+    db.prepare(`UPDATE events SET ${f} = (SELECT ${f} FROM events WHERE id = ?) WHERE id = ? AND COALESCE(${f}, '') = ''`).run(from, to);
+  // the broadcaster's name and its page go together: never one card's name with the other's page
+  if (cols.has("broadcaster") && cols.has("broadcaster_org_id"))
+    db.prepare("UPDATE events SET (broadcaster, broadcaster_org_id) = (SELECT broadcaster, broadcaster_org_id FROM events WHERE id = ?) WHERE id = ? AND COALESCE(broadcaster, '') = '' AND broadcaster_org_id IS NULL").run(from, to);
+}
+
 export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
@@ -138,6 +148,7 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         if (from === undefined) continue;
         if (to === undefined) { out.waiting.push(`card ${c.moveCard.from} (the card to move to, ${c.moveCard.to}, is not in this database)`); continue; }
         out.fightsMoved += Number(db.prepare("UPDATE bouts SET event_id = ? WHERE event_id = ?").run(to, from).changes);
+        fillCard(db, from, to);
         for (const t of eventTables) {
           db.prepare(`UPDATE OR IGNORE ${t} SET event_id = ? WHERE event_id = ?`).run(to, from);
           db.prepare(`DELETE FROM ${t} WHERE event_id = ?`).run(from);
