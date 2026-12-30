@@ -4932,3 +4932,21 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   fights), Choke de Campeones (Mayaguez, May 2026: a preview only; the reports are on FightNews), Soplaviento (August 2026: no report).
 - That ends production's list of 130 single-record day-late cards: 104 dates set, 1 held date confirmed, 25 open over rounds 310-313.
 - On a copy: 295 card dates applied (264 + 31; the production-only card is "nothing to do" here). tests/r313.test.ts.
+
+## 443. Round 314: the cards held twice (the owner's options 1-3, 2026-12-30)
+
+- The two seen in rounds 311-312, put right (decided "owner, 2026-12-30 (round 314: the cards held twice)"):
+  - Spence Jr. vs. Garcia (Arlington, 5 December 2020): a moveCard puts Tapia v Fernando Garcia, Frank Martin v Luckey and the cancelled Fundora v
+    Jorge Cota and Ramirez v Ceja on the card with the main event; the other card goes.
+  - Conwell v Jorge Garcia Perez (Oceanside, 19 April 2025): a merge of the one-fight "Jorge Garcia Perez" profile into "Jorge Garcia" (Mexico, his
+    career: The Ring names his December 2024 win over Abdukakhorov), a drop of the unanimous-decision copy (kept: the split decision The Ring
+    reports), and a moveCard of the one-fight "Fundora vs Amaya" card onto Fundora vs. Badillo.
+- `npm run cards:twins` (lib/card-twins.ts, reads only): two cards on one date with a fighter in common, in the same city or under a like name in one
+  country (home nations count as the United Kingdom), the same fight on both marked; the other pairs counted, `--elsewhere` lists them. On the local
+  copy: 13 such pairs (Santa Cruz-Rivera, Canelo-Jacobs, Dickens-May, KSI-Paul 2, Dubois-Snijders, Estrada-Cuadras II, Holyfield-Belfort,
+  Butler-Sultan, Kambosos-Haney, Kelly-Bastida, Estrada-Chocolatito 3, Navarrete-Wilson, Joshua-Dubois), each an undercard (often with cancelled
+  fights) on one card and the main event on the other, none with the same fight on both: a moveCard each, for the owner after production's list.
+- corrections:status: a card merged by a moveCard reads "applied" for its own cardDate (when the card it went to holds the date), cardPlace and
+  dateChecked ("note") entries, not "nothing to do".
+- Options 2-3 (the day-early cards and what is left of the day-late ones) need production's cards:day-off -- --early --entries --min-records 1.
+- On a copy: 1 profile merged, 9 fights moved off 3 cards; corrections:status 537 committed, 361 applied, 0 pending. tests/r314.test.ts.

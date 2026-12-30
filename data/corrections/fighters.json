@@ -1796,5 +1796,11 @@
     "source": "https://www.wikidata.org/wiki/Q3082915",
     "reason": "Rollin Williams: the Wikipedia fights of 1988-1992 (v Manning Galloway 1988-07-06; v Frankie Liles 1991-06-25; v Darrin Van Horn 1992-10-16) are this person's, a journeyman with an official 23-21-2 (46 fights) whose 2014-2015 fights v Mike Jimenez and David Benavidez are in the same weight range (owner's call). wiki:wrong-era called them another era only because few of the official fights are held.",
     "decided": "owner, 2026-12-28 (round 294)"
+  },
+  {
+    "merge": "bda-f-68286026698ae58c729b398e",
+    "into": "bda-f-682a0c269912d4416a13bfcf",
+    "reason": "Jorge Garcia Perez (Los Mochis, Mexico) under two profiles: 'Jorge Garcia Perez' with only the split-decision win over Charles Conwell (19 April 2025), and 'Jorge Garcia' (Mexico) with his career (Abdukakhorov in December 2024, Essaoudi, Knapp, Zayas in July 2025). The Ring's report of the Conwell fight (https://www.ringmagazine.com/news/charles-conwell-shocked-by-jorge-garcia-perez-loses-split-decision-VnSJtIzXbQSQCmW3xo0uz): Garcia Perez 'was coming off the best win of his career ... in December, a unanimous decision win in Mexico against Kudratillo Abdukakhorov'. One career, kept on the profile with the fights.",
+    "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
   }
 ]

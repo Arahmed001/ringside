@@ -116,3 +116,5 @@ fly ssh console -a ringsidedb -C "su node -c 'cd /app && npm run fight-correctio
 
 It applies the file, then the rule above to the whole database, says what it removed and moved, recomputes the ratings, and does nothing the
 second time.
+
+Round 314: `npm run cards:twins` lists the same night held as two cards (two cards on one date with a fighter in common, in the same city or under a like name), for `moveCard` entries; a card merged that way reads "applied" for its own `cardDate` (when the card it went to holds that date), `cardPlace` and `dateChecked` ("note") entries in corrections:status.

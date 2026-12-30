@@ -2922,5 +2922,27 @@
     "source": "https://www.fightmag.com/boxing-abraham-perez-vs-yankiel-rivera-live-results/",
     "reason": "FightMag live results: Perez v Rivera 'tonight (Saturday, November 7) at the Kiva Auditorium', results filled in: held 2026-11-07 (Saturday), a day before the supplier's 2026-11-08, as the record says (round 313)",
     "decided": "owner, 2026-12-30 (round 313: one record, checked against a report from the time)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-696fb4a6112ecc42c354c5e5",
+      "to": "bda-e-671ab48736de0e5f41678aaa"
+    },
+    "reason": "The Spence Jr. vs. Garcia card (AT&T Stadium, Arlington, 5 December 2020) is held twice: the main event, Fundora v Habib Ahmed, Josesito Lopez v Santana and Eduardo Ramirez v Miguel Flores on one card, and Tapia v Fernando Garcia, Frank Martin v Luckey and the cancelled Fundora v Jorge Cota and Ramirez v Ceja on the other, which round 311 moved to 5 December from 6 December (ESPN, 5 Dec 2020: https://www.espn.com/boxing/story/_/id/30449029/errol-spence-jr-danny-garcia-live-results-analysis). One night, one card: the fights move to the card with the main event, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
+  },
+  {
+    "drop": "bda-b-69722733e5457f28754d2780",
+    "keep": "bda-b-67e5e75d8704b8cb807b22dc",
+    "reason": "Conwell v Jorge Garcia Perez (Frontwave Arena, Oceanside, 19 April 2025) is held twice: as a unanimous decision for 'Jorge Garcia' on the Fundora vs. Badillo card and as a split decision for Garcia Perez on a card of its own ('Fundora vs Amaya', moved to 19 April in round 312). The Ring (19 Apr 2025: https://www.ringmagazine.com/news/charles-conwell-shocked-by-jorge-garcia-perez-loses-split-decision-VnSJtIzXbQSQCmW3xo0uz): 'Judges awarded Garcia Perez a split decision win with scores of 115-113 and 115-113', on 'the bill topped by Gabriela Fundora'. Kept: the split-decision copy.",
+    "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
+  },
+  {
+    "moveCard": {
+      "from": "bda-e-67e5e74c8704b8cb807b22cd",
+      "to": "bda-e-69722721e5457f28754d2758"
+    },
+    "reason": "The card of its own that held only the split-decision Conwell v Garcia Perez ('Fundora vs Amaya') is the Fundora vs. Badillo card of 19 April 2025 at Frontwave Arena (The Ring: Garcia Perez beat Conwell in 'the chief support bout on the bill topped by Gabriela Fundora'): the fight moves there, and the other card goes.",
+    "decided": "owner, 2026-12-30 (round 314: the cards held twice)"
   }
 ]

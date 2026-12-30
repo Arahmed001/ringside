@@ -7,6 +7,8 @@ import { loadFighterCorrections, type FighterCorrection } from "./fighter-merge"
  * a database. Reads only. "applied": the database shows it; "pending": it would change something (it runs after the next load or update, or with
  * `npm run fight-corrections`); "waiting": what it needs is not held (the copy or profile to keep); "nothing to do": neither side is held; "note": an
  * entry that only records a decision ("different"; round 302: "dateChecked" while the card holds the checked date).
+ * Round 314: a card a later moveCard merged into another (the same night held twice) is no longer held, so its own date, place or checked-date entry
+ * would read "nothing to do"; it reads "applied" (the date: when the card it went to holds the date the entry gives) or "note" instead.
  */
 export type CorrectionState = "applied" | "pending" | "waiting" | "nothing to do" | "note";
 export interface CorrectionStatus { file: "fights.json" | "fighters.json"; kind: string; label: string; state: CorrectionState; detail: string; decided: string }
@@ -17,6 +19,9 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
   const card = (ext: string) => db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined;
   const boxer = (ext: string) => db.prepare("SELECT * FROM boxers WHERE external_id = ?").get(ext) as Record<string, unknown> | undefined;
   const out: CorrectionStatus[] = [];
+  const movedTo = new Map(fights.filter((c) => c.moveCard).map((c) => [c.moveCard!.from, c.moveCard!.to]));
+  /** the card `ext` went to by a moveCard, when `ext` is gone and that card is held */
+  const mergedInto = (ext: string) => { const to = movedTo.get(ext); if (!to || card(ext)) return undefined; return db.prepare("SELECT id, date FROM events WHERE external_id = ?").get(to) as { id: number; date: string } | undefined; };
   const push = (file: CorrectionStatus["file"], kind: string, label: string, state: CorrectionState, detail: string, decided: string) => out.push({ file, kind, label, state, detail, decided });
   for (const c of fights) {
     if (c.drop && c.keep) {
@@ -29,6 +34,12 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const st = resultState(db, c), label = `result of ${c.result}: ${c.winner === "draw" ? "draw" : `${c.winner} wins`}, ${c.method}`;
       push("fights.json", "result", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "no fighter" ? "waiting" : "nothing to do",
         st === "same" ? "the fight holds this result" : st === "differs" ? "the fight holds another result" : st === "no fighter" ? "the winner named is not in this fight" : "the fight is not held", c.decided);
+    } else if (c.cardDate !== undefined && mergedInto(c.cardDate) && mergedInto(c.cardDate)!.date === c.to) {
+      push("fights.json", "cardDate", `date of card ${c.cardDate}: ${c.from} to ${c.to}`, "applied", `the card was merged into /events/${mergedInto(c.cardDate)!.id}, which holds this date`, c.decided);
+    } else if (c.dateChecked !== undefined && mergedInto(c.dateChecked)) {
+      push("fights.json", "dateChecked", `date of card ${c.dateChecked} checked: ${c.date}`, "note", `the card was merged into /events/${mergedInto(c.dateChecked)!.id}`, c.decided);
+    } else if (c.cardPlace !== undefined && mergedInto(c.cardPlace)) {
+      push("fights.json", "cardPlace", `place of card ${c.cardPlace}`, "applied", `the card was merged into /events/${mergedInto(c.cardPlace)!.id}`, c.decided);
     } else if (c.cardDate !== undefined) {
       const st = cardDateState(db, c), label = `date of card ${c.cardDate}: ${c.from} to ${c.to}`;
       push("fights.json", "cardDate", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "other" ? "waiting" : "nothing to do",
