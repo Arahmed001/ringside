@@ -4905,3 +4905,16 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   from 6 December with Tapia-Garcia, Martin-Luckey and two cancelled fights), a moveCard for a later round. The stray Fundora-Cota, Smith
   Jr.-Callum Johnson and Kalajdzic-Barrera fights on these cards are already stored as cancelled.
 - On a copy: 237 card dates applied (218 + 19). tests/r311.test.ts. Next: lines 61-130.
+
+## 441. Round 312: single-record day-late cards, batch 3 (the owner's round 310 option, 2026-12-30)
+
+- Lines 61-90 of production's 130 (2024-2025), checked as in rounds 310-311 against a report from the time (ESPN, The Ring, The Sweet Science,
+  Boxing247, the WBA, Toro Promotions' official results, Florida's results PDFs, El Imparcial, Luz Noticias, Jornada, the Albuquerque Journal).
+- 27 cardDate entries (the record was right every time), none where the supplier was right. Decided "owner, 2026-12-30 (round 312: one record,
+  checked against a report from the time)".
+- 3 left open: Big Fighters Big Cause (Marina del Rey, May 2025: the report gives no date, only a preview does), Buscando la Gloria (Panama City,
+  July 2025: the report found names other undercard fights, so it may be another show), Noche de Boxeo (Monterrey, August 2025: no report).
+- Seen on the way, not changed: Conwell v Jorge Garcia Perez is held twice in Oceanside on 19 April 2025, as a split decision on the card moved
+  here ("Fundora vs Amaya") and as a unanimous decision against a "Jorge Garcia" profile on "Fundora vs. Badillo"; The Ring has a split decision
+  under Gabriela Fundora. bouts:twice does not pair them (two opponent profiles), a drop/keep and a profile merge for a later round.
+- On a copy: 264 card dates applied (237 + 27). tests/r312.test.ts. Next: lines 91-130.
