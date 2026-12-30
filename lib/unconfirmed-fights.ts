@@ -10,14 +10,14 @@ import { outOfRecords } from "./bare-knuckle";
  * fighter's record has is confirmed and left out; one the record has against the same opponent on another date (within 90 days) is listed apart, as a
  * date to check rather than a fight that may not have happened. Cancelled fights, exhibitions and bare-knuckle bouts (in no boxing record) are skipped.
  * Round 299: Team Combat League bouts are out of records too, and two kinds of card a professional record never holds are left out and counted:
- * amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov Memorial, Cuba vs. Mexico) and other combat sports
+ * amateur tournaments (a year-led championships or games, the World Boxing Cup, the Kadyrov Memorial, Cuba vs. Mexico, and round 320: the World Series of Boxing, the police's Ministry of Internal Affairs Cup) and other combat sports
  * (kickboxing's Bigger's Better, MMA cards). These stay in records as they are; only this report leaves them out.
  * Round 300: a record naming the opponent by their ring name has the fight. Round 301: a fight the record has on another date is left out, and
  * counted as the record's slip, when another fighter's record on the same card has the card's own date (Shields's, Daniels's and Veyre's records
  * date Shields vs Daniels 27 July 2025; Tony Harrison's alone says the 25th): one record against another that agrees with the card. A confirming
  * fighter without a stored article is read from their page by name, and speaks only with the same opponent name on that date.
  */
-const AMATEUR = /^\d{4} .*\b(?:Championships|Futures Cup|Games)\b|^World Boxing Cup\b|\bKadyrov Memorial\b|^Cuba vs\.? Mexico$/i;
+const AMATEUR = /^\d{4} .*\b(?:Championships|Futures Cup|Games)\b|^World Boxing Cup\b|\bKadyrov Memorial\b|^Cuba vs\.? Mexico$|^World Series of Boxing\b|^Ministry of Internal Affairs Cup\b/i;
 const OTHER_SPORT = /^Bigger's Better\b|\bMMAX?\b/i;
 /** Why a card's fights are left out of the report though they stay in records: an amateur tournament, another combat sport, or null. */
 export const notInProRecord = (eventName: string): "amateur" | "other sport" | null => AMATEUR.test(eventName) ? "amateur" : OTHER_SPORT.test(eventName) ? "other sport" : null;

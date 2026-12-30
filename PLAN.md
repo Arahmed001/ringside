@@ -5060,3 +5060,23 @@ Nine profiles held a fight from when, by their birth year, the fighter was 2 to 
 **Checked** on copies of the real data and of the rebuilt production: 3 fights moved, 7 profiles cleared, 1 result set, a second run changes nothing.
 
 **Open.** The new list: fighters with a fight three or more years before the supplier's year turned pro, most of them the same mixing of namesakes.
+
+## 449. Round 320: fights before turning professional (the owner's order, 2026-12-30)
+
+The 48 fighters holding a fight three or more years before the supplier's year turned pro. The record each opponent's page gives for the night, set beside the
+supplier's career total, tells whose fight it is. (Juan Rodriguez is in both of the first two groups: 48 fighters in all.)
+
+- **The year is wrong (39, `clear` turned_pro)**: 26 have a record on the night that fits their total (Karim Achour 26-4-3 before Lemieux, 27-7-3 here); 8 boxed
+  earlier by another source (Maurice Harris since 1992, "professional from 2024"); for 5 nothing outside was found (Valle, Quijada, Gomez, David Lopez, Abdullah).
+- **The fight is a namesake's (5, `split`)**: Stephen Smith v Hatton 2002, Damian Munoz v Peralta 2021, Joshua Temple v Adam Cella 2008 (ours was 15) and Jose
+  Vidal Soto's three of 2014-2015 get profiles of their own; Juan Carlos Rodriguez's two of 2018 go to the Venezuelan's.
+- **Two wrong links met on the way (`unlink`)**: Juan Rodriguez of El Salvador carried the Venezuelan's Wikidata entry, and Michael Williams, Crawford's opponent of
+  2008, that of the actor in Rocky V (shown as aged 64).
+- **Nothing wrong (4)**: Nasukawa (the Mayweather exhibition), Hrgovic (World Series of Boxing), Rogava (Bigger's Better), Kudukhov (the police cup). The report
+  leaves such fights out now. **Already right (1)**: Raul Garcia, whose 2011 fight the live site has on the Mexican champion.
+
+**Checked** on copies of the real data and of the rebuilt production: 39 cleared, 5 split, 2 unlinked, a second run changes nothing, and the list is empty but
+for Raul Garcia on the rebuilt copy. The five moved fights from Wikipedia are named by both orders of their fighters, as the copy's ids differ from the live ones.
+
+**Open.** Birth years were left alone unless a link brought them, though a copied year turned pro suggests some are copied too. Emanuel Lopez is Guatemalan on
+Wikipedia, Mexican here. Production holds more fights from Wikipedia than the copy, so its own list may have further names.
