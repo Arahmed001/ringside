@@ -67,7 +67,7 @@ export interface FighterCorrection {
 }
 
 /** Profile details a `clear` entry may empty. */
-export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence", "boxrec_id", "wikipedia_title", "nickname", "height_cm", "reach_cm", "stance", "ibhof_id", "olympedia_id", "country", "vendor_wins", "vendor_losses", "vendor_draws", "vendor_ko_wins"] as const;
+export const CLEARABLE = ["birth_date", "birth_year", "birth_place", "residence", "boxrec_id", "wikipedia_title", "nickname", "height_cm", "reach_cm", "stance", "ibhof_id", "olympedia_id", "country", "turned_pro", "vendor_wins", "vendor_losses", "vendor_draws", "vendor_ko_wins"] as const;
 
 export const fighterCorrectionsFile = () => process.env.FIGHTER_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fighters.json");
 
@@ -327,6 +327,26 @@ export function bornFields(to: string, held: string | null): { date: string | nu
 export function twoBirthYears(db: DatabaseSync): { ext: string; name: string; date: string; year: number; wikidata: string | null }[] {
   return db.prepare(`SELECT external_id ext, name, birth_date date, birth_year year, wikidata_id wikidata FROM boxers
     WHERE birth_date IS NOT NULL AND birth_year IS NOT NULL AND substr(birth_date, 1, 4) <> CAST(birth_year AS TEXT) ORDER BY name`).all() as never;
+}
+
+/**
+ * Round 319, read-only: fighters holding a fight from before the year they turn 15, or three or more years before the supplier says they turned
+ * professional. The fight is a namesake's (`split`), or the year is (`clear`): the supplier copies details between namesakes. A few are amateur or
+ * exhibition fights. A `checked` entry that covers the fight's year stops the listing.
+ */
+export function tooEarlyFights(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections()): { ext: string; name: string; born: number | null; pro: number | null; first: string; opponent: string; early: number }[] {
+  const done = list.filter((c) => c.checked);
+  const rows = db.prepare(`WITH s AS (SELECT v.red_id b, v.blue_id o, e.date d FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.status, '') <> 'cancelled'
+      UNION ALL SELECT v.blue_id, v.red_id, e.date FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.status, '') <> 'cancelled')
+    SELECT b.external_id ext, b.name, b.birth_year born, b.turned_pro pro, s.d first, o.name opponent FROM s JOIN boxers b ON b.id = s.b JOIN boxers o ON o.id = s.o
+    WHERE CAST(substr(s.d, 1, 4) AS INTEGER) < b.birth_year + 15 OR CAST(substr(s.d, 1, 4) AS INTEGER) <= b.turned_pro - 3 ORDER BY s.d, b.external_id`).all() as { ext: string; name: string; born: number | null; pro: number | null; first: string; opponent: string }[];
+  const by = new Map<string, (typeof rows)[number] & { early: number }>();
+  for (const r of rows) {
+    if (done.some((c) => c.checked === r.ext && c.from! <= r.first.slice(0, 4) && r.first.slice(0, 4) <= c.until!)) continue;
+    const had = by.get(r.ext);
+    if (had) had.early++; else by.set(r.ext, { ...r, early: 1 });
+  }
+  return [...by.values()];
 }
 
 /** What people attached to the removed profile in the accounts database: follows, picks, suggested team history, reports, owner links, its forum thread, posts and pictures. */

@@ -2613,5 +2613,95 @@
     "source": "https://en.wikipedia.org/wiki/Apinun_Khongsong",
     "reason": "The supplier gives 1996; Wikipedia gives 1995-07-14, and Wikidata (Q37996959) the same.",
     "decided": "owner, 2026-12-30 (round 318: differing birth years)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7c8c",
+    "bouts": [
+      "bda-b-671cf74f3012a998846ee41c"
+    ],
+    "splitInto": "bda-f-69a77723cf518f50ea7ee4ba",
+    "reason": "The Liam Walsh who beat Andrey Klimov on 8 October 2016 in Harrow (21-0 after it) is the Englishman born in 1986 (https://en.wikipedia.org/wiki/Liam_Walsh_(boxer)); this profile is the Irish middleweight born in 2003, 9-2-2.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "split": "bda-f-685f37c54138a25d1a68654f",
+    "bouts": [
+      "bda-b-69750db1dff9ec056b3565c5"
+    ],
+    "name": "Yair Aguiar",
+    "newId": "split:yair-aguiar-2012",
+    "reason": "Brandon Adams knocked out Yair Aguiar on 2 November 2012 in San Diego (https://en.wikipedia.org/wiki/Brandon_Adams_(boxer)), who was 10-17-0 (https://champinon.info/boxing/brandon-adams/); this profile is Yahir Aguiar, born in 2005 and 9-0-0. The site holds no Yair Aguiar.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "split": "bda-f-696ea837395402f876624448",
+    "bouts": [
+      "bda-b-696f992a112ecc42c3548c12"
+    ],
+    "splitInto": "bda-f-696f95c3112ecc42c354847a",
+    "reason": "Juan Macias Montiel, born in 1994, had his first fight on 13 November 2009 (https://champinon.info/boxing/juan-macias-montiel/, no fight with Jair Mercado). The lightweight who drew with Mercado on 18 April 2008 is taken to be Juan Montiel, born in 1983, a lightweight with three draws who also drew in 2010: the only other Juan Montiel held.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-6715fc1faf69bb50508b7c8c",
+    "fields": [
+      "turned_pro"
+    ],
+    "reason": "2008 is the first year of the other Liam Walsh (born 1986); this one was born in 2003.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-6828e072162efadfc8bce05f",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2002, professional from 2024. The Luis Ramos of the fight held, v Jaron Ennis on 14 May 2016, was winless then (https://www.phillyboxinghistory.com/fight_stories/stories/2016/20160514_sheetmetal_01.htm: 0-2), which the profile's 0-8-0 fits. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-68289c16162efadfc8bc6587",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2000, professional from 2022. The Hector Lopez of the fight held, v Gervonta Davis on 1 August 2014, was making his debut (https://champinon.info/boxing/gervonta-davis/) and lost: the profile's 0-1-0. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-68297bc613cb841653b8c3f2",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2001, professional from 2015. The Luis Torres of the fights held was 4-2-3 before Errol Spence Jr. on 2 March 2013 (https://champinon.info/boxing/errol-spence-jr/) and 31 years old (https://boxstat.co/bout/2670371/errol-spence-jr-vs-luis-torres), which the profile's 5-5-3 fits. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-6829bdce7ff14ebd38de88a4",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 1995, professional from 2024. The Gabriel Martinez of the fights held (Canelo Alvarez 2008, Mark Melligen and Mike Alvarado 2011) is \"El Rey\", 27-8-1 by 2013, which the profile's 29-11-1 fits. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-6828d2b0162efadfc8bcc71e",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2001, professional from 2022, but the one fight held is of 23 May 2003. No other source was found. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
+  },
+  {
+    "clear": "bda-f-6829a90213cb841653b914e6",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2000, professional from 2023. The Joel Perez of the fight held, v Miguel Cotto on 19 April 2003, was 34-5-2 then (https://espndeportes.espn.com/boxeo/noticias/cottoperezrecap041903.html), which the profile's 34-7-2 fits. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
   }
 ]

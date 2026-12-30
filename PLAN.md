@@ -5042,3 +5042,21 @@ disagree; `corrections:status` knows the kind.
 Valladares (1994 or 1995). Ten fighters have no birth year here and one on Wikipedia (Tony Booth, Dennis Ceylan, Mike Holden...). Nine hold a fight from before
 they were 16 by their year (Liam Walsh 2016, Yahir Aguiar 2012, Joel Perez v Cotto 2003...): a namesake's fight or a wrong year. Birth dates of the right year but a
 wrong day were not looked for.
+
+## 448. Round 319: fighters who boxed before 16 (the owner's order, 2026-12-30)
+
+Nine profiles held a fight from when, by their birth year, the fighter was 2 to 14. The supplier's own career totals tell the two causes apart.
+
+- **The fight is a namesake's (3, `split`)**: Liam Walsh v Klimov 2016 goes to the English Liam Walsh; Brandon Adams's opponent of 2012 was Yair Aguiar (10-17 then), not
+  Yahir (9-0, born 2005), and gets his own profile; the draw with Jair Mercado of 2008 goes to Juan Montiel (1983), as Juan Macias Montiel began in 2009. The
+  last rests on the division, the draws and the lack of another Juan Montiel, not on a page that names him.
+- **The year is a namesake's (6, `clear`)**: Luis Ramos, Hector Lopez, Luis Torres, Gabriel Martinez, Juan Carlos Garcia, Joel Perez. Their totals continue the
+  records their opponents' lists give for the night (Joel Perez 34-5-2 before Cotto, 34-7-2 here). Birth year and year turned pro are emptied (`turned_pro` can be
+  cleared now). For Juan Carlos Garcia nothing outside was found. Liam Walsh (2003) loses "professional from 2008" too.
+- **A wrong result met on the way**: Cotto v Joel Perez 2003 was a knockout in round 4 (ESPN), not a ten-round decision.
+
+`duplicate-fighters` lists fights before 15 or three or more years before the year turned pro.
+
+**Checked** on copies of the real data and of the rebuilt production: 3 fights moved, 7 profiles cleared, 1 result set, a second run changes nothing.
+
+**Open.** The new list: fighters with a fight three or more years before the supplier's year turned pro, most of them the same mixing of namesakes.

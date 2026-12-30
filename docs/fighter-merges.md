@@ -33,7 +33,7 @@ the same career record; profiles that differ on any of those stay apart until a 
    of East Los Angeles", "Leonardo Baez (5-16), Chubut, Argentina".
 
 `clear` takes these fields: birth_date, birth_year, birth_place, residence, boxrec_id, wikipedia_title, nickname, height_cm, reach_cm, stance,
-ibhof_id, olympedia_id, country (set to "Unknown", as the importer stores a fighter without one: the pages expect a country), and the supplier's
+ibhof_id, olympedia_id, turned_pro, country (set to "Unknown", as the importer stores a fighter without one: the pages expect a country), and the supplier's
 stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 
 9. **One boxer, two opponents on one date** (round 317): the same outcome on two cards. That is one fight held twice, so the two opponents are one person,
@@ -42,6 +42,10 @@ stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 
 10. **A birth date of another year than the birth year** (round 318): the date came from Wikidata, the year from the supplier, and either can be wrong.
     Check a third source (the Wikipedia article as it stands today, Olympedia, a report) and enter `born`.
+
+11. **A fight too early** (round 319): before the year the fighter turned 15, or three or more years before the supplier says they turned professional. Compare
+    the supplier's record with the opponent's own list: a record that fits the early fight means the year is a namesake's (`clear` birth_year and
+    turned_pro); one that does not means the fight is (`split`). Amateur and exhibition fights are listed too: enter `checked`.
 
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.

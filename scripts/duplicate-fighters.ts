@@ -8,7 +8,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sameNightOpponents, sharedIdentifiers, twoBirthYears } from "../lib/fighter-merge";
+import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sameNightOpponents, sharedIdentifiers, tooEarlyFights, twoBirthYears } from "../lib/fighter-merge";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -17,7 +17,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
 try {
   const db = new DatabaseSync(dbPath, { readOnly: true });
   const found = findDuplicateFighters(db, loadFighterCorrections()), shared = sharedIdentifiers(db), doubtful = doubtfulWikidataLinks(db), heights = copiedHeights(db), reaches = copiedReaches(db), nicknames = borrowedNicknames(db);
-  if (argv.includes("--json")) { console.log(JSON.stringify({ candidates: found, sharedIdentifiers: shared, doubtfulWikidataLinks: doubtful, copiedHeights: heights, copiedReaches: reaches, borrowedNicknames: nicknames, twoBirthYears: twoBirthYears(db) }, null, 1)); process.exit(0); }
+  if (argv.includes("--json")) { console.log(JSON.stringify({ candidates: found, sharedIdentifiers: shared, doubtfulWikidataLinks: doubtful, copiedHeights: heights, copiedReaches: reaches, borrowedNicknames: nicknames, twoBirthYears: twoBirthYears(db), tooEarlyFights: tooEarlyFights(db) }, null, 1)); process.exit(0); }
   const open = found.filter((c) => !c.decided);
   console.log(`${open.length} group(s) of profiles that may be one person (${dbPath}); ${found.length - open.length} already marked different.`);
   for (const level of ["same birth date", "same year, country and height", "same country and nickname"] as const) {
@@ -48,5 +48,8 @@ try {
   const years = twoBirthYears(db);
   console.log(`\n== a birth date of another year than the birth year (${years.length}): check which is right, then { born, to, source }`);
   for (const y of years) console.log(`  ${y.name} (${y.ext}): ${y.date}, year ${y.year}${y.wikidata ? `; https://www.wikidata.org/wiki/${y.wikidata}` : ""}`);
+  const early = tooEarlyFights(db);
+  console.log(`\n== a fight before the year they turned 15, or 3+ years before they turned professional (${early.length}): a namesake's fight (split) or a namesake's year (clear)`);
+  for (const e of early) console.log(`  ${e.name} (${e.ext}): born ${e.born ?? "?"}, professional from ${e.pro ?? "?"}; ${e.first} v ${e.opponent}${e.early > 1 ? ` and ${e.early - 1} more` : ""}`);
   if (shared.length || doubtful.length || heights.length || reaches.length || nicknames.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }

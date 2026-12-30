@@ -5053,5 +5053,15 @@
     },
     "reason": "The Kambosos vs. Wyllie card (Qudos Bank Arena, Sydney, 22 March 2025) is held twice: George Kambosos Jr. v Jake Wyllie, Imam Khataev v Durval Palacios and George Kambosos Jr. v Daud Yordan (cancelled) on one card, and Skye Nicolson v Tiara Brown on the other, \"Kambosos vs Wyllie\". The same night at the same place, both cards named for the same show: one card.",
     "decided": "owner, 2026-12-30 (round 316: the split cards at one venue)"
+  },
+  {
+    "result": "bda-b-696fa1ee112ecc42c3549e28",
+    "winner": "bda-f-6715fc1faf69bb50508b7a10",
+    "method": "KO",
+    "endRound": 4,
+    "roundTime": "1:29",
+    "source": "https://a.espncdn.com/boxing/news/2003/0419/1541519.html",
+    "reason": "Miguel Cotto v Joel Perez, 19 April 2003, Fresno: the supplier holds it as a unanimous decision over ten rounds. Cotto knocked Perez out with a left to the liver at 1:29 of round 4 (ESPN's report of the night; Cotto's Wikipedia record says the same).",
+    "decided": "owner, 2026-12-30 (round 319: fighters boxing before 16)"
   }
 ]
