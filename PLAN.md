@@ -4890,3 +4890,18 @@ while the owner ran photos:news over `fly ssh`. The machine was not restarted (i
   (Dubois-Snijders, London, 29 August 2020: the supplier was right), 3 left open with no report found (Alvarez-Strode, Tuxtla 2016; Carbajal-Morales,
   Phoenix 2019; Molina-Zepeda, 2020, a WBC preview only). Decided "owner, 2026-12-29 (round 310: one record, checked against a report from the time)".
 - On a copy: 218 card dates applied (192 + 26). tests/r310.test.ts. Next batches: the other 100 from production's list.
+
+## 440. Round 311: single-record day-late cards, batch 2 (the owner's round 310 option, 2026-12-30)
+
+- Lines 31-60 of production's 130 (2020-2023), checked the same way as round 310 against a report from the time (ESPN, The Sweet Science, Boxing
+  Insider, Bad Left Hook, the WBA, RJJ Boxing's official results, Milenio, Florida's results PDFs).
+- 19 cardDate entries (the record was right every time: US and Mexican evenings stored a day late), none where the supplier was right. Decided
+  "owner, 2026-12-30 (round 311: one record, checked against a report from the time)".
+- 11 left open, no report from the time that may be used (the only ones are on sites kept out, or none at all): Jalolov (San Luis Rio Colorado
+  2020), Cosme Rivera (Agua Prieta 2021), Prenga (Santiago de Tolu 2021), Alfonso Lopez III (Houston 2021, the reports give no date), Kalajdzic
+  (San Miguel de Allende 2021), Mailata (Salt Lake City 2022), Pero (Cheyenne 2022, reports disagree), Jorge Cota (Guasave 2022), Pero (Aurora
+  2023), Nurmaganbet (Pomona 2023), Ibeh (Ascension 2023).
+- Seen on the way, not changed: the Spence-Garcia undercard is split over two cards (5 December 2020 with the main event, and the one moved here
+  from 6 December with Tapia-Garcia, Martin-Luckey and two cancelled fights), a moveCard for a later round. The stray Fundora-Cota, Smith
+  Jr.-Callum Johnson and Kalajdzic-Barrera fights on these cards are already stored as cancelled.
+- On a copy: 237 card dates applied (218 + 19). tests/r311.test.ts. Next: lines 61-130.
