@@ -46,7 +46,8 @@ stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 11. **A fight too early** (round 319): before the year the fighter turned 15, or three or more years before the supplier says they turned professional. Compare
     the supplier's record with the opponent's own list: a record that fits the early fight means the year is a namesake's (`clear` birth_year and
     turned_pro); one that does not means the fight is (`split`). Exhibitions, amateur tournaments, other sports and
-    fights out of records are left out (round 320); enter `checked` for any other fight that is right.
+    fights out of records are left out (round 320); enter `checked` for any other fight that is right. A year
+    turned pro from before the fighter turned 14 needs no entry: it is emptied by itself (round 321).
 
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.

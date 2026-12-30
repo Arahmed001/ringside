@@ -149,6 +149,7 @@ export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrectio
   const merges = list.filter((c) => c.merge && c.into);
   unknownYears(db, out);
   fixDetails(db, list, out);
+  childProfessionals(db, out);
   applySplits(db, list, out);
   if (!merges.length) return out;
   const get = (ext: string) => db.prepare("SELECT id, slug, name, external_id FROM boxers WHERE external_id = ?").get(ext) as Bx | undefined;
@@ -271,6 +272,22 @@ function unknownYears(db: DatabaseSync, out: FighterMergeResult): void {
   for (const r of rows) {
     db.prepare("UPDATE boxers SET birth_year = NULL WHERE id = ?").run(r.id);
     out.cleared.push(`${r.name} (${r.ext}): birth_year (the supplier's 1900 means unknown)`);
+  }
+}
+
+/** The youngest a year turned professional is believed: Canelo Alvarez was 15, and some Thai boxers start at 14. */
+export const YOUNGEST_PROFESSIONAL = 14;
+/**
+ * Round 321: a year turned professional from before the fighter turned 14 cannot be theirs (Souleymane Cissokho: the year he was born). The supplier copies
+ * the year from a namesake. It is emptied after the corrections of birth years, and again after each load, as the supplier sends it again.
+ */
+function childProfessionals(db: DatabaseSync, out: FighterMergeResult): void {
+  const cols = new Set((db.prepare("PRAGMA table_info(boxers)").all() as { name: string }[]).map((x) => x.name));
+  if (!cols.has("birth_year") || !cols.has("turned_pro")) return;
+  const rows = db.prepare(`SELECT id, name, external_id ext, birth_year born, turned_pro pro FROM boxers WHERE turned_pro < birth_year + ${YOUNGEST_PROFESSIONAL} ORDER BY id`).all() as { id: number; name: string; ext: string; born: number; pro: number }[];
+  for (const r of rows) {
+    db.prepare("UPDATE boxers SET turned_pro = NULL WHERE id = ?").run(r.id);
+    out.cleared.push(`${r.name} (${r.ext}): turned_pro (${r.pro}, but born ${r.born})`);
   }
 }
 

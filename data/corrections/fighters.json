@@ -3084,5 +3084,33 @@
     ],
     "reason": "The supplier says professional from 2005. He was 8-7-3 before Raymundo Beltran on 7 April 2001 (https://champinon.info/boxing/raymundo-beltran/), which the profile's 8-8-3 fits.",
     "decided": "owner, 2026-12-30 (round 320: fights before turning professional)"
+  },
+  {
+    "split": "bda-f-69a5698e8fc7a3ec01a67aa0",
+    "bouts": [
+      "wikipedia:wikipedia:event:2011-06-04:bda-f-69a5698e8fc7a3ec01a67aa0:bda-f-6715fc1faf69bb50508b7a8a:bda-f-69a5698e8fc7a3ec01a67aa0:bda-f-6715fc1faf69bb50508b7a8a",
+      "wikipedia:wikipedia:event:2011-06-04:bda-f-6715fc1faf69bb50508b7a8a:bda-f-69a5698e8fc7a3ec01a67aa0:bda-f-6715fc1faf69bb50508b7a8a:bda-f-69a5698e8fc7a3ec01a67aa0"
+    ],
+    "name": "Rafael Guzman",
+    "newId": "split:rafael-guzman-2011",
+    "reason": "Mikey Garcia's opponent of 4 June 2011 was 28-2-0 (https://champinon.info/boxing/mikey-garcia/); this profile is a super lightweight born in 1995, 26-3-2 in all, who was 16 then. The site holds no other Rafael Guzman. The fight's id is given in both orders of the two fighters.",
+    "decided": "owner, 2026-12-30 (round 321: unlikely ages)"
+  },
+  {
+    "clear": "bda-f-6828b189162efadfc8bc8cbf",
+    "fields": [
+      "birth_year",
+      "turned_pro"
+    ],
+    "reason": "The supplier says born 2000, professional from 2018. The Jose Cardenas of the fight held, v Sebastian Fundora on 24 September 2016 in El Monte, was 1-3-0 before it (https://champinon.info/boxing/sebastian-fundora/), which the profile's 1-4-0 fits. The birth year and the year turned pro are a namesake's.",
+    "decided": "owner, 2026-12-30 (round 321: unlikely ages)"
+  },
+  {
+    "clear": "bda-f-6829be377ff14ebd38de8998",
+    "fields": [
+      "birth_year"
+    ],
+    "reason": "The supplier says born 1955, professional from 2025: a middleweight starting at 70. No other source was found; the birth year is taken to be a namesake's or a slip.",
+    "decided": "owner, 2026-12-30 (round 321: unlikely ages)"
   }
 ]

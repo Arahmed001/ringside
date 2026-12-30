@@ -5080,3 +5080,17 @@ for Raul Garcia on the rebuilt copy. The five moved fights from Wikipedia are na
 
 **Open.** Birth years were left alone unless a link brought them, though a copied year turned pro suggests some are copied too. Emanuel Lopez is Guatemalan on
 Wikipedia, Mexican here. Production holds more fights from Wikipedia than the copy, so its own list may have further names.
+
+## 450. Round 321: unlikely ages (the owner's choice, 2026-12-30)
+
+Fighters boxing at 16 or younger (30) and at 50 or older (42), by their birth year, on the rebuilt copy of production. Most are right: teenagers in Thailand, South
+Korea and Mexico, and veterans (Hasim Rahman did lose in Hammond in September 2026; Prisca Vicot was born in 1976).
+
+- **Corrected**: Mikey Garcia's opponent of 2011 was another Rafael Guzman, 28-2 then (`split`, a profile of his own); Jose Cardenas (v Fundora 2016) loses a
+  namesake's birth year and year turned pro; Jefferson Christopher Almeida, a middleweight "born in 1955" starting in 2025, loses the birth year.
+- **A rule**: a year turned pro from before the fighter turned 14 is a namesake's and is emptied, after every load too (`childProfessionals`). Souleymane Cissokho
+  was "professional" from the year he was born, Moses Itauma from 12 or 13.
+
+**Open.** Francisco Martos (born 1973, professional from 2021, 17-1-1) and Jose Iniguez (15 or 16 in 2009, a flyweight then, a middleweight in 2019) could not be settled.
+**Found on the way:** about 659 profiles stored as men have a woman for an opponent: the supplier leaves the sex out for them and the importer then says male
+(Mikaela Lauren, Bo Mi Re Shin). They stand in the men's lists and rankings.
