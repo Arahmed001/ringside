@@ -12,7 +12,11 @@ import { METHODS } from "./methods";
  *   { "drop": "<bout id>", "keep": "<bout id>", ... }        the copy `drop` goes; what hangs on it (weights, officials, cards...) moves to `keep` where `keep` has none
  *   { "moveCard": { "from": "<event id>", "to": "<event id>" }, ... }   every fight of card `from` moves to card `to`, its money and broadcasts too, and `from` goes
  *   { "result": "<bout id>", "winner": "<fighter id>" | "draw", "method": "DQ", "endRound": 9, "roundTime": "1:26", "source": "https://...", ... }
- *        the fight's result as the source gives it (round 297): winner, method and, when given, the round and time it ended; the scheduled rounds stay
+ *        the fight's result as the source gives it (round 297): winner, method and, when given, the round and time it ended; the scheduled rounds stay,
+ *        unless `rounds` gives them (round 330: the supplier often has no distance, and ten is held in its place)
+ *   { "notHeld": "<bout id>", "source": "https://...", ... }
+ *        round 330: a fight that never took place (the opponent changed, a walkover): shown as cancelled, in no record. Only while it has no result, so
+ *        one the supplier later gives a result is left alone (and reported)
  *   { "cardDate": "<event id>", "from": "2011-03-10", "to": "2011-03-12", "source": "https://...", ... }
  *        the card's date as the source gives it (round 299): changed only while the card is dated `from`, so a card the supplier has since redated is
  *        left alone (and reported) rather than overwritten
@@ -36,6 +40,10 @@ export interface FightCorrection {
   method?: string;
   endRound?: number;
   roundTime?: string;
+  /** round 330: the scheduled rounds, with `result` */
+  rounds?: number;
+  /** round 330: a fight (a bout id) that never took place, as `source` shows */
+  notHeld?: string;
   /** round 299: a card (an event id) whose date is wrong: from the held date to the right one */
   cardDate?: string;
   from?: string;
@@ -75,8 +83,13 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (!(METHODS as readonly string[]).includes(String(c.method))) p.push(`result needs a method (${METHODS.join(", ")})`);
     else if ((c.winner === "draw") !== ["DRAW", "TDRAW", "NC"].includes(String(c.method))) p.push("a draw or no contest has winner \"draw\", any other method a winner");
     if (c.endRound !== undefined && !(Number.isInteger(c.endRound) && c.endRound >= 1 && c.endRound <= 15)) p.push("endRound must be a round (1-15)");
+    if (c.rounds !== undefined && !(Number.isInteger(c.rounds) && c.rounds >= 1 && c.rounds <= 15 && (c.endRound ?? 1) <= c.rounds)) p.push("rounds must be the scheduled rounds (1-15), not fewer than endRound");
     if (c.roundTime !== undefined && !/^\d{1,2}:\d{2}$/.test(String(c.roundTime))) p.push("roundTime must be m:ss");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("result needs the source page (https)");
+  }
+  if (c.notHeld !== undefined) {
+    const a = id(c.notHeld, "notHeld"); if (a) p.push(a);
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("notHeld needs the source page (https)");
   }
   if (c.cardDate !== undefined) {
     const a = id(c.cardDate, "cardDate"); if (a) p.push(a);
@@ -98,8 +111,8 @@ export function correctionProblems(c: FightCorrection): string[] {
     else if (c.was && c.was.city === c.place.city && c.was.country === c.place.country && c.place.venue === undefined) p.push("cardPlace was and place are the same");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardPlace needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked or cardPlace");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined && c.notHeld === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked, cardPlace or notHeld");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined, c.notHeld !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -123,13 +136,13 @@ function fillCard(db: DatabaseSync, from: number, to: number) {
     db.prepare("UPDATE events SET (broadcaster, broadcaster_org_id) = (SELECT broadcaster, broadcaster_org_id FROM events WHERE id = ?) WHERE id = ? AND COALESCE(broadcaster, '') = '' AND broadcaster_org_id IS NULL").run(from, to);
 }
 
-export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; waiting: string[] }
+export interface FightCorrectionResult { dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; /** round 330: fights marked as never held */ notHeld: number; /** round 330: the fighters (row ids) whose results were set, for the disputed mark */ touched: number[]; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
 /** Applies the corrections in order, in one transaction. `waiting` names the entries that found nothing to keep (left alone). Ratings are the caller's to recompute. */
 export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] = loadFightCorrections()): FightCorrectionResult {
-  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, waiting: [] };
+  const out: FightCorrectionResult = { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, notHeld: 0, touched: [], waiting: [] };
   if (!list.length) return out;
   const boutId = (ext: string) => (db.prepare("SELECT id FROM bouts WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
   const eventId = (ext: string) => (db.prepare("SELECT id FROM events WHERE external_id = ?").get(ext) as { id: number } | undefined)?.id;
@@ -159,7 +172,11 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         const r = resultChange(db, c);
         if (r === "missing") continue;
         if (r === "no fighter") { out.waiting.push(`${c.result} (the winner, ${c.winner}, is not in this fight)`); continue; }
-        if (r === "changed") out.resultsSet++;
+        if (r === "changed") { out.resultsSet++; const x = resultRow(db, c.result)!; out.touched.push(x.redId, x.blueId); }
+      } else if (c.notHeld !== undefined) {
+        const st = notHeldState(db, c);
+        if (st === "has result") { out.waiting.push(`${c.notHeld} (given as never held, but it has a result now)`); continue; }
+        if (st === "differs") { db.prepare("UPDATE bouts SET status = 'cancelled' WHERE external_id = ?").run(c.notHeld); out.notHeld++; }
       } else if (c.cardDate !== undefined) {
         const st = cardDateState(db, c);
         if (st === "other") { out.waiting.push(`card ${c.cardDate} (dated ${(db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.cardDate) as { date: string }).date}, not ${c.from})`); continue; }
@@ -186,14 +203,21 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
 /** The cards merged into another (moveCard entries): from -> to. */
 export const movedCards = (list: FightCorrection[]) => new Map(list.filter((c) => c.moveCard).map((c) => [c.moveCard!.from, c.moveCard!.to]));
 
-type ResultRow = { id: number; red: string; blue: string; redId: number; blueId: number; winner: number | null; method: string | null; endRound: number | null; roundTime: string | null };
+type ResultRow = { id: number; red: string; blue: string; redId: number; blueId: number; winner: number | null; method: string | null; endRound: number | null; roundTime: string | null; rounds: number | null; status: string | null };
 const resultRow = (db: DatabaseSync, ext: string) => db.prepare(`SELECT b.id, r.external_id red, u.external_id blue, b.red_id redId, b.blue_id blueId, b.winner_id winner,
-  b.method, b.end_round endRound, b.round_time roundTime FROM bouts b JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE b.external_id = ?`).get(ext) as ResultRow | undefined;
+  b.method, b.end_round endRound, b.round_time roundTime, b.rounds, b.status FROM bouts b JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE b.external_id = ?`).get(ext) as ResultRow | undefined;
 
 /** What a result entry asks of the held fight: the winner's row id (null for a draw), or why it cannot be set. */
 function wantedWinner(row: ResultRow, c: FightCorrection): number | null | "no fighter" {
   if (c.winner === "draw") return null;
   return c.winner === row.red ? row.redId : c.winner === row.blue ? row.blueId : "no fighter";
+}
+
+/** Round 330: whether a fight given as never held is shown so ("same"), is not held at all ("missing"), has a result ("has result": left alone), or would be marked. */
+export function notHeldState(db: DatabaseSync, c: FightCorrection): "missing" | "has result" | "same" | "differs" {
+  const row = c.notHeld ? resultRow(db, c.notHeld) : undefined;
+  if (!row) return "missing";
+  return row.method || row.winner !== null ? "has result" : row.status === "cancelled" ? "same" : "differs";
 }
 
 /** Whether a result entry is already in place on the held fight ("same"), not held ("missing"), names a fighter not in it, or would change it. */
@@ -202,7 +226,7 @@ export function resultState(db: DatabaseSync, c: FightCorrection): "missing" | "
   if (!row) return "missing";
   const w = wantedWinner(row, c);
   if (w === "no fighter") return "no fighter";
-  const same = row.winner === w && row.method === c.method && (c.endRound === undefined || row.endRound === c.endRound) && (c.roundTime === undefined || row.roundTime === c.roundTime);
+  const same = row.winner === w && row.method === c.method && (c.endRound === undefined || row.endRound === c.endRound) && (c.roundTime === undefined || row.roundTime === c.roundTime) && (c.rounds === undefined || row.rounds === c.rounds);
   return same ? "same" : "differs";
 }
 
@@ -211,8 +235,8 @@ function resultChange(db: DatabaseSync, c: FightCorrection): "missing" | "no fig
   if (state !== "differs") return state;
   const row = resultRow(db, c.result!)!;
   const w = wantedWinner(row, c) as number | null;
-  db.prepare("UPDATE bouts SET winner_id = ?, method = ?, end_round = COALESCE(?, end_round), round_time = COALESCE(?, round_time) WHERE id = ?")
-    .run(w, c.method!, c.endRound ?? null, c.roundTime ?? null, row.id);
+  db.prepare("UPDATE bouts SET winner_id = ?, method = ?, end_round = COALESCE(?, end_round), round_time = COALESCE(?, round_time), rounds = COALESCE(?, rounds) WHERE id = ?")
+    .run(w, c.method!, c.endRound ?? null, c.roundTime ?? null, c.rounds ?? null, row.id);
   return "changed";
 }
 

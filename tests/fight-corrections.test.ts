@@ -54,14 +54,14 @@ test("a copy goes, what hangs on it moves to the copy kept, a misdated card is f
   // the misdated card is a person's decision
   const r = fc.applyFightCorrections(db, PH);
   lib.recompute(db);
-  assert.deepEqual({ ...r }, { dropped: 0, cardsMoved: 1, fightsMoved: 1, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, waiting: [] }, "the copy is already gone; the card moves");
+  assert.deepEqual({ ...r }, { dropped: 0, cardsMoved: 1, fightsMoved: 1, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, notHeld: 0, touched: [], waiting: [] }, "the copy is already gone; the card moves");
   assert.equal(fightsOf("A"), 2); assert.equal(ratingsOf("A"), 2);
   const card = (db.prepare("SELECT e.external_id ext, e.date FROM bouts b JOIN events e ON e.id = b.event_id WHERE b.external_id = 'UNDER'").get() as { ext: string; date: string });
   assert.deepEqual({ ...card }, { ext: "PH-MAY2", date: "2009-05-02" });
   assert.equal(db.prepare("SELECT 1 x FROM events WHERE external_id = 'PH-MAY9'").get(), undefined);
   const weights = db.prepare("SELECT x.external_id who, w.official_lb lb FROM weigh_ins w JOIN bouts b ON b.id = w.bout_id JOIN boxers x ON x.id = w.boxer_id WHERE b.external_id = 'PH-2' ORDER BY who").all() as { who: string; lb: number }[];
   assert.deepEqual(weights.map((w) => [w.who, w.lb]), [["A", 140], ["B", 138]], "the dropped copy's weigh-in moved to the kept one");
-  assert.deepEqual({ ...fc.applyFightCorrections(db, PH) }, { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, waiting: [] }, "applied twice: nothing more");
+  assert.deepEqual({ ...fc.applyFightCorrections(db, PH) }, { dropped: 0, cardsMoved: 0, fightsMoved: 0, resultsSet: 0, cardsRedated: 0, cardsPlaced: 0, notHeld: 0, touched: [], waiting: [] }, "applied twice: nothing more");
   assert.equal(fc.findDuplicateFights(db, 7).length, 0);
 });
 
@@ -95,7 +95,7 @@ test("entries are checked before anything is applied; the committed file is vali
   const ok = { reason: "a reason long enough", decided: "owner, 2026-12-18" };
   assert.match(fc.correctionProblems({ ...ok, drop: "x1" }).join(), /drop and keep go together/);
   assert.match(fc.correctionProblems({ ...ok, drop: "x1", keep: "x1" }).join(), /same fight/);
-  assert.match(fc.correctionProblems({ ...ok }).join(), /needs drop\/keep, moveCard, result, cardDate, dateChecked or cardPlace/);
+  assert.match(fc.correctionProblems({ ...ok }).join(), /needs drop\/keep, moveCard, result, cardDate, dateChecked, cardPlace or notHeld/);
   assert.match(fc.correctionProblems({ drop: "x1", keep: "x2", reason: "short", decided: "" }).join(), /reason is required.*decided/);
   fs.writeFileSync(file, JSON.stringify([{ drop: "x1", reason: "a reason long enough", decided: "owner, 2026-12-18" }]));
   assert.throws(() => fc.loadFightCorrections(), /entry 1: drop and keep go together/);

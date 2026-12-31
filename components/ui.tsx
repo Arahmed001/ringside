@@ -89,7 +89,7 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
       columns={7}
       cells={<>
         <td className="py-2.5 pe-3 tabular text-muted max-sm:w-[4.5rem] sm:whitespace-nowrap">{fmtDate(bout.date, { month: "short", year: "numeric", day: "numeric" }, t.locale)}</td>
-        <td className="pe-3">{decided ? <Link href={`/bouts/${bout.id}`} title={t("Full bout details")}><ResultPill r={focusId === undefined ? null : shownFor(bout, focusId)} uncounted={!!off} /></Link> : <Link href={`/bouts/${bout.id}`} className={`chip ${bout.status === "cancelled" ? "!border-red/40 !text-red-ink" : ""}`}>{bout.status === "cancelled" ? t("Cancelled") : t("TBA")}</Link>}</td>
+        <td className="pe-3">{decided ? <Link href={`/bouts/${bout.id}`} title={t("Full bout details")}><ResultPill r={focusId === undefined ? null : shownFor(bout, focusId)} uncounted={!!off} /></Link> : <Link href={`/bouts/${bout.id}`} className={`chip ${bout.status === "cancelled" ? "!border-red/40 !text-red-ink" : ""}`}>{bout.status === "cancelled" ? t("Cancelled") : bout.upcoming ? t("TBA") : t("No result")}</Link>}</td>
         <td className="pe-3"><Link href={`/boxers/${opp.s}`} className="hover:text-gold">{t.name(opp.n)}</Link>{context && <div className="tabular text-xs text-muted">{context}</div>}</td>
         <td className="whitespace-nowrap pe-3 tabular text-muted">{shownHow(bout, t)}{off && <div className="text-xs">{off}</div>}</td>
         <td className="hidden pe-3 text-muted sm:table-cell"><Link href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link></td>

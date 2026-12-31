@@ -5204,3 +5204,20 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
   put back; it now also runs with the corrections, so after every load and with `npm run fight-corrections`. Crawley's full birth date comes from his article.
 - **Checked for others**: every linked fighter against Wikidata and Wikipedia today, and all 1,213 profiles only production has. One more, Jorge Fernández (d. 2018), is put
   right by the same rule. Left alone: Koji Kobayashi (Wikidata says 2008, his article lists him as living), Jim Robinson (born 1925, "possibly living").
+
+## 459. Round 330: past fights with no result (the owner's choice, 2026-12-31)
+
+"TBA" stood beside about 7,400 fights that have been fought, among them Golovkin v Canelo (2017). 98% are from 2025-26: the supplier has no result, or a method and no winner.
+
+- **140 professional fights** from the fighters' own Wikipedia records (407 articles had never been read): 137 results, and three fights whose opponent
+  changed. 38 are told alike by both fighters' records. Nearly all from before 2025 are draws: the supplier writes a split or majority draw as "SD" or "MD" with no
+  winner (23 of the 26 checked), which the importer rightly does not guess at.
+- **The 2025 World Championships in Liverpool**: 417 amateur bouts from Wikipedia's 20 brackets, four of them walkovers. The brackets agree with all 77 winners the supplier does name.
+- **Scheduled rounds** come with a result (`rounds`), and a new kind of entry, `notHeld`, shows a fight that never took place as cancelled.
+- **"TBA" is now for coming fights only**; a past one says "No result".
+- **Not used: working a result out from career totals.** Where one fighter's total leaves only one answer it was right in 95.7% of 3,949 known fights; where both agree, in 412 of
+  413, but that reaches only 70 fights.
+- **Champions** follow the results: Canelo (WBC super middleweight), Kabayel (WBC heavyweight), Hutchinson (WBC interim light heavyweight), Foster (The Ring, junior lightweight).
+- **36 fighters** gain the "disagree" note, most because the fight is newer than the supplier's total.
+- **Left**: about 6,870. Most are small cards of 2025-26 (Tanzania, Mexico, India, Uganda) that no source open to us reports; the World Boxing Cup in Astana (about 220)
+  and the Usti nad Labem Grand Prix (about 120) may have official result books.

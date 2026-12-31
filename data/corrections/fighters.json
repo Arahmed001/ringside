@@ -4773,5 +4773,12 @@
     "source": "https://en.wikipedia.org/wiki/Tyrone_Crawley",
     "reason": "The article's birth date; the profile had only the year, and Wikidata gives 1929 by mistake (he boxed at world level in 1986).",
     "decided": "owner, 2026-12-31 (round 329: the two leftovers)"
+  },
+  {
+    "rename": "bda-f-682896bd162efadfc8bc5ad4",
+    "to": "Shunpei Kaneshiro",
+    "source": "https://en.wikipedia.org/w/index.php?title=Keita_Kurihara&oldid=1388228516",
+    "reason": "Keita Kurihara's Wikipedia record names his opponent of 17 September 2025 as Shunpei Kaneshiro. \"Jin Cheng Zhun Ping\" is the same Japanese name in the Chinese reading of its characters.",
+    "decided": "owner, 2026-12-31 (round 330: past fights with no result)"
   }
 ]

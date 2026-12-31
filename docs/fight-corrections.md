@@ -51,6 +51,18 @@ its old result again does not bring it back. `corrections:status` shows it appli
 another, waiting when the winner named is not in the fight. First used for Brandon Ríos v Diego Chaves (2014): held as a points loss, a win
 by disqualification in round 9.
 
+`rounds` (round 330, optional) sets the scheduled rounds with the result: the supplier often gives no distance and ten is held in its place.
+A fighter whose held fights then come to more than the supplier's total is marked "disagree", as after an approved result.
+
+### A fight that never took place (round 330)
+
+```json
+{ "notHeld": "<fight id>", "source": "https://en.wikipedia.org/wiki/...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+The opponent changed, or it was a walkover: the fight is shown as cancelled and is in no record. Only while it has no result: if the supplier
+later gives it one, it is left alone and `corrections:status` shows the entry waiting.
+
 ### Bare-knuckle bouts (round 297)
 
 Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle" in the card's name; a card billed as gloved stays boxing) is
