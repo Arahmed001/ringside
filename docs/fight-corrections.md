@@ -115,8 +115,15 @@ gives it in a note.
 A bout on a kickboxing or MMA show is usually an ordinary boxing match (Marco Huck on KOK 121, "CLIP Boxing and Kickboxing"), so a card's name for the
 other sport takes nothing out of records. Two series are out by name, as `isOwnRules` (lib/bare-knuckle.ts): Bigger's Better and Bazara 0 Fight Club. Other
 bouts are taken out one at a time, by date and the two names, in lib/exhibitions.ts; the source is a fighter's own article giving the bout in its
-exhibition table. Both kinds are shown as "Exhibition". To add one, add its line there, on the owner's word, and run `npm run fight-corrections` on
+exhibition table. Both kinds are shown with their result and the label "Exhibition". To add one, add its line there, on the owner's word, and run `npm run fight-corrections` on
 production after the deploy: it takes off the disputed marks that no longer fit.
+
+### The result of a bout in no record (round 326)
+
+An exhibition, a bare-knuckle, Team Combat League or amateur bout counts nowhere, and shows its own result beside its label (`offRecord`, lib/off-record.ts). In the
+site's data its winner is still empty and its method "NC", so a count cannot pick it up: only code that shows a result may read `offRecord`. Where the
+supplier has no result or a wrong one, the right one goes in `RESULTS` in lib/exhibitions.ts, from the fighters' own articles, on the owner's word. A bout
+that went the distance with no scoring is "Not scored". The list changes nothing in the database, so no production command is needed.
 
 ### Team Combat League and BKB (round 299)
 

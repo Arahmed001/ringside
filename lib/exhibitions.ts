@@ -1,3 +1,5 @@
+import type { Method } from "./types";
+
 /**
  * Bouts that were billed as exhibitions: no official result, not in either fighter's professional record. The supplier lists them as ordinary
  * fights (a knockout win in a three-round "bout"), which put Floyd Mayweather's held record three wins above his real fifty. The list is
@@ -44,3 +46,34 @@ const KEYS = new Set(EXHIBITIONS.map(([d, a, b]) => `${d}|${[fold(a), fold(b)].s
 
 /** Whether the bout on this date between these two fighters was an exhibition. */
 export const isExhibition = (date: string, a: string, b: string): boolean => KEYS.has(`${date}|${[fold(a), fold(b)].sort().join("|")}`);
+
+/**
+ * Round 326: the results the supplier does not give, or gives wrongly, for bouts that are in no record. Shown only: they are in no count. Each is from the fighters'
+ * own Wikipedia tables (both fighters' where both have an article). The winner's name, or null for a draw; "unscored" went the distance with no scoring.
+ */
+const RESULTS: [string, string, string, string | null, Method | "unscored", number][] = [
+  ["2018-08-25", "KSI", "Logan Paul", null, "DRAW", 6],
+  ["2020-11-28", "Mike Tyson", "Roy Jones Jr", null, "DRAW", 8],
+  ["2021-01-16", "Thor Bjornsson", "Steven Ward", null, "DRAW", 3],
+  ["2021-05-28", "Thor Bjornsson", "Simon Vallily", null, "DRAW", 4],
+  ["2021-06-06", "Floyd Mayweather", "Logan Paul", null, "unscored", 8],
+  ["2021-06-11", "Marco Antonio Barrera", "Jesús Soto Karass", null, "unscored", 6],
+  ["2021-11-20", "Marco Antonio Barrera", "Daniel Ponce de León", null, "unscored", 6], // the supplier has a points win for Barrera
+  ["2022-03-18", "Sergei Kharitonov", "Malik Scott", "Sergei Kharitonov", "SD", 6], // the supplier: unanimous, eight rounds
+  ["2022-05-21", "Floyd Mayweather", "Don Moore", null, "unscored", 8],
+  ["2022-11-12", "Ricky Hatton", "Marco Antonio Barrera", null, "unscored", 8],
+  ["2024-08-24", "Victor Ortiz", "Rodrigo Coria", null, "unscored", 8],
+  ["2024-08-24", "Floyd Mayweather", "John Gotti III", null, "unscored", 8],
+  ["2025-05-24", "Mariusz Wach", "Ryszard Raszkiewicz", null, "DRAW", 5],
+  ["2025-09-06", "Roberto Soldić", "Tomasz Adamek", "Roberto Soldić", "KO", 2],
+];
+const keyOf = (date: string, a: string, b: string) => `${date} ${[fold(a), fold(b)].sort().join("|")}`;
+const RESULT_OF = new Map(RESULTS.map((r) => [keyOf(r[0], r[1], r[2]), r]));
+
+/** The result to show for a bout in no record when the supplier's is missing or wrong; `winner` is "a" or "b" by the order the names are given in. */
+export function knownResult(date: string, a: string, b: string): { winner: "a" | "b" | null; method: Method | null; endRound: number; unscored?: true } | null {
+  const r = RESULT_OF.get(keyOf(date, a, b));
+  if (!r) return null;
+  const winner = r[3] === null ? null : fold(r[3]) === fold(a) ? "a" as const : "b" as const;
+  return r[4] === "unscored" ? { winner, method: null, endRound: r[5], unscored: true } : { winner, method: r[4], endRound: r[5] };
+}

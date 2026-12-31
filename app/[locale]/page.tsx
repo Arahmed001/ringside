@@ -33,6 +33,7 @@ import { NewsList } from "@/components/NewsList";
 import { Videos } from "@/components/Videos";
 import { recentNews, recentVideos } from "@/lib/news/read";
 import { surnameOf } from "@/lib/name-plate";
+import { shownLine, shownResult } from "@/lib/off-record";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string }> }) => metaFor(params, (p, t) => ({ path: "/", title: t("Boxing ratings, rankings and predictions"), description: t("Every fighter, every fight, every number. Ratings, rankings, predictions and scouting reports for professional boxing.") }));
 
@@ -154,7 +155,7 @@ export default async function Home() {
           <SectionTitle eyebrow={t("Latest")} title={t("Recent main events")} href="/events" />
           <div className="card divide-y divide-line/60">
             {recent.map(({ event, main, red, blue }) => {
-              const win = main.winnerId ? (main.winnerId === red.id ? red : blue) : null;
+              const won = shownResult(main).winnerId, win = won ? (won === red.id ? red : blue) : null;
               return (
                 <Link key={event.id} href={`/events/${event.id}`} className="flex items-center gap-3 p-3 transition hover:bg-panel2/50">
                   <Headshot boxer={win ?? red} size={40} />
@@ -162,7 +163,7 @@ export default async function Home() {
                     <div className="truncate text-sm"><b>{win ? t.name(win.name) : t("Draw")}</b> <span className="text-muted">{win ? t("beat {name}", { name: t.name(win === red ? blue.name : red.name) }) : t("{red} vs {blue}", { red: t.name(red.name), blue: t.name(blue.name) })}</span></div>
                     <div className="text-xs text-muted">{t("{date} · {city}", { date: fmtDate(event.date, undefined, t.locale), city: t.name(event.city) })}</div>
                   </div>
-                  <span className="chip tabular">{methodLabel(main.method, main.endRound, t)}</span>
+                  <span className="chip tabular">{shownLine(main, t)}</span>
                 </Link>
               );
             })}

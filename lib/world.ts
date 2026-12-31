@@ -9,12 +9,12 @@ import { applyFittedWeights } from "./model-fit";
 import { snapshotUpcomingSafe } from "./ledger";
 import { currentYear, todayIso } from "./clock";
 import { countsInRecord, isStoppage } from "./methods";
-import { isExhibition } from "./exhibitions";
+import { isExhibition, knownResult } from "./exhibitions";
 import { isAmateurTally } from "./in-records";
 import { isAmateur, isBareKnuckle, isOwnRules, isTeamCombat } from "./bare-knuckle";
 import { buildOfficial, type OfficialIndex, type OfficialRow } from "./official";
 import { officialRankingsShown } from "./site-info";
-import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn } from "./types";
+import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn, OffRecord } from "./types";
 
 /** Punches over a whole bout, one entry per fighter (in the order the rows were stored; match by `boxers`). */
 export interface PunchTotals { boxers: number[]; landed: number[]; thrown: number[]; /** rounds with their own rows; 0 when the feed only has a whole-fight total */ rounds: number }
@@ -337,11 +337,15 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       const bareKnuckle = isBareKnuckle(ev.name), teamCombat = isTeamCombat(ev.name), amateur = isAmateur(ev.name);
       // round 297: a bare-knuckle bout is kept out of records and ratings the way an exhibition is; round 299: a Team Combat League bout too
       const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat || amateur || isOwnRules(ev.name);
+      // round 326: its own result stays with it, for the pages to show; a result known from the fighters' records comes before the supplier's
+      const known = exhibition && (b.status as string | null) !== "cancelled" ? knownResult(ev.date, red.name, blue.name) : null;
+      const offRecord: OffRecord | undefined = !exhibition ? undefined : {
+        kind: bareKnuckle ? "bareKnuckle" : teamCombat ? "teamCombat" : amateur ? "amateur" : "exhibition",
+        ...(known ? { winnerId: known.winner === "a" ? red.id : known.winner === "b" ? blue.id : null, method: known.method, endRound: known.endRound, ...(known.unscored ? { unscored: true as const } : {}) }
+          : { winnerId: (b.winner_id as number) ?? null, method: S((b.method as Method) ?? null), endRound: (b.end_round as number) ?? null }),
+      };
       return {
-        exhibition: exhibition || undefined,
-        bareKnuckle: bareKnuckle || undefined,
-        teamCombat: teamCombat || undefined,
-        amateur: amateur ? { winnerId: (b.winner_id as number) ?? null, method: S((b.method as Method) ?? null) } : undefined,
+        offRecord,
         id: b.id as number, eventId: ev.id, eventName: ev.name, date: ev.date,
         status: S((b.status as Status | null) ?? (b.method ? "completed" : ev.date > today ? "scheduled" : "completed")),
         upcoming: ev.upcoming && (b.status as string | null) !== "cancelled" && !b.method,
@@ -516,9 +520,9 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     }
     // round 324: a supplier's total that is an amateur tally (isAmateurTally), or that comes to exactly the held fights with the amateur ones, is no
     // professional total: the professional fights held stand, and the page gives the total in a note
-    const v = b.vendorRecord, am = v ? (boutsByBoxer.get(b.id) ?? []).filter((x) => x.amateur && countsInRecord(x.amateur.method)) : [];
+    const v = b.vendorRecord, am = v ? (boutsByBoxer.get(b.id) ?? []).filter((x) => x.offRecord?.kind === "amateur" && countsInRecord(x.offRecord.method)) : [];
     if (v && am.length) {
-      const aw = am.filter((x) => x.amateur!.winnerId === b.id).length, ad = am.filter((x) => x.amateur!.winnerId === null).length, al = am.length - aw - ad;
+      const aw = am.filter((x) => x.offRecord!.winnerId === b.id).length, ad = am.filter((x) => x.offRecord!.winnerId === null).length, al = am.length - aw - ad;
       const all = v.wins === wins + aw && v.losses === losses + al && v.draws === draws + ad;
       const tally = isAmateurTally({ amateurHeld: am.length, proHeld: list.length, turnedPro: b.turnedPro, koWins: v.koWins, draws: v.draws });
       if (all || tally) b = { ...b, vendorRecord: { wins, losses, draws }, amateurTotal: { wins: v.wins, losses: v.losses, draws: v.draws } };

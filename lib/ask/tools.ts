@@ -18,10 +18,11 @@ import { topGates, topPpv, topPurses, topEarners, usd } from "../money";
 import { predict } from "../predict";
 import { divisionLabel } from "../divisions";
 import { archetype } from "../style";
-import { countryName, fmtDate, hasCountry, methodLabel } from "../format";
+import { countryName, fmtDate, hasCountry } from "../format";
 import { normalize } from "../fighter-search";
 import { msg } from "../i18n/t";
 import type { ArgSpec, Cell, Ctx, Tool, ToolResult } from "./types";
+import { shownFor, shownLine } from "../off-record";
 
 const LIMIT: ArgSpec = { name: "limit", kind: "number", about: "how many rows, 1 to 25 (default 10)", min: 1, max: 25 };
 const SEX: ArgSpec = { name: "sex", kind: "enum", about: "men or women", values: ["male", "female"] };
@@ -155,8 +156,8 @@ function factSentence(ctx: Ctx, b: BoxerFull, fact: FighterFact, more: { rank: n
     case "last_fight": {
       const x = more.recent[0];
       if (!x) return t("{name} has no completed fights on record.", { name });
-      const result = x.winnerId === null ? t("a draw") : x.winnerId === b.id ? t("a win") : t("a loss");
-      return t("{name}’s last fight was on {date}: {result} against {opponent} ({method}).", { name, date: fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), result, opponent: t.name(x.redId === b.id ? x.blueName : x.redName), method: methodLabel(x.method, x.endRound, t) });
+      const sr = shownFor(x, b.id), result = sr === "W" ? t("a win") : sr === "L" ? t("a loss") : sr === "D" ? t("a draw") : t("no result");
+      return t("{name}’s last fight was on {date}: {result} against {opponent} ({method}).", { name, date: fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), result, opponent: t.name(x.redId === b.id ? x.blueName : x.redName), method: shownLine(x, t) });
     }
     case "next_fight": {
       const next = (w.boutsByBoxer.get(b.id) ?? []).filter((x) => x.upcoming).sort((p, q) => p.date.localeCompare(q.date))[0]; // (a bout that fell off the card, or on a called-off one, is not upcoming)
@@ -210,7 +211,7 @@ const fighter: Tool = {
     const head = (w.stintsByBoxer.get(b.id) ?? []).find((s) => s.role === "head_trainer" && s.end === null);
     const trainer = head?.personId ? w.people.get(head.personId) : undefined;
     const recent = (w.boutsByBoxer.get(b.id) ?? []).filter((x) => !x.upcoming && x.method).slice(-5).reverse();
-    const res = (x: BoutRow) => (x.winnerId === null ? t("D") : x.winnerId === b.id ? t("W") : t("L"));
+    const res = (x: BoutRow) => { const r = shownFor(x, b.id); return r === "W" ? t("W") : r === "L" ? t("L") : r === "D" ? t("D") : r === "NC" ? t("NC") : "–"; };
     const fact = FIGHTER_FACTS.find((x) => x === str(args, "about"));
     const direct = fact ? factSentence(ctx, b, fact, { rank, held, trainer, recent }) : null;
     return {
@@ -225,10 +226,10 @@ const fighter: Tool = {
         `Streak: ${b.streak.type}${b.streak.count}. ${b.active ? "Active" : "Retired"}.`,
         held.length ? `Holds: ${held.map((h) => beltLabel(h.belt, t)).join("; ")}.` : "Holds no current belt.",
         trainer ? `Head trainer: ${t.name(trainer.name)}.` : "",
-        ...recent.map((x) => `${fmtDate(x.date)}: ${res(x)} ${methodLabel(x.method, x.endRound, t)} against ${t.name(x.redId === b.id ? x.blueName : x.redName)}`),
+        ...recent.map((x) => `${fmtDate(x.date)}: ${res(x)} ${shownLine(x, t)} against ${t.name(x.redId === b.id ? x.blueName : x.redName)}`),
       ].filter(Boolean),
       tables: [{ id: "recent", title: t("Recent fights of {name}", { name: t.name(b.name) }), columns: [t("Date"), t("Result"), t("Opponent"), t("Method")],
-        rows: recent.map((x) => [fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), res(x), { text: t.name(x.redId === b.id ? x.blueName : x.redName), href: `/bouts/${x.id}` }, methodLabel(x.method, x.endRound, t)]),
+        rows: recent.map((x) => [fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), res(x), { text: t.name(x.redId === b.id ? x.blueName : x.redName), href: `/bouts/${x.id}` }, shownLine(x, t)]),
         note: undefined }],
     };
   },
@@ -357,9 +358,9 @@ const bouts: Tool = {
     return {
       tool: "bouts", args,
       summary: t.n(total, "{n} fight matches. The first is {fight}, {result}.", "{n} fights match. The first is {fight}, {result}.", { fight: `${t.name(top[0].redName)} ${t("vs")} ${t.name(top[0].blueName)}`, result: resultLine(w, top[0], t) }),
-      lines: [`${total} completed fights match; ordered by ${sort}.`, ...top.map((b) => `${b.date}: ${t.name(b.redName)} vs ${t.name(b.blueName)}, ${resultLine(w, b, t)}, ${methodLabel(b.method, b.endRound, t)}${b.title ? `, ${b.title}` : ""}`)],
+      lines: [`${total} completed fights match; ordered by ${sort}.`, ...top.map((b) => `${b.date}: ${t.name(b.redName)} vs ${t.name(b.blueName)}, ${resultLine(w, b, t)}, ${shownLine(b, t)}${b.title ? `, ${b.title}` : ""}`)],
       tables: [{ id: "bouts", title: t("Matching fights"), columns: [t("Date"), t("Fight"), t("Result"), t("Method")],
-        rows: top.map((b) => [fmtDate(b.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), boutCell(b, t), resultLine(w, b, t), methodLabel(b.method, b.endRound, t)]),
+        rows: top.map((b) => [fmtDate(b.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), boutCell(b, t), resultLine(w, b, t), shownLine(b, t)]),
         note: total > top.length ? t("Showing {n} of {total}.", { n: top.length, total }) : undefined }],
     };
   },

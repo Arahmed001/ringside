@@ -127,6 +127,7 @@
    "app/api/og/compare/route.tsx",
    "components/LiveLedger.tsx",
    "components/MyPicks.tsx",
+   "lib/fight-score.ts",
    "lib/predict.ts"
   ]
  },
@@ -3408,9 +3409,7 @@
  {
   "key": "Amateur",
   "files": [
-   "app/[locale]/bouts/[id]/page.tsx",
-   "app/[locale]/events/[id]/page.tsx",
-   "components/ui.tsx"
+   "lib/off-record.ts"
   ]
  },
  {
@@ -4106,7 +4105,7 @@
  {
   "key": "Bare knuckle",
   "files": [
-   "app/[locale]/bouts/[id]/page.tsx"
+   "lib/off-record.ts"
   ]
  },
  {
@@ -7018,7 +7017,7 @@
  {
   "key": "Exhibition",
   "files": [
-   "app/[locale]/bouts/[id]/page.tsx"
+   "lib/off-record.ts"
   ]
  },
  {
@@ -10759,6 +10758,7 @@
    "components/WatchDigest.tsx",
    "components/WatchlistPage.tsx",
    "components/ui.tsx",
+   "lib/ask/tools.ts",
    "lib/i18n/dynamic-keys.ts"
   ]
  },
@@ -11360,6 +11360,12 @@
   ]
  },
  {
+  "key": "no result",
+  "files": [
+   "lib/ask/tools.ts"
+  ]
+ },
+ {
   "key": "No result to grade",
   "files": [
    "components/MyPicks.tsx"
@@ -11795,6 +11801,12 @@
   "key": "Not saved: {why}",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Not scored",
+  "files": [
+   "lib/off-record.ts"
   ]
  },
  {
@@ -16241,7 +16253,7 @@
  {
   "key": "Team Combat League",
   "files": [
-   "app/[locale]/bouts/[id]/page.tsx"
+   "lib/off-record.ts"
   ]
  },
  {

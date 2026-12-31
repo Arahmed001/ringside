@@ -47,9 +47,9 @@ test("an amateur bout is in no rating and no record, and keeps its result for th
   total("A", 5, 0, 0); total("B", 1, 1, 0);
   const { bumpDbVersion } = await import("../lib/db-version"); bumpDbVersion();
   const w = await (await import("../lib/world")).getWorld();
-  const a = w.byId.get(idOf("A"))!, b = w.byId.get(idOf("B"))!, m = w.bouts.find((x) => x.amateur)!;
+  const a = w.byId.get(idOf("A"))!, b = w.byId.get(idOf("B"))!, m = w.bouts.find((x) => x.offRecord?.kind === "amateur")!;
   assert.deepEqual([a.wins, a.losses, b.wins, b.losses], [1, 0, 0, 1]);
-  assert.deepEqual(m.amateur, { winnerId: b.id, method: "UD" });
+  assert.deepEqual(m.offRecord, { kind: "amateur", winnerId: b.id, method: "UD", endRound: 3 });
   assert.deepEqual([m.winnerId, m.method], [null, "NC"]);
   // A's total is a professional one; B's comes to exactly the held fights with the amateur win, so it counted that
   assert.equal(a.vendorRecord!.wins, 5);

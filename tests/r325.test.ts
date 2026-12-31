@@ -54,7 +54,7 @@ test("a single exhibition and a bout under a series' own rules are in no record,
   assert.deepEqual([rated("P1"), rated("X1"), rated("S1")], [2, 0, 0]);
   const w = await (await import("../lib/world")).getWorld(), a = w.byId.get(idOf("A"))!, b = w.byId.get(idOf("B"))!;
   assert.deepEqual([a.wins, a.losses, b.wins, b.losses], [1, 0, 0, 1]);
-  assert.equal(w.bouts.filter((x) => x.exhibition && x.method === "NC" && x.winnerId === null).length, 2);
+  assert.equal(w.bouts.filter((x) => x.offRecord && x.method === "NC" && x.winnerId === null).length, 2);
   total("A", 1, 0, 1); total("B", 0, 1, 1);
   assert.equal(res.markExcess(db, [idOf("A")]), 0);
   assert.deepEqual(rec.clearSettledMarks(db).sort(), ["David Haye", "Joe Fournier"]);

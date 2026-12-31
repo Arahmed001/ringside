@@ -1,8 +1,9 @@
 import type { World } from "./world";
-import { fmtDate, methodLabel } from "./format";
+import { fmtDate } from "./format";
 import { resultFor, type Result } from "./glance";
 import { tEn, type T } from "./i18n/t";
 import { MAX_WATCH } from "./watch";
+import { shownFor, shownLine } from "./off-record";
 
 /**
  * "Since you last looked", for the fighters one visitor follows: the results since a day, how each rating moved, and the fights coming up this fortnight. Built from the
@@ -44,7 +45,7 @@ export function watchDigest(w: World, slugs: string[], since: string, t: T = tEn
     const fresh = bouts.filter((x) => !x.upcoming && x.date > from && x.date <= w.today && resultFor(x, b.id) !== null);
     const shown: DigestResult[] = fresh.slice(-DIGEST_MAX_RESULTS).map((x) => {
       const i = hist.findIndex((h) => h.boutId === x.id);
-      return { boutId: x.id, date: x.date, dateLabel: fmtDate(x.date, { month: "short", day: "numeric" }, t.locale), result: resultFor(x, b.id)!, opponent: t.name(x.redId === b.id ? x.blueName : x.redName), how: methodLabel(x.method, x.endRound, t), ratingDelta: i > 0 ? Math.round(hist[i].rating) - Math.round(hist[i - 1].rating) : null };
+      return { boutId: x.id, date: x.date, dateLabel: fmtDate(x.date, { month: "short", day: "numeric" }, t.locale), result: shownFor(x, b.id) ?? "NC", opponent: t.name(x.redId === b.id ? x.blueName : x.redName), how: shownLine(x, t), ratingDelta: i > 0 ? Math.round(hist[i].rating) - Math.round(hist[i - 1].rating) : null };
     });
     let before: number | null = null;
     for (const h of hist) if (h.date <= from) before = h.rating;

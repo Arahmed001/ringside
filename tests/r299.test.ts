@@ -60,7 +60,7 @@ test("round 299: a Team Combat League bout is in no rating, and the bout page la
   assert.equal(rated("TC1"), 0);
   const world = fs.readFileSync(path.join(process.cwd(), "lib/world.ts"), "utf8");
   assert.match(world, /const exhibition = isExhibition\(ev\.date, red\.name, blue\.name\) \|\| bareKnuckle \|\| teamCombat\b/);
-  assert.match(fs.readFileSync(path.join(process.cwd(), "app/[locale]/bouts/[id]/page.tsx"), "utf8"), /b\.teamCombat \? t\("Team Combat League"\)/);
+  assert.match(fs.readFileSync(path.join(process.cwd(), "lib/off-record.ts"), "utf8"), /"teamCombat" \? t\("Team Combat League"\)/);
 });
 
 test("round 299: the unconfirmed report leaves out amateur tournaments and other combat sports, not pro cards named for a memorial", () => {

@@ -21,6 +21,7 @@ import { metaFor } from "@/lib/seo-server";
 import { upcomingEvents, liveBouts } from "@/lib/events";
 import type { BoxerFull } from "@/lib/types";
 import { surnameOf } from "@/lib/name-plate";
+import { hasShownResult, shownLine, shownResult } from "@/lib/off-record";
 
 export const generateMetadata = ({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ a?: string; b?: string }> }) => metaFor(params, async (p, t) => {
   const base = {
@@ -102,7 +103,7 @@ async function Result({ A, B, w }: { A: BoxerFull; B: BoxerFull; w: Awaited<Retu
   const cm = (n: number | null) => orDash(n, (x) => t("{n} cm", { n: x }));
   const withReach = isKnown(A.reachCm) && isKnown(B.reachCm); // the chart compares like with like: a reach nobody knows is left off for both
   const co = commonOpponents(w, A, B);
-  const h2h = (w.boutsByBoxer.get(A.id) ?? []).filter((x) => x.method && (x.redId === B.id || x.blueId === B.id));
+  const h2h = (w.boutsByBoxer.get(A.id) ?? []).filter((x) => hasShownResult(x) && (x.redId === B.id || x.blueId === B.id));
   const rows: [string, string, string][] = [
     [t("Record"), recordStr(A), recordStr(B)], [t("KO rate"), knockouts(A) ? pct(koView(A).rate) : DASH, knockouts(B) ? pct(koView(B).rate) : DASH], [t("Rating"), String(Math.round(A.rating)), String(Math.round(B.rating))],
     [t("Age"), orDash(A.age, String), orDash(B.age, String)], [t("Height"), cm(A.heightCm), cm(B.heightCm)], [t("Reach"), cm(A.reachCm), cm(B.reachCm)],
@@ -138,7 +139,7 @@ async function Result({ A, B, w }: { A: BoxerFull; B: BoxerFull; w: Awaited<Retu
           <div key={k} className="ltr-fixed grid grid-cols-3 items-center border-t border-line/60 px-5 py-2.5 text-sm first:border-0"><span className="font-semibold tabular">{x}</span><span className="text-center text-xs uppercase tracking-widest text-muted">{k}</span><span className="text-end font-semibold tabular">{y}</span></div>
         ))}
       </div>
-      {h2h.length > 0 && <div className="card p-5 text-sm"><div className="eyebrow mb-2">{t("Head to head")}</div>{h2h.map((x) => <div key={x.id}>{x.winnerId ? t("{date}: {winner} by {method}", { date: fmtDate(x.date, undefined, t.locale), winner: t.name(w.byId.get(x.winnerId)!.name), method: t(x.method!) }) : t("{date}: {result}", { date: fmtDate(x.date, undefined, t.locale), result: methodLabel(x.method, x.endRound, t) })}</div>)}</div>}
+      {h2h.length > 0 && <div className="card p-5 text-sm"><div className="eyebrow mb-2">{t("Head to head")}</div>{h2h.map((x) => <div key={x.id}>{shownResult(x).winnerId ? t("{date}: {winner} by {method}", { date: fmtDate(x.date, undefined, t.locale), winner: t.name(w.byId.get(shownResult(x).winnerId!)!.name), method: x.offRecord ? shownLine(x, t) : t(x.method!) }) : t("{date}: {result}", { date: fmtDate(x.date, undefined, t.locale), result: shownLine(x, t) })}</div>)}</div>}
       {co.rows.length > 0 && (
         <div className="card p-5 text-sm">
           <div className="eyebrow mb-2">{t("Common opponents")}</div>

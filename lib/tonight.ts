@@ -2,10 +2,11 @@ import type { World } from "./world";
 import { recordStr } from "./world";
 import { eventBouts, isLive, upcomingEvents, recentEvents } from "./events";
 import { predict } from "./predict";
-import { methodLabel, daysUntil, placeLine } from "./format";
+import { daysUntil, placeLine } from "./format";
 import { divisionLabel } from "./divisions";
 import { buildNight, nightLines } from "./night";
 import { tEn, type T } from "./i18n/t";
+import { hasShownResult, shownLine, shownResult } from "./off-record";
 
 export interface TonightFighter { id: number; slug: string; name: string; record: string; rating: number; pct: number }
 export interface TonightBout {
@@ -36,7 +37,7 @@ export function buildTonight(w: World, t: T = tEn): Tonight {
       return {
         id: b.id, role: idx === 0 ? "main" : idx === 1 ? "co" : "under", division: divisionLabel(b.weightClass, r.sex, t), rounds: b.rounds, title: b.title ? t.name(b.title) : null,
         red: side(r, p.pA), blue: side(u, p.pB), pDraw: Math.round(p.pDraw * 100),
-        status: cancelled ? "cancelled" : b.method ? "decided" : "pending", winnerId: b.method ? b.winnerId : null, how: b.method ? methodLabel(b.method, b.endRound, t) : null,
+        status: cancelled ? "cancelled" : hasShownResult(b) ? "decided" : "pending", winnerId: shownResult(b).winnerId, how: hasShownResult(b) ? shownLine(b, t) : null,
       } satisfies TonightBout;
     }).filter((x): x is TonightBout => x !== null);
     return { kind: "card", event: evOf(e, t), bouts };

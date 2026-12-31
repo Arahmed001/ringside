@@ -1,8 +1,9 @@
 import type { World } from "./world";
 import { recordStr } from "./world";
-import { fmtDate, methodLabel } from "./format";
+import { fmtDate } from "./format";
 import { resultFor } from "./glance";
 import { tEn, type T } from "./i18n/t";
+import { shownFor, shownLine } from "./off-record";
 
 /** `date` is the fight's day as the data has it (2026-10-03): the page formats it in the visitor's language (formatting it here as well made the page print "Invalid Date"). */
 export interface WatchLast { result: "W" | "L" | "D" | "NC"; opponent: string; how: string; date: string; boutId: number }
@@ -25,8 +26,8 @@ export function watchEntries(w: World, slugs: string[], t: T = tEn): WatchEntry[
     const bouts = w.boutsByBoxer.get(b.id) ?? [];
     let last: WatchLast | undefined;
     for (let i = bouts.length - 1; i >= 0 && !last; i--) {
-      const x = bouts[i], r = resultFor(x, b.id);
-      if (r) last = { result: r, opponent: t.name(x.redId === b.id ? x.blueName : x.redName), how: methodLabel(x.method, x.endRound, t), date: x.date, boutId: x.id };
+      const x = bouts[i], r = resultFor(x, b.id) && (shownFor(x, b.id) ?? "NC");
+      if (r) last = { result: r, opponent: t.name(x.redId === b.id ? x.blueName : x.redName), how: shownLine(x, t), date: x.date, boutId: x.id };
     }
     const hist = w.history.get(b.id) ?? [];
     const ratingChange = hist.length >= 2 ? Math.round(hist[hist.length - 1].rating) - Math.round(hist[hist.length - 2].rating) : undefined;

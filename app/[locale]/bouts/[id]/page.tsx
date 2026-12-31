@@ -26,6 +26,7 @@ import { isListedBout } from "@/lib/sitemap";
 import type { T } from "@/lib/i18n/t";
 import { METHOD_NAME, endsEarly } from "@/lib/methods";
 import { divisionLabel } from "@/lib/divisions";
+import { hasShownResult, offRecordLabel, shownHow, shownLine, shownResult } from "@/lib/off-record";
 import { BoutScore } from "@/components/Awards";
 import { PrintButton } from "@/components/PrintButton";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -39,8 +40,8 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
   const v = { red: t.name(red.name), blue: t.name(blue.name), division: divisionLabel(b.weightClass, red.sex, t), event: t.name(ev.name), city: t.name(ev.city), date: fmtDate(ev.date, undefined, t.locale), rounds: b.rounds };
   return {
     path: `/bouts/${id}`, title: t("{red} vs {blue}", v), noindex: !isListedBout(w, b), // the sitemap's own rule: title fights and main events; the rest is one line on the card's page
-    description: b.method
-      ? t("{red} vs {blue}, a {rounds}-round {division} bout at {event} in {city} on {date}. Result: {result}, with scorecards, weigh-ins and punch stats.", { ...v, result: methodLabel(b.method, b.endRound, t) })
+    description: hasShownResult(b)
+      ? t("{red} vs {blue}, a {rounds}-round {division} bout at {event} in {city} on {date}. Result: {result}, with scorecards, weigh-ins and punch stats.", { ...v, rounds: b.offRecord ? shownResult(b).endRound ?? b.rounds : b.rounds, result: shownLine(b, t) })
       : t("{red} vs {blue}, a {rounds}-round {division} bout at {event} in {city} on {date}. Win probability, weigh-ins and head-to-head on Ringside.", v),
   };
 });
@@ -85,7 +86,8 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
   const db = await getDb();
   const locked = b.upcoming && b.status !== "cancelled" ? lockedFor(db, b.id) : null;
   const punches = punchLines(db, b.id);
-  const winner = b.winnerId ? (b.winnerId === red.id ? red : blue) : null;
+  const off = b.offRecord, shown = shownResult(b); // round 326: a bout in no record is shown with its own result
+  const winner = shown.winnerId ? (shown.winnerId === red.id ? red : blue) : null;
   const surname = (n: string) => surnameOf(t.name(n));
   const missed = (name: string, x: { officialLb: number | null; limitLb: number | null }) => t("{name} (+{n} lb)", { name: t.name(name), n: ((x.officialLb ?? 0) - (x.limitLb ?? 0)).toFixed(1) });
   const trainerOf = (boxerId: number) => { const c = corners.find((x) => x.boxerId === boxerId && x.role === "head_trainer"); return c ? w.people.get(c.personId) : null; };
@@ -107,7 +109,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/rankings/${b.weightClass.toLowerCase().replace(/\s+/g, "-")}${red.sex === "female" ? "?sex=female" : ""}`} className="chip">{divisionLabel(b.weightClass, red.sex, t)}</Link>
-          {!b.amateur && <span className="chip">{t.n(b.rounds, "{n} round", "{n} rounds")}</span>}
+          {!off && <span className="chip">{t.n(b.rounds, "{n} round", "{n} rounds")}</span>}
           <BoutScore w={w} boutId={b.id} />
           {b.fromWikipedia && <span className="chip" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}
           {b.contractLb && <span className="chip !border-gold/40 !text-gold">{t("Catchweight {n} lb", { n: b.contractLb })}</span>}
@@ -120,14 +122,14 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
         {b.upcoming && b.status !== "cancelled" && <p className="mt-4 flex flex-wrap items-center gap-2 text-sm"><Link href={`/previews/${b.id}`} className="chip !border-gold/40 hover:!text-gold">{t("Read the preview")}</Link><AddToCalendar kind="bout" id={b.id} />{locked && <Link href="/accountability" className="chip hover:!text-gold">{t("Prediction on file since {date}: {a} / {b}", { date: fmtDate(locked.lockedOn, undefined, t.locale), a: pct(locked.pRed), b: pct(1 - locked.pRed) })}</Link>}</p>}
         <div className="card mt-5 p-4 sm:p-6">
           <div className="ltr-fixed grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-4">
-            <Side f={red} color="#e5322d" win={(b.amateur?.winnerId ?? winner?.id) === red.id} />
+            <Side f={red} color="#e5322d" win={winner?.id === red.id} />
             <div className="max-w-[5.5rem] text-center sm:max-w-none">
               <div className="font-display text-3xl font-extrabold text-gold">{t("VS")}</div>
-              {b.exhibition ? (
+              {off ? (
                 <div className="mt-3">
-                  {b.amateur?.method && <div className="font-display text-xl font-bold">{methodLabel(b.amateur.method, b.endRound, t)}</div>}
-                  <div className="font-display text-2xl font-bold">{b.bareKnuckle ? t("Bare knuckle") : b.teamCombat ? t("Team Combat League") : b.amateur ? t("Amateur") : t("Exhibition")}</div>
-                  <div className="text-xs text-muted">{b.bareKnuckle ? t("Not boxing: in neither fighter’s boxing record") : b.teamCombat ? t("Team format: in neither fighter’s boxing record") : b.amateur ? t("Amateur bout: in neither fighter’s professional record") : t("Not in either fighter’s record")}</div>
+                  {hasShownResult(b) && <div className="font-display text-xl font-bold">{shownHow(b, t)}</div>}
+                  <div className="font-display text-2xl font-bold">{offRecordLabel(b, t)}</div>
+                  <div className="text-xs text-muted">{off.kind === "bareKnuckle" ? t("Not boxing: in neither fighter’s boxing record") : off.kind === "teamCombat" ? t("Team format: in neither fighter’s boxing record") : off.kind === "amateur" ? t("Amateur bout: in neither fighter’s professional record") : t("Not in either fighter’s record")}</div>
                 </div>
               ) : b.method && (
                 <div className="mt-3">
@@ -137,7 +139,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
                 </div>
               )}
             </div>
-            <Side f={blue} color="#4a8cff" win={(b.amateur?.winnerId ?? winner?.id) === blue.id} />
+            <Side f={blue} color="#4a8cff" win={winner?.id === blue.id} />
           </div>
           {(b.kdRed > 0 || b.kdBlue > 0) && (
             <div className="mt-5 flex justify-center gap-2 text-xs">
@@ -147,7 +149,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
           )}
           <CorrectionNotes rows={boutPageNotes(db, b.id).map((n) => ({ ...n, names: [t.name(red.name), t.name(blue.name)] as [string, string] }))} />
           {(() => { const far = b.method && b.status !== "cancelled" ? farDivisionOf(db, b.id) : null; return far ? <DivisionNote held={far.wc} likely={far.likely} usual={far.usual} sex={red.sex} /> : null; })() /* round 270 (option 5) */}
-          {b.method && b.status !== "cancelled" && <FightCorrection now={{ id: b.id, result: winner ? (winner.id === red.id ? "red" : "blue") : b.method === "NC" ? "nc" : "draw", method: b.method, endRound: b.endRound ?? null, rounds: b.rounds ?? null, red: t.name(red.name), blue: t.name(blue.name), title: b.title ?? null, venue: ev.venue ?? null, city: ev.city ?? null, country: ev.country ?? null, scores: b.vendorScores ?? null, division: b.weightClass ?? null }} />}
+          {b.method && b.status !== "cancelled" && <FightCorrection now={{ id: b.id, result: winner ? (winner.id === red.id ? "red" : "blue") : (off?.method ?? b.method) === "NC" ? "nc" : "draw", method: off?.method ?? b.method, endRound: shown.endRound, rounds: b.rounds ?? null, red: t.name(red.name), blue: t.name(blue.name), title: b.title ?? null, venue: ev.venue ?? null, city: ev.city ?? null, country: ev.country ?? null, scores: b.vendorScores ?? null, division: b.weightClass ?? null }} />}
           {b.method && <p className="mt-2 text-center text-xs text-muted"><Link href={`/report?bout=${b.id}`} className="inline-block py-1 underline decoration-dotted hover:text-ink">{t("Report a mistake in this result")}</Link></p>}
         </div>
       </section>

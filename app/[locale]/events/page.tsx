@@ -4,9 +4,10 @@ import { eventViews, upcomingEvents, recentEvents } from "@/lib/events";
 import { Poster } from "@/components/Poster";
 import { Pager, SectionTitle } from "@/components/ui";
 import { paginate } from "@/lib/paging";
-import { fmtDate, methodLabel } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { metaFor, pagedTitle, type SearchParams } from "@/lib/seo-server";
+import { shownLine } from "@/lib/off-record";
 
 export const generateMetadata = ({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> }) => metaFor(params, (p, t, sp) => ({
   path: "/events", title: pagedTitle(t, /^\d{4}$/.test(String(sp.year)) ? `${t("Events")} · ${sp.year}` : t("Events"), sp.page),
@@ -56,7 +57,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
           {recent.map((e) => (
             <Link key={e.event.id} href={`/events/${e.event.id}`} className="card-hover">
               <Poster event={e.event} main={e.main} red={e.red} blue={e.blue} notNamed={e.named === "missing" || e.named === "elsewhere"} />
-              <div className="mt-2 flex justify-between text-xs text-muted"><span>{fmtDate(e.event.date, undefined, t.locale)}</span><span>{methodLabel(e.main.method, e.main.endRound, t)}</span></div>
+              <div className="mt-2 flex justify-between text-xs text-muted"><span>{fmtDate(e.event.date, undefined, t.locale)}</span><span>{shownLine(e.main, t)}</span></div>
             </Link>
           ))}
         </div>

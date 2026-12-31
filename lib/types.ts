@@ -76,6 +76,9 @@ export interface BoxerFull extends Boxer, BoxerStats {
   age: number | null;
 }
 
+/** The result of a bout that is in no record. `unscored`: it went the distance and nobody was named the winner. */
+export interface OffRecord { kind: "amateur" | "bareKnuckle" | "teamCombat" | "exhibition"; winnerId: number | null; method: Method | null; endRound: number | null; unscored?: true }
+
 export interface BoutRow {
   /** the judges' scores as the supplier gave them ("116-109"), when it gave them: no judges, no corners */
   vendorScores?: string[] | null;
@@ -106,14 +109,11 @@ export interface BoutRow {
   titleOrgId: number | null;
   titleVacant: boolean;
   status: Status;
-  /** billed as an exhibition (lib/exhibitions.ts): no winner, in nobody's record */
-  exhibition?: boolean;
-  /** on a bare-knuckle card (lib/bare-knuckle.ts, round 297): also `exhibition`, so no winner and in nobody's record */
-  bareKnuckle?: boolean;
-  /** on a Team Combat League card (lib/bare-knuckle.ts, round 299): also `exhibition` */
-  teamCombat?: boolean;
-  /** at an amateur tournament (lib/bare-knuckle.ts, round 324): also `exhibition`, so in no record; the result it had, for the pages to show with its label */
-  amateur?: { winnerId: number | null; method: Method | null };
+  /**
+   * In neither fighter's record: an exhibition (lib/exhibitions.ts), or a bare-knuckle, Team Combat League, amateur or own-rules card (lib/bare-knuckle.ts). `winnerId`
+   * is then null and `method` "NC", so nothing counts it; its own result is here, for the pages to show with its label (lib/off-record.ts).
+   */
+  offRecord?: OffRecord;
   /** a named main event the vendor does not have, added from a Wikipedia record table on the owner's approval (lib/watch/fights.ts, round 221) */
   fromWikipedia?: boolean;
 }

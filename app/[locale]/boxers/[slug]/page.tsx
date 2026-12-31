@@ -198,7 +198,7 @@ const HONOURS_SHOWN = 8;
   }
 
   // the one-page print version: the five latest results with how each ended, the next fight, the belts and the headline numbers
-  const printRows: PrintRow[] = done.filter((x) => !x.amateur).flatMap((x) => {
+  const printRows: PrintRow[] = done.filter((x) => !x.offRecord).flatMap((x) => {
     const r = resultFor(x, b.id);
     return r === null ? [] : [{ date: fmtDate(x.date, { month: "short", day: "numeric", year: "numeric" }, t.locale), opponent: t.name(x.redId === b.id ? x.blueName : x.redName), result: r, how: methodLabel(x.method, x.endRound, t) }];
   }).slice(0, 5);

@@ -5,6 +5,7 @@ import { divisionLabel } from "./divisions";
 import { currentYear } from "./clock";
 import { memo } from "./memo";
 import { msg, type T } from "./i18n/t";
+import { shownResult } from "./off-record";
 
 /**
  * The fight score (0-100): how much a fight had in it, worked out from what is on record about it.
@@ -235,7 +236,10 @@ export function resultLine(w: World, b: BoutRow, t: T): string {
   const red = w.byId.get(b.redId) as BoxerFull | undefined, blue = w.byId.get(b.blueId) as BoxerFull | undefined;
   const dv = red ? divisionLabel(b.weightClass, red.sex, t) : t(b.weightClass);
   if (!red || !blue) return dv;
-  if (!hasWinner(b.method) || !b.winnerId) return t("{a} and {b} drew · {division}", { a: t.name(red.name), b: t.name(blue.name), division: dv });
-  const [win, lose] = b.winnerId === red.id ? [red, blue] : [blue, red];
+  // round 326: a bout in no record is told by its own result; one that was not scored, or a no contest, had neither a winner nor a draw
+  const s = shownResult(b);
+  if (s.unscored || s.method === "NC" || s.method === null) return `${t("{a} vs {b}", { a: t.name(red.name), b: t.name(blue.name) })} · ${dv}`;
+  if (!hasWinner(s.method) || !s.winnerId) return t("{a} and {b} drew · {division}", { a: t.name(red.name), b: t.name(blue.name), division: dv });
+  const [win, lose] = s.winnerId === red.id ? [red, blue] : [blue, red];
   return t("{a} beat {b} · {division}", { a: t.name(win.name), b: t.name(lose.name), division: dv });
 }

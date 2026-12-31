@@ -11,12 +11,13 @@ import { TenureTable } from "@/components/TenureTable";
 import { TeamTimeline } from "@/components/TeamTimeline";
 import { TrainerImpactCard } from "@/components/TrainerImpactCard";
 import { Pager, SectionTitle, Stat } from "@/components/ui";
-import { countryName, flag, fmtDate, methodLabel } from "@/lib/format";
+import { countryName, flag, fmtDate } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/t";
 import { metaFor } from "@/lib/seo-server";
 import { paginate } from "@/lib/paging";
 import { first, sectionHref, type Query } from "@/lib/section-page";
+import { shownLine } from "@/lib/off-record";
 
 const ROLE_NAME: Record<string, string> = { trainer: msg("Trainer"), manager: msg("Manager"), judge: msg("Judge"), referee: msg("Referee") };
 
@@ -78,7 +79,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     return { pg, key, rows: all.slice(pg.first, pg.first + BOUTS_PAGE)
       .map((b) => {
         const card = kind === "judge" ? (w.scorecardsByBout.get(b.id) ?? []).find((c) => c.judgeId === p.id) : null;
-        return { id: b.id, label: t("{red} vs {blue}", { red: t.name(b.redName), blue: t.name(b.blueName) }), date: b.date, result: methodLabel(b.method, b.endRound, t), detail: card ? `${card.red}–${card.blue}` : "" };
+        return { id: b.id, label: t("{red} vs {blue}", { red: t.name(b.redName), blue: t.name(b.blueName) }), date: b.date, result: shownLine(b, t), detail: card ? `${card.red}–${card.blue}` : "" };
       }) };
   };
   // the bouts they scored or officiated, a page of each (only for the roles this person has)

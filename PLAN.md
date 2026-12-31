@@ -5154,3 +5154,17 @@ Asked for as "the kickboxing and MMA bouts still counted in records". Tried on a
   in Johnson's article, professional in Datsik's; Johnson's supplier total equals his record without it), Masternak v Barczynski (in no table of Masternak's article).
 - **Left counted, with no source either way**: Datsik v Turner and v Gavern (2024), Shulsky v Elbaev (2022), v Orlov (2022) and v Zhangorazov (2025); the three-round
   decisions on Shamrock FC 2008, Lyubertsy 2010, RFA 23, WFC 183, Prime Show MMA 16; the influencer shows (Misfits, Brand Risk).
+
+## 455. Round 326: the real result of a bout in no record (the owner's choice, 2026-12-31)
+
+An exhibition or a bare-knuckle bout read "No contest", or "TBA" with no result held, though it had a winner. Round 324 had kept the result for amateur bouts only.
+
+- **`offRecord`** on a bout holds its kind and its own result, for exhibitions, bare knuckle, Team Combat League and amateur bouts. `winnerId` stays null and `method` "NC",
+  so records, ratings, streaks and awards are as they were. The pages read it through lib/off-record.ts, and show the result in grey with its label.
+- **Where**: fight list, fight page and share image, card pages, home, events, officials, on this day, compare, tonight, watchlist and digest, Ask.
+- **Checked first**: every stored result of the 69 held bouts that are not amateur or Team Combat League was compared with the fighters' Wikipedia tables where one lists it. No winner was contradicted
+  except Barrera v Ponce de León, which was not scored. 14 results are now in `RESULTS` (lib/exhibitions.ts): five draws, one knockout, one split decision and seven
+  "Not scored". Pacquiao v DK Yoo has no result in the articles read, so it shows the label alone.
+- **Scheduled distance is hidden** for these bouts: the supplier gives 10 rounds for most of them, three-round bouts included.
+- **A no contest between professionals** was told as "drew" in the one-line results; it now names the two fighters only.
+- **Not changed**: the public API still gives "NC" for these bouts, as a consumer adding up results must not count them.
