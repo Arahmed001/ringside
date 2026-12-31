@@ -43,9 +43,9 @@ stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
 10. **A birth date of another year than the birth year** (round 318): the date came from Wikidata, the year from the supplier, and either can be wrong.
     Check a third source (the Wikipedia article as it stands today, Olympedia, a report) and enter `born`.
 
-11. **A fight too early** (round 319): before the year the fighter turned 15, or three or more years before the supplier says they turned professional. Compare
+11. **A fight too early** (round 319): before the year the fighter turned 15, or (since round 327) before the year the supplier says they turned professional. Compare
     the supplier's record with the opponent's own list: a record that fits the early fight means the year is a namesake's (`clear` birth_year and
-    turned_pro); one that does not means the fight is (`split`). Exhibitions, amateur tournaments, other sports and
+    turned_pro; `debut` when the first fight is known); one that does not means the fight is (`split`). Exhibitions, amateur tournaments, other sports and
     fights out of records are left out (round 320); enter `checked` for any other fight that is right. A year
     turned pro from before the fighter turned 14 needs no entry: it is emptied by itself (round 321).
 
@@ -58,6 +58,8 @@ Decisions go in `data/corrections/fighters.json` (committed):
 
 - `{ "born": "<fighter id>", "to": "1998-11-17", "source": "https://...", "reason": "...", "decided": "who, yyyy-mm-dd" }` (round 318): the birth date, or
   only the year (`"1988"`) when the sources agree on no day. Both birth fields are set, again after every load, as the supplier sends its own year each time.
+- `{ "debut": "<fighter id>", "to": "2023-07-15", "source": "https://...", "reason": "...", "decided": "who, yyyy-mm-dd" }` (round 327): the first professional
+  fight, or only its year when the sources agree on no day. Sets the year turned professional and the debut date on the page, again after every load.
 - `{ "merge": "<fighter id>", "into": "<fighter id>", "reason": "...", "decided": "who, yyyy-mm-dd" }`: the profile `merge` goes. Its fights,
   results, weigh-ins, corners, punch stats, purses, team history, honours, earnings, rankings, title reigns and pictures move to `into`; blanks on
   `into` are filled from it (birth date, place, stance, identifiers...), the first fight and the year turned pro are the earlier of the two. In the

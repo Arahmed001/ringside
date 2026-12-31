@@ -85,6 +85,10 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const b = boxer(c.born), n = b ? bornFields(c.to!, b.birth_date as string | null) : null;
       push("fighters.json", "born", `${c.born}: born ${c.to}`, !b ? "nothing to do" : b.birth_date === n!.date && b.birth_year === n!.year ? "applied" : "pending",
         !b ? "the profile is not held" : `held as ${String(b.birth_date ?? "no date")}, year ${String(b.birth_year ?? "not known")}`, c.decided);
+    } else if (c.debut) {
+      const b = boxer(c.debut), n = b ? bornFields(c.to!, b.debut_date as string | null) : null;
+      push("fighters.json", "debut", `${c.debut}: first fight ${c.to}`, !b ? "nothing to do" : b.debut_date === n!.date && b.turned_pro === n!.year ? "applied" : "pending",
+        !b ? "the profile is not held" : `held as ${String(b.debut_date ?? "no date")}, year ${String(b.turned_pro ?? "not known")}`, c.decided);
     } else if (c.rename) {
       const b = boxer(c.rename);
       push("fighters.json", "rename", `${c.rename}: ${c.to}`, !b ? "nothing to do" : b.name === c.to ? "applied" : "pending", !b ? "the profile is not held" : `named ${String(b.name)}`, c.decided);

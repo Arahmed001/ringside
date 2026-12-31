@@ -5168,3 +5168,17 @@ An exhibition or a bare-knuckle bout read "No contest", or "TBA" with no result 
 - **Scheduled distance is hidden** for these bouts: the supplier gives 10 rounds for most of them, three-round bouts included.
 - **A no contest between professionals** was told as "drew" in the one-line results; it now names the two fighters only.
 - **Not changed**: the public API still gives "NC" for these bouts, as a consumer adding up results must not count them.
+
+## 456. Round 327: years turned professional (the owner's choice, 2026-12-31)
+
+Asked for as "26 look one or two years too late, because we hold earlier fights". Rounds 324-326 had taken amateur bouts and exhibitions out, which left 17.
+
+- **A second check**: the first fight in the Wikipedia record of every fighter who has one with us. 1,049 of 1,065 fall in the supplier's year. Of the 16 that differ,
+  13 were fighters our own fights could not show (Andy Cruz, "professional from 2011", first fought on 15 July 2023).
+- **14 debuts set** with a new kind of entry, `debut` (fighters.json): the year, and the date shown on the page as "Pro debut". 13 from Wikipedia, ten of them
+  confirmed by a second list (champinon.info); Clay Burns from his record before a later fight.
+- **12 years emptied**: the fighter's record before the early fight, or a report, shows the supplier's year is wrong, but no source gives the debut. For Israel Lopez and
+  James Hughes no other source was found, and the year goes because the site holds a fight from before it.
+- **The report** `duplicate-fighters` now lists any fight from before the year turned professional (it was three or more years).
+- **Left alone**: Delfine Persoon (Wikipedia 2008, the other list 2009, as ours), Julio Cesar Martinez (his article gives both 2013 and 2015), Eman Bacosa (Wikipedia has a
+  2021 loss in Japan the supplier's total does not count), Raul Garcia (the 2011 fight is another man's, and only the test copy had it on him).

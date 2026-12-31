@@ -49,7 +49,7 @@ try {
   console.log(`\n== a birth date of another year than the birth year (${years.length}): check which is right, then { born, to, source }`);
   for (const y of years) console.log(`  ${y.name} (${y.ext}): ${y.date}, year ${y.year}${y.wikidata ? `; https://www.wikidata.org/wiki/${y.wikidata}` : ""}`);
   const early = tooEarlyFights(db);
-  console.log(`\n== a fight before the year they turned 15, or 3+ years before they turned professional (${early.length}): a namesake's fight (split) or a namesake's year (clear)`);
+  console.log(`\n== a fight before the year they turned 15, or before the year they turned professional (${early.length}): a namesake's fight (split) or a wrong year (debut when the first fight is known, else clear)`);
   for (const e of early) console.log(`  ${e.name} (${e.ext}): born ${e.born ?? "?"}, professional from ${e.pro ?? "?"}; ${e.first} v ${e.opponent}${e.early > 1 ? ` and ${e.early - 1} more` : ""}`);
   if (shared.length || doubtful.length || heights.length || reaches.length || nicknames.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }
