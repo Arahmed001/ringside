@@ -1,14 +1,18 @@
 import type { DatabaseSync } from "node:sqlite";
 import { outOfRecords } from "./bare-knuckle";
+import { isExhibition } from "./exhibitions";
 
 /**
- * Round 324: for the counts made in SQL against a supplier's career total (the disputed marks, the room in a record, the audit), the cards whose bouts are
- * in no record (amateur, bare knuckle, Team Combat League), as a list for `event_id NOT IN (...)`. The ids are the database's own numbers.
+ * Round 324: for the counts made in SQL against a supplier's career total (the disputed marks, the room in a record, the audit), the bouts that are in no
+ * record (amateur, bare knuckle, Team Combat League; round 325: series with their own rules, and single exhibitions), as a list for `id NOT IN (...)`.
+ * The ids are the database's own numbers. A database without the names (a test's) gives an empty list.
  */
-export function notCountedEvents(db: DatabaseSync): string {
-  if (!(db.prepare("PRAGMA table_info(events)").all() as { name: string }[]).some((c) => c.name === "name")) return "(-1)";
-  const ids = (db.prepare("SELECT id, name FROM events").all() as { id: number; name: string | null }[]).filter((e) => outOfRecords(e.name)).map((e) => Number(e.id));
-  return `(${[-1, ...ids].join(",")})`;
+export function notCountedBouts(db: DatabaseSync): string {
+  const has = (table: string, col: string) => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === col);
+  if (!has("events", "name")) return "(-1)";
+  const rows = db.prepare(`SELECT b.id, e.name ev, e.date, r.name rn, u.name un FROM bouts b JOIN events e ON e.id = b.event_id
+    LEFT JOIN boxers r ON r.id = b.red_id LEFT JOIN boxers u ON u.id = b.blue_id`).all() as { id: number; ev: string | null; date: string; rn: string | null; un: string | null }[];
+  return `(${[-1, ...rows.filter((x) => outOfRecords(x.ev) || isExhibition(x.date, x.rn ?? "", x.un ?? "")).map((x) => Number(x.id))].join(",")})`;
 }
 
 /**
@@ -20,13 +24,13 @@ export const isAmateurTally = (o: { amateurHeld: number; proHeld: number; turned
   o.amateurHeld > 0 && o.proHeld === 0 && o.turnedPro === null && (o.koWins ?? null) === null && o.draws === 0;
 
 /**
- * Takes the disputed mark off the fighters it no longer fits: the held fights that count (not amateur ones; not those a correction has moved off) come to no
+ * Takes the disputed mark off the fighters it no longer fits: the held fights that count (not amateur ones or exhibitions; not those a correction has moved off) come to no
  * more than the supplier's total. The loader and the owner's approvals set marks; this runs after a load and in `npm run fight-corrections`. Returns the names.
  */
 export function clearSettledMarks(db: DatabaseSync): string[] {
-  const out = notCountedEvents(db);
-  const rows = db.prepare(`WITH f AS (SELECT red_id id, winner_id w, method m, event_id e FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL
-      UNION ALL SELECT blue_id, winner_id, method, event_id FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL),
+  const out = notCountedBouts(db);
+  const rows = db.prepare(`WITH f AS (SELECT red_id id, winner_id w, method m, id e FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL
+      UNION ALL SELECT blue_id, winner_id, method, id FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL),
     t AS (SELECT id, SUM(e NOT IN ${out} AND w = id) w, SUM(e NOT IN ${out} AND w IS NOT NULL AND w <> id) l, SUM(e NOT IN ${out} AND m IN ('DRAW', 'TDRAW')) d FROM f GROUP BY id)
     SELECT x.id, x.name FROM t JOIN boxers x ON x.id = t.id WHERE x.record_disputed = 1 AND x.vendor_wins IS NOT NULL
       AND COALESCE(t.w, 0) <= x.vendor_wins AND COALESCE(t.l, 0) <= COALESCE(x.vendor_losses, 0) AND COALESCE(t.d, 0) <= COALESCE(x.vendor_draws, 0) ORDER BY x.name`).all() as { id: number; name: string }[];

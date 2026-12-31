@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { notCountedEvents } from "../in-records";
+import { notCountedBouts } from "../in-records";
 import { fetchPage, plain, splitRows } from "../importers/wikipedia-champions";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -213,7 +213,7 @@ export function applyResult(main: DatabaseSync, p: { kind: string; targetKey: st
  */
 export function markExcess(main: DatabaseSync, fighterIds: number[]): number {
   const count = main.prepare(`SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l, SUM(CASE WHEN b.method = 'DRAW' THEN 1 ELSE 0 END) d
-    FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND b.event_id NOT IN ${notCountedEvents(main)}`);
+    FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND b.id NOT IN ${notCountedBouts(main)}`);
   const boxer = main.prepare("SELECT vendor_wins vw, vendor_losses vl, vendor_draws vd, COALESCE(record_disputed, 0) disp FROM boxers WHERE id = ?");
   const longFight = main.prepare("SELECT 1 x FROM bouts q WHERE (q.red_id = ? OR q.blue_id = ?) AND COALESCE(q.status, '') <> 'cancelled' AND COALESCE(q.rounds, 10) > 3 LIMIT 1");
   const mark = main.prepare("UPDATE boxers SET record_disputed = 1 WHERE id = ?");

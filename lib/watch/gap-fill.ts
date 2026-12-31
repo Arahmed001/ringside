@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isAmateurTally, notCountedEvents } from "../in-records";
+import { isAmateurTally, notCountedBouts } from "../in-records";
 import { groupKeyOf } from "./group-key";
 import { heldFight } from "./held";
 
@@ -26,7 +26,7 @@ export function recordRoom(main: DatabaseSync): (ext: string) => { w: number; l:
   const boxer = main.prepare(`SELECT id, name, vendor_wins vw, vendor_losses vl, vendor_draws vd, ${col("vendor_ko_wins")} ko, ${col("turned_pro")} tp, COALESCE(record_disputed, 0) disp FROM boxers WHERE external_id = ?`);
   const sql = `SELECT SUM(CASE WHEN b.winner_id = ? THEN 1 ELSE 0 END) w, SUM(CASE WHEN b.winner_id IS NOT NULL AND b.winner_id <> ? THEN 1 ELSE 0 END) l, SUM(CASE WHEN b.winner_id IS NULL AND b.method IN ('DRAW', 'TDRAW') THEN 1 ELSE 0 END) d
     FROM bouts b WHERE (b.red_id = ? OR b.blue_id = ?) AND COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL`;
-  const all = main.prepare(sql), tally = main.prepare(`${sql} AND b.event_id NOT IN ${notCountedEvents(main)}`);
+  const all = main.prepare(sql), tally = main.prepare(`${sql} AND b.id NOT IN ${notCountedBouts(main)}`);
   return (ext) => {
     const b = boxer.get(ext) as { id: number; name: string; vw: number | null; vl: number | null; vd: number | null; ko: number | null; tp: number | null; disp: number } | undefined;
     if (!b) return { why: "not held", name: ext };

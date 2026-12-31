@@ -5137,3 +5137,20 @@ Asked for as "the 80 fighters" who hold at least two more wins or losses than th
 - **Left**: the other fighters, most of whose totals are older than their fights, or are nothing at all. No source says which fight would be wrong, so none was changed.
 - **Not changed**: bouts on cards of other sports (Bigger's Better, MMA) still count in records; Oltmanns v Charles Johnson (2021) stays with the son, with no
   source for which of the two it was.
+
+## 454. Round 325: bouts on kickboxing and MMA cards (the owner's choice, 2026-12-31)
+
+Asked for as "the kickboxing and MMA bouts still counted in records". Tried on a copy close to production.
+
+- **The card's name decides nothing.** Most bouts on such cards are ordinary boxing matches that count (Marco Huck on KOK 121, "CLIP Boxing and Kickboxing"), and
+  our notes were wrong about Bigger's Better: it was a three-round tournament under boxing rules, not kickboxing. So each bout or series was checked.
+- **How**: the 2,297 Wikipedia articles linked to stored fighters were read, and every held bout was matched against their exhibition, amateur, bare-knuckle and
+  modified-rules tables. That also found exhibitions that were nothing to do with kickboxing or MMA (Haye v Fournier, Holyfield v Belfort, Tommy Fury v Eddie Hall).
+- **44 bouts taken out of records and ratings**, still shown on their pages: 25 by the card's name (Bigger's Better 11, the Gee-Bee amateur tournament 2007 5, Bazara 0
+  Fight Club 4, Top Dog bare knuckle 2, KSI v Logan Paul 2018 2, Krasnodar 2013 1) and 19 one at a time (lib/exhibitions.ts).
+- **Counts against a supplier's total** leave single exhibitions out too (`notCountedBouts`, by bout; it was by card). 674 disputed marks became 666.
+- **`fights:unconfirmed`** lists fights on MMA cards like any other, as they count; it used to hide them.
+- **Weaker cases, taken out**: Bazara 0 Fight Club (both shows were advertised under "hybrid rules"; no source for the rules of each bout), Johnson v Datsik (an exhibition
+  in Johnson's article, professional in Datsik's; Johnson's supplier total equals his record without it), Masternak v Barczynski (in no table of Masternak's article).
+- **Left counted, with no source either way**: Datsik v Turner and v Gavern (2024), Shulsky v Elbaev (2022), v Orlov (2022) and v Zhangorazov (2025); the three-round
+  decisions on Shamrock FC 2008, Lyubertsy 2010, RFA 23, WFC 183, Prime Show MMA 16; the influencer shows (Misfits, Brand Risk).

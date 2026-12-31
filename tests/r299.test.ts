@@ -72,7 +72,8 @@ test("round 299: the unconfirmed report leaves out amateur tournaments and other
   assert.equal(notInProRecord("Akhmat-Khadzhi Kadyrov Memorial 2019: Day 1"), "amateur");
   assert.equal(notInProRecord("Cuba vs. Mexico"), "amateur");
   assert.equal(notInProRecord("Bigger's Better 1: Nicosia"), "other sport");
-  assert.equal(notInProRecord("Silesian MMA 17: Summer Edition"), "other sport");
+  assert.equal(notInProRecord("Bazara 0 Fight Club 2"), "other sport");
+  assert.equal(notInProRecord("Silesian MMA 17: Summer Edition"), null, "round 325: a fight on an MMA card counts, so it is listed");
   assert.equal(notInProRecord("Fritz Sdunek Memorial"), null);
   assert.equal(notInProRecord("Memorial Day Weekend Bash"), null);
   assert.equal(notInProRecord("Hard Hitting Championships"), null);

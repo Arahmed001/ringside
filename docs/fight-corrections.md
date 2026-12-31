@@ -110,6 +110,14 @@ the event names it knew (`AMATEUR_EVENT`). Counts made against a supplier's tota
 longer fits is taken off after a load and by `npm run fight-corrections`. A supplier's total that is an amateur tally is not shown as the record; the page
 gives it in a note.
 
+### Kickboxing and MMA cards, and single exhibitions (round 325)
+
+A bout on a kickboxing or MMA show is usually an ordinary boxing match (Marco Huck on KOK 121, "CLIP Boxing and Kickboxing"), so a card's name for the
+other sport takes nothing out of records. Two series are out by name, as `isOwnRules` (lib/bare-knuckle.ts): Bigger's Better and Bazara 0 Fight Club. Other
+bouts are taken out one at a time, by date and the two names, in lib/exhibitions.ts; the source is a fighter's own article giving the bout in its
+exhibition table. Both kinds are shown as "Exhibition". To add one, add its line there, on the owner's word, and run `npm run fight-corrections` on
+production after the deploy: it takes off the disputed marks that no longer fit.
+
 ### Team Combat League and BKB (round 299)
 
 Team Combat League bouts ("TCL 1: Week 4"), a team format, are in no fighter's boxing record, so they are kept out of records and ratings like

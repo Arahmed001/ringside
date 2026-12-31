@@ -11,7 +11,7 @@ import { currentYear, todayIso } from "./clock";
 import { countsInRecord, isStoppage } from "./methods";
 import { isExhibition } from "./exhibitions";
 import { isAmateurTally } from "./in-records";
-import { isAmateur, isBareKnuckle, isTeamCombat } from "./bare-knuckle";
+import { isAmateur, isBareKnuckle, isOwnRules, isTeamCombat } from "./bare-knuckle";
 import { buildOfficial, type OfficialIndex, type OfficialRow } from "./official";
 import { officialRankingsShown } from "./site-info";
 import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn } from "./types";
@@ -336,7 +336,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
       if (!ev || !red || !blue) { skipped.push(b.id as number); return null; }
       const bareKnuckle = isBareKnuckle(ev.name), teamCombat = isTeamCombat(ev.name), amateur = isAmateur(ev.name);
       // round 297: a bare-knuckle bout is kept out of records and ratings the way an exhibition is; round 299: a Team Combat League bout too
-      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat || amateur;
+      const exhibition = isExhibition(ev.date, red.name, blue.name) || bareKnuckle || teamCombat || amateur || isOwnRules(ev.name);
       return {
         exhibition: exhibition || undefined,
         bareKnuckle: bareKnuckle || undefined,
