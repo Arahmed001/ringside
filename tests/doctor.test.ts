@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
+import { withoutDir } from "./helpers";
 import { configLine, diagnose, distance, envFindings, fileFindings, problemLines, worst, type DbFacts, type Finding, type Probe } from "../lib/doctor";
 
 const NOW = new Date("2026-10-03T12:00:00Z");
@@ -181,7 +182,7 @@ test("npm run doctor on real files: a good setup passes; a loose accounts file, 
   assert.equal(good.status, 0, good.stdout + good.stderr);
   assert.match(good.stdout, /1 boxers, 1 fights, integrity ok/);
   assert.match(good.stdout, /Newest backup is from/);
-  assert.doesNotMatch(good.stdout, /WARN|FAIL/);
+  assert.doesNotMatch(withoutDir(good.stdout, d), /WARN|FAIL/);
 
   fs.chmodSync(path.join(d, "accounts.db"), 0o644);
   const loose = go({}, ["--production"]);

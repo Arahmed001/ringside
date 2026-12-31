@@ -101,3 +101,9 @@ export function badNumbers(v: unknown, path = "$", seen = new WeakSet<object>(),
   for (const [k, x] of Object.entries(v)) { if (out.length > 20) break; badNumbers(x, `${path}.${k}`, seen, out); }
   return out;
 }
+
+/**
+ * A command's output with the test's own temp folder taken out. mkdtemp ends the folder's name in six random letters and digits, which now and then spell a word a test
+ * says must not be there ("CUTHD9" holds "cut"): use this before checking that output does NOT contain something short.
+ */
+export const withoutDir = (out: string, dir: string) => out.replaceAll(dir, "<tmp>");
