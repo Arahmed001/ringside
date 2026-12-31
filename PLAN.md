@@ -5182,3 +5182,16 @@ Asked for as "26 look one or two years too late, because we hold earlier fights"
 - **The report** `duplicate-fighters` now lists any fight from before the year turned professional (it was three or more years).
 - **Left alone**: Delfine Persoon (Wikipedia 2008, the other list 2009, as ours), Julio Cesar Martinez (his article gives both 2013 and 2015), Eman Bacosa (Wikipedia has a
   2021 loss in Japan the supplier's total does not count), Raul Garcia (the 2011 fight is another man's, and only the test copy had it on him).
+
+## 457. Round 328: the nine early fights (the owner's choice, 2026-12-31)
+
+Round 327's wider report, run on production, listed nine fighters with a fight from before their time, and one pair of profiles.
+
+- **Eight are an older namesake's**: 12 fights move to a profile of their own: Tyrone Crawley (1986, the father's generation), Michael Hunter of Hartlepool (2006),
+  Daniel Diaz of Nicaragua (three, 2012-2017), Carlos Nascimento (two, 2007 and 2010), Mark Williams (1999), Julian Rodriguez (2010), the Australian heavyweight Anthony
+  Fowler (two, 2015-2016), Adam Lopez of San Antonio (2015). Three of them get their Wikidata number, birth year and article.
+- **Baby Arizmendi** is right: his record begins on 25 August 1927, when he was 13. `checked`.
+- **His opponent was not**: "Pedro Ortega", a Colombian of 2026, held fights of 1928, 1945 and 1998 against three champions. They go to three profiles. Nothing had
+  shown him, as neither a birth year nor a year turned professional is held: `duplicate-fighters` now also lists fights 25 or more years apart.
+- **The two Eric Hernandezes** are two men (14-2 and 2-2-0) under one set of details: `different`.
+- **"on:yyyy-mm-dd"** can stand for a fight's id in a split: these fights are only on production, and an id guessed wrongly would have done nothing without a word.

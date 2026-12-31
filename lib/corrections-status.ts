@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, movedCards, resultState, type FightCorrection } from "./fight-corrections";
-import { bornFields, femaleId, loadFighterCorrections, type FighterCorrection } from "./fighter-merge";
+import { bornFields, femaleId, loadFighterCorrections, splitBouts, type FighterCorrection } from "./fighter-merge";
 
 /**
  * Round 280 (the owner's option 5, 2026-12-27): whether each committed correction (data/corrections/fights.json and fighters.json) has taken effect in
@@ -97,7 +97,7 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
     } else if (c.split) {
       const b = boxer(c.split), n = c.splitInto ? boxer(c.splitInto) : c.newId ? boxer(c.newId) : undefined;
       if (c.splitInto && !n) { push("fighters.json", "split", `split ${c.bouts?.length ?? 0} fight(s) off ${c.split} into ${c.splitInto}`, "waiting", "the profile to move to is not held", c.decided); continue; }
-      const still = b ? (c.bouts ?? []).map(bout).filter((x): x is NonNullable<typeof x> => !!x && (x.r === b.id || x.u === b.id)) : [];
+      const still = b ? splitBouts(db, b.id as number, c.bouts ?? []).map(bout).filter((x): x is NonNullable<typeof x> => !!x && (x.r === b.id || x.u === b.id)) : [];
       push("fighters.json", "split", `split ${c.bouts?.length ?? 0} fight(s) off ${c.split} ${c.splitInto ? `into ${c.splitInto}` : `to ${c.newId}`}`, !b ? "waiting" : still.length ? "pending" : n ? "applied" : "nothing to do",
         !b ? "the profile is not held" : still.length ? `${still.length} still on the first profile` : n ? `on ${String(n.name)} (${c.splitInto ?? c.newId})` : "none of the fights is held", c.decided);
     }

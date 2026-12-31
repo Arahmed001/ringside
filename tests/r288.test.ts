@@ -46,7 +46,7 @@ test("round 288: wiki:wrong-era leaves out the checked years only, and counts th
 
 test("round 288: the committed checked entries load", () => {
   const list = loadFighterCorrections().filter((c) => c.checked);
-  // round 288's four, round 293's three (Okine, Collado, Plotnikov), round 294's Rollin Williams
-  assert.equal(list.length, 8);
+  // round 288's four, round 293's three (Okine, Collado, Plotnikov), round 294's Rollin Williams, round 328's Baby Arizmendi
+  assert.equal(list.length, 9);
   for (const c of list) assert.match(c.source ?? "", /^https:\/\//);
 });

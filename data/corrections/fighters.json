@@ -4626,5 +4626,145 @@
     ],
     "reason": "The supplier says professional from 2024. The site holds his draw with Harry Matthews on 1 October 2022, which is the draw of his 1-0-1. No other source was found; the year and the fight cannot both be his, and the fight fits the profile.",
     "decided": "owner, 2026-12-31 (round 327: years turned professional)"
+  },
+  {
+    "split": "bda-f-6abbb901eaff842313cb7f05",
+    "bouts": [
+      "on:1986-02-16"
+    ],
+    "name": "Tyrone Crawley",
+    "newId": "split:tyrone-crawley-1986",
+    "wikidata": "Q7861591",
+    "birthYear": 1958,
+    "wikipediaTitle": "Tyrone Crawley",
+    "reason": "The man who challenged Livingstone Bramble in 1986 is Tyrone Crawley (1958-2021, https://en.wikipedia.org/wiki/Tyrone_Crawley); this profile was born in 1985 and is 7-2-1.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7ad3",
+    "bouts": [
+      "on:2006-11-10"
+    ],
+    "name": "Michael Hunter",
+    "newId": "split:michael-hunter-2006",
+    "wikidata": "Q6831292",
+    "birthYear": 1978,
+    "wikipediaTitle": "Michael Hunter (British boxer)",
+    "reason": "The man who boxed Steve Molitor for the IBF super bantamweight title in 2006 is Michael Hunter of Hartlepool, born 1978 (https://en.wikipedia.org/wiki/Michael_Hunter_(British_boxer)); this profile is the American heavyweight born 1988, professional from 2013.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-682980d713cb841653b8cc8a",
+    "bouts": [
+      "on:2012-08-11",
+      "on:2014-02-07",
+      "on:2017-07-08"
+    ],
+    "name": "Daniel Diaz",
+    "newId": "split:daniel-diaz-2012",
+    "wikidata": "Q43379380",
+    "birthYear": 1984,
+    "wikipediaTitle": "Daniel Diaz (boxer)",
+    "reason": "The man who boxed Hugo Cázares (2012), Kamil Łaszczyk (2014) and Mark Magsayo (2017) is Daniel Diaz of Nicaragua, born 1984 (https://en.wikipedia.org/wiki/Daniel_Diaz_(boxer), https://www.laprensani.com/2012/08/13/deportes/112258-diaz-no-pudo-ante-cazares), 23-7-2 before Magsayo (https://champinon.info/boxing/mark-magsayo/); this profile is an Argentine, professional from 2018, 4-6-0.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-6828cbd3162efadfc8bcbade",
+    "bouts": [
+      "on:1999-12-11"
+    ],
+    "name": "Mark Williams",
+    "newId": "split:mark-williams-1999",
+    "reason": "The Mark Williams who lost to Enzo Maccarinelli in 1999 (https://en.wikipedia.org/wiki/Enzo_Maccarinelli) is another man: this profile is professional from 2016 and unbeaten in four fights.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-6828baea162efadfc8bc9f3d",
+    "bouts": [
+      "on:2007-05-19",
+      "on:2010-11-26"
+    ],
+    "name": "Carlos Nascimento",
+    "newId": "split:carlos-nascimento-2007",
+    "reason": "The man who boxed Serhiy Dzyndzyruk at super welterweight (2007) and Martin Murray at middleweight (2010) is Carlos Nascimento, 16-1 when he met the first (https://www.saddoboxing.com/?p=5329); this profile is a cruiserweight and heavyweight, professional from 2013 and 12-1-0 in September 2015 (https://champinon.info/boxing/mateusz-masternak/).",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-68287e4f162efadfc8bc2d07",
+    "bouts": [
+      "on:2010-06-18"
+    ],
+    "name": "Julian Rodriguez",
+    "newId": "split:julian-rodriguez-2010",
+    "reason": "The man Omar Figueroa Jr. beat in 2010 was 19-18-4 (https://champinon.info/boxing/omar-figueroa-jr/); this profile turned professional in September 2013 (https://champinon.info/boxing/julian-rodriguez/).",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7a79",
+    "bouts": [
+      "on:2015-12-04",
+      "on:2016-03-05"
+    ],
+    "name": "Anthony Fowler",
+    "newId": "split:anthony-fowler-2015",
+    "reason": "The man Demsey McKean beat twice in Brisbane was a heavyweight, 4-5-0 before the first (https://champinon.info/boxing/demsey-mckean/); this profile is the Liverpool boxer who turned professional in 2017 (https://en.wikipedia.org/wiki/Anthony_Fowler).",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7b30",
+    "bouts": [
+      "on:2015-12-12"
+    ],
+    "name": "Adam Lopez",
+    "newId": "split:adam-lopez-2015",
+    "reason": "The Adam Lopez who beat Eric Aiken in 2015 is the super bantamweight from San Antonio, 14-0 after it (https://notifight.com/amp/28031/undefeated-super-bantamweight-adam-lopez-punctuates-2015-with-2nd-round-stoppage); this profile had its first fight on 13 May 2016 (https://champinon.info/boxing/adam-lopez/).",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-69fcb7c0f64082a37ae8ba84",
+    "bouts": [
+      "on:1928-10-22"
+    ],
+    "name": "Pedro Ortega",
+    "newId": "split:pedro-ortega-1928",
+    "reason": "Baby Arizmendi's opponent in Galveston, Texas (https://en.wikipedia.org/wiki/Baby_Arizmendi): this profile is a Colombian who boxed in Santa Marta in 2026.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-69fcb7c0f64082a37ae8ba84",
+    "bouts": [
+      "on:1945-06-23",
+      "on:1945-09-08"
+    ],
+    "name": "Pedro Ortega",
+    "newId": "split:pedro-ortega-1945",
+    "reason": "Kid Gavilán's opponent in Havana and Mexico City (https://en.wikipedia.org/wiki/Kid_Gavil%C3%A1n): this profile is a Colombian who boxed in Santa Marta in 2026.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "split": "bda-f-69fcb7c0f64082a37ae8ba84",
+    "bouts": [
+      "on:1998-06-05"
+    ],
+    "name": "Pedro Ortega",
+    "newId": "split:pedro-ortega-1998",
+    "reason": "Yori Boy Campas's opponent for the IBF title in Tijuana (https://en.wikipedia.org/wiki/Yori_Boy_Campas): this profile is a Colombian who boxed in Santa Marta in 2026.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "checked": "wikidata:Q2877994",
+    "from": "1927",
+    "until": "1928",
+    "source": "https://en.wikipedia.org/wiki/Baby_Arizmendi",
+    "reason": "Baby Arizmendi: his record gives his first professional fight as 25 August 1927, at 13, so the fight of 1928 is his.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "different": [
+      "bda-f-69a775fdcf518f50ea7ee23f",
+      "bda-f-6828b1bb162efadfc8bc8d1b"
+    ],
+    "reason": "Two men named Eric Hernandez with one set of details (born 1994, 168 cm, \"El Torito\"): the first, of Ashburn, Virginia, was 14-2 after his fight of 1 May 2026 (https://www.boxingscene.com/articles/david-whitmire-jordan-roach-score-undercard-wins-in-maryland); the second is 2-2-0 in the supplier's record.",
+    "decided": "owner, 2026-12-31 (round 328: nine early fights)"
   }
 ]

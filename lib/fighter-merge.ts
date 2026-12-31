@@ -54,7 +54,7 @@ export interface FighterCorrection {
   to?: string;
   source?: string;
   instead?: string;
-  /** round 279: two people on one profile: the fights named in `bouts` (bout ids) move from `split` to a profile of their own, `newId`, named `name` */
+  /** round 279: two people on one profile: the fights named in `bouts` (bout ids, or since round 328 "on:yyyy-mm-dd" for the profile's fights of that day) move from `split` to a profile of their own, `newId`, named `name` */
   split?: string;
   bouts?: string[];
   name?: string;
@@ -111,7 +111,7 @@ export function fighterCorrectionProblems(c: FighterCorrection): string[] {
   if (c.split !== undefined && (c.wikidata !== undefined || c.birthYear !== undefined || c.wikipediaTitle !== undefined)
     && (c.splitInto !== undefined || (c.wikidata !== undefined && !/^Q\d{1,12}$/.test(c.wikidata)) || (c.birthYear !== undefined && !(Number.isInteger(c.birthYear) && c.birthYear >= 1800 && c.birthYear <= 2020))
       || (c.wikipediaTitle !== undefined && (typeof c.wikipediaTitle !== "string" || !c.wikipediaTitle.trim() || c.wikipediaTitle.length > 200)))) p.push("a split's wikidata (Q...), birthYear (1800-2020) and wikipediaTitle go only with a new profile (name and newId)");
-  if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3)
+  if (c.split !== undefined && (!okId(c.split) || !Array.isArray(c.bouts) || !c.bouts.length || !c.bouts.every((b) => typeof b === "string" && b.length > 3 && (!b.startsWith("on:") || (b.length === 13 && bornText(b.slice(3)))))
     || (c.splitInto !== undefined ? !okId(c.splitInto) || c.splitInto === c.split || c.name !== undefined || c.newId !== undefined
       : typeof c.name !== "string" || c.name.trim().length < 3 || typeof c.newId !== "string" || !/^split:[a-z0-9-]{3,}$/.test(c.newId)))) p.push("split needs a fighter id, bouts (bout ids), and either name and newId (split:...) or splitInto (an existing fighter id)");
   if (c.female !== undefined && (!Array.isArray(c.female) || !c.female.length || !c.female.every((x) => typeof x === "string" && /^\S+ \S/.test(x) && okId(femaleId(x))) || new Set(c.female.map(femaleId)).size !== c.female.length)) p.push("female needs a list of \"<fighter id> <name>\", each once");
@@ -235,6 +235,12 @@ function applyEntries(db: DatabaseSync, list: FighterCorrection[], acc?: Databas
  * vendor writing the fight back onto the first profile is undone. A named fight not on the first profile is left (already moved, or someone else's);
  * a fight between the two profiles is refused. The ratings are recomputed after the corrections.
  */
+/** The bout ids a split names: "on:yyyy-mm-dd" is every fight the profile holds of that day (a Wikipedia fight's own id depends on how both men were held when it was added). */
+export function splitBouts(db: DatabaseSync, from: number, bouts: string[]): string[] {
+  const day = db.prepare("SELECT v.external_id x FROM bouts v JOIN events e ON e.id = v.event_id WHERE e.date = ? AND ? IN (v.red_id, v.blue_id) ORDER BY v.id");
+  return bouts.flatMap((b) => (b.startsWith("on:") ? (day.all(b.slice(3), from) as { x: string }[]).map((r) => r.x) : [b]));
+}
+
 function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMergeResult): void {
   const todo = list.filter((c) => c.split && c.bouts?.length && ((c.newId && c.name) || c.splitInto));
   if (!todo.length) return;
@@ -249,7 +255,7 @@ function applySplits(db: DatabaseSync, list: FighterCorrection[], out: FighterMe
       let to = db.prepare("SELECT id FROM boxers WHERE external_id = ?").get(target) as { id: number } | undefined;
       if (c.splitInto && !to) { out.waiting.push(`split ${c.split} (the profile to move to, ${c.splitInto}, is not in this database)`); continue; }
       let moved = 0;
-      for (const ext of c.bouts!) {
+      for (const ext of splitBouts(db, from.id, c.bouts!)) {
         const b = db.prepare("SELECT id, red_id r, blue_id u, winner_id w FROM bouts WHERE external_id = ?").get(ext) as { id: number; r: number; u: number; w: number | null } | undefined;
         if (!b || (b.r !== from.id && b.u !== from.id)) continue;
         if (to && (b.r === to.id || b.u === to.id)) { out.refused.push(`split ${c.split}: ${ext} is a fight between the two profiles`); continue; }
@@ -433,6 +439,30 @@ export function tooEarlyFights(db: DatabaseSync, list: FighterCorrection[] = loa
     if (had) had.early++; else by.set(r.ext, { ...r, early: 1 });
   }
   return [...by.values()];
+}
+
+/**
+ * Round 328, read-only: fighters whose fights stop for 25 years or more and start again (Pedro Ortega: 1928, 1945 and 1998 on one profile). Nothing else shows
+ * them when neither a birth year nor a year turned professional is held. The same fights are left out as in `tooEarlyFights`, and a `checked` entry that covers
+ * the fight before the gap stops the listing.
+ */
+export function longGaps(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), years = 25): { ext: string; name: string; before: string; after: string; opponent: string }[] {
+  const done = list.filter((c) => c.checked);
+  const rows = db.prepare(`WITH s AS (SELECT v.red_id b, v.blue_id o, e.date d, e.name ev FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.status, '') <> 'cancelled'
+      UNION ALL SELECT v.blue_id, v.red_id, e.date, e.name FROM bouts v JOIN events e ON e.id = v.event_id WHERE COALESCE(v.status, '') <> 'cancelled')
+    SELECT b.external_id ext, b.name, s.d date, s.ev event, o.name opponent FROM s JOIN boxers b ON b.id = s.b JOIN boxers o ON o.id = s.o
+    WHERE s.d IS NOT NULL ORDER BY b.external_id, s.d`).all() as { ext: string; name: string; date: string; event: string | null; opponent: string }[];
+  const out: ReturnType<typeof longGaps> = [];
+  let last: (typeof rows)[number] | undefined;
+  for (const r of rows) {
+    if (outOfRecords(r.event ?? "") || notInProRecord(r.event ?? "") || isExhibition(r.date, r.name, r.opponent)) continue;
+    const p = last?.ext === r.ext ? last : undefined;
+    last = r;
+    if (!p || Date.parse(r.date) - Date.parse(p.date) < years * 365.25 * 86_400_000) continue;
+    if (done.some((c) => c.checked === r.ext && c.from! <= p.date.slice(0, 4) && p.date.slice(0, 4) <= c.until!)) continue;
+    out.push({ ext: r.ext, name: r.name, before: p.date, after: r.date, opponent: p.opponent });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name) || a.before.localeCompare(b.before));
 }
 
 /** What people attached to the removed profile in the accounts database: follows, picks, suggested team history, reports, owner links, its forum thread, posts and pictures. */

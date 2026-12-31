@@ -8,7 +8,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, sameNightOpponents, sharedIdentifiers, tooEarlyFights, twoBirthYears } from "../lib/fighter-merge";
+import { borrowedNicknames, copiedHeights, copiedReaches, doubtfulWikidataLinks, findDuplicateFighters, loadFighterCorrections, longGaps, sameNightOpponents, sharedIdentifiers, tooEarlyFights, twoBirthYears } from "../lib/fighter-merge";
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -51,5 +51,8 @@ try {
   const early = tooEarlyFights(db);
   console.log(`\n== a fight before the year they turned 15, or before the year they turned professional (${early.length}): a namesake's fight (split) or a wrong year (debut when the first fight is known, else clear)`);
   for (const e of early) console.log(`  ${e.name} (${e.ext}): born ${e.born ?? "?"}, professional from ${e.pro ?? "?"}; ${e.first} v ${e.opponent}${e.early > 1 ? ` and ${e.early - 1} more` : ""}`);
+  const gaps = longGaps(db);
+  console.log(`\n== fights 25 or more years apart on one profile (${gaps.length}): namesakes (split), or one long career (checked)`);
+  for (const x of gaps) console.log(`  ${x.name} (${x.ext}): ${x.before} v ${x.opponent}, then nothing until ${x.after}`);
   if (shared.length || doubtful.length || heights.length || reaches.length || nicknames.length) console.log("\nFix in data/corrections/fighters.json: { unlink, wikidata } for a wrong Wikidata link, { clear, fields } for a wrong detail.");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(1); }

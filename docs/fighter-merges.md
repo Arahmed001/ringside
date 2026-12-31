@@ -49,6 +49,9 @@ stated record (vendor_wins, vendor_losses, vendor_draws, vendor_ko_wins).
     fights out of records are left out (round 320); enter `checked` for any other fight that is right. A year
     turned pro from before the fighter turned 14 needs no entry: it is emptied by itself (round 321).
 
+12. **Fights 25 or more years apart** (round 328): one name, two or more men (Pedro Ortega: 1928, 1945 and 1998), where neither a birth year nor a year turned
+    professional is held to show it. `split` the fights, one entry per man, or enter `checked` for one long career.
+
 Each group of the first three shows both profiles' country, birth date and place, height, division, the supplier's record and the fights held here, and what speaks
 against: the two fought each other, or both fought on the same night.
 
@@ -122,7 +125,8 @@ when a short official career sits beside held fights ten or more years apart, or
 
 `npm run updates:gap -- --disputed --draft` drafts these entries (round 281): the fights before 16 by the birth year, or before the widest gap of ten years or more; a case under the age rule may be a wrong birth year instead, so each draft is checked. A new profile may also carry `"wikidata": "Q..."`, `"birthYear"` and `"wikipediaTitle"` (round 283): they are set when the profile is made, and the Wikidata row is matched to it if it is free. With `"splitInto": "<fighter id>"` in place of `name` and `newId` (round 282), the fights move to a profile the site already holds (the right person's; `npm run wiki:wrong-era -- --draft` drafts these); the entry waits while that profile is not held. The new profile is made the first time with the name only (nothing else is known of the namesake), at a free page address; the fights' weigh-ins,
 corners, punch counts and purses move with them. It is applied after every load, so the vendor writing a fight back onto the first profile is undone.
-A named fight that is not on the first profile is left alone; a fight between the two profiles is refused. Which fights move is the owner's choice,
+In place of a fight's id, `"on:1986-02-16"` names every fight the first profile holds of that day (round 328): use it for a fight only production holds, since a
+Wikipedia fight's id depends on how both men were held when it was added. A named fight that is not on the first profile is left alone; a fight between the two profiles is refused. Which fights move is the owner's choice,
 one entry per namesake.
 
 ## Checking every Wikidata link (round 189)
