@@ -11,6 +11,7 @@ import {
   DAY0, DAY1, KEY, ROOT, UPDATE, copyDb, faultyFetch, makeLeague, nextDay, open, pool, results, serveFaulty, start, state, tmp, updateInProcess,
   type FaultyOptions, type Run, type State,
 } from "./update-failures-helpers";
+import { withoutDir } from "./helpers";
 
 /**
  * FAILURE INJECTION for the nightly update (`vendor:fetch -- --update`, which runs `vendor:backfill -- --update`), against the stand-in vendor, on throwaway databases.
@@ -267,7 +268,7 @@ test("a finished result dated in the future is not shown as a result; negative, 
 test("the page limit (10,000 documents) reached silently, and a vendor whose list is read in date windows", async () => {
   await table([
     { name: "limit reached, the command knows it (windows), the vendor answers empty pages", args: [...UPDATE, "--offset-limit", "200"], o: { offsetLimit: 200, beyond: "silent", totalPages: "capped" }, code: 0, db: "applied" },
-    { name: "limit reached, the command does not know it: the oldest fights of the window are silently missing, the newest are in", o: { offsetLimit: 100, beyond: "silent", totalPages: "capped" }, code: 0, db: "applied", check: (r) => { const n = Number(/loaded: boxers \d+, events \d+, bouts (\d+)/.exec(r.run.out)?.[1]); assert.ok(n > 0 && n < 134, `fewer fights (${n}) than the 134 the window holds, and nothing says so`); assert.doesNotMatch(r.run.out, /limit|reach|silent|cut/i); } },
+    { name: "limit reached, the command does not know it: the oldest fights of the window are silently missing, the newest are in", o: { offsetLimit: 100, beyond: "silent", totalPages: "capped" }, code: 0, db: "applied", check: (r) => { const n = Number(/loaded: boxers \d+, events \d+, bouts (\d+)/.exec(r.run.out)?.[1]); assert.ok(n > 0 && n < 134, `fewer fights (${n}) than the 134 the window holds, and nothing says so`); assert.doesNotMatch(withoutDir(r.run.out, r.k.dir), /limit|reach|silent|cut/i); } },
   ]);
 });
 
