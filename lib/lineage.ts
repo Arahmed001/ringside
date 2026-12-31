@@ -1,7 +1,7 @@
 import type { World } from "./world";
 import type { BoutRow, BoxerFull, Method } from "./types";
 import { hasWinner } from "./methods";
-import { slugifyDivision } from "./divisions";
+import { normalizeDivision, slugifyDivision } from "./divisions";
 import { slugify } from "./slug";
 import { memo } from "./memo";
 import type { T } from "./i18n/t";
@@ -21,7 +21,7 @@ export interface Reign {
   how: HowWon;
   defenses: Defense[];
   draws: number; // title fights drawn while champion (the belt is kept)
-  endedBy: "lost" | "vacated" | "passed" | null; // lost = beaten in a title fight, vacated = a vacant-title fight was held, passed = a title fight was won by someone else without the holder
+  endedBy: "lost" | "vacated" | "passed" | "promoted" | null; // lost = beaten in a title fight, vacated = a vacant-title fight was held, passed = a title fight was won by someone else without the holder, promoted = an interim champion won the body's full title
   endedByBoutId: number | null;
   days: number;
 }
@@ -45,6 +45,24 @@ export interface Belt {
 const daysBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000));
 const monthsAgo = (today: string, m: number) => new Date(Date.parse(today + "T12:00:00Z") - m * 30.4 * 86400000).toISOString().slice(0, 10);
 
+const SHAPE = /^(WBA|WBC|IBF|WBO)( Super| Interim)? World (.+?)(?: Champion)?$/;
+/**
+ * The belt a fight's title names, whatever the spelling (round 331). The supplier writes one belt several ways: with and without "Champion", and the WBA's super
+ * welterweight title as "WBA Super World Welterweight" on a super welterweight fight. `key` is the same for all of them, `name` is the title in full, and the division
+ * is the title's own when it names one (a minimumweight title filed under a light flyweight fight is still the minimumweight title). A title of any other shape is left as written.
+ */
+export function beltName(title: string, weightClass: string): { key: string; name: string; division: string; interimOf: string | null } {
+  const m = SHAPE.exec(title.trim());
+  const named = m && normalizeDivision(m[3]);
+  if (!m || !named) return { key: slugify(title), name: title, division: weightClass, interimOf: null };
+  const [, body, mod = "", rest] = m;
+  const slipped = mod === " Super" && named !== weightClass && normalizeDivision(`Super ${rest}`) === weightClass; // "Super World Welterweight" for "World Super Welterweight"
+  const kind = slipped ? "" : mod;
+  return { key: slugify(`${body}${kind} World`), name: `${body}${kind} World ${slipped ? "Super " : ""}${rest} Champion`, division: slipped ? weightClass : named, interimOf: kind === " Interim" ? slugify(`${body} World`) : null };
+}
+const lineKey = (b: BoutRow, sex: string, kind: string, division: string) => `${b.titleOrgId ?? ""}|${kind}|${division}|${sex}`;
+const slugOf = (orgName: string, title: string, division: string, sex: string) => [slugify(orgName), slugify(title), slugifyDivision(division), sex === "female" ? "women" : ""].filter(Boolean).join("-");
+
 /**
  * Belts and their champions, rebuilt from the title fights in the data. A belt is one sanctioning body, one title name
  * (so an interim belt is its own line), one division and one sex. Walking its title fights in date order:
@@ -52,23 +70,30 @@ const monthsAgo = (today: string, m: number) => new Date(Date.parse(today + "T12
  *  - a vacant-title fight makes its winner champion (and ends any reign still running, as "vacated");
  *  - the champion beating a challenger is a defence; the champion losing hands the belt to the winner;
  *  - a draw keeps the belt; a no-contest changes nothing;
+ *  - an interim champion who wins the same body's full title is no longer interim champion ("promoted"), and one who loses a fight for it has lost;
  *  - if neither fighter is the champion and the bout is for the title, the belt "passed" to the winner (the champion was stripped or retired).
  * What the data cannot show (stripped, vacated by retirement, belts that changed hands with no title fight) is not guessed.
  */
 export const belts = (w: World): Belt[] => memo(w, "belts", () => {
-  const groups = new Map<string, { meta: Omit<Belt, "reigns" | "titleFights" | "firstDate" | "lastDate" | "current" | "stale">; bouts: BoutRow[] }>();
+  const groups = new Map<string, { names: Map<string, number>; orgId: number | null; orgName: string; division: string; sex: "male" | "female"; interimOf: string | null; bouts: BoutRow[] }>();
   for (const b of w.bouts) {
     if (!b.title || b.upcoming || !b.method || b.status === "cancelled" || b.method === "NC") continue;
     const sex = w.byId.get(b.redId)?.sex ?? "male";
     const org = b.titleOrgId ? w.orgs.get(b.titleOrgId) : undefined;
     const orgName = org?.name ?? "Unsanctioned";
-    const slug = [slugify(orgName), slugify(b.title), slugifyDivision(b.weightClass), sex === "female" ? "women" : ""].filter(Boolean).join("-");
-    const g = groups.get(slug) ?? groups.set(slug, { meta: { slug, orgId: org?.id ?? null, orgName, title: b.title, division: b.weightClass, sex }, bouts: [] }).get(slug)!;
+    const n = beltName(b.title, b.weightClass);
+    const key = lineKey(b, sex, n.key, n.division);
+    const g = groups.get(key) ?? groups.set(key, { names: new Map(), orgId: org?.id ?? null, orgName, division: n.division, sex, interimOf: n.interimOf && lineKey(b, sex, n.interimOf, n.division), bouts: [] }).get(key)!;
+    g.names.set(n.name, (g.names.get(n.name) ?? 0) + 1);
     g.bouts.push(b);
   }
   const cutoff = monthsAgo(w.today, 18);
   const out: Belt[] = [];
-  for (const { meta, bouts } of groups.values()) {
+  for (const { names, interimOf, bouts, ...rest } of groups.values()) {
+    const title = [...names].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]; // the spelling used most
+    const meta = { ...rest, title, slug: slugOf(rest.orgName, title, rest.division, rest.sex) };
+    const full = (interimOf && groups.get(interimOf)?.bouts) || []; // an interim belt's walk also sees the fights for the full title
+    let f = 0;
     const reigns: Reign[] = [];
     let cur = null as Reign | null;
     const end = (r: Reign, date: string, how: Reign["endedBy"], boutId: number | null) => { r.end = date; r.endedBy = how; r.endedByBoutId = boutId; r.days = daysBetween(r.start, date); };
@@ -77,16 +102,24 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
       reigns.push(r);
       return r;
     };
+    const settleInterim = (before: string | null) => { // full-title fights up to a date (null: all): the interim champion in one either moved up or lost
+      for (; f < full.length && (before === null || full[f].date < before); f++) {
+        const b = full[f], winner = hasWinner(b.method) ? b.winnerId : null;
+        if (cur && winner && b.date > cur.start && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) { end(cur, b.date, winner === cur.boxerId ? "promoted" : "lost", b.id); cur = null; }
+      }
+    };
     for (const b of bouts) { // w.bouts is chronological
+      settleInterim(b.date);
       const winner = hasWinner(b.method) ? b.winnerId : null;
       if (!winner) { if (cur && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) cur.draws++; continue; }
       const loser = winner === b.redId ? b.blueId : b.redId;
-      if (!cur) cur = crown(winner, b, loser, b.titleVacant ? "vacant" : "first");
+      if (!cur) cur = crown(winner, b, loser, b.titleVacant || reigns.length ? "vacant" : "first");
       else if (b.titleVacant) { end(cur, b.date, "vacated", b.id); cur = crown(winner, b, loser, "vacant"); }
       else if (winner === cur.boxerId) cur.defenses.push({ boutId: b.id, opponentId: loser, date: b.date, method: b.method, endRound: b.endRound });
       else if (loser === cur.boxerId) { end(cur, b.date, "lost", b.id); cur = crown(winner, b, loser, "won"); }
       else { end(cur, b.date, "passed", b.id); cur = crown(winner, b, null, "inherited"); }
     }
+    settleInterim(null);
     const last = reigns[reigns.length - 1];
     if (last && !last.end) last.days = daysBetween(last.start, w.today);
     const current = last && !last.end ? last : null;
@@ -97,7 +130,23 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
   return out.sort((a, b) => a.division.localeCompare(b.division) || a.orgName.localeCompare(b.orgName) || a.title.localeCompare(b.title));
 });
 
-export const beltBySlug = (w: World, slug: string): Belt | undefined => memo(w, "beltIndex", () => new Map(belts(w).map((b) => [b.slug, b]))).get(slug);
+/** A belt by its address. The address of any other spelling of its title (each was a belt of its own before round 331) finds it too. */
+export const beltBySlug = (w: World, slug: string): Belt | undefined => memo(w, "beltIndex", () => {
+  const m = new Map(belts(w).map((b) => [b.slug, b]));
+  for (const b of w.bouts) {
+    if (!b.title) continue;
+    const old = slugOf((b.titleOrgId ? w.orgs.get(b.titleOrgId)?.name : undefined) ?? "Unsanctioned", b.title, b.weightClass, w.byId.get(b.redId)?.sex ?? "male");
+    if (!m.has(old)) { const belt = beltOfBout(w, b); if (belt) m.set(old, belt); }
+  }
+  return m;
+}).get(slug);
+
+/** The belt a title fight is for, or undefined when the fight is for none or its belt has no decided fight yet. */
+export function beltOfBout(w: World, b: BoutRow): Belt | undefined {
+  if (!b.title) return undefined;
+  const n = beltName(b.title, b.weightClass), sex = w.byId.get(b.redId)?.sex ?? "male";
+  return belts(w).find((x) => x.orgId === (b.titleOrgId ?? null) && x.division === n.division && x.sex === sex && beltName(x.title, x.division).key === n.key);
+}
 
 export interface HeldBelt { belt: Belt; reign: Reign }
 

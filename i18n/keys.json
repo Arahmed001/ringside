@@ -11246,6 +11246,12 @@
   ]
  },
  {
+  "key": "No interim champion now",
+  "files": [
+   "app/[locale]/titles/page.tsx"
+  ]
+ },
+ {
   "key": "No issues found. Rows that fail a check are dropped and listed here; suspicious ones are kept and flagged. Run <c>{cmd}</c> to test a vendor sample first.",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -20503,6 +20509,12 @@
  },
  {
   "key": "Won the belt",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Won the full title",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
   ]

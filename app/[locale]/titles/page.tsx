@@ -72,7 +72,7 @@ export default async function Titles({ searchParams }: { searchParams: Promise<{
                           {(holders.get(champ.id) ?? 0) > 1 && !b.stale && <span className="chip mt-1 !border-gold/40 !px-2 !py-0 text-xs !text-gold">{t("holds {n} belts", { n: holders.get(champ.id) ?? 0 })}</span>}
                         </div>
                       </div>
-                    ) : <div className="text-sm text-muted">{t("Vacant")}</div>}
+                    ) : <div className="text-sm text-muted">{b.title.includes("Interim") ? t("No interim champion now") : t("Vacant")}</div>}
                     <div className="mt-3 text-xs text-muted">{t.n(b.reigns.length, "{n} reign on this belt", "{n} reigns on this belt")} · {t.n(b.titleFights, "{n} title fight", "{n} title fights")}</div>
                   </Link>
                 );

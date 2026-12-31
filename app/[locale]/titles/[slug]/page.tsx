@@ -37,7 +37,7 @@ function beltDescription(w: World, b: Belt, t: T): string {
 }
 
 const HOW = { won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Took the belt when the holder was not in the fight") } as const;
-const ENDED = { lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion") } as const;
+const ENDED = { lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title") } as const;
 
 export default async function BeltPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

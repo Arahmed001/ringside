@@ -6,7 +6,7 @@ import { divisionLabel } from "./divisions";
 import { archetype } from "./style";
 import { predict } from "./predict";
 import { pairing } from "./matchmaking";
-import { belts, beltLabel } from "./lineage";
+import { beltOfBout, beltLabel } from "./lineage";
 import { countsInRecord } from "./methods";
 import { countryName, fmtDate, hasPlace, placeLine } from "./format";
 import { missCount } from "./weights";
@@ -69,7 +69,7 @@ export function buildPreview(w: World, bout: BoutRow, t: T = tEn): Preview {
   let beltName: string | null = null;
   let beltLineAddsNothing = false; // the standfirst already says the belt is at stake; only a defence adds information (how many so far)
   if (bout.title) {
-    const belt = belts(w).find((b) => b.orgId === bout.titleOrgId && b.title === bout.title && b.division === bout.weightClass && b.sex === red.sex);
+    const belt = beltOfBout(w, bout);
     const label = belt ? beltLabel(belt, t) : t.name(bout.title);
     beltName = label;
     const champ = belt?.current && !bout.titleVacant ? w.byId.get(belt.current.boxerId) : undefined;

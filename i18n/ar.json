@@ -3910,5 +3910,7 @@
  "The record counts professional fights only. The data supplier’s total for this fighter, {total}, appears to count amateur bouts, so it is not shown as the record. The amateur bouts held are in the list below.": "يشمل السجل النزالات الاحترافية فقط. حصيلة مزوّد البيانات لهذا الملاكم، {total}، تحتسب على ما يبدو نزالات الهواة، لذلك لا تُعرض بوصفها السجل. نزالات الهواة المتوفرة في القائمة أدناه.",
  "Not scored": "دون تسجيل نقاط",
  "no result": "دون نتيجة",
- "No result": "بلا نتيجة"
+ "No result": "بلا نتيجة",
+ "Won the full title": "نال اللقب الكامل",
+ "No interim champion now": "لا بطل مؤقتًا الآن"
 }

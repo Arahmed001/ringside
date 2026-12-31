@@ -5221,3 +5221,11 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **36 fighters** gain the "disagree" note, most because the fight is newer than the supplier's total.
 - **Left**: about 6,870. Most are small cards of 2025-26 (Tanzania, Mexico, India, Uganda) that no source open to us reports; the World Boxing Cup in Astana (about 220)
   and the Usti nad Labem Grand Prix (about 120) may have official result books.
+
+## 460. Round 331: one belt per title, and interim champions who moved up (2026-12-31)
+
+- **Found:** Agit Kabayel was listed as both WBC heavyweight champion and WBC interim champion. Each belt's line was worked out alone, so nothing ended an interim reign. Zepeda and Adames had the same on dormant belts.
+- **Interim reigns** (`lib/lineage.ts`): an interim champion who wins the same body's full title ends as "promoted" ("Won the full title"); one who loses a fight for it has lost; a draw, or another body's title, changes nothing. A belt nobody holds says "No interim champion now".
+- **One belt, several spellings:** the supplier writes a title with and without "Champion" (Lara held the WBA middleweight title twice), and the WBA super welterweight and super lightweight titles as "WBA Super World Welterweight / Lightweight". `beltName` joins them, and uses the division the title names. 140 belts become 133 on the test copy. The old addresses still open the right belt.
+- **Willy Hutchinson:** the live site's full WBC title is right. The fight with Buatsi was for the vacant title (both fighters' Wikipedia pages and the list of WBC champions); the supplier still says interim, corrected on production earlier.
+- **Not done, the larger cause of wrong champions:** the importer reads only the first of a fight's titles. 219 of 1,561 title fights in the supplier's cache carry two to five (70 since 2024), so a unification moves one belt and leaves the others with the old champion.
