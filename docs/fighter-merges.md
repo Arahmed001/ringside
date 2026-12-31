@@ -151,3 +151,8 @@ each one is printed (`women by the rule: ...`): one who is a man means an oppone
 moved: they stay on `npm run fighters:sex` for a person. `{ "sexUnclear": ["<fighter id> <name>", "..."], "reason": "...", "decided": "..." }` names fighters the
 supplier marks as women who may be men: the rule neither moves them nor counts them as women, and the report lists their fights last. To keep the rule off a
 man, put the opponent wrongly marked as a woman in `sexUnclear`.
+
+## Death dates (round 329)
+
+After every load, and in `npm run fight-corrections` (`died: ...`), a fighter linked to Wikidata who has no death date gets the one Wikidata gives, unless we hold a
+later fight for them (that is a wrong link, not a death). A profile made by a `split` with a `wikidata` number gets it on the same run.

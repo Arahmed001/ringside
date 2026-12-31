@@ -25,14 +25,14 @@ export const isAmateurTally = (o: { amateurHeld: number; proHeld: number; turned
 
 /**
  * Takes the disputed mark off the fighters it no longer fits: the held fights that count (not amateur ones or exhibitions; not those a correction has moved off) come to no
- * more than the supplier's total. The loader and the owner's approvals set marks; this runs after a load and in `npm run fight-corrections`. Returns the names.
+ * more than the supplier's total, or none is held at all (round 329: the only one was a namesake's, split off). The loader and the owner's approvals set marks; this runs after a load and in `npm run fight-corrections`. Returns the names.
  */
 export function clearSettledMarks(db: DatabaseSync): string[] {
   const out = notCountedBouts(db);
   const rows = db.prepare(`WITH f AS (SELECT red_id id, winner_id w, method m, id e FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL
       UNION ALL SELECT blue_id, winner_id, method, id FROM bouts WHERE COALESCE(status, '') <> 'cancelled' AND method IS NOT NULL),
     t AS (SELECT id, SUM(e NOT IN ${out} AND w = id) w, SUM(e NOT IN ${out} AND w IS NOT NULL AND w <> id) l, SUM(e NOT IN ${out} AND m IN ('DRAW', 'TDRAW')) d FROM f GROUP BY id)
-    SELECT x.id, x.name FROM t JOIN boxers x ON x.id = t.id WHERE x.record_disputed = 1 AND x.vendor_wins IS NOT NULL
+    SELECT x.id, x.name FROM boxers x LEFT JOIN t ON x.id = t.id WHERE x.record_disputed = 1 AND x.vendor_wins IS NOT NULL
       AND COALESCE(t.w, 0) <= x.vendor_wins AND COALESCE(t.l, 0) <= COALESCE(x.vendor_losses, 0) AND COALESCE(t.d, 0) <= COALESCE(x.vendor_draws, 0) ORDER BY x.name`).all() as { id: number; name: string }[];
   if (!rows.length) return [];
   const clear = db.prepare("UPDATE boxers SET record_disputed = 0 WHERE id = ?");

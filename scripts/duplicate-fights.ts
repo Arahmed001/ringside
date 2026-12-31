@@ -53,6 +53,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const x of f.renamed ?? []) console.log(`  rename: ${x}`);
     for (const x of f.born ?? []) console.log(`  born: ${x}`);
     for (const x of f.debut ?? []) console.log(`  debut: ${x}`);
+    for (const x of f.deaths ?? []) console.log(`  died: ${x}, the death date Wikidata gives`);
     if (f.women) console.log(`  women: ${f.women} profile(s) set to female`);
     if (f.womenByRule?.length) console.log(`  women by the rule (every opponent is a woman; one who is a man needs looking at): ${f.womenByRule.length} profile(s) set to female`);
     for (const x of f.womenByRule ?? []) console.log(`  women by the rule: ${x}`);
@@ -75,7 +76,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const c of ukNations) console.log(`  ${c.name}: ${c.city} -> ${c.nation}`);
     console.log(`${nations.length} fighter(s) with no country given their Wikidata country:`);
     for (const x of nations) console.log(`  ${x.name}: ${x.country} (Wikidata ${x.qid})`);
-    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !(f.born ?? []).length && !(f.debut ?? []).length && !f.women && !(f.womenByRule ?? []).length && !settled.length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !handed.length && !merged.length && !placed.length && !countries.length && !ukListed.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !(f.born ?? []).length && !(f.debut ?? []).length && !(f.deaths ?? []).length && !f.women && !(f.womenByRule ?? []).length && !settled.length && !r.dropped && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !handed.length && !merged.length && !placed.length && !countries.length && !ukListed.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

@@ -4766,5 +4766,12 @@
     ],
     "reason": "Two men named Eric Hernandez with one set of details (born 1994, 168 cm, \"El Torito\"): the first, of Ashburn, Virginia, was 14-2 after his fight of 1 May 2026 (https://www.boxingscene.com/articles/david-whitmire-jordan-roach-score-undercard-wins-in-maryland); the second is 2-2-0 in the supplier's record.",
     "decided": "owner, 2026-12-31 (round 328: nine early fights)"
+  },
+  {
+    "born": "split:tyrone-crawley-1986",
+    "to": "1958-11-02",
+    "source": "https://en.wikipedia.org/wiki/Tyrone_Crawley",
+    "reason": "The article's birth date; the profile had only the year, and Wikidata gives 1929 by mistake (he boxed at world level in 1986).",
+    "decided": "owner, 2026-12-31 (round 329: the two leftovers)"
   }
 ]

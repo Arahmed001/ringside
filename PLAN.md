@@ -5195,3 +5195,12 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
   shown him, as neither a birth year nor a year turned professional is held: `duplicate-fighters` now also lists fights 25 or more years apart.
 - **The two Eric Hernandezes** are two men (14-2 and 2-2-0) under one set of details: `different`.
 - **"on:yyyy-mm-dd"** can stand for a fight's id in a split: these fights are only on production, and an id guessed wrongly would have done nothing without a word.
+
+## 458. Round 329: two leftovers of round 328 (the owner's choice, 2026-12-31)
+
+- **"The total and the fight list disagree", with no fights in the list** (Mark Williams): the rule that takes the mark off looked only at fighters with a fight held.
+  It now also takes it off when none is left.
+- **A fighter shown as living who has died** (Tyrone Crawley, 68; d. 2021): the site's Wikidata table had the date. The step that copies it ran only when new fighters were
+  put back; it now also runs with the corrections, so after every load and with `npm run fight-corrections`. Crawley's full birth date comes from his article.
+- **Checked for others**: every linked fighter against Wikidata and Wikipedia today, and all 1,213 profiles only production has. One more, Jorge Fernández (d. 2018), is put
+  right by the same rule. Left alone: Koji Kobayashi (Wikidata says 2008, his article lists him as living), Jim Robinson (born 1925, "possibly living").

@@ -7,6 +7,7 @@ import { DIVISIONS, normalizeDivision } from "../divisions";
 import { careerSubject, fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
 import { sameName } from "./fights";
 import { isoDate, parseRecordTable } from "./results";
+import { wikidataDeaths } from "../fighter-merge";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -448,12 +449,8 @@ export async function fixNewDivisions(db: DatabaseSync, fetch?: FetchOptions, fe
   try {
     for (const f of found) upd.run(f.division, f.id);
     // and the death date Wikidata gives, for every fighter linked to it that has none
-    // never a date before a fight we hold for them (that would be a wrong Wikidata link, not a death); each one written is listed for the operator
-    const deaths = db.prepare(`SELECT b.id, b.name, substr(w.death_date, 1, 10) d FROM boxers b JOIN wikidata_boxers w ON w.qid = b.wikidata_id
-      WHERE b.death_date IS NULL AND w.death_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
-        AND NOT EXISTS (SELECT 1 FROM bouts x JOIN events e ON e.id = x.event_id WHERE (x.red_id = b.id OR x.blue_id = b.id) AND e.date > substr(w.death_date, 1, 10))`).all() as { id: number; name: string; d: string }[];
-    const setDeath = db.prepare("UPDATE boxers SET death_date = ? WHERE id = ?");
-    for (const x of deaths) { setDeath.run(x.d, x.id); out.deaths.push(`${x.name} (${x.d})`); }
+    // (never a date before a fight we hold for them; round 329: the same rule runs with the corrections); each one written is listed for the operator
+    out.deaths.push(...wikidataDeaths(db));
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
   // round 237: the roles outside the ring of those with no fights held (trainers, referees, promoters, writers of the Hall of Fame), from Wikidata; "[]" marks one asked

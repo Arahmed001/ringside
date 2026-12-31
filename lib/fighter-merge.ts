@@ -140,7 +140,7 @@ const FIGHTER_TABLES = ["weigh_ins", "corners", "punch_stats", "purses", "team_s
 const FILL = ["nickname", "country", "birth_year", "stance", "height_cm", "reach_cm", "photo_url", "photo_credit", "birth_date", "birth_place", "residence", "wikidata_id",
   "boxrec_id", "retired_date", "ibhof_id", "olympedia_id", "wikipedia_title", "death_date", "roles"] as const;
 
-export interface FighterMergeResult { /** round 327: first professional fights set now */ debut?: string[]; /** round 322: profiles set to female now */ women?: number; /** round 323: set to female by the rule, not by an entry */ womenByRule?: string[]; merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
+export interface FighterMergeResult { /** round 329: death dates taken from the linked Wikidata item now */ deaths?: string[]; /** round 327: first professional fights set now */ debut?: string[]; /** round 322: profiles set to female now */ women?: number; /** round 323: set to female by the rule, not by an entry */ womenByRule?: string[]; merged: { name: string; from: string; into: string; fights: number }[]; unlinked: string[]; cleared: string[]; placed: string[]; waiting: string[]; refused: string[]; /** round 279 */ split?: string[]; /** round 285 */ renamed?: string[]; /** round 318 */ born?: string[] }
 
 type Bx = { id: number; slug: string; name: string; external_id: string };
 
@@ -161,7 +161,25 @@ function keepNames(db: DatabaseSync, from: number, into: number): void {
 export function applyFighterCorrections(db: DatabaseSync, list: FighterCorrection[] = loadFighterCorrections(), acc?: DatabaseSync | null): FighterMergeResult {
   const out = applyEntries(db, list, acc);
   womenByOpponents(db, list, out);
+  const deaths = wikidataDeaths(db);
+  if (deaths.length) out.deaths = deaths;
   return out;
+}
+
+/**
+ * The death date Wikidata gives, for every fighter linked to it that has none; never one before a fight held for them (that would be a wrong link, not a
+ * death). Round 329: it ran only when new fighters were put back, so a profile made by a split, or linked later, stayed alive. Returns what was written.
+ */
+export function wikidataDeaths(db: DatabaseSync): string[] {
+  if (!tableExists(db, "wikidata_boxers")) return [];
+  const has = (t: string, c: string) => (db.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).some((x) => x.name === c);
+  if (!has("boxers", "death_date") || !has("boxers", "wikidata_id") || !has("wikidata_boxers", "death_date")) return [];
+  const rows = db.prepare(`SELECT b.id, b.name, substr(w.death_date, 1, 10) d FROM boxers b JOIN wikidata_boxers w ON w.qid = b.wikidata_id
+    WHERE b.death_date IS NULL AND w.death_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
+      AND NOT EXISTS (SELECT 1 FROM bouts x JOIN events e ON e.id = x.event_id WHERE (x.red_id = b.id OR x.blue_id = b.id) AND e.date > substr(w.death_date, 1, 10))`).all() as { id: number; name: string; d: string }[];
+  const set = db.prepare("UPDATE boxers SET death_date = ? WHERE id = ?");
+  for (const r of rows) set.run(r.d, r.id);
+  return rows.map((r) => `${r.name} (${r.d})`);
 }
 
 /** Applies the merges in order. Main-database changes are one transaction; the accounts database (follows, picks, reports, threads...) is moved after it. Ratings are the caller's to recompute. */
