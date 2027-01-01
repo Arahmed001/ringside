@@ -31,6 +31,9 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     // round 334: the titles of the fights added from Wikipedia, from the notes kept with their approvals
     const { accountsDbIfAny } = await import("../lib/accounts/store"), { fillRecordTitles } = await import("../lib/record-titles");
     const noted = fillRecordTitles(db, accountsDbIfAny(), new Set(list.filter((c) => c.titles).map((c) => c.titles!)));
+    // round 346: the scores approved from Wikipedia stood among the supplier's; moved to their own place first, so that an entry about a fight the supplier gives none for applies
+    const { separateApprovedScores } = await import("../lib/watch/fight-scores"), accounts = accountsDbIfAny();
+    const wikiScores = accounts ? separateApprovedScores(db, accounts) : 0;
     const r = applyFightCorrections(db, list);
     // round 317: two profiles merged may have held one fight twice, once from Wikipedia: the supplier's copy stays, corrections move to it, differences go to
     // /review/handover (as after a load), and the cards that are left empty go
@@ -72,6 +75,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     if (noted.unclear.length) console.log(`  record corrections: ${noted.unclear.length} fight(s) added from Wikipedia whose note is not plain (given no title; a "titles" entry can):`);
     for (const x of noted.unclear) console.log(`    ${x}`);
     if (titlesFilled) console.log(`  record corrections: ${titlesFilled} fight(s) given the other titles at stake`);
+    if (wikiScores) console.log(`  record corrections: ${wikiScores} fight(s) whose approved Wikipedia scores stood among the supplier's: now shown as Wikipedia's`);
     if (r.scoresSet) console.log(`  record corrections: ${r.scoresSet} fight(s) given the judges' scores a report gives`);
     if (r.titlesSet) console.log(`  record corrections: ${r.titlesSet} fight(s) whose titles were wrong set right`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);

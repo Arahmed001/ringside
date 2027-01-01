@@ -23445,12 +23445,12 @@
     "held": [],
     "is": [
       "116-112",
-      "115-114",
+      "115-113",
       "114-114"
     ],
     "source": "https://en.wikipedia.org/wiki/Sebastian_Zbik_vs._Julio_C%C3%A9sar_Ch%C3%A1vez_Jr.",
-    "reason": "Julio César Chávez Jr. v Sebastian Zbik, 2011-06-04: the judges' scores as the source gives them; none were held.",
-    "decided": "owner, 2027-01-01 (round 345: all 217 approved)"
+    "reason": "Julio César Chávez Jr. v Sebastian Zbik, 2011-06-04: the article gives the cards judge by judge (Morrow 114-114, Caiz Jr 115-113, Keane 116-112); its fight list says 115-114, as this entry first did.",
+    "decided": "owner, 2027-01-01 (round 346: approved)"
   },
   {
     "scores": "bda-b-696157856d169b2d09bddbcf",
@@ -24606,5 +24606,65 @@
     "source": "https://www.skysports.com/boxing/news/12183/9917566/anthony-crolla-denied-wba-lightweight-title-win-by-judges-decision",
     "reason": "Darleys Perez v Anthony Crolla, 2015-07-18: the card was in Manchester, England.",
     "decided": "owner, 2027-01-01 (round 345: all 217 approved)"
+  },
+  {
+    "scores": "wikipedia:wikipedia:event:1992-09-12:bda-f-69cd98b63dda0e68972f7f17:wikidata:Q471461:bda-f-69cd98b63dda0e68972f7f17:wikidata:Q471461",
+    "held": [],
+    "is": [
+      "107-120",
+      "110-119",
+      "111-117"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Julio_C%C3%A9sar_Ch%C3%A1vez_vs._H%C3%A9ctor_Camacho",
+    "reason": "Héctor Camacho v Julio César Chávez, 1992-09-12: all three judges for Chávez, 120-107, 119-110, 117-111. The approved 114-112, 114-113, 114-112 were Córdoba v Nunn's.",
+    "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
+  },
+  {
+    "scores": "wikipedia:wikipedia:event:1995-04-08:wikidata:Q1010671:wikidata:Q471461:wikidata:Q1010671:wikidata:Q471461",
+    "held": [],
+    "is": [
+      "109-118",
+      "109-118",
+      "107-120"
+    ],
+    "source": "https://www.boxingonly.net/history/julio-cesar-chavez-vs-giovanni-parisi-8th-april-1995",
+    "reason": "Giovanni Parisi v Julio César Chávez, 1995-04-08: Castellano and Filippo 118-109, Smith 120-107, all for Chávez. The approved 114-113, 115-114, 115-112 were McCall v Holmes's.",
+    "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
+  },
+  {
+    "scores": "wikipedia:wikipedia:event:2001-07-28:bda-f-6715fc1faf69bb50508b7af6:wikidata:Q686190:bda-f-6715fc1faf69bb50508b7af6:wikidata:Q686190",
+    "held": [],
+    "is": [
+      "119-106",
+      "119-106",
+      "118-107"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Roy_Jones_Jr._vs._Julio_C%C3%A9sar_Gonz%C3%A1lez",
+    "reason": "Roy Jones Jr v Julio César González, 2001-07-28: 119-106 twice and 118-107. The approved 117-110, 116-112, 116-111 were Morales v Chi's.",
+    "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
+  },
+  {
+    "scores": "wikipedia:wikipedia:event:1993-11-06:bda-f-6715fc1faf69bb50508b7ac8:wikidata:Q708185:bda-f-6715fc1faf69bb50508b7ac8:wikidata:Q708185",
+    "held": [],
+    "is": [
+      "115-114",
+      "115-113",
+      "114-114"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Riddick_Bowe_vs._Evander_Holyfield_II",
+    "reason": "Evander Holyfield v Riddick Bowe, 1993-11-06: the judges had 115-114, 115-113 for Holyfield and 114-114. The approved 114-114, 115-113, 117-112 were the press's cards.",
+    "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
+  },
+  {
+    "scores": "wikipedia:wikipedia:event:1996-11-22:bda-f-6715fc1faf69bb50508b7af6:wikidata:Q1346421:bda-f-6715fc1faf69bb50508b7af6:wikidata:Q1346421",
+    "held": [],
+    "is": [
+      "120-107",
+      "120-107",
+      "120-107"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Roy_Jones_Jr._vs._Mike_McCallum",
+    "reason": "Roy Jones Jr v Mike McCallum, 1996-11-22: the commission's three judges all had 120-107. The approved 119-108, 117-110, 116-111 were cards the WBC kept beside them.",
+    "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
   }
 ]

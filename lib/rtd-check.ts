@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { boxDate, boxNamesOthers, boxResult, ringNamesOf } from "./fight-infobox";
+import { heldScoresSql } from "./judges-scores";
 import { plain } from "./importers/wikipedia-champions";
 
 /**
@@ -278,7 +279,7 @@ export function fightArticlesToFetch(main: DatabaseSync, cacheDir: string, missi
   const hasScores = (main.prepare("SELECT COUNT(*) n FROM pragma_table_info('bouts') WHERE name = 'vendor_scores'").get() as { n: number }).n > 0;
   const hasOfficials = (main.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE type = 'table' AND name = 'officials'").get() as { n: number }).n > 0;
   const rows = main.prepare(`SELECT r.name red, u.name blue, b.method, b.end_round er, ${hasTitle ? "COALESCE(b.title, '')" : "''"} title, (r.wikipedia_title IS NOT NULL) + (u.wikipedia_title IS NOT NULL) arts, e.date,
-      ${hasScores ? "b.vendor_scores IS NOT NULL" : "0"} scored, COALESCE(b.rounds, 0) rounds,
+      ${hasScores ? `${heldScoresSql(main)} IS NOT NULL` : "0"} scored, COALESCE(b.rounds, 0) rounds,
       ${hasOfficials ? "EXISTS (SELECT 1 FROM officials o WHERE o.bout_id = b.id AND o.role = 'referee')" : "1"} reffed
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE COALESCE(b.status, '') <> 'cancelled' AND b.method IS NOT NULL AND e.date <= date('now') ORDER BY e.date, b.id`).all() as { red: string; blue: string; method: string; er: number | null; title: string; arts: number; date: string; scored: number; rounds: number; reffed: number }[];

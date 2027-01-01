@@ -31,6 +31,11 @@ function parseScores(v: unknown): string[] | null {
   if (typeof v !== "string") return null;
   try { const a = JSON.parse(v); return Array.isArray(a) && a.every((x) => typeof x === "string") && a.length ? a : null; } catch { return null; }
 }
+/** Round 346: the scores approved from the fight's Wikipedia article. */
+function parseWikiScores(v: unknown): { scores: string[]; url: string } | undefined {
+  if (typeof v !== "string") return undefined;
+  try { const a = JSON.parse(v) as { scores?: unknown; url?: unknown }, scores = parseScores(JSON.stringify(a.scores)); return scores ? { scores, url: typeof a.url === "string" && a.url.startsWith("https://") ? a.url : "" } : undefined; } catch { return undefined; }
+}
 
 export interface World {
   today: string;
@@ -375,7 +380,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         weightClass: S(b.weight_class as string), rounds: b.rounds as number, winnerId: exhibition ? null : (b.winner_id as number) ?? null,
         method: S((exhibition && b.method ? "NC" : (b.method as Method)) ?? null), endRound: (b.end_round as number) ?? null,
         title: S((b.title as string) ?? null), position: b.position as number,
-        vendorScores: parseScores(b.vendor_scores), reportScores: b.report_scores === "[]" ? [] : parseScores(b.report_scores) ?? undefined, roundTime: S((b.round_time as string) ?? null), kdRed: (b.kd_red as number) ?? 0, kdBlue: (b.kd_blue as number) ?? 0,
+        vendorScores: parseScores(b.vendor_scores), reportScores: b.report_scores === "[]" ? [] : parseScores(b.report_scores) ?? undefined, wikiScores: parseWikiScores(b.wiki_scores), roundTime: S((b.round_time as string) ?? null), kdRed: (b.kd_red as number) ?? 0, kdBlue: (b.kd_blue as number) ?? 0,
         oddsRed: (b.odds_red as number) ?? null, oddsBlue: (b.odds_blue as number) ?? null, contractLb: (b.contract_lb as number) ?? null,
         titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant, moreTitles: parseTitles(b.more_titles),
         fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,

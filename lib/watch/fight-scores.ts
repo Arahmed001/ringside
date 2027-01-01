@@ -3,6 +3,7 @@ import { alsoIn } from "../other-wikis";
 import type { DatabaseSync } from "node:sqlite";
 import { aboutThisFight, fightArticleFiles, sentencesOf } from "../rtd-check";
 import { ringNamesOf } from "../fight-infobox";
+import { hasBoutColumn, heldScoresSql } from "../judges-scores";
 import { reconcile, refreshEvidence } from "./proposals";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -37,15 +38,16 @@ export function scoresIn(sentence: string, rounds: number, method: "UD" | "MD"):
   // another of their fights told in the same sentence (the first fight's draw, the rematch)
   if (/\b(?:draw|rematch|first (?:fight|bout|meeting)|previous|earlier)\b/i.test(sentence)) return null;
   // round 258 (the owner's option 4): the press's or a broadcaster's own cards (Ward v Kovalev was read from "Harold Lederman, HBO Sports: 116–111")
-  if (UNOFFICIAL.test(sentence)) return null;
+  // round 346: "judge … Caiz Jr scored it 115–113" is official; "scored it" and "had it" tell of the press only where no judge is named
+  if (UNOFFICIAL.test(/\bjudges?\b/i.test(sentence) ? sentence.replace(/\b(?:scored|had) it\b/gi, "") : sentence)) return null;
   if (/\bsplit\b/i.test(sentence) || (method === "UD" && /\bmajority\b/i.test(sentence)) || (method === "MD" && /\bunanimous\b/i.test(sentence))) return null;
   return won;
 }
 
-interface Row { id: number; date: string; red: string; blue: string; method: "UD" | "MD"; rounds: number; side: "red" | "blue" | null; scores: string | null; nth: number }
+interface Row { id: number; date: string; red: string; blue: string; method: "UD" | "MD"; rounds: number; side: "red" | "blue" | null; scores: string | null; ext: string | null; nth: number }
 const NTH = `(SELECT COUNT(*) FROM bouts p JOIN events pe ON pe.id = p.event_id WHERE ((p.red_id = b.red_id AND p.blue_id = b.blue_id) OR (p.red_id = b.blue_id AND p.blue_id = b.red_id)) AND COALESCE(p.status, '') <> 'cancelled' AND (pe.date < e.date OR (pe.date = e.date AND p.id <= b.id)))`;
 
-export interface ScoreFinding { boutId: number; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string; /** round 260 (option 2): why the held cards are likely wrong; such a row can be corrected to the article's */ likely?: string; set?: { scores: string }; /** round 265 (option 3): the other Wikipedias' fight articles that give a card */ others?: import("../other-wikis").OtherVote[] }
+export interface ScoreFinding { boutId: number; /** round 346: the fight's own id, which a load from scratch keeps */ ext?: string | null; date: string; red: string; blue: string; held: string; says: string; scores: string[]; sentence: string; article: string; url: string; /** round 260 (option 2): why the held cards are likely wrong; such a row can be corrected to the article's */ likely?: string; set?: { scores: string }; /** round 265 (option 3): the other Wikipedias' fight articles that give a card */ others?: import("../other-wikis").OtherVote[] }
 
 /**
  * Round 260 (the owner's option 2): whether the held cards are likely wrong beside the article's: they fit the result neither way round (a unanimous
@@ -72,7 +74,7 @@ export interface ScoresRun { missing: ScoreFinding[]; agree: ScoreFinding[]; dif
 /** Reads every unanimous or majority decision the site holds that has an article about it in the cache. */
 export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
   const out: ScoresRun = { missing: [], agree: [], differ: [] };
-  const rows = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method, b.rounds, ${(main.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((c) => c.name === "report_scores") ? "COALESCE(NULLIF(b.report_scores, '[]'), b.vendor_scores)" : "b.vendor_scores"} scores, ${NTH} nth,
+  const rows = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method, b.rounds, ${heldScoresSql(main, "NULLIF(b.report_scores, '[]')")} scores, b.external_id ext, ${NTH} nth,
       CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE b.method IN ('UD', 'MD') AND b.rounds > 0 AND COALESCE(b.status, '') <> 'cancelled' ORDER BY e.date`).all() as unknown as Row[];
@@ -81,7 +83,7 @@ export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
   for (const b of rows) {
     if (!b.side) continue;
     const names = [surname(b.red), surname(b.blue)];
-    let hit: { won: [number, number][]; sentence: string; article: string } | null = null;
+    const hits: { won: [number, number][]; sentence: string; article: string }[] = [];
     for (const { file, article } of fightArticleFiles(cacheDir, b.red, b.blue, b.nth)) {
       const w = text(file);
       if (!w || !aboutThisFight(w, b.date, b.red, b.blue, ringNamesOf(main))) continue;
@@ -94,17 +96,21 @@ export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
         if (favour && !names.some((n) => fold(favour).includes(fold(n)))) continue;
         if ((s.match(/\b(?:19|20)\d\d\b/g) ?? []).some((y) => y !== b.date.slice(0, 4))) continue; // a sentence about another year's fight
         const won = scoresIn(s, b.rounds, b.method);
-        if (won) { hit = { won, sentence: s, article }; break; }
+        if (won) hits.push({ won, sentence: s, article });
       }
-      if (hit) break;
     }
+    if (!hits.length) continue;
+    // the vendor's scores are not always red's first (Maidana v Broner is held 109-117): compared whichever way round
+    const plain = (xs: string[]) => xs.map((x) => x.split("-").map(Number).sort((p, q) => q - p).join("-")).sort().join();
+    const held = b.scores ? (JSON.parse(b.scores) as string[]) : null;
+    const told = (h: (typeof hits)[number]) => plain(h.won.map((c) => c.join("-")));
+    // round 346: an article that gives two different sets of cards (Zbik v Chávez Jr: 115-113 judge by judge, 115-114 in the fight list) settles nothing,
+    // unless one of them is the set held
+    const hit = (held && hits.find((h) => told(h) === plain(held))) || (new Set(hits.map(told)).size === 1 ? hits[0] : null);
     if (!hit) continue;
     // red's score first, as the site keeps them
     const scores = hit.won.map(([w, l]) => (b.side === "red" ? `${w}-${l}` : `${l}-${w}`));
-    const held = b.scores ? (JSON.parse(b.scores) as string[]) : null;
-    const f: ScoreFinding = { boutId: b.id, date: b.date, red: b.red, blue: b.blue, held: held ? held.join(", ") : "—", says: scores.join(", "), scores, sentence: hit.sentence.slice(0, 400), article: hit.article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.article)}` };
-    // the vendor's scores are not always red's first (Maidana v Broner is held 109-117): compared whichever way round
-    const plain = (xs: string[]) => xs.map((x) => x.split("-").map(Number).sort((p, q) => q - p).join("-")).sort().join();
+    const f: ScoreFinding = { boutId: b.id, ext: b.ext, date: b.date, red: b.red, blue: b.blue, held: held ? held.join(", ") : "—", says: scores.join(", "), scores, sentence: hit.sentence.slice(0, 400), article: hit.article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.article)}` };
     if (!held) out.missing.push(f);
     else if (plain(held) === plain(scores)) out.agree.push(f);
     else {
@@ -122,27 +128,79 @@ export function scoreChanges(run: ScoresRun): { changes: Change[]; scope: string
     label: `${f.red} v ${f.blue}, ${f.date}: judges' scores ${f.says} (red's first)`,
     old: null,
     new: { scores: f.scores },
-    evidence: { page: f.article, url: f.url, quote: f.sentence, ...alsoIn(f.others), apply: { boutId: f.boutId, scores: f.scores } },
+    evidence: { page: f.article, url: f.url, quote: f.sentence, ...alsoIn(f.others), apply: { boutId: f.boutId, ...(f.ext ? { ext: f.ext } : {}), scores: f.scores } },
   }));
   return { changes, scope: changes.map((c) => c.targetKey) };
 }
 
-/** Writes approved scores where the fight still has none; refuses (stale) a fight that has gone, is no longer a decision, or has scores now. */
-export function applyScores(main: DatabaseSync, p: { kind: string; evidence: unknown }): ApplyOutcome {
-  const a = (p.evidence as { apply?: { boutId?: number; scores?: string[] } } | null)?.apply;
+/** Round 346: an approved score as kept on the fight: red's number first, with the article it came from. */
+export type WikiScores = { scores: string[]; page: string; url: string };
+type Proposal = { kind: string; label?: string; evidence: unknown };
+type Evidence = { page?: string; url?: string; apply?: { boutId?: number; ext?: string; scores?: string[] } } | null;
+
+/**
+ * The fight a proposal is about. By its own id where the proposal keeps it (round 346); an older proposal has only the row's number, which a load from
+ * scratch may give to another fight, so both surnames must stand in its label.
+ */
+function boutOf(main: DatabaseSync, p: Proposal) {
+  const a = (p.evidence as Evidence)?.apply;
+  const row = main.prepare(`SELECT b.id, b.external_id ext, b.method, b.vendor_scores s, r.name red, u.name blue FROM bouts b JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id WHERE ${a?.ext ? "b.external_id" : "b.id"} = ?`)
+    .get(a?.ext ?? a?.boutId ?? -1) as { id: number; ext: string | null; method: string | null; s: string | null; red: string; blue: string } | undefined;
+  if (!row || a?.ext || !p.label) return row;
+  const label = fold(p.label);
+  return [row.red, row.blue].every((n) => label.includes(fold(surname(n)))) ? row : undefined;
+}
+const wikiOf = (main: DatabaseSync, id: number): WikiScores | null => {
+  if (!hasBoutColumn(main, "wiki_scores")) return null;
+  const v = (main.prepare("SELECT wiki_scores v FROM bouts WHERE id = ?").get(id) as { v: string | null } | undefined)?.v;
+  return v ? (JSON.parse(v) as WikiScores) : null;
+};
+function keep(main: DatabaseSync, id: number, e: Evidence) {
+  if (!hasBoutColumn(main, "wiki_scores")) main.exec("ALTER TABLE bouts ADD COLUMN wiki_scores TEXT"); // a database not yet opened by this version
+  const url = /^https:\/\/[a-z-]+\.wikipedia\.org\//.test(e?.url ?? "") ? e!.url! : "";
+  main.prepare("UPDATE bouts SET wiki_scores = ? WHERE id = ?").run(JSON.stringify({ scores: e!.apply!.scores!, page: e?.page ?? "", url } satisfies WikiScores), id);
+}
+
+/**
+ * Puts approved scores on a fight that still has none; refuses (stale) a fight that has gone, is no longer a decision, or has scores now.
+ * Round 346: kept apart from the supplier's (bouts.wiki_scores), which they used to be written among: the page said "As given by the data supplier".
+ */
+export function applyScores(main: DatabaseSync, p: Proposal): ApplyOutcome {
+  const e = p.evidence as Evidence, a = e?.apply;
   if (p.kind !== "scores_added" || !a?.boutId || !Array.isArray(a.scores) || a.scores.length !== 3 || !a.scores.every((s) => /^\d{2,3}-\d{2,3}$/.test(s))) return { ok: false, error: "bad_proposal" };
-  const b = main.prepare("SELECT method, vendor_scores s FROM bouts WHERE id = ?").get(a.boutId) as { method: string | null; s: string | null } | undefined;
+  const b = boutOf(main, p);
   if (!b || !["UD", "MD"].includes(b.method ?? "")) return { ok: false, error: "stale" };
-  if (b.s) return JSON.parse(b.s).join() === a.scores.join() ? { ok: true, changed: false } : { ok: false, error: "stale" };
-  main.prepare("UPDATE bouts SET vendor_scores = ? WHERE id = ? AND vendor_scores IS NULL").run(JSON.stringify(a.scores), a.boutId);
+  const now = b.s ? (JSON.parse(b.s) as string[]) : wikiOf(main, b.id)?.scores;
+  if (now) return now.join() === a.scores.join() ? { ok: true, changed: false } : { ok: false, error: "stale" };
+  keep(main, b.id, e);
   return { ok: true, changed: true };
 }
 
+const approvedScores = (acc: DatabaseSync) => (acc.prepare("SELECT kind, label, evidence_json FROM proposals WHERE source = ? AND status = 'approved'").all(SCORES_SOURCE_ID) as { kind: string; label: string; evidence_json: string | null }[])
+  .map((r): Proposal => ({ kind: r.kind, label: r.label, evidence: JSON.parse(r.evidence_json ?? "null") }));
+
 /** After a load from scratch: approved scores put back where the fight has none. */
 export function replayScores(main: DatabaseSync, acc: DatabaseSync): number {
-  const rows = acc.prepare("SELECT kind, evidence_json FROM proposals WHERE source = ? AND status = 'approved'").all(SCORES_SOURCE_ID) as { kind: string; evidence_json: string | null }[];
   let n = 0;
-  for (const r of rows) { const x = applyScores(main, { kind: r.kind, evidence: JSON.parse(r.evidence_json ?? "null") }); if (x.ok && x.changed) n++; }
+  for (const p of approvedScores(acc)) { const x = applyScores(main, p); if (x.ok && x.changed) n++; }
+  return n;
+}
+
+/**
+ * Round 346: the scores approved before this round were written among the supplier's. Each still standing there exactly as approved is moved to its own
+ * place; one an administrator has since corrected by hand is left, as is any the supplier has replaced. Safe to run again.
+ */
+export function separateApprovedScores(main: DatabaseSync, acc: DatabaseSync): number {
+  const byHand = acc.prepare("SELECT 1 FROM reports WHERE target_type = 'bout' AND target_ext = ? AND field = 'scores' AND status = 'accepted' AND state = 'active'");
+  let n = 0;
+  for (const p of approvedScores(acc)) {
+    const e = p.evidence as Evidence, b = e?.apply?.scores ? boutOf(main, p) : undefined;
+    if (!b?.s || b.s !== JSON.stringify(e!.apply!.scores) || (b.ext && byHand.get(b.ext))) continue;
+    // a fight since corrected to a stoppage never went to the cards: what was approved is another meeting's (Fury v Chisora II had the first fight's)
+    if (["UD", "MD"].includes(b.method ?? "")) keep(main, b.id, e);
+    main.prepare("UPDATE bouts SET vendor_scores = NULL WHERE id = ?").run(b.id);
+    n++;
+  }
   return n;
 }
 

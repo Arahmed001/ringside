@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { heldScoresSql } from "./judges-scores";
 
 /**
  * Round 343 (the owner's option 1, 2027-01-01): held results that the supplier's own scorecards contradict. Read only. The supplier does not say which corner
@@ -39,7 +40,7 @@ export function cardMisfit(method: string, endRound: number | null, cards: reado
 export type CardMisfit = { boutId: number; ext: string | null; date: string; red: string; blue: string; winner: string | null; method: string; round: number | null; cards: string[]; why: Misfit };
 export function cardMisfits(main: DatabaseSync): { compared: number; misfits: CardMisfit[] } {
   // round 344: the scores a report gives stand in for the supplier's ([]: the supplier's are known to be wrong, and there are none to compare)
-  const own = (main.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((c) => c.name === "report_scores") ? "COALESCE(b.report_scores, b.vendor_scores)" : "b.vendor_scores";
+  const own = heldScoresSql(main);
   const rows = main.prepare(`SELECT b.id, b.external_id ext, b.method, b.end_round endRound, b.winner_id w, b.red_id ri, b.blue_id ui, ${own} s, e.date, r.name rn, u.name un
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE ${own} IS NOT NULL AND ${own} <> '[]' AND b.method IS NOT NULL AND (b.status IS NULL OR b.status NOT IN ('cancelled', 'exhibition')) ORDER BY e.date, b.id`)

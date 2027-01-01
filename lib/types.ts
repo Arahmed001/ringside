@@ -84,6 +84,8 @@ export interface BoutRow {
   vendorScores?: string[] | null;
   /** round 344: the scores a report of the time gives, red's number first, in place of the supplier's; [] when the supplier's are wrong and the real ones are not known */
   reportScores?: string[] | null;
+  /** round 346: the scores approved from the fight's Wikipedia article, red's number first, shown where neither a report nor the supplier gives any */
+  wikiScores?: { scores: string[]; url: string } | null;
   id: number;
   eventId: number;
   eventName: string;

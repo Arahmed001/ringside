@@ -68,6 +68,8 @@ export function smokeRoutes(w: World): SmokeRoute[] {
   if (scoredBout) page(`/bouts/${scoredBout.id}`, "bout with the supplier's scores (no judges named)");
   const reported = w.bouts.find((b) => b.reportScores?.length && !(w.scorecardsByBout.get(b.id)?.length)); // round 344
   if (reported) page(`/bouts/${reported.id}`, "bout with the scores a report gives");
+  const fromWiki = w.bouts.find((b) => b.wikiScores && !b.vendorScores?.length && !b.reportScores && !(w.scorecardsByBout.get(b.id)?.length)); // round 346
+  if (fromWiki) page(`/bouts/${fromWiki.id}`, "bout with the scores its Wikipedia article gives");
   // the sanctioning bodies' official lists, when the league has them: a division's list for a body, and a fighter who is on one (badge on the fighter page)
   const firstList = [...w.official.byDivision.values()].flat()[0];
   if (firstList) page(`/rankings/${slugifyDivision(firstList.division)}?list=${firstList.body.toLowerCase()}`, `official ${firstList.body} list`);

@@ -230,6 +230,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
           <div className="card p-5">
             <ul className="flex flex-wrap gap-2" dir="ltr">{judged.scores.map((x, i) => <li key={i} className="chip tabular text-base">{x}</li>)}</ul>
             <p className="mt-3 text-xs text-muted">{judged.from === "report" ? t("From a report of the fight. {name}’s score is first on each card.", { name: first })
+              : judged.from === "wikipedia" ? <>{t("From the fight’s Wikipedia article. {name}’s score is first on each card.", { name: first })}{judged.url && <> <a href={judged.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-ink">{t("Read the article")}</a></>}</>
               : judged.first ? t("As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.", { name: first })
               : t("As given by the data supplier, in its order. It does not say which judge gave which score, or which corner each number belongs to.")}</p>
           </div>

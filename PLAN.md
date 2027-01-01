@@ -5442,3 +5442,27 @@ Berto had ten-round scores for twelve rounds. All were looked up again. Each rep
 **Left:** sources disagree: Perez v Takam 2014, Santiago v Taniguchi 2026, Delgado v Ramirez 2025. Report not readable: Webster v Clarkson 2020.
 Not found: Hernández v Aleksandrov, Hernández v Hernandez 1997, Morales v Chávez 2004, Díaz v Cotto 2006, Bellusci v Hernandez 2026.
 Dates that may be a day out: Chavez v Flores, Trinidad v Parra, Delgado v Ramirez (2025); Schofield v Bahdi, Sanchez v Demarco (2026).
+
+## 475. Round 346: the scores approved from Wikipedia (2027-01-01)
+
+After round 345's production run 26 `scores` entries waited: the fights already had scores, approved from Wikipedia. 24 were the same cards, two were not.
+
+**Berto v Forbes 2008 was shown another fight's cards** (107-102, 105-104, 105-104). Its title redirects to Mosley v Mayorga, the main event that night, and the
+first version of the reader (round 256) took that fight's sentence. Round 258 stopped the reader doing so, but what was already approved was not looked at again.
+
+**All 88 scores approved on production read one by one against their sentence** (the owner ran `list-wiki-scores.cjs`). Five more wrong, all approved on 2026-12-24 with
+the first reader: Camacho v Chávez 1992 (Córdoba v Nunn's), Parisi v Chávez 1995 (McCall v Holmes's), Jones v González 2001 (Morales v Chi's), Holyfield v Bowe II
+1993 (the press's), Jones v McCallum 1996 (the WBC's own cards; the commission's judges had 120-107 three times). Each has its own entry and source, approved by the owner. Fury v
+Chisora II had the first fight's, unseen since the result became a retirement: dropped.
+
+**Chávez Jr v Zbik 2011: the site was right and our entry wrong.** The article gives 115-113 judge by judge and 115-114 in its fight list. Entry corrected.
+
+**Changes.**
+- Approved Wikipedia scores have their own place (`bouts.wiki_scores`, with the article): they used to be written among the supplier's, so the page said
+  "As given by the data supplier". The page now says they are Wikipedia's and links the article. Order: a report's, the supplier's, Wikipedia's.
+- `fight-corrections` first moves the ones approved earlier (`separateApprovedScores`), so the 26 entries apply. One an administrator corrected by hand, or the
+  supplier replaced, is left.
+- The reader: "Judge X scored it 115-113" is official (only the press's "scored it" is refused); an article with two different sets of cards gives nothing,
+  unless one is the set held.
+- A proposal keeps the fight's own id. An older one has only the row's number, which a load from scratch may give to another fight: it is put back only
+  when both surnames stand in its words.

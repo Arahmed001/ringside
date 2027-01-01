@@ -97,7 +97,7 @@ test("3. judges' scores: three that fit the rounds and the decision, red's first
   const c = scoreChanges(run).changes[0];
   assert.equal(c.kind, "scores_added");
   assert.deepEqual(applyScores(db, c), { ok: true, changed: true });
-  assert.equal((db.prepare("SELECT vendor_scores s FROM bouts WHERE id = 1").get() as { s: string }).s, '["108-119","108-120","107-120"]');
+  assert.deepEqual((JSON.parse((db.prepare("SELECT wiki_scores s FROM bouts WHERE id = 1").get() as { s: string }).s) as { scores: string[] }).scores, ["108-119", "108-120", "107-120"], "round 346: kept apart from the supplier's");
   assert.deepEqual(applyScores(db, c), { ok: true, changed: false }, "twice is harmless");
   db.exec(`UPDATE bouts SET vendor_scores = '["110-118","110-118","110-118"]' WHERE id = 1`);
   assert.deepEqual(applyScores(db, c), { ok: false, error: "stale" }, "the vendor's own, once they come, are kept");

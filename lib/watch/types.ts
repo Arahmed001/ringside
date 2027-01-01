@@ -72,7 +72,7 @@ export interface WatchSource {
   /** looks at the source; absent for a source that is not watched but whose changes can be applied (the vendor's daily update produces its own) */
   run?(ctx: WatchContext): Promise<WatchResult>;
   /** writes one approved change to the live data; only an admin's approval ever calls it. Safe to run twice; refuses a change that no longer fits what is held. */
-  apply(main: DatabaseSync, p: { kind: string; targetKey: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome;
+  apply(main: DatabaseSync, p: { kind: string; targetKey: string; /** the proposal's words (round 346: an older one names its fight only there) */ label?: string; old: unknown; new: unknown; evidence: unknown }): ApplyOutcome;
   /**
    * Round 241 (the owner, 2026-12-22: "use scraped images for fighters we do not have an image for"): the pending changes this says yes to are applied
    * by the run itself, with no one's approval, and marked approved with a note saying so. The rest wait for an admin as before.

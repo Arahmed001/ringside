@@ -74,7 +74,7 @@ function decideSome(st: State, ids: number[], main: DatabaseSync, acc: DatabaseS
         if (!src) { report.results.push({ id, ok: false, error: "unknown_source" }); continue; }
         let r;
         try {
-          r = src.apply(main, { kind: p.kind as string, targetKey: p.target_key as string, old: json(p.old_json), new: json(p.new_json), evidence: json(p.evidence_json) });
+          r = src.apply(main, { kind: p.kind as string, targetKey: p.target_key as string, label: p.label as string, old: json(p.old_json), new: json(p.new_json), evidence: json(p.evidence_json) });
         } catch { report.results.push({ id, ok: false, error: "failed" }); continue; }
         if (!r.ok) { report.results.push({ id, ok: false, error: r.error }); continue; }
         if (r.changed) report.changedData = true;

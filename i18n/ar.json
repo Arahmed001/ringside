@@ -3933,5 +3933,7 @@
  "The Ring stopped naming a champion": "توقفت مجلة «ذا رينغ» عن تسمية بطل",
  "The WBA had a second champion": "كان لدى WBA بطل ثانٍ",
  "From a report of the fight. {name}’s score is first on each card.": "من تقرير عن النزال. نتيجة {name} هي الأولى في كل بطاقة.",
- "As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.": "كما قدّمها مزوّد البيانات. نتيجة {name} هي الأولى في كل بطاقة. لا يذكر أي حكم أعطى أي نتيجة."
+ "As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.": "كما قدّمها مزوّد البيانات. نتيجة {name} هي الأولى في كل بطاقة. لا يذكر أي حكم أعطى أي نتيجة.",
+ "From the fight’s Wikipedia article. {name}’s score is first on each card.": "من مقال ويكيبيديا عن النزال. نتيجة {name} هي الأولى في كل بطاقة.",
+ "Read the article": "اقرأ المقال"
 }

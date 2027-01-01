@@ -8171,6 +8171,12 @@
   ]
  },
  {
+  "key": "From the fight’s Wikipedia article. {name}’s score is first on each card.",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "From the fighter's own accounts",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
@@ -13829,6 +13835,12 @@
   "key": "Read on",
   "files": [
    "components/UpdateQueue.tsx"
+  ]
+ },
+ {
+  "key": "Read the article",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
   ]
  },
  {
