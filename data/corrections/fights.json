@@ -18770,5 +18770,193 @@
     "source": "https://en.wikipedia.org/wiki/Georges_Carpentier",
     "reason": "Georges Carpentier v Ted Kid Lewis was at Olympia, London: Carpentier's record and the text of Lewis's own article.",
     "decided": "owner, 2027-01-01 (round 338: a wrong place)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1991-11-24:wikidata:Q1132315:wikidata:Q491728:wikidata:Q1132315:wikidata:Q491728",
+    "keep": "wikipedia:wikipedia:event:1990-11-24:wikidata:Q1132315:wikidata:Q491728:wikidata:Q1132315:wikidata:Q491728",
+    "reason": "Sot Chitalada v Chang Jung-koo is held twice, 24 November 1990 and 1991. Chang's article has the year wrong: his own next row is May 1991, and Chitalada had lost the title in February 1991.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1994-03-14:wikidata:Q3063834:wikidata:Q3286889:wikidata:Q3063834:wikidata:Q3286889",
+    "keep": "wikipedia:wikipedia:event:1992-03-14:wikidata:Q3063834:wikidata:Q3286889:wikidata:Q3063834:wikidata:Q3286889",
+    "reason": "Fabrice Benichou v Manuel Medina is held twice, 14 March 1992 and 1994. Benichou's article has the year wrong: the row stands between November 1991 and May 1992, and Medina had lost the title in February 1993.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2001-07-01:wikidata:Q1979175:wikidata:Q2635487:wikidata:Q1979175:wikidata:Q2635487",
+    "keep": "wikipedia:wikipedia:event:2007-07-01:wikidata:Q1979175:wikidata:Q2635487:wikidata:Q1979175:wikidata:Q2635487",
+    "reason": "Roberto Vásquez v Takefumi Sakata is held twice, 1 July 2001 and 2007. Sakata's article has the year wrong: the row stands between March and November 2007, and he won the title in March 2007.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2023-10-13:bda-f-6715fc1eaf69bb50508b796c:bda-f-682861db698ae58c729b3cff:bda-f-6715fc1eaf69bb50508b796c:bda-f-682861db698ae58c729b3cff",
+    "keep": "bda-b-671cc3b8198ef0907cf6e487",
+    "reason": "Seigo Yuri Akui v Thananchai Charunphak is held twice, 13 October 2023 and 2024. Charunphak's article has the year wrong: Akui won the title in January 2024.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1986-08-23:wikidata:Q1686300:wikidata:Q7426417:wikidata:Q1686300:wikidata:Q7426417",
+    "keep": "wikipedia:wikipedia:event:1985-08-23:wikidata:Q1686300:wikidata:Q7426417:wikidata:Q1686300:wikidata:Q7426417",
+    "reason": "Jeff Fenech v Satoshi Shingaki II is held twice, 23 August 1985 and 1986. Shingaki's article has the year wrong: it was Fenech's tenth fight, four months after their first.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1988-03-05:wikidata:Q3388866:wikidata:Q3531812:wikidata:Q3388866:wikidata:Q3531812",
+    "keep": "wikipedia:wikipedia:event:1989-03-05:wikidata:Q3388866:wikidata:Q3531812:wikidata:Q3388866:wikidata:Q3531812",
+    "reason": "Rocky Lockridge v Tony Lopez II is held twice, 5 March 1988 and 1989. Lopez's article has the year wrong: he won the title from Lockridge in July 1988 and kept it in this one.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "cardDate": "wikipedia:event:2001-02-21:wikidata:Q11346151:wikidata:Q6584285",
+    "from": "2001-02-21",
+    "to": "2002-02-21",
+    "source": "https://boxrec.com/wiki/index.php/Yober_Ortega_vs._Yoddamrong_Sithyodthong",
+    "reason": "Yober Ortega v Yoddamrong Sithyodthong: Ortega's article says 2001, in a row after November 2001, when he won the title. Wikipedia's list of WBA champions and BoxRec's wiki give 21 February 2002.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "cardDate": "wikipedia:event:1993-07-10:bda-f-696fbd05112ecc42c354d855:wikidata:Q46086",
+    "from": "1993-07-10",
+    "to": "1995-03-09",
+    "source": "https://boxrec.com/wiki/index.php/Regilio_Tuur_vs._Tony_Pep",
+    "reason": "Regilio Tuur v Tony Pep: Tuur's article says 10 July 1993, in a row between September 1994, when he won the title, and June 1995. BoxRec's wiki and boxingtitlefights.com give 9 March 1995.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-696aa114d7f47a46953ac8aa",
+    "held": [],
+    "is": [
+      "WBA World Welterweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Luis_Collazo",
+    "reason": "Luis Collazo v José Antonio Rivera, 2005-04-02: the supplier has no title on it; Collazo's record: \"Won WBA (Regular) welterweight title\", and the WBA's list starts his reign that day.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2006-08-05:wikidata:Q1255212:wikidata:Q276912:wikidata:Q1255212:wikidata:Q276912",
+    "held": [],
+    "is": [
+      "WBA World Super Featherweight Champion"
+    ],
+    "division": "Super Featherweight",
+    "source": "https://en.wikipedia.org/wiki/Edwin_Valero",
+    "reason": "Edwin Valero v Vicente Mosquera, 2006-08-05: added with no title; Valero's record: \"Won WBA super featherweight title\", and the WBA's list starts his reign that day.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-696a97f1d7f47a46953ac015",
+    "held": [],
+    "is": [
+      "WBC World Heavyweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vitali_Klitschko",
+    "reason": "Vitali Klitschko v Samuel Peter, 2008-10-11: the supplier has no title on it; both records have it for the WBC heavyweight title, and the WBC's list starts Klitschko's reign that day.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-696f519b4ea174ed6cf2be5d",
+    "held": [],
+    "is": [
+      "WBA Super World Cruiserweight Champion",
+      "IBF World Cruiserweight Champion"
+    ],
+    "division": "Cruiserweight",
+    "source": "https://en.wikipedia.org/wiki/Denis_Lebedev",
+    "reason": "Denis Lebedev v Victor Emilio Ramírez, 2016-05-21: the supplier has no title on it; Lebedev's record: \"Retained WBA (Super) cruiserweight title; won IBF cruiserweight title\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-696e7f7d8d4d0417ea2500cd",
+    "held": [],
+    "is": [
+      "WBC World Lightweight Champion"
+    ],
+    "division": "Lightweight",
+    "source": "https://en.wikipedia.org/wiki/Dejan_Zlati%C4%8Danin",
+    "reason": "Dejan Zlatičanin v Franklin Mamani, 2016-06-11: the supplier has no title on it; Zlatičanin's record: \"Won vacant WBC lightweight title\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-69734f0f95b280199fa43c8f",
+    "held": [],
+    "is": [
+      "IBF World Lightweight Champion"
+    ],
+    "division": "Lightweight",
+    "source": "https://en.wikipedia.org/wiki/Richard_Commey",
+    "reason": "Richard Commey v Isa Chaniev, 2019-02-02: the supplier has no title on it; Commey's record: \"Won vacant IBF lightweight title\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-696146866d169b2d09bdceaf",
+    "held": [],
+    "is": [
+      "IBF World Cruiserweight Champion"
+    ],
+    "division": "Cruiserweight",
+    "source": "https://en.wikipedia.org/wiki/Yuniel_Dorticos",
+    "reason": "Yuniel Dorticos v Andrew Tabiti, 2019-06-15: the supplier has no title on it; Dorticos's record: \"Won vacant IBF cruiserweight title\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-671cd3ad3012a998846ec424",
+    "held": [],
+    "is": [
+      "WBA World Welterweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Radzhab_Butaev",
+    "reason": "Jamal James v Radzhab Butaev, 2021-10-30: the supplier has no title on it; Butaev's record: \"Won WBA (Regular) welterweight title\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-6849aa26e2f4b55496e11b7f",
+    "held": [],
+    "is": [
+      "WBA World Light Flyweight Champion"
+    ],
+    "division": "Light Flyweight",
+    "source": "https://en.wikipedia.org/wiki/Kyosuke_Takami",
+    "reason": "Kyosuke Takami v Erick Rosa, 2025-07-30: the supplier has no title on it; both records have it for the WBA light flyweight title.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "bda-b-671cf04d3012a998846ede5b",
+    "held": [
+      "WBC World Bantamweight Champion"
+    ],
+    "is": [
+      "WBC World Bantamweight Champion",
+      "The Ring Bantamweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Shinsuke_Yamanaka",
+    "reason": "Luis Nery v Shinsuke Yamanaka, 2017-08-15: held for the WBC title alone; Yamanaka's record: \"Lost WBC and The Ring bantamweight titles\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:1969-01-21:wikidata:Q11270584:wikidata:Q3326577:wikidata:Q11270584:wikidata:Q3326577",
+    "held": [
+      "WBC World Featherweight Champion"
+    ],
+    "is": [
+      "WBC World Featherweight Champion",
+      "The Ring Featherweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Johnny_Famechon",
+    "reason": "Johnny Famechon v José Legrá, 1969-01-21: held for the WBC title alone; Famechon's record: \"Won WBC and vacant The Ring featherweight titles\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2006-10-07:bda-f-696fb2d2112ecc42c354c1fe:bda-f-696fc5f1112ecc42c354eadb:bda-f-696fb2d2112ecc42c354c1fe:bda-f-696fc5f1112ecc42c354eadb",
+    "held": [
+      "WBC World Lightweight Champion"
+    ],
+    "is": [
+      "WBC World Lightweight Champion",
+      "The Ring Lightweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Joel_Casamayor",
+    "reason": "Diego Corrales v Joel Casamayor, 2006-10-07: held for the WBC title alone; Casamayor's record: \"Won The Ring and vacant WBC lightweight titles\".",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
   }
 ]

@@ -4780,5 +4780,15 @@
     "source": "https://en.wikipedia.org/w/index.php?title=Keita_Kurihara&oldid=1388228516",
     "reason": "Keita Kurihara's Wikipedia record names his opponent of 17 September 2025 as Shunpei Kaneshiro. \"Jin Cheng Zhun Ping\" is the same Japanese name in the Chinese reading of its characters.",
     "decided": "owner, 2026-12-31 (round 330: past fights with no result)"
+  },
+  {
+    "split": "bda-f-6715fc1faf69bb50508b7aaa",
+    "bouts": [
+      "on:2019-07-13",
+      "on:2021-08-14"
+    ],
+    "splitInto": "bda-f-69a775cacf518f50ea7ee1fc",
+    "reason": "The Roger Gutiérrez who stopped Eduardo Hernández (2019) and beat René Alvarado again for the WBA title (2021) is the Venezuelan, \"The Kid\" (https://en.wikipedia.org/wiki/Roger_Guti%C3%A9rrez), whose profile holds his first win over Alvarado; this profile is the American \"El Puas\", 9-5-2.",
+    "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
   }
 ]

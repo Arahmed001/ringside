@@ -4042,6 +4042,12 @@
   ]
  },
  {
+  "key": "Awarded the title with no fight",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "Awards",
   "files": [
    "app/[locale]/fight-of-the-year/page.tsx",
@@ -4892,6 +4898,18 @@
    "components/OfficialList.tsx",
    "components/UpdateQueue.tsx",
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "Champion beside another: the WBA had two at the time",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Champion by Wikipedia's list: no fight on this site shows how",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -6039,6 +6057,12 @@
   "key": "Died {date}",
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Died as champion",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -13830,7 +13854,7 @@
   ]
  },
  {
-  "key": "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF and WBO titles; elsewhere it is not guessed, and a dormant belt is marked as such.",
+  "key": "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF, WBO and The Ring titles; so is a champion whom no fight on this site shows. Elsewhere it is not guessed, and a dormant belt is marked as such.",
   "files": [
    "app/[locale]/titles/page.tsx"
   ]
@@ -14103,7 +14127,7 @@
   ]
  },
  {
-  "key": "Reigns that ended outside the ring, and champions made without a fight, are from Wikipedia (CC BY-SA 4.0):",
+  "key": "Reigns that ended outside the ring, champions made without a fight, and champions whom no fight on this site shows are from Wikipedia (CC BY-SA 4.0):",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
   ]
@@ -17712,6 +17736,12 @@
   ]
  },
  {
+  "key": "The Ring stopped naming a champion",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "The Ringside model",
   "files": [
    "app/[locale]/leaderboard/page.tsx"
@@ -18019,6 +18049,12 @@
   "key": "The vendor's request allowance is used up.",
   "files": [
    "components/NightlyWarning.tsx"
+  ]
+ },
+ {
+  "key": "The WBA had a second champion",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {

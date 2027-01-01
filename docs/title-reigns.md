@@ -1,12 +1,12 @@
 # Title reigns from Wikipedia's champions lists
 
-`npm run champions:import` reads Wikipedia's lists of WBA, WBC, IBF and WBO world champions and stores every reign: who held the belt, from which date to which, who they beat for it, how many defences, and why it ended when the page says. A fighter's page shows the reigns of the fighters we could link, credited to Wikipedia (CC BY-SA 4.0) with a link to the list.
+`npm run champions:import` reads Wikipedia's lists of WBA, WBC, IBF, WBO and (round 339) The Ring world champions and stores every reign: who held the belt, from which date to which, who they beat for it, how many defences, and why it ended when the page says. A fighter's page shows the reigns of the fighters we could link, credited to Wikipedia (CC BY-SA 4.0) with a link to the list.
 
 ## What it is, and what it is not
 
 - **A reference, not an official record.** Wikipedia is crowd-edited. Each row carries the page and the revision it came from, and the fighter page says so. The Transnational Boxing Rankings Board's lineage (`docs/tbrb-enquiry.md`) is a separate source, to be added only if it agrees in writing; it never mixes into a Wikipedia row.
 - **Facts from a table, not prose.** The end-of-reign note is cut to a sentence with its citations removed; the list is linked for the rest.
-- **Men's lists of the four bodies only.** The women's lists are laid out differently and their pages are older snapshots (the IBF women's page says "Stand: March 6, 2025"); they need their own parser and a freshness check. Not done.
+- **Men's lists of the four bodies and The Ring only.** The women's lists are laid out differently and their pages are older snapshots (the IBF women's page says "Stand: March 6, 2025"); they need their own parser and a freshness check. Not done.
 
 ## Running it
 
@@ -15,7 +15,7 @@ export WIKIMEDIA_CONTACT=your-own-email-or-website
 npm run champions:import
 ```
 
-Use your own address: Wikimedia asks automated clients to identify themselves. The command waits about 1.5 s between requests, waits out a rate limit (Wikipedia limits shared addresses hard: a cloud machine may be refused for minutes), caches each page in `data/wikipedia-cache/` (gitignored), and stops with a plain message if it is refused for good; run it again later, the cache keeps what arrived. Four pages and a few dozen lookups (50 article titles each): a few minutes when Wikipedia is not limiting you.
+Use your own address: Wikimedia asks automated clients to identify themselves. The command waits about 1.5 s between requests, waits out a rate limit (Wikipedia limits shared addresses hard: a cloud machine may be refused for minutes), caches each page in `data/wikipedia-cache/` (gitignored), and stops with a plain message if it is refused for good; run it again later, the cache keeps what arrived. Five pages and a few dozen lookups (50 article titles each): a few minutes when Wikipedia is not limiting you.
 
 **Linking comes from Wikidata.** Each reign's name links to a Wikipedia article; the article's Wikidata ID is looked up, and the reign is linked to one of our fighters only if that fighter carries the same ID (`npm run wikidata:import`, then `-- --enrich`, set it). A name that matches by spelling alone is never linked. Two Wikidata entries matched to one fighter would be ambiguous, so neither is linked. After a new `wikidata:import --enrich`, run `npm run champions:import -- --link-only` (no network).
 

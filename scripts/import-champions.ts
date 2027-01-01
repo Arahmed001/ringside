@@ -1,7 +1,7 @@
 /**
- * World title reigns from Wikipedia's lists of WBA, WBC, IBF and WBO champions (text CC BY-SA 4.0, credited on each fighter's page).
+ * World title reigns from Wikipedia's lists of WBA, WBC, IBF, WBO and The Ring champions (text CC BY-SA 4.0, credited on each fighter's page).
  *
- *   npm run champions:import                      fetch the four men's lists (cached), read every reign, store them, link them to our fighters
+ *   npm run champions:import                      fetch the five men's lists (cached), read every reign, store them, link them to our fighters
  *   npm run champions:import -- --org WBO,IBF     only some bodies
  *   npm run champions:import -- --link-only       no network: re-link the stored reigns (after a wikidata:import --enrich)
  *   npm run champions:import -- --refresh         ignore the cache and fetch the pages again
@@ -29,7 +29,7 @@ async function main() {
   const db = await getDb();
   if (flag("link-only")) { console.log(`linked ${linkReigns(db)} reigns`); return; }
   const orgs = arg("org")?.split(",").map((s) => s.trim().toUpperCase());
-  const sources = CHAMPION_SOURCES.filter((s) => !orgs || orgs.includes(s.org));
+  const sources = CHAMPION_SOURCES.filter((s) => !orgs || orgs.includes(s.org.toUpperCase()));
   if (!sources.length) throw new Error(`No such body: ${arg("org")}. Choose from ${CHAMPION_SOURCES.map((s) => s.org).join(", ")}.`);
   const fetch = { refresh: flag("refresh"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) };
   ensureReignTable(db);

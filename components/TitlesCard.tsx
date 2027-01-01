@@ -23,7 +23,7 @@ export async function TitlesCard({ w, boxer }: { w: World; boxer: BoxerFull }) {
           <li key={`${belt.slug}-${reign.n}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <Link href={`/titles/${belt.slug}`} className="min-w-0 hover:text-gold"><b>{beltLabel(belt, t)}</b> <span className="text-muted">· {divisionLabel(belt.division, belt.sex, t)}</span></Link>
             <span className="text-xs text-muted tabular">
-              {fmtDate(reign.start, { month: "short", year: "numeric" }, t.locale)} – {reign.end ? fmtDate(reign.end, { month: "short", year: "numeric" }, t.locale) : belt.stale ? "?" : t("present")} · {t.n(reign.defenses.length, "{n} defence", "{n} defences")}
+              {fmtDate(reign.start, { month: "short", year: "numeric" }, t.locale)} – {reign.end ? fmtDate(reign.end, reign.endYearOnly ? { year: "numeric" } : { month: "short", year: "numeric" }, t.locale) : belt.stale ? "?" : t("present")} · {t.n(reign.defenses.length, "{n} defence", "{n} defences")}
             </span>
           </li>
         ))}

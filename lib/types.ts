@@ -204,7 +204,7 @@ export interface Honour { boxerId: number; kind: "hall_of_fame" | "award" | "tit
 /** One reign on a belt, from a Wikipedia champions list (lib/importers/wikipedia-champions.ts). Dates are ISO prefixes: "1991-01-11", "1995-03" or "1990". Linked to a fighter only through a Wikidata ID. */
 export interface TitleReign { boxerId: number; org: string; division: string; category: string; status: string | null; start: string | null; end: string | null; current: boolean; defences: number | null; endNote: string | null; source: string }
 /** A row of a champions list, whether or not it is linked to a fighter of ours. */
-export type ListedReign = Omit<TitleReign, "boxerId"> & { boxerId: number | null; name: string };
+export type ListedReign = Omit<TitleReign, "boxerId"> & { boxerId: number | null; name: string; /** how a champion with no opponent came by it ("awarded title") */ wonNote?: string | null };
 /** A venue verified against Wikidata (lib/importers/venues.ts). Capacity is a general figure, not the boxing configuration. */
 /** Where an event's venue is, from OpenStreetMap: only what its rules accepted. */
 export interface Place { lat: number; lon: number; address: string | null; category: string | null; osmRef: string }

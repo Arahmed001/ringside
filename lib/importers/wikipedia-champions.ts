@@ -16,12 +16,13 @@ import { normalizeDivision } from "../divisions";
 import { userAgent } from "../media/wikimedia";
 
 export interface ChampionSource { org: string; page: string; sex: "male" | "female" }
-/** The men's lists of the four major bodies. Women's lists are added by name once their page titles are confirmed (`--page`). */
+/** The men's lists of the four major bodies and (round 339) The Ring magazine's. Women's lists are added by name once their page titles are confirmed (`--page`). */
 export const CHAMPION_SOURCES: ChampionSource[] = [
   { org: "WBA", page: "List_of_WBA_world_champions", sex: "male" },
   { org: "WBC", page: "List_of_WBC_world_champions", sex: "male" },
   { org: "IBF", page: "List_of_IBF_world_champions", sex: "male" },
   { org: "WBO", page: "List_of_WBO_world_champions", sex: "male" },
+  { org: "The Ring", page: "List_of_The_Ring_world_champions", sex: "male" }, // round 339
 ];
 
 export interface ParsedReign {

@@ -20,7 +20,7 @@ export async function ReignTimeline({ w, belt }: { w: World; belt: Belt }) {
           const left = pos(r.start), right = r.end ? pos(r.end) : 100;
           const who = w.byId.get(r.boxerId);
           return (
-            <Link key={r.n} href={`/boxers/${who?.slug ?? ""}`} title={`${t.name(who?.name ?? "")} · ${r.start} → ${r.end ?? t("present")} · ${t.n(r.defenses.length, "{n} defence", "{n} defences")}`}
+            <Link key={r.n} href={`/boxers/${who?.slug ?? ""}`} title={`${t.name(who?.name ?? "")} · ${r.start} → ${(r.endYearOnly ? r.end?.slice(0, 4) : r.end) ?? t("present")} · ${t.n(r.defenses.length, "{n} defence", "{n} defences")}`}
               className="absolute top-1.5 bottom-1.5 overflow-hidden rounded-lg px-1.5 text-xs font-semibold leading-[2.6rem] text-black/80 transition hover:brightness-110"
               style={{ left: `${left}%`, width: `${Math.max(0.6, right - left)}%`, background: SHADES[i % SHADES.length] }}>
               {right - left > 7 ? surnameOf(t.name(who?.name ?? "")) : ""}

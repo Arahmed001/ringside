@@ -5300,3 +5300,12 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **Regional belts read as world titles** (`lib/record-titles.ts`): only known words may stand between a body and its division, or before the "and" or comma that starts the next belt. Checked on the notes of all 3,728 live Wikipedia title fights: six were wrong (CABOFE, FECONSUR, Middle East Silver, and three women's International titles).
 - **A copied record:** the table in Sukhdeep Singh Chakria's article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights, results, methods and rounds the same). `recordRowsOf` reads nothing from it. The same comparison over the 1,165 articles with a title fight here found no other pair sharing more than 4.
 - **`cardPlace`** may name a card from Wikipedia, as `cardDate` can since round 337.
+
+## 468. Round 339: The Ring's champions, and champions whose winning fight is not held (2027-01-01)
+
+- **The Ring's list** is the fifth of Wikipedia's lists of champions (`CHAMPION_SOURCES`): 423 rows, all read. After the deploy it has to be imported once: `npm run champions:import -- --org "The Ring"`. Until then the nightly champions watch reports it as "nothing held yet".
+- **The line of champions takes what it lacks from the list** (`belts`, `lib/lineage.ts`). A champion whose winning fight is not held, or who was given the title, is put in the line ("listed", "awarded") when the fighter is one of ours and the list gives the full day. A fight of ours comes before the list. New ends: died, and The Ring stopped naming a champion. A year or month alone ends the reign by its last day, and the page shows the year only.
+- **The WBA** is left out before 23 August 1962 (the list begins with the National Boxing Association's champions). Two champions at once are shown as that ("second").
+- **A name alone is not a match:** the fighter's age and fights must fit the day (Hasim Rahman's 2005 reign had gone to his son).
+- **Measured on a copy with the live Wikipedia title fights**, full men's belts: "took the belt when the holder was not in the fight" 294 to 23, "passed on without the champion" 169 to 15. Most of the 15 are the WBA's Super title (champions of both of its lines).
+- **21 corrections:** six world title fights held twice because one fighter's article has the wrong year; two card dates; twelve missing titles; and two fights of the Venezuelan Roger Gutiérrez taken off his American namesake. García v Varela, 13 September and 13 December 2008, really was fought twice.

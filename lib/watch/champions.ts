@@ -83,7 +83,7 @@ export function compareLists(main: DatabaseSync, lists: ChampionLists, floodShar
 
 export const championsSource: WatchSource = {
   id: CHAMPIONS_SOURCE_ID,
-  label: "Wikipedia lists of world champions (WBA, WBC, IBF, WBO)",
+  label: "Wikipedia lists of world champions (WBA, WBC, IBF, WBO, The Ring)",
   kind: "titles",
   terms: "Text CC BY-SA 4.0 (credit Wikipedia, link the page); read through the MediaWiki API with a contact header, cached, one request at a time.",
   enabled: true,
