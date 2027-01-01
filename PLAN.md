@@ -5241,3 +5241,14 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **Champions put right** include Rodriguez (WBC, WBA, WBO and The Ring at super flyweight), Mikaelyan (WBC cruiserweight), Figueroa (WBA featherweight), Carrington (WBC featherweight), Haney (WBO welterweight), Stevenson (WBO and The Ring, junior welterweight).
 - **Left:** about 125 fights before 2024 whose records name more titles than the supplier (Golovkin's, Klitschko's, Ward's, Mayweather's), which changes past reigns, not who is champion now;
   three where one record alone is silent on a title we doubt it lost (Alexander v Purdy, Prograis v Velasco, Diaz v Rojas); vacated titles, which the data cannot show.
+
+## 462. Round 333: fights with titles missing (2027-01-01)
+
+- **Asked for:** the 126 fights before 2024 that lacked some of their titles. **Found:** the supplier gives no title at all for about 450 more title fights (its own pages have none), and often files them in the wrong division (a lightweight title fight as light heavyweight, 52 times).
+- **563 `titles` entries**, each from a fighter's own Wikipedia record, 315 of them from both fighters': 406 fights that had no title, 157 whose titles were incomplete or of the wrong kind (an interim title written as the full one, Golovkin's and Charlo's; the WBA's Super title as the ordinary one). 169 also set the division.
+- **94 of them are fights since 2024,** outside what was asked for: with only the past filled in, a former champion would be shown as today's.
+- **Left out on reading:** regional titles and eliminators, and titles the winner could not win after missing weight (Garcia v Lopez 2013, Walters v Marriaga 2015, Romero v Yigit 2021).
+- **Fixed:** a fight for one body's titles in two divisions showed only the first (Mayweather v Maidana II: the WBC's at welterweight and super welterweight).
+- **On the test copy** belts go from 162 to 223. Put right: Opetaia (IBF cruiserweight), Shields (four heavyweight titles), Espinoza (WBO featherweight, since 2023), Taylor (junior welterweight), Hutchinson (WBC light heavyweight, kept through a reload).
+- **Left:** 89 title fights on the test copy that came from Wikipedia, whose ids differ from one database to another, so an entry cannot name them (the live site has thousands of such fights); the WBC's bridgerweight title (six fights; not a division the site lists);
+  Rodriguez v Yafai 2025 (later overturned: the result needs checking first); Cameron v Mayer 2026, as in round 332; vacated titles.

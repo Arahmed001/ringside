@@ -73,6 +73,8 @@ later gives it one, it is left alone and `corrections:status` shows the entry wa
 `is` holds every title at stake, the one the fight is listed under first, or `[]` when it was for no world title (the supplier writes some
 regional and "Gold" belts as world ones). `division` is given only when the fight is filed in the wrong one. Applied only while the fight holds
 the titles in `held`; if it holds others, `corrections:status` shows the entry waiting. Champions, reigns and defences follow from these titles.
+A fight that came from Wikipedia cannot be named here: its id differs from one database to another (round 333).
+A title the winner could not win (they missed the weight) is not entered: the site would make them champion.
 
 `data/corrections/more-titles.json` is not a list of corrections: it holds the supplier's own second to fifth titles for fights loaded before
 the importer kept them (round 332), and fills them in only where a fight has a title and no list.

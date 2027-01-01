@@ -67,9 +67,11 @@ const lineKey = (orgId: number | null, sex: string, kind: string, division: stri
 export function boutTitles(w: World, b: BoutRow): { title: string; orgId: number | null }[] {
   if (!b.title) return [];
   const byCode = memo(w, "orgsByCode", () => new Map([...w.orgs.values()].map((o) => [o.name === "The Ring" ? "THE" : bodyCode(o.name) ?? o.name, o.id])));
-  const out = [{ title: b.title, orgId: b.titleOrgId ?? null }], seen = new Set([`${b.titleOrgId ?? ""}|${beltName(b.title, b.weightClass).key}`]);
+  // the division counts too: Mayweather v Maidana II was for the WBC's welterweight and super welterweight titles (round 333)
+  const keyOf = (title: string, orgId: number | null) => { const n = beltName(title, b.weightClass); return `${orgId ?? ""}|${n.key}|${n.division}`; };
+  const out = [{ title: b.title, orgId: b.titleOrgId ?? null }], seen = new Set([keyOf(b.title, b.titleOrgId ?? null)]);
   for (const title of b.moreTitles ?? []) {
-    const orgId = byCode.get(title.split(" ")[0].toUpperCase()) ?? null, key = `${orgId ?? ""}|${beltName(title, b.weightClass).key}`;
+    const orgId = byCode.get(title.split(" ")[0].toUpperCase()) ?? null, key = keyOf(title, orgId);
     if (orgId !== null && !seen.has(key)) { seen.add(key); out.push({ title, orgId }); }
   }
   return out;
