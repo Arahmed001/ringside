@@ -469,6 +469,8 @@ The owner saw the site grow from 616 MB after a restart to 847 MB in an afternoo
 on this Mac against the local build (33,608 fighters, 41,482 fights), sampling the server's resident memory:
 
 - **Pages do not leak.** 3,000 different fighter pages, four at a time: 538-543 MB throughout (one step to 620 MB near the end, back to 524 MB idle).
+- **One step of the rebuild was not sliced until round 342** (PLAN 471): the Wikipedia fights were compared with every bout, 3 to 4 s at a stretch at
+  50,000 bouts with 9,000 from Wikipedia. They are looked up by pair now (9 ms), and the longest wait during a rebuild at that size fell from 4.4 s to 0.6 s.
 - **A rebuild does not leak.** Rebuilds after outside writes: 524 -> 560 MB and flat across them.
 - **The share pictures are the step.** The first 100 fighters' share pictures (`/boxers/<slug>/opengraph-image`, which every link preview and many
   crawlers fetch) took the site from 564 to 692 MB; 400 to 741 MB; then it levelled off: 1,400 pictures 760 MB, 756 MB idle. The drawing library's

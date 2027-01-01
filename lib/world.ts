@@ -289,6 +289,26 @@ async function buildWorld(main: DatabaseSync, key: string): Promise<World> {
   try { return await buildWorldFrom(snap ?? main, main, key); } finally { try { snap?.exec("ROLLBACK"); snap?.close(); } catch { /* closing is best effort */ } }
 }
 
+/**
+ * The fights without those added from Wikipedia that a vendor bout also holds: the same two fighters within three days, the vendor's not cancelled.
+ * Round 342: the vendor's bouts are looked up by pair. Each Wikipedia fight used to be compared with every bout in one unbroken step, which grew with
+ * both numbers and held the thread for seconds at production's size, so nothing was answered meanwhile.
+ */
+export function withoutWikipediaCopies<T extends Pick<BoutRow, "redId" | "blueId" | "date" | "status" | "fromWikipedia">>(all: readonly T[]): T[] {
+  const pairOf = (b: T) => (b.redId < b.blueId ? `${b.redId}-${b.blueId}` : `${b.blueId}-${b.redId}`);
+  const wanted = new Set<string>();
+  for (const b of all) if (b.fromWikipedia) wanted.add(pairOf(b));
+  const vendorDates = new Map<string, number[]>();
+  for (const b of all) {
+    if (b.fromWikipedia || b.status === "cancelled") continue;
+    const k = pairOf(b);
+    if (!wanted.has(k)) continue;
+    const have = vendorDates.get(k);
+    if (have) have.push(Date.parse(b.date)); else vendorDates.set(k, [Date.parse(b.date)]);
+  }
+  return all.filter((b) => !b.fromWikipedia || !vendorDates.get(pairOf(b))?.some((d) => Math.abs(d - Date.parse(b.date)) <= 3 * 86400000));
+}
+
 async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string): Promise<World> {
   void key;
   const today = todayIso();
@@ -331,7 +351,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   const evOf = new Map(events.map((e) => [e.id, e]));
   const skipped: number[] = [];
   await pause();
-  const bouts = (await mapRows(db.prepare("SELECT b.* FROM bouts b JOIN events e ON e.id = b.event_id WHERE NOT (COALESCE(b.external_id, '') LIKE 'online:bout:%' AND e.date < ? AND b.method IS NULL)"), (b): BoutRow | null => {
+  const held = (await mapRows(db.prepare("SELECT b.* FROM bouts b JOIN events e ON e.id = b.event_id WHERE NOT (COALESCE(b.external_id, '') LIKE 'online:bout:%' AND e.date < ? AND b.method IS NULL)"), (b): BoutRow | null => {
       const ev = evOf.get(b.event_id as number);
       const red = nameOf.get(b.red_id as number), blue = nameOf.get(b.blue_id as number);
       // round 270 (fix): a fight whose card or fighter is not in the world is left out, never the whole build stopped
@@ -360,10 +380,10 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant, moreTitles: parseTitles(b.more_titles),
         fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,
       };
-    }, today)).filter((x): x is BoutRow => x !== null)
-    // a fight added from Wikipedia that the vendor has since brought itself (the two meeting within three days on a vendor bout) is not counted twice
-    .filter((b, _i, all) => !b.fromWikipedia || !all.some((o) => !o.fromWikipedia && o.status !== "cancelled" && ((o.redId === b.redId && o.blueId === b.blueId) || (o.redId === b.blueId && o.blueId === b.redId))
-      && Math.abs(Date.parse(o.date) - Date.parse(b.date)) <= 3 * 86400000))
+    }, today)).filter((x): x is BoutRow => x !== null);
+  await pause();
+  // a fight added from Wikipedia that the vendor has since brought itself (the two meeting within three days on a vendor bout) is not counted twice
+  const bouts = withoutWikipediaCopies(held)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   await pause();
 

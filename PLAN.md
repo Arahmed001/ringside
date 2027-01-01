@@ -5350,3 +5350,22 @@ One against ours: 176 (7, 46, 51, 72).
   Theophane v Arce; Adams v Lopez; Puello v Bolano, a stoppage in round 3 or 4), or only a record listing (Acevedo v García, Kownacki v Cusumano,
   Corrales v Macias, Langford v Warren, Vallily v Svacina, Massey v Svacina, Centeno v Cortes, Zorro v Kalinovskij, Nyika v Charalampous, Ataev v Rouzi).
 - The 123 one-record differences of round or kind of decision are listed by the command and left: no report was looked for.
+
+## 471. Round 342: why the site stalled after a corrections run (2027-01-01)
+
+The owner chose option 1. About 15:53 UTC on 1 January nine pages of the live site answered 503 soon after a production fight-corrections run.
+
+**Found.** After any change to the data the site rebuilds its world in the background, in short slices. One step was not sliced: each fight added from
+Wikipedia was compared with every bout (`buildWorldFrom`, lib/world.ts), to leave out those the vendor also holds. The work is the two numbers multiplied:
+little when it was written, but production now has about 50,400 bouts, some 8,900 of them from Wikipedia. Nothing is answered during it, the health check
+included, and Fly's check gives up after 5 s.
+
+**Measured on this Mac**, the built site with 50,413 bouts (8,940 from Wikipedia; 5,222 of them copied in to reach production's size), the corrections run
+beside it and the pages being read: the longest wait for the health check was 4,390 ms before (`site_held_up` 4,480 ms in the log) and 574 ms after; the
+rebuild itself 5.7 s before and 1.2 s after.
+
+**Changed.** `withoutWikipediaCopies` looks the vendor's bouts up by pair of fighters (9 ms at that size). The world's 45,191 bouts are byte for byte the
+same before and after on the copy of the real data, and a test compares the two ways on made-up fights. Another test fails if it takes seconds again.
+
+**Not proved:** that this was the cause on the day. Production's log was not read, and no 503 came back here (this Mac is faster, and has no Fly proxy
+in front). The step is long enough on its own to miss the check on a slower machine. If it happens again, `site_held_up` in `fly logs` gives the length.
