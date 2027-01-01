@@ -249,7 +249,8 @@ function heldTitles(db: DatabaseSync, ext: string): string[] | undefined {
 export function titlesState(db: DatabaseSync, c: FightCorrection): "missing" | "same" | "differs" | "other" {
   const now = c.titles ? heldTitles(db, c.titles) : undefined;
   if (!now) return "missing";
-  const is = (l?: string[]) => JSON.stringify([...(l ?? [])].sort()) === JSON.stringify([...now].sort());
+  const low = (l: string[]) => l.map((x) => x.toLowerCase()).sort(); // the supplier writes "Light heavyweight" too: a capital is no difference (round 335)
+  const is = (l?: string[]) => JSON.stringify(low(l ?? [])) === JSON.stringify(low(now));
   const division = c.division === undefined || (db.prepare("SELECT weight_class w FROM bouts WHERE external_id = ?").get(c.titles!) as { w: string }).w === c.division;
   return is(c.is) && division ? "same" : is(c.held) || is(c.is) ? "differs" : "other";
 }

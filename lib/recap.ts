@@ -11,14 +11,14 @@ import type { World } from "./world";
 import type { BoutRow } from "./types";
 import { countsInRecord, hasWinner, isStoppage } from "./methods";
 import { callOf } from "./accountability";
-import { beltBySlug, beltLabel, beltOfTitle, boutTitles } from "./lineage";
+import { beltBySlug, beltLabel, beltOfTitle, boutTitles, type HowWon } from "./lineage";
 import { divisionLabel } from "./divisions";
 import { tEn, type T } from "./i18n/t";
 
 export type Tier = "major-upset" | "upset" | "close" | "expected" | "heavy-favourite";
 export interface RankMove { boxerId: number; before: number | null; after: number | null }
 export type TitleChange =
-  | { kind: "crowned"; beltSlug: string; how: "won" | "vacant" | "inherited" | "first"; days: number | null; defenses: number | null }
+  | { kind: "crowned"; beltSlug: string; how: HowWon; days: number | null; defenses: number | null }
   | { kind: "defended"; beltSlug: string; number: number }
   | { kind: "unchanged" };
 export interface Rec { w: number; l: number; d: number; kos: number }

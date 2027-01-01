@@ -13,6 +13,9 @@ export function romaKey(name: string): string {
     .replace(/ou(?![aeiou])/g, "o").replace(/oo/g, "o").replace(/uu/g, "u").replace(/ii$/g, "i")).join(" ");
 }
 
+/** A fighter's name for matching a row under the same name ("Jesse Hart Jr." and "Jesse Hart" are one). Only where something else (the title and the day) also has to agree. */
+export const rowNameKey = (name: string): string => romaKey(name).replace(/ (?:jr|sr|i+)$/, "");
+
 const KANA: Record<string, string> = {
   あ: "a", い: "i", う: "u", え: "e", お: "o", か: "ka", き: "ki", く: "ku", け: "ke", こ: "ko", さ: "sa", し: "shi", す: "su", せ: "se", そ: "so",
   た: "ta", ち: "chi", つ: "tsu", て: "te", と: "to", な: "na", に: "ni", ぬ: "nu", ね: "ne", の: "no", は: "ha", ひ: "hi", ふ: "fu", へ: "he", ほ: "ho",

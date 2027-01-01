@@ -15,7 +15,7 @@ import { isAmateurTally } from "./in-records";
 import { isAmateur, isBareKnuckle, isOwnRules, isTeamCombat } from "./bare-knuckle";
 import { buildOfficial, type OfficialIndex, type OfficialRow } from "./official";
 import { officialRankingsShown } from "./site-info";
-import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn, OffRecord } from "./types";
+import type { Boxer, BoxerFull, BoutRow, Broadcast, Corner, Earning, Honour, TitleReign, ListedReign, Venue, EventFinancials, EventRow, Purse, Method, Official, Org, Person, Picture, Place, Scorecard, Status, TeamStint, WeighIn, OffRecord } from "./types";
 
 /** Punches over a whole bout, one entry per fighter (in the order the rows were stored; match by `boxers`). */
 export interface PunchTotals { boxers: number[]; landed: number[]; thrown: number[]; /** rounds with their own rows; 0 when the feed only has a whole-fight total */ rounds: number }
@@ -74,6 +74,7 @@ export interface World {
   /** every picture of those three kinds, for the list of outside hosts the privacy page declares */
   pictureList: Picture[];
   reignsByBoxer: Map<number, TitleReign[]>; // linked reigns only, by start
+  listedReigns?: Map<string, ListedReign[]>; // every reign on the lists, linked to a fighter or not, by "WBA|Heavyweight" (lib/lineage.ts ends reigns by them)
   /** the sanctioning bodies' official lists (lib/official.ts), apart from our own rankings */
   official: OfficialIndex;
   socialByBoxer: Map<number, SocialLink[]>; // round 234: the fighter's own accounts, in the networks' fixed order
@@ -450,8 +451,12 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   for (const list of honoursByBoxer.values()) list.sort((a, b) => (KIND_ORDER[a.kind] ?? 3) - (KIND_ORDER[b.kind] ?? 3) || (a.year ?? 9999) - (b.year ?? 9999));
 
   const reignsByBoxer = new Map<number, TitleReign[]>();
-  for (const r of db.prepare("SELECT * FROM title_reigns WHERE boxer_id IS NOT NULL ORDER BY start_date, org, division").all() as Record<string, unknown>[])
-    push(reignsByBoxer, r.boxer_id as number, { boxerId: r.boxer_id as number, org: S(r.org as string), division: S(r.division as string), category: S(r.category as string), status: S((r.status as string | null) ?? null), start: (r.start_date as string | null) ?? null, end: (r.end_date as string | null) ?? null, current: r.current === 1, defences: n0(r.defences), endNote: (r.end_note as string | null) ?? null, source: S(r.source as string) });
+  const listedReigns = new Map<string, ListedReign[]>();
+  for (const r of db.prepare("SELECT * FROM title_reigns ORDER BY start_date, org, division").all() as Record<string, unknown>[]) {
+    const row = { org: S(r.org as string), division: S(r.division as string), category: S(r.category as string), status: S((r.status as string | null) ?? null), start: (r.start_date as string | null) ?? null, end: (r.end_date as string | null) ?? null, current: r.current === 1, defences: n0(r.defences), endNote: (r.end_note as string | null) ?? null, source: S(r.source as string) };
+    push(listedReigns, `${row.org}|${row.division}`, { ...row, boxerId: (r.boxer_id as number | null) ?? null, name: r.name as string });
+    if (r.boxer_id !== null) push(reignsByBoxer, r.boxer_id as number, { boxerId: r.boxer_id as number, ...row });
+  }
 
   // on a licensed feed the official lists are shown only once the owner has confirmed the vendor allows it (lib/site-info.ts), whatever the database holds
   const official = buildOfficial(officialRankingsShown() ? (db.prepare("SELECT * FROM official_rankings").all() as unknown as OfficialRow[]) : []);
@@ -551,7 +556,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     people, peopleBySlug: new Map([...people.values()].map((p) => [p.slug, p])), roles,
     orgs, orgsBySlug: new Map([...orgs.values()].map((o) => [o.slug, o])),
     stints, stintsByBoxer, stintsByPerson, stintsByOrg, weighInsByBout, weighInsByBoxer, officialsByBout, officialsByPerson, scorecardsByBout, cornersByBout,
-    financialsByEvent, pursesByBout, pursesByBoxer, broadcastsByEvent, earningsByBoxer, socialByBoxer, honoursByBoxer, reignsByBoxer, official, venueOf, placeOf,
+    financialsByEvent, pursesByBout, pursesByBoxer, broadcastsByEvent, earningsByBoxer, socialByBoxer, honoursByBoxer, reignsByBoxer, listedReigns, official, venueOf, placeOf,
     beltPicture: (code) => pictures.belt.get(code.toUpperCase()) ?? null, orgLogo: (id) => pictures.org_logo.get(String(id)) ?? null, pictureList: [...pictures.org_logo.values(), ...pictures.belt.values(), ...pictures.venue.values()],
     punchTotals: () => {
       if (punchTotals) return punchTotals;

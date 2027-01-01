@@ -8246,6 +8246,12 @@
   ]
  },
  {
+  "key": "Gave up the title",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "Generated, no rights issues",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -9088,6 +9094,12 @@
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
    "components/OfficialList.tsx"
+  ]
+ },
+ {
+  "key": "Interim champion, made champion with no fight",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -10203,6 +10215,12 @@
   ]
  },
  {
+  "key": "Made champion in recess",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "Magazine belts, not sanctioned by a body",
   "files": [
    "app/[locale]/orgs/page.tsx"
@@ -10673,6 +10691,12 @@
   "key": "Mostly the old lineal fights: a gap the box can fill, not a mistake. Tick them one by one if you want The Ring on the site.",
   "files": [
    "components/RetirementCheck.tsx"
+  ]
+ },
+ {
+  "key": "Moved up to a higher title",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -13800,7 +13824,7 @@
   ]
  },
  {
-  "key": "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. What the results cannot show (a champion stripped, or a belt vacated by retirement) is not guessed; a dormant belt is marked as such.",
+  "key": "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF and WBO titles; elsewhere it is not guessed, and a dormant belt is marked as such.",
   "files": [
    "app/[locale]/titles/page.tsx"
   ]
@@ -14048,6 +14072,12 @@
   ]
  },
  {
+  "key": "Reign over by Wikipedia's list",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "reign still on the books",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
@@ -14064,6 +14094,12 @@
   "files": [
    "app/[locale]/titles/[slug]/opengraph-image.tsx",
    "app/[locale]/titles/page.tsx"
+  ]
+ },
+ {
+  "key": "Reigns that ended outside the ring, and champions made without a fight, are from Wikipedia (CC BY-SA 4.0):",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -14367,6 +14403,12 @@
   "key": "Retired after round {r}",
   "files": [
    "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
+  "key": "Retired as champion",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -16039,6 +16081,12 @@
   "key": "Strings",
   "files": [
    "app/[locale]/data/page.tsx"
+  ]
+ },
+ {
+  "key": "Stripped of the title",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {

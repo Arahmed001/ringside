@@ -3912,5 +3912,14 @@
  "no result": "دون نتيجة",
  "No result": "بلا نتيجة",
  "Won the full title": "نال اللقب الكامل",
- "No interim champion now": "لا بطل مؤقتًا الآن"
+ "No interim champion now": "لا بطل مؤقتًا الآن",
+ "Gave up the title": "تخلّى عن اللقب",
+ "Interim champion, made champion with no fight": "بطل مؤقت أصبح بطلًا دون نزال",
+ "Made champion in recess": "أُعلن بطلًا معفًى مؤقتًا من الدفاع عن اللقب",
+ "Moved up to a higher title": "انتقل إلى لقب أعلى",
+ "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF and WBO titles; elsewhere it is not guessed, and a dormant belt is marked as such.": "أُعيد بناؤها من نزالات الألقاب في البيانات: البطل الذي يفوز بنزال على اللقب يُحسب له دفاع، ومن يخسر ينتقل حزامه، ونزال اللقب الشاغر يتوّج بطلًا جديدًا. أما البطل الذي جُرّد من لقبه أو اعتزل أو تخلّى عنه فمأخوذ من قوائم ويكيبيديا للأبطال، وهي تشمل ألقاب الرجال في WBA وWBC وIBF وWBO؛ وفيما عدا ذلك لا نخمّن، ويُوضع على الحزام الخامل ما يدل على ذلك.",
+ "Reign over by Wikipedia's list": "انتهت فترة حمل اللقب بحسب قائمة ويكيبيديا",
+ "Reigns that ended outside the ring, and champions made without a fight, are from Wikipedia (CC BY-SA 4.0):": "فترات حمل اللقب التي انتهت خارج الحلبة، والأبطال الذين نالوا اللقب دون نزال، من ويكيبيديا (CC BY-SA 4.0):",
+ "Retired as champion": "اعتزل وهو بطل",
+ "Stripped of the title": "جُرّد من اللقب"
 }

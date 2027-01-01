@@ -74,7 +74,7 @@ later gives it one, it is left alone and `corrections:status` shows the entry wa
 regional and "Gold" belts as world ones). `division` is given only when the fight is filed in the wrong one. Applied only while the fight holds
 the titles in `held`; if it holds others, `corrections:status` shows the entry waiting. Champions, reigns and defences follow from these titles.
 A fight added from Wikipedia gets its titles from its own record's note (`lib/record-titles.ts`, round 334): when it is approved, after a reload, and in
-each `fight-corrections` run. It needs an entry only when the note is not plain; the run lists those fights. Its id starts `wikipedia:`.
+each `fight-corrections` run. When the note is not plain, the title comes from Wikipedia's list of champions if it starts the winner's reign that day (round 335); the run lists the fights still without one, which need an entry if they had a title. Its id starts `wikipedia:`.
 A title the winner could not win (they missed the weight) is not entered: the site would make them champion.
 
 `data/corrections/more-titles.json` is not a list of corrections: it holds the supplier's own second to fifth titles for fights loaded before

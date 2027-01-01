@@ -30,7 +30,7 @@ export default async function Titles({ searchParams }: { searchParams: Promise<{
       <div>
         <div className="eyebrow mb-2">{t("Every belt, every champion")}</div>
         <h1 className="font-display text-5xl font-extrabold uppercase">{t("Title lineages")}</h1>
-        <p className="mt-2 max-w-3xl text-muted">{t("Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. What the results cannot show (a champion stripped, or a belt vacated by retirement) is not guessed; a dormant belt is marked as such.")}</p>
+        <p className="mt-2 max-w-3xl text-muted">{t("Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF and WBO titles; elsewhere it is not guessed, and a dormant belt is marked as such.")}</p>
         <div className="mt-4 flex gap-2">
           <Link href="/titles" className={`chip ${sex === "male" ? "!border-gold/50 !text-gold" : ""}`}>{t("Men")}</Link>
           <Link href="/titles?sex=female" className={`chip ${sex === "female" ? "!border-gold/50 !text-gold" : ""}`}>{t("Women")}</Link>

@@ -36,8 +36,8 @@ function beltDescription(w: World, b: Belt, t: T): string {
   });
 }
 
-const HOW = { won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Took the belt when the holder was not in the fight") } as const;
-const ENDED = { lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title") } as const;
+const HOW = { raised: msg("Interim champion, made champion with no fight"), won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Took the belt when the holder was not in the fight") } as const;
+const ENDED = { lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title"), stripped: msg("Stripped of the title"), retired: msg("Retired as champion"), gaveup: msg("Gave up the title"), recess: msg("Made champion in recess"), raised: msg("Moved up to a higher title"), elsewhere: msg("Reign over by Wikipedia's list") } as const;
 
 export default async function BeltPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -50,7 +50,8 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
   const name = (id: number | null) => (id === null ? "" : t.name(w.byId.get(id)?.name ?? ""));
   const reigns = [...belt.reigns].reverse();
   const code = bodyCode(belt.orgName), beltPicture = code ? w.beltPicture(code) : null;
-  const bout = (r: Reign) => w.boutById.get(r.boutId);
+  const listSource = w.listedReigns?.get(`${code}|${belt.division}`)?.[0]?.source;
+  const bout = (r: Reign) => (r.boutId === null ? undefined : w.boutById.get(r.boutId));
   const days = (n: number) => (n >= 730 ? t("{n} years", { n: (n / 365.25).toFixed(1) }) : n >= 60 ? t("{n} months", { n: Math.round(n / 30.4) }) : t.n(n, "{n} day", "{n} days"));
 
   return (
@@ -92,6 +93,11 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
 
       <section>
         <SectionTitle eyebrow={t("Newest first")} title={t("Every reign")} />
+        {listSource && belt.reigns.some((r) => r.how === "raised" || (r.end && r.endedByBoutId === null)) && (
+          <p className="-mt-3 mb-4 text-xs text-muted">{t("Reigns that ended outside the ring, and champions made without a fight, are from Wikipedia (CC BY-SA 4.0):")}{" "}
+            <a href={`https://en.wikipedia.org/wiki/${listSource}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-ink"><span lang="en" dir="ltr">{listSource.replace(/_/g, " ")}</span></a>
+          </p>
+        )}
         <div className="space-y-3">
           {reigns.map((r) => {
             const who = w.byId.get(r.boxerId);
@@ -106,7 +112,7 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
                   <div className="min-w-[11rem] flex-1">
                     <Link href={`/boxers/${who?.slug ?? ""}`} className="font-display text-2xl font-bold leading-tight hover:text-gold">{name(r.boxerId)}</Link>
                     <div className="text-xs text-muted">
-                      {t(HOW[r.how])}{r.opponentId ? ` · ${t("beat {name}", { name: name(r.opponentId) })}` : ""}{b ? <> · <Link href={`/bouts/${b.id}`} className="hover:text-ink">{fmtDate(r.start, { month: "short", day: "numeric", year: "numeric" }, t.locale)}, {methodLabel(b.method, b.endRound, t)}</Link></> : null}
+                      {t(HOW[r.how])}{r.opponentId ? ` · ${t("beat {name}", { name: name(r.opponentId) })}` : ""}{b ? <> · <Link href={`/bouts/${b.id}`} className="hover:text-ink">{fmtDate(r.start, { month: "short", day: "numeric", year: "numeric" }, t.locale)}, {methodLabel(b.method, b.endRound, t)}</Link></> : ` · ${fmtDate(r.start, { month: "short", day: "numeric", year: "numeric" }, t.locale)}`}
                     </div>
                   </div>
                   <div className="w-full text-sm sm:w-auto sm:text-end">

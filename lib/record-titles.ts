@@ -3,6 +3,7 @@ import { DIVISIONS, normalizeDivision } from "./divisions";
 import { bodyCode } from "./bodies";
 import { boxerIdOf } from "./boxer-id";
 import { WIKI_BOUT_PREFIX } from "./wiki-bouts";
+import { rowNameKey } from "./names/roma";
 
 /**
  * Round 334: the world titles a fight from a Wikipedia record was for, read from the row's own note ("Retained WBC and The Ring heavyweight titles").
@@ -70,13 +71,27 @@ function orgOf(db: DatabaseSync, title: string): number | null {
   return (db.prepare("SELECT id, name FROM orgs").all() as { id: number; name: string }[]).find((o) => (bodyCode(o.name) ?? o.name) === code)?.id ?? null;
 }
 
+/**
+ * Round 335: the titles of a fight whose note is not plain, when Wikipedia's list of a body's champions starts the winner's reign on that day (Lucas Browne, 2016-03-05, though he
+ * was stripped later). The title is the list's own: nothing is read from the note.
+ */
+function titlesByList(db: DatabaseSync, ext: string): string[] {
+  if (!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get()) return [];
+  const b = db.prepare("SELECT e.date d, x.id, x.name, x.sex FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers x ON x.id = b.winner_id WHERE b.external_id = ?").get(ext) as { d: string; id: number; name: string; sex: string | null } | undefined;
+  if (!b || b.sex === "female") return []; // the lists are the men's
+  const rows = db.prepare("SELECT org, division, category, status, name, boxer_id b FROM title_reigns WHERE length(start_date) = 10 AND ABS(julianday(start_date) - julianday(?)) <= 1 ORDER BY id").all(b.d) as { org: string; division: string; category: string; status: string | null; name: string; b: number | null }[];
+  return [...new Set(rows.filter((r) => (r.b === null ? rowNameKey(r.name) === rowNameKey(b.name) : r.b === b.id))
+    .map((r) => titleName(r.org, r.org === "WBA" && /super|unified|undisputed/i.test(r.status ?? "") ? "Super" : "", r.division)))];
+}
+
 /** Writes the titles a fight's own note gives onto the fight, when it has none. True when something was written. */
 export function setRecordTitles(db: DatabaseSync, ext: string, quote: unknown): boolean | "unclear" {
-  const titles = titlesOfQuote(quote);
+  let titles = titlesOfQuote(quote);
   if (!titles.length) return false;
   const b = db.prepare("SELECT title t FROM bouts WHERE external_id = ?").get(ext) as { t: string | null } | undefined;
   if (!b || b.t) return false;
-  if (titles === "unclear") return "unclear";
+  if (titles === "unclear") titles = titlesByList(db, ext);
+  if (!titles.length) return "unclear";
   return db.prepare("UPDATE bouts SET title = ?, title_org_id = ?, more_titles = ? WHERE external_id = ? AND title IS NULL").run(titles[0], orgOf(db, titles[0]), titles.length > 1 ? JSON.stringify(titles.slice(1)) : null, ext).changes > 0;
 }
 

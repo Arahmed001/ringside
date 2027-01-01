@@ -43,7 +43,7 @@ test("title changes agree with the lineage: every new champion and every defence
   let crowned = 0, defended = 0;
   for (const belt of lineage.belts(w)) {
     for (const reign of belt.reigns) {
-      const rc = R.buildRecap(w, reign.boutId);
+      const rc = R.buildRecap(w, reign.boutId!);
       if (rc) { assert.equal(rc.title?.kind, "crowned", `belt ${belt.slug} reign ${reign.n}`); assert.equal(rc.title && "beltSlug" in rc.title ? rc.title.beltSlug : null, belt.slug); crowned++; }
       reign.defenses.forEach((d, i) => {
         const rd = R.buildRecap(w, d.boutId);

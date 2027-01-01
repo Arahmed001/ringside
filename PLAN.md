@@ -5261,3 +5261,15 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **Checked** against round 333's 563 entries (551 read the same, none missed; 7 not plain by design, 5 differ in kind) and the 1,611 different notes in the page cache. Two of the five were mistakes in round 333's list, interim titles entered as full ones (Gamboa v Perez 2013, Ayadi v Turhan 2025): put right.
 - **Trial:** 636 of the 650 proposals waiting in the local queue, written to a scratch copy: 65 title fights, each read through and right; a second run adds nothing.
 - **Left:** titles before the four bodies (no body named in the note), bridgerweight, vacated titles.
+
+## 464. Round 335: reigns that ended outside the ring (2027-01-01)
+
+- **Found:** the belts page followed only the fights, so a champion who was stripped, retired or gave up the title stayed champion (Terence Crawford at super middleweight), and a fighter who later won the same belt again looked as if he had only defended it (Jai Opetaia, IBF, 2024).
+- **The days and reasons were already held:** Wikipedia's lists of the WBA's, WBC's, IBF's and WBO's champions (`title_reigns`), shown until now on fighter pages only. `listedEnd` (`lib/lineage.ts`) ends a reign by the row for the same fighter, body and division that covers the day it began. A row linked to nobody counts when the name is the same too, or a part of it is and the reign began that very day ("Gennady" and "Gennadiy" Golovkin). A loss in the ring is still the fight's to tell.
+- **Reasons shown:** stripped, retired, gave up the title, champion in recess, moved up to a higher title; otherwise only that the reign is over by the list. The belt's page links the list (CC BY-SA 4.0).
+- **Interim champions made champion with no fight** take the full belt that day (Denzel Bentley, WBO middleweight, 2026).
+- **A retired champion's other belts** (The Ring has no list) are marked dormant while he has not fought again.
+- **Not plain notes (round 334):** when the list starts the winner's reign on the day of the fight, it gives the title (Browne v Chagaev 2016, Casamayor v Corrales 2006, Payakaroon v Pintor 1986). Battalino v Miller 1932 was a no contest: nothing changed hands.
+- **A capital letter is no difference** in a `titles` correction ("Light heavyweight"): clears the entry left waiting after round 333.
+- **Check:** of 1,613 men's full world title fights held, all but 18 have the listed champion of the time in them. The 18 look like lesser belts the supplier names as world titles (Nikita Tszyu v Oscar Diaz 2026, IBF and WBO): to be looked up one by one in a round of their own.
+- **Left:** women's titles and The Ring's titles given up (no list held); a reign is only as up to date as the lists, whose changes wait at /review/updates.
