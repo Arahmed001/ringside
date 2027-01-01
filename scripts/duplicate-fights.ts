@@ -72,6 +72,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     if (noted.unclear.length) console.log(`  record corrections: ${noted.unclear.length} fight(s) added from Wikipedia whose note is not plain (given no title; a "titles" entry can):`);
     for (const x of noted.unclear) console.log(`    ${x}`);
     if (titlesFilled) console.log(`  record corrections: ${titlesFilled} fight(s) given the other titles at stake`);
+    if (r.scoresSet) console.log(`  record corrections: ${r.scoresSet} fight(s) given the judges' scores a report gives`);
     if (r.titlesSet) console.log(`  record corrections: ${r.titlesSet} fight(s) whose titles were wrong set right`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
     console.log(`${handed.length} fight(s) from Wikipedia that the supplier also holds removed (${handed.filter((h) => h.differs.length).length} told differently: /review/handover; ${handed.reduce((n, h) => n + h.carried.length, 0)} correction(s) moved)`);

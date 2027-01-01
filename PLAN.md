@@ -5393,3 +5393,28 @@ it does not know the corners), so cards that fit the other way round are in orde
   Roque v Kongolo, and García v Vargas (weak).
 - **Wrong scorecards beside a right result** (Warren v Arroyo, Erdenebat v Fortunato, Cafu v Chauke, Ennis-Brown v Truman, Cash v Tchoffo and others, and
   Crocker v Donovan and Sosulin v Kurbanov now that their results are right): there is no correction kind for scores yet, so they stay as the supplier gave them.
+
+## 473. Round 344: the judges' scores (2027-01-01)
+
+The owner chose option 1: round 343 left fights with the right result beside the supplier's wrong scores.
+
+**A `scores` correction** (data/corrections/fights.json): the cards as a report gives them, the red corner's number first. They are kept in a column of their
+own (`bouts.report_scores`) and shown instead of the supplier's, which are never changed, so neither the nightly update nor an approval works against them.
+`[]` shows none: the supplier's cannot be right and the real ones are not known.
+
+**Order on the fight page** (lib/judges-scores.ts). The supplier does not say whose number is whose, and in some 330 fights gives the loser's first. Where a
+unanimous, majority or technical decision's cards all point one way they can only be the winner's, so his number now goes first and the page names him.
+A split decision's or a draw's cards stay in the supplier's order, with the old note. A stoppage or disqualification shows no scores: such a fight was held
+as a decision before a correction, with cards to match.
+
+**65 entries, all approved by the owner (2027-01-01):**
+- 14 wrong sets replaced by the reported scores. Three were British points wins scored by the referee alone (one card), and Fury v Guinn had two cards of Fury's next fight.
+- 6 with the right numbers on the wrong side. Haskins v Burnett is the one the IBF explained: a judge gave his card to the wrong man.
+- 4 that cannot be right and have no report of the real ones: the impossible cards are not shown (two keep the supplier's one possible card).
+- 41 fights that had none get the scores from round 343's reports; only where every score was found on the report's own page. Eight more were seen
+  only as a search summary and are left without.
+
+Each reported score was then looked for again next to the two fighters' names, since a page of results holds other fights' scores too. Six sources were
+replaced or reworded by that: Sosulin v Kurbanov is now counted from the WBA's round-by-round sheet.
+
+`results:check`: 2,113 results with scores, none that does not fit its scores (32 when the check was written).

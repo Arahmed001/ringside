@@ -96,6 +96,18 @@ A Wikipedia article whose record table is another fighter's goes in `NOT_THEIR_R
 `data/corrections/more-titles.json` is not a list of corrections: it holds the supplier's own second to fifth titles for fights loaded before
 the importer kept them (round 332), and fills them in only where a fight has a title and no list.
 
+### Judges' scores (round 344)
+
+```json
+{ "scores": "<fight id>", "held": ["91-99", "92-98", "92-98"], "is": ["114-112", "114-113", "111-115"],
+  "source": "https://...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+`is` gives the cards with the **red corner's number first**; one card when the referee alone scored it (common in Britain); `[]` when the supplier's
+cannot be right and the real ones are not known (the page then shows none). `held` is what the supplier gave, `[]` for none. The supplier's own scores are
+never changed: the right ones are kept beside them (`bouts.report_scores`) and shown instead. Applied only while the supplier's are the ones in `held`.
+`npm run results:check` lists decisions whose scores do not fit the result.
+
 ### Bare-knuckle bouts (round 297)
 
 Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle" in the card's name; a card billed as gloved stays boxing) is

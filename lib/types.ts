@@ -82,6 +82,8 @@ export interface OffRecord { kind: "amateur" | "bareKnuckle" | "teamCombat" | "e
 export interface BoutRow {
   /** the judges' scores as the supplier gave them ("116-109"), when it gave them: no judges, no corners */
   vendorScores?: string[] | null;
+  /** round 344: the scores a report of the time gives, red's number first, in place of the supplier's; [] when the supplier's are wrong and the real ones are not known */
+  reportScores?: string[] | null;
   id: number;
   eventId: number;
   eventName: string;

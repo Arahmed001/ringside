@@ -32,6 +32,7 @@ import { BoutScore } from "@/components/Awards";
 import { PrintButton } from "@/components/PrintButton";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { surnameOf } from "@/lib/name-plate";
+import { shownScores } from "@/lib/judges-scores";
 
 export const generateMetadata = ({ params }: { params: Promise<{ locale: string; id: string }> }) => metaFor(params, async ({ id }, t) => {
   const w = await getWorld();
@@ -89,6 +90,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
   const punches = punchLines(db, b.id);
   const off = b.offRecord, shown = shownResult(b); // round 326: a bout in no record is shown with its own result
   const winner = shown.winnerId ? (shown.winnerId === red.id ? red : blue) : null;
+  const judged = shownScores({ ...b, method: shown.method, winnerId: shown.winnerId }), first = judged?.first ? t.name(judged.first === "red" ? red.name : blue.name) : ""; // round 344: the judges' scores, the winner's first where that is known
   const surname = (n: string) => surnameOf(t.name(n));
   const missed = (name: string, x: { officialLb: number | null; limitLb: number | null }) => t("{name} (+{n} lb)", { name: t.name(name), n: ((x.officialLb ?? 0) - (x.limitLb ?? 0)).toFixed(1) });
   const trainerOf = (boxerId: number) => { const c = corners.find((x) => x.boxerId === boxerId && x.role === "head_trainer"); return c ? w.people.get(c.personId) : null; };
@@ -222,12 +224,14 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
         <section><SectionTitle eyebrow={t("Official result")} title={t("Scorecards")} /><div className="card p-5"><ScoreCards cards={cards} redName={t.name(red.name)} blueName={t.name(blue.name)} /></div></section>
       )}
 
-      {cards.length === 0 && b.vendorScores && b.vendorScores.length > 0 && (
+      {cards.length === 0 && judged && (
         <section>
           <SectionTitle eyebrow={t("Official result")} title={t("Judges’ scores")} />
           <div className="card p-5">
-            <ul className="flex flex-wrap gap-2" dir="ltr">{b.vendorScores.map((x, i) => <li key={i} className="chip tabular text-base">{x}</li>)}</ul>
-            <p className="mt-3 text-xs text-muted">{t("As given by the data supplier, in its order. It does not say which judge gave which score, or which corner each number belongs to.")}</p>
+            <ul className="flex flex-wrap gap-2" dir="ltr">{judged.scores.map((x, i) => <li key={i} className="chip tabular text-base">{x}</li>)}</ul>
+            <p className="mt-3 text-xs text-muted">{judged.from === "report" ? t("From a report of the fight. {name}’s score is first on each card.", { name: first })
+              : judged.first ? t("As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.", { name: first })
+              : t("As given by the data supplier, in its order. It does not say which judge gave which score, or which corner each number belongs to.")}</p>
           </div>
         </section>
       )}

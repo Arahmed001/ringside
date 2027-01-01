@@ -3931,5 +3931,7 @@
  "Rebuilt from the title fights in the data: a champion who wins a title fight is a defence, one who loses hands the belt on, and a vacant-title fight crowns a new one. A champion who was stripped, retired or gave up the title is taken from Wikipedia's lists of champions, which cover the men's WBA, WBC, IBF, WBO and The Ring titles; so is a champion whom no fight on this site shows. Elsewhere it is not guessed, and a dormant belt is marked as such.": "أُعيد بناؤها من نزالات الألقاب في البيانات: البطل الذي يفوز بنزال على اللقب يُحسب له دفاع، ومن يخسر ينتقل حزامه، ونزال اللقب الشاغر يتوّج بطلًا جديدًا. أما البطل الذي جُرّد من لقبه أو اعتزل أو تخلّى عنه فمأخوذ من قوائم ويكيبيديا للأبطال، وهي تشمل ألقاب الرجال في WBA وWBC وIBF وWBO ومجلة «ذا رينغ»؛ وكذلك البطل الذي لا يوجد في هذا الموقع نزال يبيّن فوزه باللقب. وفيما عدا ذلك لا نخمّن، ويُشار إلى الحزام الخامل بوضوح.",
  "Reigns that ended outside the ring, champions made without a fight, and champions whom no fight on this site shows are from Wikipedia (CC BY-SA 4.0):": "فترات حمل اللقب التي انتهت خارج الحلبة، والأبطال الذين نالوا اللقب دون نزال، والأبطال الذين لا يوجد في هذا الموقع نزال يبيّن فوزهم باللقب، من ويكيبيديا (CC BY-SA 4.0):",
  "The Ring stopped naming a champion": "توقفت مجلة «ذا رينغ» عن تسمية بطل",
- "The WBA had a second champion": "كان لدى WBA بطل ثانٍ"
+ "The WBA had a second champion": "كان لدى WBA بطل ثانٍ",
+ "From a report of the fight. {name}’s score is first on each card.": "من تقرير عن النزال. نتيجة {name} هي الأولى في كل بطاقة.",
+ "As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.": "كما قدّمها مزوّد البيانات. نتيجة {name} هي الأولى في كل بطاقة. لا يذكر أي حكم أعطى أي نتيجة."
 }

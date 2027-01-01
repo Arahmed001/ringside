@@ -3840,6 +3840,12 @@
   ]
  },
  {
+  "key": "As given by the data supplier. {name}’s score is first on each card. It does not say which judge gave which score.",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "As head trainer",
   "files": [
    "app/[locale]/people/[slug]/page.tsx",
@@ -8144,6 +8150,12 @@
   "key": "From {first} to {last}, peak {peak}",
   "files": [
    "components/charts.tsx"
+  ]
+ },
+ {
+  "key": "From a report of the fight. {name}’s score is first on each card.",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
   ]
  },
  {

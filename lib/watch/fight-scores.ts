@@ -72,7 +72,7 @@ export interface ScoresRun { missing: ScoreFinding[]; agree: ScoreFinding[]; dif
 /** Reads every unanimous or majority decision the site holds that has an article about it in the cache. */
 export function readScores(main: DatabaseSync, cacheDir: string): ScoresRun {
   const out: ScoresRun = { missing: [], agree: [], differ: [] };
-  const rows = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method, b.rounds, b.vendor_scores scores, ${NTH} nth,
+  const rows = main.prepare(`SELECT b.id, e.date, r.name red, u.name blue, b.method, b.rounds, ${(main.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((c) => c.name === "report_scores") ? "COALESCE(NULLIF(b.report_scores, '[]'), b.vendor_scores)" : "b.vendor_scores"} scores, ${NTH} nth,
       CASE WHEN b.winner_id = b.red_id THEN 'red' WHEN b.winner_id = b.blue_id THEN 'blue' END side
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers u ON u.id = b.blue_id
     WHERE b.method IN ('UD', 'MD') AND b.rounds > 0 AND COALESCE(b.status, '') <> 'cancelled' ORDER BY e.date`).all() as unknown as Row[];

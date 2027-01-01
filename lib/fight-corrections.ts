@@ -23,6 +23,9 @@ import { parseTitles } from "./more-titles";
  *   { "titles": "<bout id>", "held": ["WBO World Welterweight Champion"], "is": [], "source": "https://...", ... }
  *        round 332: the titles at stake as the source gives them, the one the fight is listed under first; [] when it was for no world title (the supplier
  *        writes some regional belts as world ones). `division` (optional) when the fight is filed in the wrong one. Changed only while it holds the titles in `held`
+ *   { "scores": "<bout id>", "held": ["91-99", "92-98", "92-98"], "is": ["114-112", "114-113", "111-115"], "source": "https://...", ... }
+ *        round 344: the judges' scores as the source gives them, the red corner's number first; [] when the supplier's cannot be right and the real ones
+ *        are not known. `held` is what the supplier gave ([] for none). Kept beside the supplier's (bouts.report_scores), which are never changed
  *   { "cardDate": "<event id>", "from": "2011-03-10", "to": "2011-03-12", "source": "https://...", ... }
  *        the card's date as the source gives it (round 299): changed only while the card is dated `from`, so a card the supplier has since redated is
  *        left alone (and reported) rather than overwritten
@@ -54,6 +57,8 @@ export interface FightCorrection {
   remove?: string;
   /** round 332: a fight (a bout id) whose titles are wrong: from the `held` ones to those it `is` for */
   titles?: string;
+  /** round 344: a fight (a bout id) whose judges' scores are wrong or missing: the supplier's are `held`, the right ones `is` */
+  scores?: string;
   held?: string[];
   is?: string[];
   /** round 332: the division the fight was made at, when the held one is wrong too (the supplier files some super flyweight fights under super lightweight) */
@@ -117,6 +122,13 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (c.division !== undefined && normalizeDivision(String(c.division)) !== c.division) p.push("titles division must be a division as the site writes it");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("titles needs the source page (https)");
   }
+  if (c.scores !== undefined) {
+    const a = /^wikipedia:[\w:.-]{3,240}$/.test(String(c.scores)) ? null : id(c.scores, "scores"); if (a) p.push(a);
+    const cards = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 5 && v.every((x) => typeof x === "string" && /^\d{1,3}-\d{1,3}$/.test(x));
+    if (!cards(c.held) || !cards(c.is)) p.push("scores needs held and is: lists of up to five cards, each like 116-112 (red's number first)");
+    else if (JSON.stringify(c.held) === JSON.stringify(c.is)) p.push("scores held and is are the same");
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("scores needs the source page (https)");
+  }
   if (c.cardDate !== undefined) {
     const a = /^wikipedia:event:[\w:.-]{1,180}$/.test(String(c.cardDate)) ? null : id(c.cardDate, "cardDate"); /* round 337: a card written for a Wikipedia fight too */ if (a) p.push(a);
     const day = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -137,8 +149,8 @@ export function correctionProblems(c: FightCorrection): string[] {
     else if (c.was && c.was.city === c.place.city && c.was.country === c.place.country && c.place.venue === undefined) p.push("cardPlace was and place are the same");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardPlace needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined && c.notHeld === undefined && c.titles === undefined && c.remove === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles or remove");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined, c.notHeld !== undefined, c.titles !== undefined, c.remove !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined && c.notHeld === undefined && c.titles === undefined && c.scores === undefined && c.remove === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles, scores or remove");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined, c.notHeld !== undefined, c.titles !== undefined, c.scores !== undefined, c.remove !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -162,7 +174,7 @@ function fillCard(db: DatabaseSync, from: number, to: number) {
     db.prepare("UPDATE events SET (broadcaster, broadcaster_org_id) = (SELECT broadcaster, broadcaster_org_id FROM events WHERE id = ?) WHERE id = ? AND COALESCE(broadcaster, '') = '' AND broadcaster_org_id IS NULL").run(from, to);
 }
 
-export interface FightCorrectionResult { /** round 332: fights whose titles were changed */ titlesSet?: number; dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; /** round 330: fights marked as never held */ notHeld: number; /** round 337: fights from Wikipedia taken away (the wrong fighter was linked) */ removed?: number; /** round 330: the fighters (row ids) whose results were set, for the disputed mark */ touched: number[]; waiting: string[] }
+export interface FightCorrectionResult { /** round 332: fights whose titles were changed */ titlesSet?: number; /** round 344: fights given the judges' scores a report gives */ scoresSet?: number; dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; /** round 330: fights marked as never held */ notHeld: number; /** round 337: fights from Wikipedia taken away (the wrong fighter was linked) */ removed?: number; /** round 330: the fighters (row ids) whose results were set, for the disputed mark */ touched: number[]; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
@@ -218,6 +230,13 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         const org = (db.prepare("SELECT id, name FROM orgs").all() as { id: number; name: string }[]).find((o) => c.is!.length && (bodyCode(o.name) ?? o.name) === (/^The Ring/.test(c.is![0]) ? "The Ring" : c.is![0].slice(0, 3)));
         db.prepare("UPDATE bouts SET title = ?, title_org_id = ?, more_titles = ?, weight_class = COALESCE(?, weight_class) WHERE external_id = ?").run(c.is![0] ?? null, org?.id ?? null, c.is!.length > 1 ? JSON.stringify(c.is!.slice(1)) : null, c.division ?? null, c.titles);
         out.titlesSet = (out.titlesSet ?? 0) + 1;
+      } else if (c.scores !== undefined) {
+        const st = scoresState(db, c);
+        if (st === "other") { out.waiting.push(`${c.scores} (the supplier's scores are not the ones the entry corrects)`); continue; }
+        if (st !== "differs") continue;
+        if (!hasReportScores(db)) db.exec("ALTER TABLE bouts ADD COLUMN report_scores TEXT"); // a database not yet opened by this version
+        db.prepare("UPDATE bouts SET report_scores = ? WHERE external_id = ?").run(JSON.stringify(c.is), c.scores);
+        out.scoresSet = (out.scoresSet ?? 0) + 1;
       } else if (c.cardDate !== undefined) {
         const st = cardDateState(db, c);
         if (st === "other") { out.waiting.push(`card ${c.cardDate} (dated ${(db.prepare("SELECT date FROM events WHERE external_id = ?").get(c.cardDate) as { date: string }).date}, not ${c.from})`); continue; }
@@ -267,6 +286,17 @@ export function titlesState(db: DatabaseSync, c: FightCorrection): "missing" | "
   const is = (l?: string[]) => JSON.stringify(low(l ?? [])) === JSON.stringify(low(now));
   const division = c.division === undefined || (db.prepare("SELECT weight_class w FROM bouts WHERE external_id = ?").get(c.titles!) as { w: string }).w === c.division;
   return is(c.is) && division ? "same" : is(c.held) || is(c.is) ? "differs" : "other";
+}
+
+const hasReportScores = (db: DatabaseSync) => (db.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((x) => x.name === "report_scores");
+/** Round 344: whether a scores entry is in place, would be put beside the supplier's scores it names, finds others there ("other": left alone), or the fight is not held. */
+export function scoresState(db: DatabaseSync, c: FightCorrection): "missing" | "same" | "differs" | "other" {
+  const row = c.scores ? db.prepare(`SELECT vendor_scores v, ${hasReportScores(db) ? "report_scores" : "NULL"} r FROM bouts WHERE external_id = ?`).get(c.scores) as { v: string | null; r: string | null } | undefined : undefined;
+  if (!row) return "missing";
+  if (row.r === JSON.stringify(c.is)) return "same";
+  let now: unknown = [];
+  try { now = row.v ? JSON.parse(row.v) : []; } catch { /* unreadable: not the ones the entry names */ now = null; }
+  return JSON.stringify(now) === JSON.stringify(c.held) ? "differs" : "other";
 }
 
 /** Round 330: whether a fight given as never held is shown so ("same"), is not held at all ("missing"), has a result ("has result": left alone), or would be marked. */
