@@ -3,6 +3,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { accountsPath, audit, nowIso } from "../accounts/store";
 import { applyCorrections } from "../accounts/corrections";
+import { replacedByEntry } from "../fight-corrections";
 import { dropWikiDuplicates, wikiDuplicates } from "./history";
 
 /**
@@ -61,8 +62,10 @@ export function handOver(main: DatabaseSync, acc: DatabaseSync | null, file: str
     const carried: string[] = [];
     if (acc && w.ext) {
       const swapped = v.red !== w.red;
-      const rows = acc.prepare("SELECT id, field, proposed_value pv FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND target_type = 'bout' AND target_ext = ?").all(w.ext) as { id: number; field: string; pv: string }[];
+      const rows = acc.prepare("SELECT id, field, proposed_value pv, reviewed_at at FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND target_type = 'bout' AND target_ext = ?").all(w.ext) as { id: number; field: string; pv: string; at: string | null }[];
       for (const r of rows) {
+        // round 348: one a later entry of fights.json replaced does not move: on the vendor's fight, which the entry does not name, it would stand again
+        if (replacedByEntry(w.ext, r.field, r.at)) { acc.prepare("UPDATE reports SET state = 'retired' WHERE id = ?").run(r.id); audit(acc, null, "correction_superseded", `#${r.id}`, "by data/corrections/fights.json"); continue; }
         // the vendor's value is remembered afresh on the next apply (original_value cleared): the correction stands over it, as over any vendor value
         acc.prepare("UPDATE reports SET target_ext = ?, proposed_value = ?, original_value = NULL, vendor_value = NULL, state = 'active' WHERE id = ?").run(v.ext, swapped ? swapCorners(r.field, r.pv) : r.pv, r.id);
         audit(acc, null, "correction.handed_over", `report:${r.id}`, JSON.stringify({ from: w.ext, to: v.ext, field: r.field, swapped }));

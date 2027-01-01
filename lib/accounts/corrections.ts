@@ -9,6 +9,7 @@ import { isOfficialHost } from "../research/check";
 import { hostOf } from "../research/text";
 import { officialHostList } from "../research/official-hosts";
 import type { User } from "./users";
+import { replacedByEntry } from "../fight-corrections";
 
 /**
  * Reports of a wrong fact, and the corrections that come from the ones an editor accepts.
@@ -481,6 +482,8 @@ export function applyCorrections(main: DatabaseSync, acc: DatabaseSync | null = 
   const rows = acc.prepare("SELECT * FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND field IS NOT NULL AND field != 'other' ORDER BY id").all() as Record<string, unknown>[];
   for (const r of rows) {
     const t = r.target_type as TargetType, ext = r.target_ext as string, field = r.field as string, proposed = r.proposed_value as string;
+    // round 348: a later entry of data/corrections/fights.json about the same field stands; without this the older value came back at every start of the site
+    if (t === "bout" && replacedByEntry(ext, field, r.reviewed_at as string | null)) { out.skipped++; continue; }
     const cur = currentValue(main, t, ext, field);
     if (cur === null) { out.skipped++; continue; } // the fighter or fight is not in this database
     const original = (r.original_value as string | null) ?? null;
@@ -509,7 +512,8 @@ export function applyCorrections(main: DatabaseSync, acc: DatabaseSync | null = 
 /** An active correction, for the "corrected from a source" / "provided by the fighter" note on a page. */
 export interface CorrectionNote { id: number; targetType: TargetType; targetExt: string; field: string; value: string; sourceUrl: string | null; byOwner: boolean; appliedAt: string | null; /** round 249: why an administrator corrected it */ reason?: string | null }
 const noteRows = (acc: DatabaseSync): Record<string, string | number | null>[] =>
-  acc.prepare("SELECT id, target_type, target_ext, field, proposed_value, source_url, by_owner, by_admin, note, applied_at FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND field != 'other' ORDER BY id").all() as Record<string, string | number | null>[];
+  (acc.prepare("SELECT id, target_type, target_ext, field, proposed_value, source_url, by_owner, by_admin, note, applied_at, reviewed_at FROM reports WHERE status = 'accepted' AND state IN ('active','vendor_changed') AND field != 'other' ORDER BY id").all() as Record<string, string | number | null>[])
+    .filter((r) => r.target_type !== "bout" || !replacedByEntry(r.target_ext as string, r.field as string, r.reviewed_at as string | null)); // round 348: a replaced correction is not what the page shows
 const toNote = (r: Record<string, string | number | null>): CorrectionNote => ({ id: Number(r.id), targetType: r.target_type as TargetType, targetExt: r.target_ext as string, field: r.field as string, value: r.proposed_value as string, sourceUrl: (r.source_url as string | null) ?? null, byOwner: r.by_owner === 1, appliedAt: (r.applied_at as string | null) ?? null, ...(r.by_admin === 1 ? { reason: (r.note as string | null) ?? null } : {}) });
 
 /** Active corrections for a fighter and for the fights they were in. */

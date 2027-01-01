@@ -24973,5 +24973,165 @@
     "source": "https://boxrec.com/wiki/index.php/Fight:1779436",
     "reason": "Audley Harrison v Derric Rossy (waiting for approval): the same Prizefighter night as Rogan v Harrison, 23 February 2013.",
     "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1941-09-11:wikidata:Q2394185:wikidata:Q6214272:wikidata:Q2394185:wikidata:Q6214272",
+    "winner": "wikidata:Q2394185",
+    "method": "KO",
+    "endRound": 11,
+    "source": "https://en.wikipedia.org/wiki/Chalky_Wright",
+    "reason": "Chalky Wright v Joey Archibald, 1941-09-11: a knockout in both fighters' Wikipedia tables and the Cavacopedia copy; the TKO entered by hand was the article's prose.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1967-04-30:wikidata:Q119073:wikidata:Q3514315:wikidata:Q119073:wikidata:Q3514315",
+    "winner": "wikidata:Q3514315",
+    "method": "KO",
+    "endRound": 2,
+    "source": "https://en.wikipedia.org/wiki/Takeshi_Fuji",
+    "reason": "Sandro Lopopolo v Takeshi Fuji, 1967-04-30: a knockout in both tables; Fuji's article: declared one after three knockdowns in the round, by agreed rules. A press caption of the time says the referee stopped it.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1972-03-19:wikidata:Q1970483:wikidata:Q6097426:wikidata:Q1970483:wikidata:Q6097426",
+    "winner": "wikidata:Q6097426",
+    "method": "KO",
+    "endRound": 8,
+    "roundTime": "1:28",
+    "source": "https://boxrec.com/wiki/index.php/Fight:20722",
+    "reason": "Rubén Olivares v Rafael Herrera, 1972-03-19: the referee counted to ten (BoxRec's wiki: KO at 1:28); the TKO was entered by hand.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1994-12-10:wikidata:Q1391928:wikidata:Q3180314:wikidata:Q1391928:wikidata:Q3180314",
+    "winner": "wikidata:Q1391928",
+    "method": "KO",
+    "endRound": 2,
+    "source": "https://en.wikipedia.org/wiki/Joey_Gamache",
+    "reason": "Orzubek Nazarov v Joey Gamache, 1994-12-10: a knockout in both fighters' Wikipedia tables; the TKO was entered by hand. No report found.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2003-05-31:wikidata:Q5337161:wikidata:Q6844444:wikidata:Q5337161:wikidata:Q6844444",
+    "winner": "wikidata:Q5337161",
+    "method": "KO",
+    "endRound": 10,
+    "roundTime": "1:46",
+    "source": "https://www.espn.com/boxing/titlefights03/index.html",
+    "reason": "Edgar Cardenas v Miguel Barrera, 2003-05-31: a 10th-round knockout in ESPN's list of the year's title fights; BoxRec's wiki gives 1:46. The TKO was entered by hand.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2007-07-18:bda-f-696fec300a37337aabf58c30:wikidata:Q1164622:bda-f-696fec300a37337aabf58c30:wikidata:Q1164622",
+    "winner": "wikidata:Q1164622",
+    "method": "KO",
+    "endRound": 3,
+    "roundTime": "1:21",
+    "source": "https://boxrec.com/wiki/index.php/Fight:1191282",
+    "reason": "Otis Griffin v Danny Green, 2007-07-18: BoxRec's wiki: KO at 1:21 of the third; the TKO was entered by hand.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2006-04-08:wikidata:Q2393409:wikidata:Q2734897:wikidata:Q2393409:wikidata:Q2734897",
+    "winner": "wikidata:Q2734897",
+    "method": "KO",
+    "endRound": 6,
+    "roundTime": "1:54",
+    "source": "https://boxrec.com/wiki/index.php/Fight:1061248",
+    "reason": "Rosendo Álvarez v Jorge Arce, 2006-04-08: Álvarez stayed on one knee through the referee's ten count (BoxRec's wiki: KO at 1:54); the TKO was entered by hand.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "bda-b-696faa83112ecc42c354afe8",
+    "winner": "bda-f-696f9b4b112ecc42c354905f",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://boxrec.com/wiki/index.php/Jesus_Chavez_vs._Michael_Katsidis",
+    "reason": "Michael Katsidis v Jesús Chávez, 2009-04-04: Chávez did not come out for the eighth, so it ended in round 7 (BoxRec's wiki: RTD at 3:00 of round 7); held as TKO 8.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "bda-b-69331fdc61b9b508e862dc19",
+    "winner": "bda-f-6715fc1faf69bb50508b79e2",
+    "method": "TKO",
+    "endRound": 5,
+    "roundTime": "1:10",
+    "rounds": 8,
+    "source": "https://www.sunstar.com.ph/cebu/casimero-stops-mizokoshi-in-five",
+    "reason": "Tom Mizokoshi v John Riel Casimero, 2025-12-27: waved off at 1:10 of the fifth in a scheduled eight-rounder; ten was held.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2009-11-21:bda-f-696e5c32d0b623de594ca0db:wikidata:Q71328:bda-f-696e5c32d0b623de594ca0db:wikidata:Q71328",
+    "winner": "wikidata:Q71328",
+    "method": "TKO",
+    "endRound": 5,
+    "source": "https://wbaboxing.com/boxing-news/sartison-claims-vacant-wba-super-middle-belt",
+    "reason": "Stjepan Božić v Dimitri Sartison, 2009-11-21: the WBA: a fifth-round TKO on the ring doctor's advice; round 6 was held, from one of two articles that disagree.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1923-06-18:wikidata:Q1380989:wikidata:Q918853:wikidata:Q1380989:wikidata:Q918853",
+    "winner": "wikidata:Q918853",
+    "method": "KO",
+    "endRound": 7,
+    "rounds": 15,
+    "source": "https://paperspast.natlib.govt.nz/newspapers/ST19230620.2.15",
+    "reason": "Jimmy Wilde v Pancho Villa, 1923-06-18: a fifteen-round bout in the paper of the time and on BoxRec's wiki; twenty was held.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1977-04-23:wikidata:Q1043307:wikidata:Q474671:wikidata:Q1043307:wikidata:Q474671",
+    "winner": "wikidata:Q1043307",
+    "method": "TKO",
+    "endRound": 4,
+    "roundTime": "1:11",
+    "rounds": 10,
+    "source": "https://boxrec.com/wiki/index.php/Carlos_Zarate_vs._Alfonso_Zamora",
+    "reason": "Carlos Zárate Serna v Alfonso Zamora, 1977-04-23: a ten-round fight for no title, stopped at 1:11 of the fourth; fifteen was held.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1961-04-19:wikidata:Q36107:wikidata:Q38267538:wikidata:Q36107:wikidata:Q38267538",
+    "winner": "wikidata:Q36107",
+    "method": "KO",
+    "endRound": 2,
+    "roundTime": "1:27",
+    "rounds": 8,
+    "source": "https://boxrec.com/wiki/index.php/Fight:22865",
+    "reason": "Muhammad Ali v LaMar Clark, 1961-04-19: an eight-round fight (BoxRec's wiki and the fight's Wikipedia article); ten was held.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1987-02-22:wikidata:Q3182866:wikidata:Q3257526:wikidata:Q3182866:wikidata:Q3257526",
+    "winner": "wikidata:Q3257526",
+    "method": "TKO",
+    "endRound": 2,
+    "roundTime": "0:55",
+    "rounds": 15,
+    "source": "https://boxrec.com/wiki/index.php/Fight:33346",
+    "reason": "Johnny Bumphus v Lloyd Honeyghan, 1987-02-22: BoxRec's wiki: TKO at 0:55 in round 2 of 15; twelve was held, from one of two articles that disagree.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1917-12-17:wikidata:Q3196372:wikidata:Q776319:wikidata:Q3196372:wikidata:Q776319",
+    "winner": "wikidata:Q776319",
+    "method": "KO",
+    "endRound": 2,
+    "rounds": 20,
+    "source": "https://en.wikipedia.org/wiki/Kid_Norfolk",
+    "reason": "Kid Norfolk v Sam Langford, 1917-12-17: Norfolk's article: knocked out in the second of a scheduled twenty; ten was held, from the other article's table.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1925-01-13:wikidata:Q3179048:wikidata:Q7507928:wikidata:Q3179048:wikidata:Q7507928",
+    "winner": "wikidata:Q7507928",
+    "method": "UD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://boxrec.com/wiki/index.php/Fight:132727",
+    "reason": "Jimmy Goodrich v Sid Terris, 1925-01-13: BoxRec's wiki: a decision over twelve rounds; ten was held, from one of two articles that disagree.",
+    "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
   }
 ]

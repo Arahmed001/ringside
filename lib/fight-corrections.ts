@@ -89,7 +89,7 @@ export interface FightCorrection {
 }
 
 /** The committed file; FIGHT_CORRECTIONS points elsewhere (the tests). */
-export const correctionsFile = () => process.env.FIGHT_CORRECTIONS ?? path.join(process.cwd(), "data", "corrections", "fights.json");
+export const correctionsFile = () => process.env.FIGHT_CORRECTIONS ?? path.join(/* turbopackIgnore: true */ process.cwd(), "data", "corrections", "fights.json");
 
 /** Tables whose rows belong to one fight. */
 const BOUT_TABLES = ["weigh_ins", "officials", "scorecards", "corners", "punch_stats", "purses", "prediction_snapshots", "rating_history"] as const;
@@ -107,8 +107,9 @@ export function correctionProblems(c: FightCorrection): string[] {
     const a = wide(c.result, "result") ?? (c.winner === "draw" ? null : wide(c.winner, "winner")); if (a) p.push(a);
     if (!(METHODS as readonly string[]).includes(String(c.method))) p.push(`result needs a method (${METHODS.join(", ")})`);
     else if ((c.winner === "draw") !== ["DRAW", "TDRAW", "NC"].includes(String(c.method))) p.push("a draw or no contest has winner \"draw\", any other method a winner");
-    if (c.endRound !== undefined && !(Number.isInteger(c.endRound) && c.endRound >= 1 && c.endRound <= 15)) p.push("endRound must be a round (1-15)");
-    if (c.rounds !== undefined && !(Number.isInteger(c.rounds) && c.rounds >= 1 && c.rounds <= 15 && (c.endRound ?? 1) <= c.rounds)) p.push("rounds must be the scheduled rounds (1-15), not fewer than endRound");
+    const most = /^wikipedia:/.test(String(c.result)) ? 45 : 15; // round 348: the old fights, set for twenty rounds and more, come from Wikipedia
+    if (c.endRound !== undefined && !(Number.isInteger(c.endRound) && c.endRound >= 1 && c.endRound <= most)) p.push(`endRound must be a round (1-${most})`);
+    if (c.rounds !== undefined && !(Number.isInteger(c.rounds) && c.rounds >= 1 && c.rounds <= most && (c.endRound ?? 1) <= c.rounds)) p.push(`rounds must be the scheduled rounds (1-${most}), not fewer than endRound`);
     if (c.roundTime !== undefined && !/^\d{1,2}:\d{2}$/.test(String(c.roundTime))) p.push("roundTime must be m:ss");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("result needs the source page (https)");
   }
@@ -175,6 +176,39 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
   if (!Array.isArray(list)) throw new Error(`${file}: a list of corrections is expected`);
   list.forEach((c, i) => { const p = correctionProblems(c); if (p.length) throw new Error(`${file}: entry ${i + 1}: ${p.join("; ")}`); });
   return list;
+}
+
+/**
+ * Round 348: a correction entered by hand on the site (the accounts database) and an entry of this file may speak about the same field of one fight. The later
+ * decision stands. Which fields of which fight this file decides, and the day each was decided; read again only when the file changes, as pages ask.
+ */
+let decidedCache: { key: string; fields: Map<string, string> } | null = null;
+function decidedFields(): Map<string, string> {
+  const file = correctionsFile();
+  let key = `${file}|none`;
+  try { const st = fs.statSync(/* turbopackIgnore: true */ file); key = `${file}|${st.mtimeMs}|${st.size}`; } catch { /* no file: nothing decided */ }
+  if (decidedCache?.key === key) return decidedCache.fields;
+  const fields = new Map<string, string>();
+  const put = (ext: string, field: string, day: string) => { const k = `${field}|${ext}`; if (day > (fields.get(k) ?? "")) fields.set(k, day); };
+  try {
+    for (const c of loadFightCorrections(file)) {
+      const day = /\d{4}-\d{2}-\d{2}/.exec(c.decided)![0];
+      if (c.result) {
+        put(c.result, "result", day); put(c.result, "method", day);
+        if (c.endRound !== undefined) put(c.result, "end_round", day);
+        if (c.rounds !== undefined) put(c.result, "rounds", day);
+      }
+      if (c.titles) put(c.titles, "title", day);
+      if (c.scores) put(c.scores, "scores", day);
+    }
+  } catch (e) { console.error("fight corrections not read:", (e as Error).message); }
+  decidedCache = { key, fields };
+  return fields;
+}
+/** Whether an entry of the file, decided the same day or later, replaces a hand correction to this field of this fight made at `at`. */
+export function replacedByEntry(boutExt: string, field: string, at: string | null): boolean {
+  const day = decidedFields().get(`${field}|${boutExt}`);
+  return !!day && (at ?? "").slice(0, 10) <= day;
 }
 
 /** Round 316: what only the card that goes holds (its poster, promoter, venue, attendance, broadcaster) is kept on the card the fights move to; nothing held there is changed. */

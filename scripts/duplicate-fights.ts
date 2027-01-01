@@ -35,6 +35,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const { separateApprovedScores } = await import("../lib/watch/fight-scores"), accounts = accountsDbIfAny();
     const wikiScores = accounts ? separateApprovedScores(db, accounts) : 0;
     const r = applyFightCorrections(db, list);
+    const { applyCorrections } = await import("../lib/accounts/corrections");
+    applyCorrections(db); // round 348: a correction made by hand after an entry was decided stands over it
     // round 317: two profiles merged may have held one fight twice, once from Wikipedia: the supplier's copy stays, corrections move to it, differences go to
     // /review/handover (as after a load), and the cards that are left empty go
     const { handOver } = await import("../lib/watch/handover"), { dropWikiDuplicates } = await import("../lib/watch/history");

@@ -5493,3 +5493,25 @@ Huck v Afolabi IV's date (27 February 2016). Where nothing settles it (most of t
 - 42 of the 117 differ only in KO or TKO; most of the others in the scheduled rounds, or in which round a retirement is counted to. Not all were researched.
 
 Corrections, all 31 approved by the owner: 9 referees, 18 results, 2 dates, 1 double, and the Schofield v Bahdi entry's `held` scores.
+
+## 477. Round 348: the hand-entered results, and the articles that disagree (2027-01-02)
+
+The owner chose both together.
+
+**A hand correction used to win over the file.** A correction entered on the site is written again at every start, so an entry in fights.json about the same
+fight lasted only until the next restart. Now the later decision stands (the entry when both are of one day): on start, after a load, and in the note on the
+fight's page. A replaced hand correction is not carried to the supplier's copy of the fight, where the entry does not reach. On a copy with the 81 hand
+corrections in place, 8 of this round's 16 went back after a restart under the old code, none under the new.
+
+**Results entered by hand:** seven knockouts held as TKO (the six of §476 and Álvarez v Arce 2006) and Katsidis v Chávez 2009, which ended after round 7.
+Lopopolo v Fuji 1967 is the least certain: a knockout by the three-knockdown rule, though a press caption says the referee stopped it.
+Mizokoshi v Casimero 2025 keeps its TKO; the distance was eight rounds.
+
+**Two articles disagreeing:** seven more settled against the held version: Božić v Sartison 2009 (round 5), and the distances of Wilde v Villa 1923 (15),
+Zárate v Zamora 1977 (10), Ali v Clark 1961 (8), Honeyghan v Bumphus 1987 (15), Langford v Norfolk 1917 (20), Terris v Goodrich 1925 (12).
+A `result` entry for a fight from Wikipedia may now give up to 45 rounds.
+
+**Left as held, sources in conflict:** Medina v Toledo 2001 (TKO 6 or RTD 5), Veeraphol v Tatsuyoshi 1998, Magri v McKenzie 1986 (TKO or RTD 5),
+Kalambay v DeWitt 1988, Peralta v Maldonado 2022 (10 or 12 rounds), Fragomeni v Branco 2012, Camacho v Vaca 1999's date. Not every one of the rest was looked up: where nothing was found, the held version stays.
+
+16 corrections, all approved by the owner.

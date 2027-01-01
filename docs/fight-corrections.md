@@ -214,3 +214,8 @@ Round 314: `npm run cards:twins` lists the same night held as two cards (two car
 Round 315: `moveCard.from` can be a card the site made for a fight added from Wikipedia (`wikipedia:event:...`): the fight keeps its id and moves to the supplier's card of that night, and `npm run watch -- --replay` after a vendor load puts it back there, not on a card of its own. `npm run cards:twins -- --like` also lists the split cards with no fighter in common (a like name, the same city and date).
 
 Round 316: a `moveCard` also gives the kept card what only the other one held (poster, promoter, venue, attendance, broadcaster with its page); nothing the kept card holds is changed. Keep the card with the main event, or the one with the right name: the fight a card is named after is shown first.
+
+## A correction by hand and an entry about the same fight
+
+The later decision stands (the entry, when both are of one day), field by field: how it ended, the round, the distance, the titles, the scores. A hand correction
+that an entry replaced stays in the accounts database but is no longer applied or shown. To overrule an entry, correct the fight again on its page.
