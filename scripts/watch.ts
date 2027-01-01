@@ -36,7 +36,7 @@ import { reportLines } from "../lib/watch/report";
 import { replayApproved } from "../lib/watch/results";
 import { replayFights } from "../lib/watch/fights";
 import { replayHistory, wikiDuplicates } from "../lib/watch/history";
-import { loadFightCorrections, movedCards } from "../lib/fight-corrections";
+import { applyFightCorrections, loadFightCorrections, movedCards } from "../lib/fight-corrections";
 import { replayFixtures } from "../lib/watch/fixtures";
 import { replayPhotos } from "../lib/photos/web";
 import { fixNewDivisions, replayNewBoxers } from "../lib/watch/new-boxers";
@@ -98,12 +98,14 @@ async function main() {
       console.log(`divisions of new fighters: ${fd.set.length} set, ${fd.left.length} not known; ${fd.deaths.length} death date(s) written`);
     }
     const hx = replayHistory(m, acc, movedCards(loadFightCorrections())); // round 234: fights on cards the vendor does not have, with their cards (round 315: or on the card theirs was merged into)
+    const copies = applyFightCorrections(m, loadFightCorrections().filter((c) => c.drop?.startsWith("wikipedia:"))).dropped; // round 336: a fight approved twice, under each article's date, was just put back twice
+    if (copies) console.log(`fights approved under two dates: ${copies} copy(ies) removed again`);
     // round 317: the fighters put back above may be second profiles the owner has merged (the merges ran with the load, before they were here): merged now,
     // and the fights they brought that the vendor holds are taken away
     const { applyFighterCorrections } = await import("../lib/fighter-merge");
     const fm = applyFighterCorrections(m), two = fm.merged.length ? (await import("../lib/watch/handover")).handOver(m, acc).length : 0;
     if (fm.merged.length) console.log(`second profiles merged again: ${fm.merged.length}; ${two} fight(s) the vendor also holds removed`);
-    if (r.applied || fx.applied || hx.applied || fm.merged.length) recomputeRatings(m);
+    if (r.applied || fx.applied || hx.applied || copies || fm.merged.length) recomputeRatings(m);
     const { fillRecordTitles } = await import("../lib/record-titles"); // round 334: titles the records name, also on a copy the vendor has brought
     const rt = fillRecordTitles(m, acc, new Set(loadFightCorrections().filter((c) => c.titles).map((c) => c.titles!)));
     if (rt.set) console.log(`titles from the fighters' records: ${rt.set} fight(s) given theirs`);

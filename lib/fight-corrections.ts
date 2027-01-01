@@ -86,7 +86,7 @@ export function correctionProblems(c: FightCorrection): string[] {
   const p: string[] = [];
   const id = (s: unknown, kind: string) => typeof s === "string" && /^[\w-]{3,80}$/.test(s) ? null : `${kind} must be an id`;
   if (!!c.drop !== !!c.keep) p.push("drop and keep go together");
-  if (c.drop && c.keep) { const a = id(c.drop, "drop") ?? id(c.keep, "keep"); if (a) p.push(a); if (c.drop === c.keep) p.push("drop and keep are the same fight"); }
+  if (c.drop && c.keep) { const copy = (s: string, kind: string) => (/^wikipedia:[\w:.-]{3,240}$/.test(s) ? null : id(s, kind)); const a = copy(c.drop, "drop") ?? copy(c.keep, "keep"); if (a) p.push(a); /* round 336: a fight from Wikipedia too */ if (c.drop === c.keep) p.push("drop and keep are the same fight"); }
   if (c.moveCard) { const a = (/^wikipedia:event:[\w:.-]{1,180}$/.test(String(c.moveCard.from)) ? null : id(c.moveCard.from, "moveCard.from")) ?? id(c.moveCard.to, "moveCard.to"); if (a) p.push(a); if (c.moveCard.from === c.moveCard.to) p.push("moveCard from and to are the same card"); }
   if (c.result !== undefined) {
     // a Wikipedia fight's id (wikipedia:...) and a Wikidata profile's (wikidata:Q...) have colons and can be long

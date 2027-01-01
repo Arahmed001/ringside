@@ -57,13 +57,22 @@ export default async function Titles({ searchParams }: { searchParams: Promise<{
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {list.map((b) => {
                 const champ = b.current ? w.byId.get(b.current.boxerId) : undefined;
+                const named = b.listed && (b.listed.boxerId !== null ? w.byId.get(b.listed.boxerId) : undefined);
                 return (
                   <Link key={b.slug} href={`/titles/${b.slug}`} className="card card-hover min-w-0 p-4">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <div className="min-w-0 text-xs uppercase leading-snug tracking-widest text-gold">{beltLabel(b, t)}</div>
-                      {b.stale && <span className="chip !px-2 !py-0 text-xs">{t("dormant")}</span>}
+                      {b.stale && !b.listed && <span className="chip !px-2 !py-0 text-xs">{t("dormant")}</span>}
                     </div>
-                    {champ && b.current ? (
+                    {b.listed ? (
+                      <div className="flex items-center gap-3">
+                        {named && <Headshot boxer={named} size={44} />}
+                        <div className="min-w-0">
+                          <div className="truncate font-display text-xl font-bold leading-tight">{t.name(named?.name ?? b.listed.name)}</div>
+                          <div className="text-xs text-muted">{t("since {date}", { date: fmtDate(b.listed.start, { month: "short", year: "numeric" }, t.locale) })} · {t("by Wikipedia's list")}</div>
+                        </div>
+                      </div>
+                    ) : champ && b.current ? (
                       <div className="flex items-center gap-3">
                         <Headshot boxer={champ} size={44} />
                         <div className="min-w-0">

@@ -93,6 +93,18 @@ export function divisionFor(row: RecordRow, a: { wc: string | null; noFights?: b
   return { refused: "no title note names the division, the two boxers' nearest held fights do not settle it, and their divisions differ: the division is not known" };
 }
 
+const isOf = (r: RecordRow, b: Boxer) => (!!b.title && r.opponentLink === b.title.replace(/_/g, " ")) || [b.name, ...b.aliases].some((n) => sameName(n, r.opponent));
+/**
+ * Round 336: the date the other article gives this fight, when it is not the same: a meeting of the two within SHIFT_DAYS with the outcome this row's reverses, that this
+ * article does not have under that date. Two real meetings are in both articles, each under its own date, so they never match. `mine` and `theirs`: each article's rows against the other fighter.
+ */
+export function otherDate(row: RecordRow, mine: RecordRow[], theirs: RecordRow[]): string | null {
+  const day = (d: string) => Date.parse(d) / 86400000, near = (a: string, b: string, n: number) => Math.abs(day(a) - day(b)) <= n;
+  const back: Record<string, string> = { win: "loss", loss: "win" };
+  const fits = theirs.filter((t) => !near(t.date, row.date, 1) && near(t.date, row.date, SHIFT_DAYS) && t.result === (back[row.result] ?? row.result) && !mine.some((m) => near(m.date, t.date, 1)));
+  return fits.length === 1 ? fits[0].date : null;
+}
+
 interface Told { holder: Boxer; opponent: Boxer; row: RecordRow; page: string; revision: string }
 
 export const historySource: WatchSource = {
@@ -188,7 +200,18 @@ export const historySource: WatchSource = {
               // on the one article (decision C), in the one-article group, saying so; more than one row that night still does
               if (back.length > 1) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `${opponent.name}'s article has more than one row for that night; nothing proposed` }); continue; }
               if (back.length === 1) told.push({ holder: opponent, opponent: holder, row: back[0], page: theirs.page, revision: theirs.revision });
-              else lacking = `${opponent.name}'s article does not have this fight`;
+              else {
+                // round 336: the opponent's article has the fight under another date (Fenech v Payakaroon, 8 May 1987 in one and 8 June in the other): one fight, proposed once
+                const other = otherDate(row, mine.rows.filter((r) => isOf(r, opponent)), theirs.rows.filter((r) => isOf(r, holder)));
+                if (other) {
+                  const theirKey = `${other}|${red.ext}|${blue.ext}`;
+                  if (done.has(theirKey) || (h.byBoxer.get(holder.id) ?? []).some((q) => q.status !== "cancelled" && q.date === other && (q.r === opponent.id || q.u === opponent.id))) {
+                    res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `${opponent.name}'s article dates this fight ${other}, and it is held or proposed under that date; nothing proposed` }); continue;
+                  }
+                  done.add(theirKey);
+                }
+                lacking = other ? `${opponent.name}'s article dates this fight ${other}` : `${opponent.name}'s article does not have this fight`;
+              }
             }
           }
           const fights = told.map((t) => fightOf(t.row, t.holder, t.opponent));

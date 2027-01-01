@@ -45,6 +45,8 @@ export interface Belt {
   /** The reign that has not ended, and whether the belt looks live: its holder is active and a title fight was held in the last 18 months. */
   current: Reign | null;
   stale: boolean;
+  /** Round 336: the champion Wikipedia's list names now, when the fights held do not reach them (the belt would read as vacant or dormant). `boxerId` is null when they are not a fighter of ours. */
+  listed: { name: string; boxerId: number | null; start: string } | null;
 }
 
 const daysBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000));
@@ -102,6 +104,16 @@ export function listedEnd(w: World, boxerId: number, belt: string, division: str
     if (next) row = next;
   }
   return row && !row.current && row.end?.length === 10 ? { date: row.end, how: endFromNote(row.endNote) } : null;
+}
+
+/** The champion a body's list names now for a full men's belt: of the WBA's two lines, a Super (or Unified, or Undisputed) champion is the Super title's, any other the plain title's. */
+function listedNow(w: World, belt: string, division: string, sex: string): Belt["listed"] {
+  const m = /^(WBA|WBC|IBF|WBO)( Super| Interim)? World /.exec(belt);
+  if (!m || m[2] === " Interim" || sex === "female") return null;
+  const r = (w.listedReigns?.get(`${m[1]}|${division}`) ?? []).filter((x) => x.current && x.start?.length === 10 && x.start <= w.today && (m[1] !== "WBA" || HIGHER.test(x.status ?? "") === (m[2] === " Super"))).sort((a, b) => a.category.localeCompare(b.category))[0];
+  if (!r) return null;
+  const same = r.boxerId === null ? w.boxers.filter((b) => b.sex !== "female" && rowNameKey(b.name) === rowNameKey(r.name)) : [];
+  return { name: r.name, boxerId: r.boxerId ?? (same.length === 1 ? same[0].id : null), start: r.start! };
 }
 
 const SHAPE = /^(WBA|WBC|IBF|WBO)( Super| Interim)? World (.+?)(?: Champion)?$/;
@@ -226,7 +238,15 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
     const current = last && !last.end ? last : null;
     const lastDate = bouts[bouts.length - 1].date;
     const holder = current && w.byId.get(current.boxerId);
-    out.push({ ...meta, reigns, titleFights: bouts.length, firstDate: bouts[0].date, lastDate, current, stale: !!current && (!holder?.active || lastDate < cutoff || retiredByList(w, holder)) });
+    const stale = !!current && (!holder?.active || lastDate < cutoff || retiredByList(w, holder));
+    const now = current && !stale ? null : listedNow(w, title, rest.division, rest.sex);
+    const listed = now && (!last || (now.start >= (last.end ?? last.start) && !(current && now.boxerId === current.boxerId))) ? now : null;
+    out.push({ ...meta, listed, reigns, titleFights: bouts.length, firstDate: bouts[0].date, lastDate, current, stale });
+  }
+  for (const b of out) { // one fighter is not put on both of the WBA's lines: a list does not always say that its first champion is the Super one
+    if (!b.listed || !/^WBA World /.test(b.title)) continue;
+    const sup = out.find((x) => x.sex === b.sex && x.division === b.division && /^WBA Super World /.test(x.title));
+    if (sup && b.listed.boxerId !== null && (sup.listed?.boxerId ?? sup.current?.boxerId) === b.listed.boxerId) b.listed = null;
   }
   return out.sort((a, b) => a.division.localeCompare(b.division) || a.orgName.localeCompare(b.orgName) || a.title.localeCompare(b.title));
 });

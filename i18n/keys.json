@@ -4733,6 +4733,12 @@
   ]
  },
  {
+  "key": "by Wikipedia's list",
+  "files": [
+   "app/[locale]/titles/page.tsx"
+  ]
+ },
+ {
   "key": "C",
   "files": [
    "app/[locale]/rankings/page.tsx"
@@ -17118,6 +17124,12 @@
   "key": "The fights decided and the fighters born on this date, in every year the database covers. When a day is crowded the title fights and the highest-scoring fights come first.",
   "files": [
    "app/[locale]/on-this-day/page.tsx"
+  ]
+ },
+ {
+  "key": "The fights on this site do not show how they became champion. From Wikipedia (CC BY-SA 4.0):",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {

@@ -38,6 +38,10 @@ A person decides, and the decision is a line in the committed file:
 where `keep` has none of its own. `moveCard`: every fight of one card moves to another (a whole card the supplier misdated), with the card's
 money and broadcasts, and the empty card goes. Nothing is removed when the copy to keep is missing.
 
+Either id of `drop`/`keep` may be a Wikipedia fight's (`wikipedia:...`, round 336): two articles can give one fight two dates, and each was approved.
+`npm run watch -- --replay` removes the copy again after it puts the approvals back. Find the pairs by the same two boxers and winner within 120 days;
+two real meetings are in both articles, each under its own date.
+
 ### A wrong result (round 297)
 
 ```json

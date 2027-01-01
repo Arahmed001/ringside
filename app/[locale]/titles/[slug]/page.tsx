@@ -32,7 +32,7 @@ function beltDescription(w: World, b: Belt, t: T): string {
   const champ = b.current ? w.byId.get(b.current.boxerId) : undefined;
   return t("Every {division} champion of the {belt}: {n} reigns by {champions} fighters, {defences} title defences{current}.", {
     division: divisionLabel(b.division, b.sex, t), belt: beltLabel(b, t), n: b.reigns.length, champions: s.champions, defences: s.totalDefenses,
-    current: champ && !b.stale ? t(", current champion {name}", { name: t.name(champ.name) }) : "",
+    current: b.listed || (champ && !b.stale) ? t(", current champion {name}", { name: t.name(b.listed?.name ?? champ!.name) }) : "",
   });
 }
 
@@ -50,6 +50,7 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
   const name = (id: number | null) => (id === null ? "" : t.name(w.byId.get(id)?.name ?? ""));
   const reigns = [...belt.reigns].reverse();
   const code = bodyCode(belt.orgName), beltPicture = code ? w.beltPicture(code) : null;
+  const named = belt.listed && belt.listed.boxerId !== null ? w.byId.get(belt.listed.boxerId) : undefined;
   const listSource = w.listedReigns?.get(`${code}|${belt.division}`)?.[0]?.source;
   const bout = (r: Reign) => (r.boutId === null ? undefined : w.boutById.get(r.boutId));
   const days = (n: number) => (n >= 730 ? t("{n} years", { n: (n / 365.25).toFixed(1) }) : n >= 60 ? t("{n} months", { n: Math.round(n / 30.4) }) : t.n(n, "{n} day", "{n} days"));
@@ -67,7 +68,20 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
        {beltPicture && code && <CreditedPicture picture={beltPicture} alt={t("A {body} championship belt", { body: code })} imgClassName="max-h-28" />}
       </div>
 
-      {champ && belt.current && (
+      {belt.listed && (
+        <div className="card flex flex-wrap items-center gap-5 p-5">
+          {named && <Headshot boxer={named} size={88} />}
+          <div className="min-w-0">
+            <div className="eyebrow mb-1">{t("Current champion")}</div>
+            <div className="font-display text-4xl font-extrabold leading-tight">{named ? <Link href={`/boxers/${named.slug}`} className="hover:text-gold">{t.name(named.name)}</Link> : t.name(belt.listed.name)}</div>
+            <div className="text-sm text-muted">{t("since {date}", { date: fmtDate(belt.listed.start, undefined, t.locale) })}</div>
+            {listSource && <p className="mt-1 text-xs text-muted">{t("The fights on this site do not show how they became champion. From Wikipedia (CC BY-SA 4.0):")}{" "}
+              <a href={`https://en.wikipedia.org/wiki/${listSource}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-ink"><span lang="en" dir="ltr">{listSource.replace(/_/g, " ")}</span></a></p>}
+          </div>
+        </div>
+      )}
+
+      {!belt.listed && champ && belt.current && (
         <Link href={`/boxers/${champ.slug}`} className="card card-hover flex flex-wrap items-center gap-5 p-5">
           <Headshot boxer={champ} size={88} />
           <div className="min-w-0">

@@ -5273,3 +5273,13 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **A capital letter is no difference** in a `titles` correction ("Light heavyweight"): clears the entry left waiting after round 333.
 - **Check:** of 1,613 men's full world title fights held, all but 18 have the listed champion of the time in them. The 18 look like lesser belts the supplier names as world titles (Nikita Tszyu v Oscar Diaz 2026, IBF and WBO): to be looked up one by one in a round of their own.
 - **Left:** women's titles and The Ring's titles given up (no list held); a reign is only as up to date as the lists, whose changes wait at /review/updates.
+
+## 465. Round 336: fights listed twice, new champions, and world titles that were not at stake (2027-01-01)
+
+- **A fight under two dates:** Fenech v Payakaroon is on the site on 8 May and on 8 June 1987, because each fighter's article gives its own date and each row was proposed as a fight of its own.
+  The watch now looks for the fight under another date in the opponent's article (`otherDate`, `lib/watch/history.ts`): within 120 days, the same outcome, and in neither article under both dates. It is then proposed once, and the proposal says so.
+- **A copy from Wikipedia can be dropped** by a `drop`/`keep` entry; a replay of the approvals removes it again. The live site's list of pairs is read first; the entries follow from it.
+- **New champions:** where the fights held do not reach today's champion, the belt names the champion of Wikipedia's list and says so (`Belt.listed`), in place of "Vacant" or a long-gone holder. One fighter is never put on both of the WBA's lines.
+- **The 18 fights of round 335** (16 fights, 18 titles), looked up one by one: 12 fights were not for a world title (regional, Gold, Silver or Intercontinental titles, an eliminator, a tournament final, or none), and lose it. Ogawa v Farmer 2017 is a no contest (Nevada, 18 April 2018; failed drug test).
+  Three stay: Braehmer v Gutknecht 2016 and Niyomtrong v Moonsri 2022 (the champion is on the list under another spelling) and Niyomtrong v Zarate 2025 (the vacant WBC title).
+- **Less certain:** Ruhe v Sungarov 2026, Alvarado v Timmons 2025 and Ismoilov v Maigwisya 2025: no report names the title, but the lists of world champions have none of them.
