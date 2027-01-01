@@ -3,6 +3,7 @@ import { localePath } from "@/lib/i18n/config";
 import { abs } from "@/lib/seo";
 import { BreadcrumbLd, JsonLd } from "@/components/JsonLd";
 import { notFound } from "next/navigation";
+import { boutTitles } from "@/lib/lineage";
 import { getWorld } from "@/lib/world";
 import { orgStable } from "@/lib/team";
 import { TenureTable } from "@/components/TenureTable";
@@ -25,7 +26,7 @@ export const generateMetadata = ({ params }: { params: Promise<{ locale: string;
   if (!o) notFound();
   const name = t.name(o.name);
   let description: string;
-  if (o.kind === "sanctioning_body" || o.kind === "magazine") description = t("{name} on Ringside: current titleholders by division and recent title fights, drawn from {n} title bouts on record.", { name, n: w.bouts.filter((b) => b.titleOrgId === o.id && !b.upcoming && b.method).length });
+  if (o.kind === "sanctioning_body" || o.kind === "magazine") description = t("{name} on Ringside: current titleholders by division and recent title fights, drawn from {n} title bouts on record.", { name, n: w.bouts.filter((b) => b.title && !b.upcoming && b.method && boutTitles(w, b).some((x) => x.orgId === o.id)).length });
   else if (o.kind === "broadcaster") description = t("{name} on Ringside: the boxing cards shown on it, newest first.", { name });
   else {
     const s = orgStable(w, o.id, o.kind === "gym" ? ["gym"] : ["promoter"]);
@@ -48,7 +49,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
 
   const logo = w.orgLogo(o.id), code = bodyCode(o.name), belt = o.kind === "sanctioning_body" && code ? w.beltPicture(code) : null;
   if (o.kind === "sanctioning_body" || o.kind === "magazine") {
-    const title = w.bouts.filter((b) => b.titleOrgId === o.id && !b.upcoming && b.method).reverse();
+    const title = w.bouts.filter((b) => b.title && !b.upcoming && b.method && boutTitles(w, b).some((x) => x.orgId === o.id)).reverse();
     const fightsPg = paginate(title.length, first(query.fights), FIGHTS_PAGE);
     const latest = new Map<string, (typeof title)[0]>();
     for (const b of title) if (b.winnerId && !latest.has(b.weightClass)) latest.set(b.weightClass, b);

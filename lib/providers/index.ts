@@ -76,6 +76,7 @@ export interface ProviderBout {
   contractLb?: number; // contracted weight if it differs from the division limit
   titleOrgExternalId?: string; // sanctioning body of the belt on the line
   titleVacant?: boolean;
+  moreTitles?: string[]; // round 332: the other titles at stake in the same fight (a unification), after `title`
   status?: Status; // 'cancelled' for bouts that fell off the card
 }
 

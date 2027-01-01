@@ -6,7 +6,7 @@ import { divisionLabel } from "./divisions";
 import { archetype } from "./style";
 import { predict } from "./predict";
 import { pairing } from "./matchmaking";
-import { beltOfBout, beltLabel } from "./lineage";
+import { beltLabel, beltOfTitle, boutTitles } from "./lineage";
 import { countsInRecord } from "./methods";
 import { countryName, fmtDate, hasPlace, placeLine } from "./format";
 import { missCount } from "./weights";
@@ -69,13 +69,16 @@ export function buildPreview(w: World, bout: BoutRow, t: T = tEn): Preview {
   let beltName: string | null = null;
   let beltLineAddsNothing = false; // the standfirst already says the belt is at stake; only a defence adds information (how many so far)
   if (bout.title) {
-    const belt = beltOfBout(w, bout);
-    const label = belt ? beltLabel(belt, t) : t.name(bout.title);
-    beltName = label;
+    // round 332: every belt at stake is named; the first is the one the page is about
+    for (const [i, { title, orgId }] of boutTitles(w, bout).entries()) {
+    const belt = beltOfTitle(w, bout, title, orgId);
+    const label = belt ? beltLabel(belt, t) : t.name(title);
+    if (!i) beltName = label;
     const champ = belt?.current && !bout.titleVacant ? w.byId.get(belt.current.boxerId) : undefined;
-    if (bout.titleVacant || !champ) { stakes.push(t("The vacant {belt} is on the line.", { belt: label })); beltLineAddsNothing = true; }
+    if (bout.titleVacant || !champ) { stakes.push(t("The vacant {belt} is on the line.", { belt: label })); if (!i) beltLineAddsNothing = true; }
     else if (champ.id === red.id || champ.id === blue.id) stakes.push(t.n(belt!.current!.defenses.length, "{name} defends the {belt}: {n} defence so far in a reign that began {date}.", "{name} defends the {belt}: {n} defences so far in a reign that began {date}.", { name: name(champ), belt: label, date: fmtDate(belt!.current!.start, { month: "short", year: "numeric" }, t.locale) }));
-    else { stakes.push(t("The {belt} is on the line.", { belt: label })); beltLineAddsNothing = true; }
+    else { stakes.push(t("The {belt} is on the line.", { belt: label })); if (!i) beltLineAddsNothing = true; }
+    }
   }
   for (const r of pair.tagged) if (r.kind !== "competitive" && stakes.length < 4 && !stakes.includes(r.text)) stakes.push(r.text); // the odds get their own section
 

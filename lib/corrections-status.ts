@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, movedCards, notHeldState, resultState, type FightCorrection } from "./fight-corrections";
+import { cardDateState, cardPlaceState, dateCheckedState, loadFightCorrections, movedCards, notHeldState, resultState, titlesState, type FightCorrection } from "./fight-corrections";
 import { bornFields, femaleId, loadFighterCorrections, splitBouts, type FighterCorrection } from "./fighter-merge";
 
 /**
@@ -38,6 +38,10 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const st = notHeldState(db, c);
       push("fights.json", "notHeld", `${c.notHeld} never took place`, st === "same" ? "applied" : st === "differs" ? "pending" : st === "has result" ? "waiting" : "nothing to do",
         st === "same" ? "shown as cancelled" : st === "differs" ? "shown as a fight with no result" : st === "has result" ? "the fight has a result now: check it again" : "the fight is not held", c.decided);
+    } else if (c.titles !== undefined) {
+      const st = titlesState(db, c);
+      push("fights.json", "titles", `titles of ${c.titles}: ${c.is!.join(", ") || "none"}`, st === "same" ? "applied" : st === "differs" ? "pending" : st === "other" ? "waiting" : "nothing to do",
+        st === "same" ? "the fight holds these titles" : st === "differs" ? "the fight holds the wrong titles" : st === "other" ? "the fight holds other titles: left alone" : "the fight is not held", c.decided);
     } else if (c.cardDate !== undefined && mergedInto(c.cardDate) && mergedInto(c.cardDate)!.date === c.to) {
       push("fights.json", "cardDate", `date of card ${c.cardDate}: ${c.from} to ${c.to}`, "applied", `the card was merged into /events/${mergedInto(c.cardDate)!.id}, which holds this date`, c.decided);
     } else if (c.dateChecked !== undefined && mergedInto(c.dateChecked)) {

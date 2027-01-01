@@ -27,6 +27,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const { bumpDbVersion } = await import("../lib/db");
     const db = await getDb();
     const fighters = loadFighterCorrections(), f = applyFighterCorrections(db, fighters);
+    const { fillMoreTitles } = await import("../lib/more-titles"), titlesFilled = fillMoreTitles(db); // round 332
     const r = applyFightCorrections(db, list);
     // round 317: two profiles merged may have held one fight twice, once from Wikipedia: the supplier's copy stays, corrections move to it, differences go to
     // /review/handover (as after a load), and the cards that are left empty go
@@ -64,6 +65,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     if (settled.length) console.log(`  record corrections: ${settled.length} fighter(s) no longer marked disputed (the held fights that count fit the supplier's total)`);
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s), ${r.resultsSet} result(s) set, ${r.notHeld} fight(s) marked as never held, ${r.cardsRedated} card date(s) changed, ${r.cardsPlaced} card place(s) changed; ratings recomputed.`);
     if (newlyDisputed) console.log(`  record corrections: ${newlyDisputed} fighter(s) newly marked disputed (the held fights come to more than the supplier's total)`);
+    if (titlesFilled) console.log(`  record corrections: ${titlesFilled} fight(s) given the other titles at stake`);
+    if (r.titlesSet) console.log(`  record corrections: ${r.titlesSet} fight(s) whose titles were wrong set right`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
     console.log(`${handed.length} fight(s) from Wikipedia that the supplier also holds removed (${handed.filter((h) => h.differs.length).length} told differently: /review/handover; ${handed.reduce((n, h) => n + h.carried.length, 0)} correction(s) moved)`);
     for (const h of handed) console.log(`  ${h.fight} (${h.date})`);

@@ -3,6 +3,7 @@ import type { BoutRow, BoxerFull, Method } from "./types";
 import { hasWinner } from "./methods";
 import { normalizeDivision, slugifyDivision } from "./divisions";
 import { slugify } from "./slug";
+import { bodyCode } from "./bodies";
 import { memo } from "./memo";
 import type { T } from "./i18n/t";
 
@@ -60,7 +61,19 @@ export function beltName(title: string, weightClass: string): { key: string; nam
   const kind = slipped ? "" : mod;
   return { key: slugify(`${body}${kind} World`), name: `${body}${kind} World ${slipped ? "Super " : ""}${rest} Champion`, division: slipped ? weightClass : named, interimOf: kind === " Interim" ? slugify(`${body} World`) : null };
 }
-const lineKey = (b: BoutRow, sex: string, kind: string, division: string) => `${b.titleOrgId ?? ""}|${kind}|${division}|${sex}`;
+const lineKey = (orgId: number | null, sex: string, kind: string, division: string) => `${orgId ?? ""}|${kind}|${division}|${sex}`;
+
+/** Every title at stake in a fight, the one it is listed under first (round 332: a unification is for several), each with the body it belongs to. */
+export function boutTitles(w: World, b: BoutRow): { title: string; orgId: number | null }[] {
+  if (!b.title) return [];
+  const byCode = memo(w, "orgsByCode", () => new Map([...w.orgs.values()].map((o) => [o.name === "The Ring" ? "THE" : bodyCode(o.name) ?? o.name, o.id])));
+  const out = [{ title: b.title, orgId: b.titleOrgId ?? null }], seen = new Set([`${b.titleOrgId ?? ""}|${beltName(b.title, b.weightClass).key}`]);
+  for (const title of b.moreTitles ?? []) {
+    const orgId = byCode.get(title.split(" ")[0].toUpperCase()) ?? null, key = `${orgId ?? ""}|${beltName(title, b.weightClass).key}`;
+    if (orgId !== null && !seen.has(key)) { seen.add(key); out.push({ title, orgId }); }
+  }
+  return out;
+}
 const slugOf = (orgName: string, title: string, division: string, sex: string) => [slugify(orgName), slugify(title), slugifyDivision(division), sex === "female" ? "women" : ""].filter(Boolean).join("-");
 
 /**
@@ -79,13 +92,15 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
   for (const b of w.bouts) {
     if (!b.title || b.upcoming || !b.method || b.status === "cancelled" || b.method === "NC") continue;
     const sex = w.byId.get(b.redId)?.sex ?? "male";
-    const org = b.titleOrgId ? w.orgs.get(b.titleOrgId) : undefined;
+    for (const { title, orgId } of boutTitles(w, b)) {
+    const org = orgId ? w.orgs.get(orgId) : undefined;
     const orgName = org?.name ?? "Unsanctioned";
-    const n = beltName(b.title, b.weightClass);
-    const key = lineKey(b, sex, n.key, n.division);
-    const g = groups.get(key) ?? groups.set(key, { names: new Map(), orgId: org?.id ?? null, orgName, division: n.division, sex, interimOf: n.interimOf && lineKey(b, sex, n.interimOf, n.division), bouts: [] }).get(key)!;
+    const n = beltName(title, b.weightClass);
+    const key = lineKey(orgId, sex, n.key, n.division);
+    const g = groups.get(key) ?? groups.set(key, { names: new Map(), orgId: org?.id ?? null, orgName, division: n.division, sex, interimOf: n.interimOf && lineKey(orgId, sex, n.interimOf, n.division), bouts: [] }).get(key)!;
     g.names.set(n.name, (g.names.get(n.name) ?? 0) + 1);
     g.bouts.push(b);
+    }
   }
   const cutoff = monthsAgo(w.today, 18);
   const out: Belt[] = [];
@@ -134,18 +149,18 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
 export const beltBySlug = (w: World, slug: string): Belt | undefined => memo(w, "beltIndex", () => {
   const m = new Map(belts(w).map((b) => [b.slug, b]));
   for (const b of w.bouts) {
-    if (!b.title) continue;
-    const old = slugOf((b.titleOrgId ? w.orgs.get(b.titleOrgId)?.name : undefined) ?? "Unsanctioned", b.title, b.weightClass, w.byId.get(b.redId)?.sex ?? "male");
-    if (!m.has(old)) { const belt = beltOfBout(w, b); if (belt) m.set(old, belt); }
+    for (const { title, orgId } of boutTitles(w, b)) {
+    const old = slugOf((orgId ? w.orgs.get(orgId)?.name : undefined) ?? "Unsanctioned", title, b.weightClass, w.byId.get(b.redId)?.sex ?? "male");
+    if (!m.has(old)) { const belt = beltOfTitle(w, b, title, orgId); if (belt) m.set(old, belt); }
+    }
   }
   return m;
 }).get(slug);
 
-/** The belt a title fight is for, or undefined when the fight is for none or its belt has no decided fight yet. */
-export function beltOfBout(w: World, b: BoutRow): Belt | undefined {
-  if (!b.title) return undefined;
-  const n = beltName(b.title, b.weightClass), sex = w.byId.get(b.redId)?.sex ?? "male";
-  return belts(w).find((x) => x.orgId === (b.titleOrgId ?? null) && x.division === n.division && x.sex === sex && beltName(x.title, x.division).key === n.key);
+/** The belt a title of a fight names, or undefined when it has no decided fight yet. */
+export function beltOfTitle(w: World, b: BoutRow, title: string, orgId: number | null): Belt | undefined {
+  const n = beltName(title, b.weightClass), sex = w.byId.get(b.redId)?.sex ?? "male";
+  return belts(w).find((x) => x.orgId === orgId && x.division === n.division && x.sex === sex && beltName(x.title, x.division).key === n.key);
 }
 
 export interface HeldBelt { belt: Belt; reign: Reign }

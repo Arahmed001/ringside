@@ -108,6 +108,8 @@ export interface BoutRow {
   contractLb: number | null;
   titleOrgId: number | null;
   titleVacant: boolean;
+  /** round 332: the other titles at stake in the same fight, after `title` (lib/more-titles.ts) */
+  moreTitles?: string[];
   status: Status;
   /**
    * In neither fighter's record: an exhibition (lib/exhibitions.ts), or a bare-knuckle, Team Combat League, amateur or own-rules card (lib/bare-knuckle.ts). `winnerId`

@@ -2216,6 +2216,7 @@
   "files": [
    "app/[locale]/boxers/[slug]/page.tsx",
    "components/WatchDigest.tsx",
+   "components/ui.tsx",
    "lib/calendar.ts"
   ]
  },

@@ -39,7 +39,7 @@ export const POLICY: FieldPolicy[] = [
   p("events", "poster_url"),
   // fights: the result is one change
   ...["winner_id", "method", "end_round", "round_time", "kd_red", "kd_blue", "status", "vendor_scores"].map((c) => w("bouts", c, { group: "result" })),
-  ...["title", "contract_lb", "title_org_id", "title_vacant"].map((c) => w("bouts", c)),
+  ...["title", "contract_lb", "title_org_id", "title_vacant", "more_titles"].map((c) => w("bouts", c)),
   p("bouts", "odds_red"), p("bouts", "odds_blue"),
   // organisations and people
   ...["name", "kind", "country", "city"].map((c) => w("orgs", c)),

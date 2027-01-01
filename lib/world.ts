@@ -1,3 +1,4 @@
+import { parseTitles } from "./more-titles";
 import { NETWORKS, socialLink, type SocialLink } from "./importers/social";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { getDb, dbVersion, openSnapshot } from "./db";
@@ -355,7 +356,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
         title: S((b.title as string) ?? null), position: b.position as number,
         vendorScores: parseScores(b.vendor_scores), roundTime: S((b.round_time as string) ?? null), kdRed: (b.kd_red as number) ?? 0, kdBlue: (b.kd_blue as number) ?? 0,
         oddsRed: (b.odds_red as number) ?? null, oddsBlue: (b.odds_blue as number) ?? null, contractLb: (b.contract_lb as number) ?? null,
-        titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant,
+        titleOrgId: (b.title_org_id as number) ?? null, titleVacant: !!b.title_vacant, moreTitles: parseTitles(b.more_titles),
         fromWikipedia: String(b.external_id ?? "").startsWith(WIKI_BOUT_PREFIX) || undefined,
       };
     }, today)).filter((x): x is BoutRow => x !== null)

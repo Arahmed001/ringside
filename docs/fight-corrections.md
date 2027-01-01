@@ -63,6 +63,20 @@ A fighter whose held fights then come to more than the supplier's total is marke
 The opponent changed, or it was a walkover: the fight is shown as cancelled and is in no record. Only while it has no result: if the supplier
 later gives it one, it is left alone and `corrections:status` shows the entry waiting.
 
+### Titles at stake (round 332)
+
+```json
+{ "titles": "<fight id>", "held": ["WBC World Super Lightweight Champion"], "is": ["WBC World Super Flyweight Champion", "The Ring Junior Bantamweight Champion"],
+  "division": "Super Flyweight", "source": "https://en.wikipedia.org/...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+`is` holds every title at stake, the one the fight is listed under first, or `[]` when it was for no world title (the supplier writes some
+regional and "Gold" belts as world ones). `division` is given only when the fight is filed in the wrong one. Applied only while the fight holds
+the titles in `held`; if it holds others, `corrections:status` shows the entry waiting. Champions, reigns and defences follow from these titles.
+
+`data/corrections/more-titles.json` is not a list of corrections: it holds the supplier's own second to fifth titles for fights loaded before
+the importer kept them (round 332), and fills them in only where a fight has a title and no list.
+
 ### Bare-knuckle bouts (round 297)
 
 Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle" in the card's name; a card billed as gloved stays boxing) is

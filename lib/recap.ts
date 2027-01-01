@@ -11,7 +11,7 @@ import type { World } from "./world";
 import type { BoutRow } from "./types";
 import { countsInRecord, hasWinner, isStoppage } from "./methods";
 import { callOf } from "./accountability";
-import { belts, beltBySlug, beltLabel } from "./lineage";
+import { beltBySlug, beltLabel, beltOfTitle, boutTitles } from "./lineage";
 import { divisionLabel } from "./divisions";
 import { tEn, type T } from "./i18n/t";
 
@@ -95,12 +95,16 @@ export function buildRecap(w: World, boutId: number): Recap | null {
   let title: TitleChange | null = null;
   if (b.title) {
     title = { kind: "unchanged" }; // a draw, or a belt whose lineage the data cannot place
-    for (const belt of belts(w)) {
+    // of several belts (round 332), one that changed hands tells the story before one defended, and the one the fight is listed under before the others
+    for (const { title: at, orgId } of boutTitles(w, b)) {
+      const belt = beltOfTitle(w, b, at, orgId);
+      if (!belt) continue;
       for (const r of belt.reigns) {
+        if (title.kind === "crowned") break;
         if (r.boutId === b.id) {
           const ended = belt.reigns.find((x) => x.endedByBoutId === b.id);
           title = { kind: "crowned", beltSlug: belt.slug, how: r.how, days: ended ? ended.days : null, defenses: ended ? ended.defenses.length : null };
-        } else if (r.defenses.some((d) => d.boutId === b.id)) title = { kind: "defended", beltSlug: belt.slug, number: r.defenses.findIndex((d) => d.boutId === b.id) + 1 };
+        } else if (r.defenses.some((d) => d.boutId === b.id) && title.kind === "unchanged") title = { kind: "defended", beltSlug: belt.slug, number: r.defenses.findIndex((d) => d.boutId === b.id) + 1 };
       }
     }
   }

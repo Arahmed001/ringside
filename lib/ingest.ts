@@ -3,6 +3,7 @@ import { outOfRecords } from "./bare-knuckle";
 import { clearSettledMarks } from "./in-records";
 import { isExhibition } from "./exhibitions";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
+import { fillMoreTitles } from "./more-titles";
 import { placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } from "./card-places";
 import { countriesFromWikidata } from "./fighter-places";
 import { applyFighterCorrections } from "./fighter-merge";
@@ -133,9 +134,9 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
     }
     const bo = new Map<string, number>();
     const insBo = db.prepare(`INSERT INTO bouts (external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, title, position,
-        round_time, kd_red, kd_blue, odds_red, odds_blue, contract_lb, title_org_id, title_vacant, status, vendor_scores)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(external_id) DO UPDATE SET title=excluded.title,
+        round_time, kd_red, kd_blue, odds_red, odds_blue, contract_lb, title_org_id, title_vacant, status, vendor_scores, more_titles)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?23)
+      ON CONFLICT(external_id) DO UPDATE SET title=excluded.title, more_titles=excluded.more_titles,
         -- a feed that flags a fight's result unsettled (a word for it the importer cannot read, a status it does not know, two listings that disagree: ?22 = 1) does not erase a stored
         -- result: it stays until the feed names another one. A feed with plainly no result still clears it, and a cancelled fight takes what the feed says.
         winner_id = CASE WHEN ?22 = 1 AND excluded.method IS NULL AND COALESCE(excluded.status, '') <> 'cancelled' THEN bouts.winner_id ELSE excluded.winner_id END,
@@ -147,7 +148,7 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
       bo.set(b.externalId, (insBo.get(b.externalId, ev.get(b.eventExternalId)!, bx.get(b.redExternalId)!, bx.get(b.blueExternalId)!, division(b.weightClass), b.rounds,
         b.winnerExternalId ? bx.get(b.winnerExternalId)! : null, b.method, b.endRound, b.title, b.position,
         b.roundTime ?? null, num(b.kdRed), num(b.kdBlue), num(b.oddsRed), num(b.oddsBlue), num(b.contractLb),
-        b.titleOrgExternalId ? og.get(b.titleOrgExternalId) ?? null : null, b.titleVacant === undefined ? null : b.titleVacant ? 1 : 0, b.status ?? null, b.scores?.length ? JSON.stringify(b.scores) : null, b.resultUnsettled ? 1 : 0) as { id: number }).id);
+        b.titleOrgExternalId ? og.get(b.titleOrgExternalId) ?? null : null, b.titleVacant === undefined ? null : b.titleVacant ? 1 : 0, b.status ?? null, b.scores?.length ? JSON.stringify(b.scores) : null, b.resultUnsettled ? 1 : 0, b.moreTitles?.length ? JSON.stringify(b.moreTitles) : null) as { id: number }).id);
     }
 
     // ----- detail rows: replaced per source / per bout so a re-ingest never duplicates, and other sources' rows survive -----
@@ -214,6 +215,7 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   // profiles and fights the owner fixed by hand (one person under two profiles, a fight listed twice): put back over what the supplier just wrote,
   // before the ratings count them
   try { const r = applyFighterCorrections(db); for (const m of r.merged) console.log(`[fighter-corrections] ${m.name}: ${m.from} merged into ${m.into} (${m.fights} fight(s))`); for (const x of [...r.unlinked, ...r.cleared, ...r.placed.map((x) => `country: ${x}`), ...(r.renamed ?? []).map((x) => `rename: ${x}`), ...(r.born ?? []).map((x) => `born: ${x}`), ...(r.womenByRule ?? []).map((x) => `set to female by the rule: ${x}`), ...(r.split ?? [])]) console.log(`[fighter-corrections] ${x}`); for (const w of [...r.waiting, ...r.refused]) console.warn(`[fighter-corrections] ${w}`); } catch (e) { console.error("fighter corrections not applied:", (e as Error).message); }
+  try { fillMoreTitles(db); } catch (e) { console.error("other titles not filled:", (e as Error).message); }
   try { const r = applyFightCorrections(db); if (r.touched.length) (await import("./watch/results")).markExcess(db, r.touched); for (const w of r.waiting) console.warn(`[fight-corrections] waiting: ${w}`); } catch (e) { console.error("fight corrections not applied:", (e as Error).message); }
   // and copies of one fight that came in on different nights (an update merges only within its own batch)
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }

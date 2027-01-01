@@ -1,0 +1,784 @@
+{
+ "note": "The titles after the first in the supplier's own fight pages, for fights loaded before the importer kept them (round 332). See lib/more-titles.ts.",
+ "fights": {
+  "bda-b-671cc42a198ef0907cf6e50c": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cc42a198ef0907cf6e50e": [
+   "WBA Interim World Super Lightweight Champion"
+  ],
+  "bda-b-671cc84ffe8a122033553c0e": [
+   "WBA World Super Flyweight Champion"
+  ],
+  "bda-b-671cc8783012a998846eb70c": [
+   "WBO World Junior Welterweight Champion"
+  ],
+  "bda-b-671cc90f3012a998846eb7c4": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cc9133012a998846eb7cb": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-671cca163012a998846eb917": [
+   "WBO World Junior Welterweight Champion"
+  ],
+  "bda-b-671cca613012a998846eb974": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cca6c3012a998846eb987": [
+   "IBF World Flyweight Champion"
+  ],
+  "bda-b-671ccb703012a998846ebace": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-671ccd0a3012a998846ebcb0": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-671ccd413012a998846ebcfb": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cce383012a998846ebe1e": [
+   "WBA World Super Flyweight Champion"
+  ],
+  "bda-b-671cce563012a998846ebe3c": [
+   "IBF World Bantamweight Champion",
+   "WBC World Bantamweight Champion"
+  ],
+  "bda-b-671ccf113012a998846ebf1f": [
+   "IBF World Lightweight Champion"
+  ],
+  "bda-b-671ccf563012a998846ebf6e": [
+   "WBC World Super Featherweight Champion"
+  ],
+  "bda-b-671ccf5a3012a998846ebf72": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-671ccfb43012a998846ebfd6": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-671ccfb43012a998846ebfd7": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-671cd0423012a998846ec07e": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cd08d3012a998846ec0ca": [
+   "WBC World Bantamweight Champion"
+  ],
+  "bda-b-671cd0903012a998846ec0ce": [
+   "IBF World Lightweight Champion"
+  ],
+  "bda-b-671cd1103012a998846ec15b": [
+   "WBC World Super Featherweight Champion"
+  ],
+  "bda-b-671cd1fa3012a998846ec25e": [
+   "WBO World Junior Welterweight Champion",
+   "IBF World Junior Welterweight Champion",
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-671cd3823012a998846ec3f3": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-671cd6753012a998846ec70c": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671cd9243012a998846ec9bb": [
+   "IBF World Junior Welterweight Champion"
+  ],
+  "bda-b-671d02623012a998846eed3e": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-671d068c3012a998846ef0a1": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d07723012a998846ef15e": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-671d079c3012a998846ef17f": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-671d08fe3012a998846ef29f": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671d0bb93012a998846ef4df": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-671d0bcc3012a998846ef4ee": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-671d0c563012a998846ef560": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671d0d783012a998846ef64a": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-671d0eb33012a998846ef746": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-671d0f003012a998846ef785": [
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d0f9b3012a998846ef803": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d0faf3012a998846ef812": [
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-671d0ffe3012a998846ef851": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d101c3012a998846ef869": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d105d3012a998846ef8a0": [
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-671d10763012a998846ef8b5": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion"
+  ],
+  "bda-b-671d10813012a998846ef8be": [
+   "WBC World Middleweight Champion"
+  ],
+  "bda-b-671d10c93012a998846ef8f7": [
+   "WBC World Middleweight Champion"
+  ],
+  "bda-b-671d11313012a998846ef950": [
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-671d11483012a998846ef963": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-671d114c3012a998846ef966": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-671d118a3012a998846ef999": [
+   "WBC World Heavyweight Champion",
+   "WBA World Heavyweight Champion"
+  ],
+  "bda-b-671d11a93012a998846ef9b1": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-671d11be3012a998846ef9c3": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-671d12093012a998846efa18": [
+   "WBO World Minimumweight Champion",
+   "WBA Super World Minimumweight Champion"
+  ],
+  "bda-b-678376ca32fd859a0de074b7": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-6793491a977383b02eb52e9e": [
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-67988ef050bc3718f6702d90": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-67a8610061c262d58dd9c060": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-67b4784a9a83a250ca32c7e3": [
+   "WBO World Minimumweight Champion",
+   "WBA Super World Minimumweight Champion"
+  ],
+  "bda-b-67caa80bd3bee8ab112933f1": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-6802e81e6d54064acdd67adb": [
+   "WBC World Bantamweight Champion"
+  ],
+  "bda-b-682a0354567e200e28598f9c": [
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-682a0c819912d4416a13c003": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-682a0cad9912d4416a13c01c": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-682a36b7278692e150ccbce1": [
+   "WBC World Super Bantamweight Champion"
+  ],
+  "bda-b-682a3701278692e150ccbd08": [
+   "IBF World Super Middleweight Champion"
+  ],
+  "bda-b-682a779c71d21b5554e6b7eb": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion",
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-6849a9d5e2f4b55496e11b56": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-686d4d637ecf2ea938ca6eb1": [
+   "WBA World Light Heavyweight Champion"
+  ],
+  "bda-b-686d4ddc7ecf2ea938ca6eed": [
+   "WBC World Super Lightweight Champion",
+   "WBA World Super Lightweight Champion",
+   "WBA Super World Lightweight Champion"
+  ],
+  "bda-b-68a510ea9c5bfb79d213d2e2": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-68aac8a21288435f8ef15ed8": [
+   "WBC World Super Welterweight Champion",
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-68c1b224f5459bf890c35142": [
+   "IBF World Middleweight Champion"
+  ],
+  "bda-b-68c758352c0475aff6d21fe6": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-68ef780036a08a618e1479c4": [
+   "WBA World Minimumweight Champion"
+  ],
+  "bda-b-69094858915f3f2faf3e2d67": [
+   "IBF World Junior Lightweight Champion"
+  ],
+  "bda-b-690ee47307c8a619e46d253a": [
+   "WBA Super World Welterweight Champion"
+  ],
+  "bda-b-6915de76f460446faa3f95c1": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-691e62a33971210171a9cb5f": [
+   "IBF World Junior Lightweight Champion",
+   "WBA World Super Featherweight Champion"
+  ],
+  "bda-b-692354f217bf99174eca7ab5": [
+   "WBA Super World Cruiserweight Champion"
+  ],
+  "bda-b-69609d4039118288408cc3f9": [
+   "WBO World Junior Featherweight Champion",
+   "IBF World Junior Featherweight Champion",
+   "WBC World Super Bantamweight Champion",
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-696119001519d8ce0157d497": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696119621519d8ce0157d4fe": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696119c61519d8ce0157d564": [
+   "WBO World Heavyweight Champion",
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69611a7e1519d8ce0157d5f3": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion",
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69611c291519d8ce0157d7a2": [
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69611d0a1519d8ce0157d878": [
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69611d621519d8ce0157d8cd": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69612ac26d169b2d09bdbe24": [
+   "WBC World Heavyweight Champion"
+  ],
+  "bda-b-69612b186d169b2d09bdbe91": [
+   "WBC World Heavyweight Champion"
+  ],
+  "bda-b-69612d086d169b2d09bdc0e8": [
+   "WBC World Heavyweight Champion"
+  ],
+  "bda-b-69612ee46d169b2d09bdc2d6": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696131be6d169b2d09bdc5e6": [
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696138a36d169b2d09bdc82e": [
+   "WBO World Light heavyweight Champion",
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-69614e1b6d169b2d09bdd6a5": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69614eb46d169b2d09bdd749": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69614f8a6d169b2d09bdd82a": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-6961540c6d169b2d09bdd924": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696155376d169b2d09bdd99a": [
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696155866d169b2d09bdd9e2": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696155a06d169b2d09bdd9f9": [
+   "WBA Super World Super Middleweight Champion"
+  ],
+  "bda-b-6962094269fe8e5d3fd19ff5": [
+   "WBO World Light heavyweight Champion",
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-6962127369fe8e5d3fd1a9e3": [
+   "WBO World Junior Welterweight Champion",
+   "IBF World Junior Welterweight Champion",
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-69675d3cc3289e2f6d1bf09c": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69677b184dc89af5dc6c0141": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69677bea4dc89af5dc6c02a6": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69677dad4dc89af5dc6c05af": [
+   "WBO World Heavyweight Champion",
+   "IBF World Heavyweight Champion"
+  ],
+  "bda-b-69677dd54dc89af5dc6c05ec": [
+   "IBF World Heavyweight Champion"
+  ],
+  "bda-b-6967876a4dc89af5dc6c1621": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69678a224dc89af5dc6c1a2a": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-69678aef4dc89af5dc6c1b0b": [
+   "IBF World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69678bc54dc89af5dc6c1bf6": [
+   "WBO World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-696932b730a33bff70826629": [
+   "WBA Interim World Super Middleweight Champion"
+  ],
+  "bda-b-696a9de0d7f47a46953ac57b": [
+   "WBA World Super Lightweight Champion"
+  ],
+  "bda-b-696aa09ed7f47a46953ac834": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696aa0fad7f47a46953ac894": [
+   "WBA Super World Cruiserweight Champion"
+  ],
+  "bda-b-696e06e338eb761fac3c54c2": [
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-696e0bf338eb761fac3c6008": [
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-696e108238eb761fac3c6a07": [
+   "WBC World Heavyweight Champion"
+  ],
+  "bda-b-696e628ed0b623de594caea8": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696e62c3d0b623de594caf23": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696e6bf35b6771c8a18f2d68": [
+   "WBC World Super Middleweight Champion",
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-696e6c3f5b6771c8a18f2e08": [
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-696e95e881e2d0f6d61da5ca": [
+   "IBF World Lightweight Champion"
+  ],
+  "bda-b-696ea0fa395402f876623852": [
+   "IBF World Junior Welterweight Champion"
+  ],
+  "bda-b-696ea7e5395402f8766243a0": [
+   "WBA World Super Lightweight Champion"
+  ],
+  "bda-b-696ea982395402f8766246d4": [
+   "IBF World Middleweight Champion"
+  ],
+  "bda-b-696f4e024ea174ed6cf2b63d": [
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-696f71a49af1d753a87392e9": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-696f71f79af1d753a87393a2": [
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-696f84d2e9c179ea43610517": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-696f8804e9c179ea43610bd2": [
+   "IBF World Junior Middleweight Champion",
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-696f9561112ecc42c35483a5": [
+   "WBC Interim World Super Welterweight Champion",
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-696f963e112ecc42c3548599": [
+   "WBA World Super Welterweight Champion",
+   "WBA Super World Welterweight Champion"
+  ],
+  "bda-b-696f972f112ecc42c35487aa": [
+   "WBC World Super Middleweight Champion",
+   "WBA Super World Super Middleweight Champion",
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-696f977e112ecc42c354885a": [
+   "WBC World Middleweight Champion",
+   "WBA World Middleweight Champion",
+   "WBC Interim World Middleweight Champion"
+  ],
+  "bda-b-696f9805112ecc42c354897c": [
+   "WBC World Middleweight Champion",
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-696f9a50112ecc42c3548e68": [
+   "WBC World Middleweight Champion",
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-696f9ab4112ecc42c3548f13": [
+   "WBA World Super Lightweight Champion"
+  ],
+  "bda-b-696f9c3e112ecc42c354926b": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-696fa077112ecc42c3549b2e": [
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-696fa2ae112ecc42c3549fae": [
+   "WBA World Featherweight Champion"
+  ],
+  "bda-b-696fa3a1112ecc42c354a1a2": [
+   "WBA World Super Welterweight Champion",
+   "WBA Interim World Super Welterweight Champion"
+  ],
+  "bda-b-696fa8f4112ecc42c354aca2": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696fa95d112ecc42c354ad6a": [
+   "WBO World Light heavyweight Champion",
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696fa9ae112ecc42c354ae1f": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696fa9f2112ecc42c354aeba": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-696faa65112ecc42c354afa5": [
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-696fabc5112ecc42c354b29e": [
+   "IBF World Junior Middleweight Champion",
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-696faeb0112ecc42c354b8f9": [
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-696faf40112ecc42c354ba1f": [
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-696fb2ff112ecc42c354c259": [
+   "WBC World Super Featherweight Champion"
+  ],
+  "bda-b-696fb365112ecc42c354c33a": [
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-696fb455112ecc42c354c535": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-696fb4b4112ecc42c354c601": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-696fb6af112ecc42c354ca6b": [
+   "IBF World Welterweight Champion",
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-696fb700112ecc42c354cb1f": [
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-696fb7da112ecc42c354cd11": [
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-696fbaf0112ecc42c354d3c0": [
+   "WBA World Featherweight Champion"
+  ],
+  "bda-b-696fbd5f112ecc42c354d91b": [
+   "IBF World Junior Featherweight Champion"
+  ],
+  "bda-b-696fbdcb112ecc42c354d9ff": [
+   "WBO World Welterweight Champion",
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-696fc31a112ecc42c354e50a": [
+   "WBA World Super Lightweight Champion"
+  ],
+  "bda-b-696fc3de112ecc42c354e69e": [
+   "WBA Super World Lightweight Champion"
+  ],
+  "bda-b-696fcb5e112ecc42c354f61d": [
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-696fdfbb0a37337aabf57759": [
+   "WBO World Junior Welterweight Champion",
+   "IBF World Junior Welterweight Champion",
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-696fe2a30a37337aabf57bcf": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-696fe79b0a37337aabf583aa": [
+   "WBA World Light Heavyweight Champion"
+  ],
+  "bda-b-696fe9010a37337aabf5864a": [
+   "WBC World Super Lightweight Champion"
+  ],
+  "bda-b-696fee3e0a37337aabf58ffe": [
+   "WBC World Super Middleweight Champion"
+  ],
+  "bda-b-6971149d9804a959acc12029": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-6971173b9804a959acc12655": [
+   "WBC World Super Bantamweight Champion"
+  ],
+  "bda-b-69711ab79804a959acc12ea3": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-6971f3fe387edc057c221603": [
+   "WBA Super World Cruiserweight Champion"
+  ],
+  "bda-b-6972283ee5457f28754d2a10": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-69722903e5457f28754d2c22": [
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-6972996b7ccf75e7e5f31c89": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-69729a057ccf75e7e5f31e01": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-69729ab87ccf75e7e5f31fd3": [
+   "WBC World Super Bantamweight Champion"
+  ],
+  "bda-b-697337f03864ef89230b7ef3": [
+   "WBA World Bantamweight Champion"
+  ],
+  "bda-b-69735c4f97d31bba28e00191": [
+   "WBA Super World Super Bantamweight Champion"
+  ],
+  "bda-b-69755d61dff9ec056b357982": [
+   "WBC World Lightweight Champion",
+   "WBC Interim World Lightweight Champion"
+  ],
+  "bda-b-69755d6ddff9ec056b357997": [
+   "WBA World Featherweight Champion"
+  ],
+  "bda-b-69955a06017138363552230f": [
+   "WBO World Minimumweight Champion",
+   "WBA Super World Minimumweight Champion"
+  ],
+  "bda-b-69a4024724d81d8526d64337": [
+   "WBA World Super Middleweight Champion"
+  ],
+  "bda-b-69a4165f8fb75b5a6be0b391": [
+   "WBO World Junior Welterweight Champion"
+  ],
+  "bda-b-69a41b068fb75b5a6be0bb7b": [
+   "WBC World Super Featherweight Champion"
+  ],
+  "bda-b-69a4326a7606738db7a6d3f0": [
+   "IBF World Heavyweight Champion",
+   "WBC World Heavyweight Champion",
+   "WBA Super World Heavyweight Champion"
+  ],
+  "bda-b-69a45dd3b4da0cbea2637358": [
+   "WBC World Super Welterweight Champion"
+  ],
+  "bda-b-69a47eb696070df80d8bdd60": [
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-69af2a006811f7a7e9a795f7": [
+   "IBF World Super Middleweight Champion"
+  ],
+  "bda-b-69af2a126811f7a7e9a79602": [
+   "IBF World Junior Lightweight Champion",
+   "WBA World Super Featherweight Champion"
+  ],
+  "bda-b-69cb6bc106d2c3fc64b3336d": [
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-69cb6be906d2c3fc64b33385": [
+   "WBA World Super Welterweight Champion"
+  ],
+  "bda-b-69d0b938bbed9b15b52aba4b": [
+   "WBO World Junior Welterweight Champion",
+   "IBF World Junior Welterweight Champion"
+  ],
+  "bda-b-69d64777339677feda63a7b9": [
+   "WBA World Featherweight Champion"
+  ],
+  "bda-b-69d64791339677feda63a7cc": [
+   "IBF World Middleweight Champion"
+  ],
+  "bda-b-69d6fb9bc797b29fc24b32cf": [
+   "IBF World Junior Middleweight Champion"
+  ],
+  "bda-b-69f2a2132db7a04b90e059a2": [
+   "IBF World Junior Flyweight Champion",
+   "WBA Super World Light Flyweight Champion"
+  ],
+  "bda-b-6a29fb015c97c5cd0b813595": [
+   "WBC World Super Welterweight",
+   "WBO World Junior Middleweight",
+   "WBA World Super Welterweight"
+  ],
+  "bda-b-6a29fb035c97c5cd0b813596": [
+   "WBA Super World Lightweight Champion"
+  ],
+  "bda-b-6a348730e335385ec7193373": [
+   "IBF World Middleweight Champion"
+  ],
+  "bda-b-6a81df3fda9069837444ec9f": [
+   "WBO World Junior Lightweight Champion",
+   "IBF World Junior Lightweight Champion",
+   "WBC World Super Featherweight Champion"
+  ],
+  "bda-b-6a8483721479c53fa5c38112": [
+   "WBC World Cruiserweight Champion",
+   "WBA Super World Cruiserweight Champion"
+  ],
+  "bda-b-6a922282707e9fa1b2395d58": [
+   "WBO World Light heavyweight Champion",
+   "IBF World Light Heavyweight Champion",
+   "WBA Super World Light Heavyweight Champion"
+  ],
+  "bda-b-6ab85d801248ed0de1fba330": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-6abb004d20acdea80742263f": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-6abbb42c32ecd06c4340ddb9": [
+   "IBF World Middleweight Champion",
+   "WBA World Middleweight Champion"
+  ],
+  "bda-b-6abbb47f32ecd06c4340df19": [
+   "IBF World Light Heavyweight Champion",
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-6abbb48132ecd06c4340df1c": [
+   "WBC World Light heavyweight Champion"
+  ],
+  "bda-b-6abbb50932ecd06c4340e0b4": [
+   "IBF World Middleweight Champion"
+  ],
+  "bda-b-6abbb6a84a946b54703b362f": [
+   "WBA World Middleweight"
+  ],
+  "bda-b-6abbb6b24a946b54703b364d": [
+   "WBC World Welterweight Champion"
+  ],
+  "bda-b-6abbb78db49919529e3bddc9": [
+   "WBC World Cruiserweight Champion"
+  ],
+  "bda-b-6abbb7cbb49919529e3bdee3": [
+   "IBF World Light Heavyweight Champion",
+   "WBA World Light Heavyweight Champion"
+  ],
+  "bda-b-6abbb806b49919529e3bdfe3": [
+   "WBA World Flyweight Champion"
+  ],
+  "bda-b-6abbb856b49919529e3be13a": [
+   "WBA World Minimumweight Champion"
+  ],
+  "bda-b-6abbb95eeaff842313cb8005": [
+   "IBF World Lightweight Champion",
+   "WBA World Lightweight"
+  ],
+  "bda-b-6abbb96feaff842313cb8029": [
+   "IBF World Lightweight Champion",
+   "WBA World Lightweight"
+  ],
+  "bda-b-6abbb977eaff842313cb802e": [
+   "WBA Super World Super Bantamweight"
+  ],
+  "bda-b-6abbb988eaff842313cb804b": [
+   "WBO World Lightweight",
+   "WBA World Lightweight"
+  ]
+ }
+}

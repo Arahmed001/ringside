@@ -10,17 +10,17 @@ import type { ProviderBout, ProviderEvent } from "./providers";
 const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export function boutSignature(b: ProviderBout, eventDate: string | undefined): string {
-  return [eventDate, b.redExternalId, b.blueExternalId, b.rounds, b.winnerExternalId, b.method, b.endRound, b.status, b.title, b.roundTime, b.kdRed, b.kdBlue].map(s).join("|");
+  return [eventDate, b.redExternalId, b.blueExternalId, b.rounds, b.winnerExternalId, b.method, b.endRound, b.status, b.title, b.roundTime, b.kdRed, b.kdBlue, b.moreTitles?.length ? JSON.stringify(b.moreTitles) : null].map(s).join("|");
 }
 
 /** What the database holds for fights on or after `since`, in the same form as `boutSignature` (fight external id → signature). */
 export function knownSignatures(db: DatabaseSync, since: string): Map<string, string> {
   const rows = db.prepare(`SELECT b.external_id id, e.date date, r.external_id red, bl.external_id blue, b.rounds rounds, w.external_id win, b.method method, b.end_round endRound, b.status status,
-      b.title title, b.round_time roundTime, b.kd_red kdRed, b.kd_blue kdBlue
+      b.title title, b.round_time roundTime, b.kd_red kdRed, b.kd_blue kdBlue, b.more_titles moreTitles
     FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers r ON r.id = b.red_id JOIN boxers bl ON bl.id = b.blue_id LEFT JOIN boxers w ON w.id = b.winner_id
     WHERE e.date >= ?`).all(since) as Record<string, string | number | null>[];
   const out = new Map<string, string>();
-  for (const r of rows) out.set(String(r.id), [r.date, r.red, r.blue, r.rounds, r.win, r.method, r.endRound, r.status, r.title, r.roundTime, r.kdRed, r.kdBlue].map(s).join("|"));
+  for (const r of rows) out.set(String(r.id), [r.date, r.red, r.blue, r.rounds, r.win, r.method, r.endRound, r.status, r.title, r.roundTime, r.kdRed, r.kdBlue, r.moreTitles].map(s).join("|"));
   return out;
 }
 

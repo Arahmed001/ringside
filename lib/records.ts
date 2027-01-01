@@ -96,9 +96,20 @@ const careers = (w: World): Map<number, Career> => memo(w, "careers", () => {
       } else if (b.winnerId !== null) run = 0; // a loss; a draw leaves the run alone
     }
   }
+  const held = new Map<number, { fights: Set<number>; spans: [number, number][] }>();
   for (const belt of belts(w)) for (const r of belt.reigns) {
     const c = get(r.boxerId);
-    c.defenses += r.defenses.length; c.reignDays += reignDays(belt, r); c.divisions.add(belt.division);
+    const mine = held.get(r.boxerId) ?? held.set(r.boxerId, { fights: new Set(), spans: [] }).get(r.boxerId)!;
+    for (const d of r.defenses) mine.fights.add(d.boutId);
+    mine.spans.push([Date.parse(r.start), Date.parse(r.start) + reignDays(belt, r) * 86400000]);
+    c.divisions.add(belt.division);
+  }
+  // round 332: several belts held or defended at once count once
+  for (const [id, { fights, spans }] of held) {
+    const c = get(id);
+    c.defenses = fights.size;
+    let until = -Infinity;
+    for (const [from, to] of spans.sort((a, b) => a[0] - b[0])) { c.reignDays += Math.max(0, Math.round((to - Math.max(from, until)) / 86400000)); until = Math.max(until, to); }
   }
   return m;
 });

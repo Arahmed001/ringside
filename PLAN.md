@@ -5229,3 +5229,15 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **One belt, several spellings:** the supplier writes a title with and without "Champion" (Lara held the WBA middleweight title twice), and the WBA super welterweight and super lightweight titles as "WBA Super World Welterweight / Lightweight". `beltName` joins them, and uses the division the title names. 140 belts become 133 on the test copy. The old addresses still open the right belt.
 - **Willy Hutchinson:** the live site's full WBC title is right. The fight with Buatsi was for the vacant title (both fighters' Wikipedia pages and the list of WBC champions); the supplier still says interim, corrected on production earlier.
 - **Not done, the larger cause of wrong champions:** the importer reads only the first of a fight's titles. 219 of 1,561 title fights in the supplier's cache carry two to five (70 since 2024), so a unification moves one belt and leaves the others with the old champion.
+
+## 461. Round 332: every title at stake in a fight (2026-12-31)
+
+- **Found (round 331):** a unification is for two to five belts, and the importer kept the first, so the others stayed with the old champion.
+- **The import keeps them all** (`bouts.more_titles`). For fights already loaded, `data/corrections/more-titles.json` holds the others from the supplier's cached pages (219 fights; 174 of them in the test copy), so no new fetch is needed.
+- **Belts, recaps, previews, a body's page and the fight page** read every title. A fight for several belts is one defence in a career, and days as champion of two bodies at once count once.
+- **Checked against the fighters' own Wikipedia records** (1,166 title fights with a record row, 943 naming the same bodies), which showed two more faults in the supplier's titles:
+  regional, Gold and Silver belts written as world titles (Lorente v Collins, Norman v Wagner, Davis v Albright), and titles in another division (Jesse Rodriguez's super flyweight titles as super lightweight, Usyk's cruiserweight ones as heavyweight).
+- **A new kind of entry, `titles`,** sets a fight's titles and, when wrong, its division. 84 entries: 24 fights for no world title, the wrong divisions, titles left out since 2024, and Carrington v Castro (WBC featherweight), which had none.
+- **Champions put right** include Rodriguez (WBC, WBA, WBO and The Ring at super flyweight), Mikaelyan (WBC cruiserweight), Figueroa (WBA featherweight), Carrington (WBC featherweight), Haney (WBO welterweight), Stevenson (WBO and The Ring, junior welterweight).
+- **Left:** about 125 fights before 2024 whose records name more titles than the supplier (Golovkin's, Klitschko's, Ward's, Mayweather's), which changes past reigns, not who is champion now;
+  three where one record alone is silent on a title we doubt it lost (Alexander v Purdy, Prograis v Velasco, Diaz v Rojas); vacated titles, which the data cannot show.

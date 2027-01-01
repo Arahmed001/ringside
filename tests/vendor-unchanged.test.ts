@@ -11,7 +11,7 @@ function db() {
   const d = new DatabaseSync(":memory:");
   d.exec(`CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT, date TEXT);
     CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT);
-    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INTEGER, red_id INTEGER, blue_id INTEGER, rounds INTEGER, winner_id INTEGER, method TEXT, end_round INTEGER, status TEXT, title TEXT, round_time TEXT, kd_red INTEGER, kd_blue INTEGER);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INTEGER, red_id INTEGER, blue_id INTEGER, rounds INTEGER, winner_id INTEGER, method TEXT, end_round INTEGER, status TEXT, title TEXT, round_time TEXT, kd_red INTEGER, kd_blue INTEGER, more_titles TEXT);
     INSERT INTO events VALUES (1, 'e1', '2026-10-01'), (2, 'old', '2026-01-01');
     INSERT INTO boxers VALUES (1, 'bda-f-a'), (2, 'bda-f-b'), (3, 'bda-f-c');
     INSERT INTO bouts (external_id, event_id, red_id, blue_id, rounds, winner_id, method, end_round, status, title, round_time, kd_red, kd_blue) VALUES

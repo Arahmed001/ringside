@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS bouts (
   red_id INTEGER REFERENCES boxers(id), blue_id INTEGER REFERENCES boxers(id),
   weight_class TEXT, rounds INTEGER, winner_id INTEGER, method TEXT, end_round INTEGER,
   title TEXT, position INTEGER,
-  round_time TEXT, kd_red INTEGER, kd_blue INTEGER, odds_red REAL, odds_blue REAL, contract_lb REAL, title_org_id INTEGER, title_vacant INTEGER, status TEXT
+  round_time TEXT, kd_red INTEGER, kd_blue INTEGER, odds_red REAL, odds_blue REAL, contract_lb REAL, title_org_id INTEGER, title_vacant INTEGER, status TEXT, more_titles TEXT
 );
 CREATE TABLE IF NOT EXISTS rating_history (
   boxer_id INTEGER, bout_id INTEGER, date TEXT, rating REAL, opp_rating REAL
@@ -191,7 +191,7 @@ const ADDED_COLUMNS: [string, string, string][] = [
   ["wikidata_boxers", "ibhof_id", "TEXT"], ["wikidata_boxers", "olympedia_id", "TEXT"], ["wikidata_boxers", "awards", "TEXT"], ["wikidata_boxers", "extras_at", "TEXT"], ["wikidata_boxers", "ar_label", "TEXT"], ["wikidata_boxers", "nickname", "TEXT"], ["wikidata_boxers", "enwiki", "TEXT"], ["wikidata_boxers", "labels_at", "TEXT"], ["boxers", "wikipedia_title", "TEXT"],
   ["bouts", "round_time", "TEXT"], ["bouts", "kd_red", "INTEGER"], ["bouts", "kd_blue", "INTEGER"], ["bouts", "odds_red", "REAL"],
   ["events", "broadcaster_org_id", "INTEGER"], ["weigh_ins", "source_url", "TEXT"], ["weigh_ins", "basis", "TEXT"], ["weigh_ins", "retrieved_at", "TEXT"], ["weigh_ins", "note", "TEXT"], ["team_stints", "source_url", "TEXT"], ["team_stints", "note", "TEXT"],
-  ["bouts", "odds_blue", "REAL"], ["bouts", "contract_lb", "REAL"], ["bouts", "title_org_id", "INTEGER"], ["bouts", "title_vacant", "INTEGER"],
+  ["bouts", "odds_blue", "REAL"], ["bouts", "contract_lb", "REAL"], ["bouts", "title_org_id", "INTEGER"], ["bouts", "title_vacant", "INTEGER"], ["bouts", "more_titles", "TEXT"],
 ];
 
 function addMissingColumns(db: DatabaseSync) {

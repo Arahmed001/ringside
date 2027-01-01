@@ -2,6 +2,7 @@ import Link from "@/components/L";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { punchLines } from "@/lib/lookups";
+import { boutTitles } from "@/lib/lineage";
 import { getWorld, recordStr } from "@/lib/world";
 import { boutPageNotes } from "@/lib/accounts/corrections";
 import { CorrectionNotes } from "@/components/CorrectionNotes";
@@ -114,6 +115,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
           {b.fromWikipedia && <span className="chip" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}
           {b.contractLb && <span className="chip !border-gold/40 !text-gold">{t("Catchweight {n} lb", { n: b.contractLb })}</span>}
           {b.title && <span className="chip !border-gold/50 !text-gold">{body ? <Link href={`/orgs/${body.slug}`}>{body.name.match(/\(([^)]+)\)/)?.[1] ?? t.name(body.name)}</Link> : null} {b.titleVacant ? t("{title} (vacant)", { title: t.name(b.title) }) : t.name(b.title)}</span>}
+          {boutTitles(w, b).slice(1).map((x) => <span key={x.title} className="chip !border-gold/50 !text-gold">{b.titleVacant ? t("{title} (vacant)", { title: t.name(x.title) }) : t.name(x.title)}</span>)}
           {ev.broadcaster && (ev.broadcasterOrgId && w.orgs.get(ev.broadcasterOrgId) ? <Link href={`/orgs/${w.orgs.get(ev.broadcasterOrgId)!.slug}`} className="chip hover:!text-gold">{t.name(ev.broadcaster)}</Link> : <span className="chip">{t.name(ev.broadcaster)}</span>)}
           {ev.attendance && <span className="chip">{t("{n} attended", { n: ev.attendance.toLocaleString("en-US") })}</span>}
           <span className="ms-auto"><PrintButton /></span>

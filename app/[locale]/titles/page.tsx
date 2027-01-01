@@ -22,7 +22,7 @@ export default async function Titles({ searchParams }: { searchParams: Promise<{
   const holders = new Map<number, number>();
   for (const b of mine) if (b.current && !b.stale) holders.set(b.current.boxerId, (holders.get(b.current.boxerId) ?? 0) + 1);
   const multi = [...holders].filter(([, n]) => n > 1);
-  const totalDefenses = mine.reduce((s, b) => s + b.reigns.reduce((x, r) => x + r.defenses.length, 0), 0);
+  const totalDefenses = new Set(mine.flatMap((b) => b.reigns.flatMap((r) => r.defenses.map((d) => d.boutId)))).size;
   const q = sex === "female" ? "?sex=female" : "";
 
   return (

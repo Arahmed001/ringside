@@ -317,6 +317,8 @@ export function mapFight(f: ApiFight, notes: Notes, index = 0): { bout: Provider
     title: cleanText(f.titles?.[0]?.name, notes), position: index, // card order is not in the feed: the order the fights came back in
   };
   if (bout.title) { const body = titleBody(bout.title); if (body) bout.titleOrgExternalId = body.ext; else notes.titleBodyUnknown++; }
+  const more = moreTitles(f.titles?.map((x) => cleanText(x?.name, notes)));
+  if (more.length) bout.moreTitles = more;
   const scores = finished && hasScorecards(method) ? cleanScores(f.scores) : []; // only a fight that went to the cards has scores: a stoppage with scores attached is a feed slip, not a result
   if (scores.length) bout.scores = scores;
   return { bout, event, fighterIds: [a.fighter_id, b.fighter_id] };
@@ -354,6 +356,8 @@ const TITLE_BODIES: { re: RegExp; ext: string; name: string }[] = [
   { re: /^IBF\b/i, ext: "bda-o-ibf", name: "International Boxing Federation" }, { re: /^WBO\b/i, ext: "bda-o-wbo", name: "World Boxing Organization" },
   { re: /^The Ring\b/i, ext: "bda-o-ring", name: "The Ring" },
 ];
+/** Round 332: the titles after the first, each once; only belts of a body we know (an unknown one could not be placed). */
+export const moreTitles = (names: (string | null)[] | undefined): string[] => [...new Set((names ?? []).slice(1).filter((n): n is string => !!n && n !== names![0] && !!titleBody(n)))];
 export const titleBody = (title: string | null | undefined) => TITLE_BODIES.find((b) => b.re.test((title ?? "").trim()));
 
 const WHITE_FLAG = "🏳️";
@@ -1138,7 +1142,7 @@ export function boxingDataApiProvider(o: BoxingDataApiOptions): BoxingDataApiPro
       return (rankingsCache ??= loadRankings());
     },
     fetchOrgs: async (): Promise<ProviderOrg[]> => { // only the bodies a loaded belt names: an unlinked one would be an orphan
-      const used = new Set((await once()).bouts.map((b) => b.titleOrgExternalId).filter(Boolean));
+      const used = new Set((await once()).bouts.flatMap((b) => [b.titleOrgExternalId, ...(b.moreTitles ?? []).map((x) => titleBody(x)?.ext)]).filter(Boolean));
       return TITLE_BODIES.filter((b) => used.has(b.ext)).map((b) => ({ externalId: b.ext, name: b.name, kind: b.ext === "bda-o-ring" ? "magazine" as const : "sanctioning_body" as const }));
     },
     fetchBoxers: async () => (await once()).boxers, fetchEvents: async () => (await once()).events, fetchBouts: async () => (await once()).bouts,

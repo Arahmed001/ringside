@@ -78,7 +78,7 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
     [t("Event"), <Link key="e" href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link>],
     // only the known parts: a venue stored as "Unknown", or a card with no country, is left out
     ...(event && placeLine(t, [event.venue]) ? [[t("Venue"), [placeLine(t, [event.venue, event.city]), hasCountry(event.country) ? countryName(event.country, t.locale) : ""].filter(Boolean).join(t.locale === "ar" ? "، " : ", ")] as [string, React.ReactNode]] : []),
-    ...(bout.title ? [[t("Title"), t.name(bout.title)] as [string, React.ReactNode]] : []),
+    ...(bout.title ? [[t("Title"), [bout.title, ...(bout.moreTitles ?? [])].map((x) => t.name(x)).join(" · ")] as [string, React.ReactNode]] : []),
     ...(bout.rounds > 0 && !off ? [[t("Scheduled distance"), t.n(bout.rounds, "{n} round", "{n} rounds")] as [string, React.ReactNode]] : []),
     ...(decided && shown.endRound ? [[t("Ended"), bout.roundTime && shown.endRound === bout.endRound ? t("Round {r}, {time}", { r: shown.endRound, time: bout.roundTime }) : t("Round {r}", { r: shown.endRound })] as [string, React.ReactNode]] : []),
     ...(bout.method && (mine || theirs) ? [[t("Knockdowns"), t("{a} scored · {b} suffered", { a: mine, b: theirs })] as [string, React.ReactNode]] : []),
@@ -93,7 +93,7 @@ export async function BoutLine({ bout, focusId, context, event }: { bout: BoutRo
         <td className="pe-3"><Link href={`/boxers/${opp.s}`} className="hover:text-gold">{t.name(opp.n)}</Link>{context && <div className="tabular text-xs text-muted">{context}</div>}</td>
         <td className="whitespace-nowrap pe-3 tabular text-muted">{shownHow(bout, t)}{off && <div className="text-xs">{off}</div>}</td>
         <td className="hidden pe-3 text-muted sm:table-cell"><Link href={`/events/${bout.eventId}`} className="hover:text-ink">{t.name(bout.eventName)}</Link></td>
-        <td className="hidden pe-3 text-end text-xs text-gold md:table-cell">{bout.title ? t.name(bout.title) : ""}{bout.fromWikipedia && <span className="ms-2 text-muted" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}</td>
+        <td className="hidden pe-3 text-end text-xs text-gold md:table-cell">{bout.title ? t.name(bout.title) : ""}{bout.moreTitles && <span className="ms-1 whitespace-nowrap text-muted" title={bout.moreTitles.map((x) => t.name(x)).join(" · ")}>{t("+{n} more", { n: bout.moreTitles.length })}</span>}{bout.fromWikipedia && <span className="ms-2 text-muted" title={t("Not in the data supplier's feed: added from a Wikipedia record table after review.")}>{t("From Wikipedia")}</span>}</td>
       </>}
       details={
         <div className="rounded-lg bg-panel2/60 p-3">
