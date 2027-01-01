@@ -5283,3 +5283,12 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **The 18 fights of round 335** (16 fights, 18 titles), looked up one by one: 12 fights were not for a world title (regional, Gold, Silver or Intercontinental titles, an eliminator, a tournament final, or none), and lose it. Ogawa v Farmer 2017 is a no contest (Nevada, 18 April 2018; failed drug test).
   Three stay: Braehmer v Gutknecht 2016 and Niyomtrong v Moonsri 2022 (the champion is on the list under another spelling) and Niyomtrong v Zarate 2025 (the vacant WBC title).
 - **Less certain:** Ruhe v Sungarov 2026, Alvarado v Timmons 2025 and Ismoilov v Maigwisya 2025: no report names the title, but the lists of world champions have none of them.
+
+## 466. Round 337: the fights listed twice, and a fight against the wrong fighter (2027-01-01)
+
+- **The live list:** 114 pairs of Wikipedia fights of the same two boxers, with the same winner, 120 days or less apart. 88 are real second meetings (both articles agree on each, or one article lists both). In 26 each article gives its own date for one fight.
+- **Which date stays:** the one in the list of champions, the articles' own text, or a report. For two fights (Lavigne v Walcott 1895, Jimenez v Machado 2016) both dates are wrong: one copy stays and its card is dated right.
+  Least certain: Canto v Bernal 1981 (29 March kept over 21 March; no report from the time was found).
+- **A `cardDate` entry may name a card from Wikipedia**, and a fight whose card was dated right is not proposed again under the old date (`writtenFor`, `lib/watch/history.ts`). The card of a dropped copy goes with it.
+- **The wrong fighter:** Sam McVey's article has `[[Sam Langford|Sandy Ferguson]]` for 10 August 1915. Since round 244 the link decided, whatever the cell showed. Now a cell that shows somebody else's name (`shownAsAnother`) needs the linked fighter's own article to have the fight that night.
+- **`remove`:** a new entry in `data/corrections/fights.json` for a Wikipedia fight that was never between those two. A replay of the approvals applies all three kinds again.

@@ -40,7 +40,17 @@ money and broadcasts, and the empty card goes. Nothing is removed when the copy 
 
 Either id of `drop`/`keep` may be a Wikipedia fight's (`wikipedia:...`, round 336): two articles can give one fight two dates, and each was approved.
 `npm run watch -- --replay` removes the copy again after it puts the approvals back. Find the pairs by the same two boxers and winner within 120 days;
-two real meetings are in both articles, each under its own date.
+two real meetings are in both articles, each under its own date. The card written for the copy goes with it. When both articles are wrong, keep one copy
+and add a `cardDate` entry for its card (`wikipedia:event:...`, round 337); the fight is not proposed again under the old date.
+
+### A fight against the wrong fighter (round 337)
+
+```json
+{ "remove": "wikipedia:wikipedia:event:1915-08-10:...", "source": "https://en.wikipedia.org/wiki/...", "reason": "...", "decided": "owner, yyyy-mm-dd" }
+```
+
+An article can link one fighter and show another's name (`[[Sam Langford|Sandy Ferguson]]` in Sam McVey's record). The fight and its card go. Only a fight from
+Wikipedia can be removed this way. New proposals of this kind are refused unless the linked fighter's own article has the fight that night.
 
 ### A wrong result (round 297)
 

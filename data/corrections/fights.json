@@ -18382,5 +18382,209 @@
     "source": "https://www.espn.com/boxing/story/_/id/23236085/kenichi-ogawa-suspended-nsac-stripped-junior-lightweight-title-failed-drug-test-decemeber",
     "reason": "Kenichi Ogawa v Tevin Farmer, 2017-12-09: a split decision for Ogawa, changed to a no contest by the Nevada commission on 18 April 2018 after he failed a drug test; the IBF took the title back.",
     "decided": "owner, 2027-01-01 (round 336: world titles that were not at stake)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1895-12-21:wikidata:Q1645858:wikidata:Q1691641:wikidata:Q1645858:wikidata:Q1691641",
+    "keep": "wikipedia:wikipedia:event:1895-12-12:wikidata:Q1645858:wikidata:Q1691641:wikidata:Q1645858:wikidata:Q1691641",
+    "source": "https://senya13.blogspot.com/2010/08/1895-12-02-george-kid-lavigne-w-pts15.html",
+    "reason": "Kid Lavigne v Barbados Joe Walcott: one fight, dated 1895-12-12 in one article and 1895-12-21 in the other; neither date is right: the New York Sun of 3 December 1895 reports the fight from Maspeth, \"Dec. 2\".",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "cardDate": "wikipedia:event:1895-12-12:wikidata:Q1645858:wikidata:Q1691641",
+    "from": "1895-12-12",
+    "to": "1895-12-02",
+    "source": "https://senya13.blogspot.com/2010/08/1895-12-02-george-kid-lavigne-w-pts15.html",
+    "reason": "Kid Lavigne v Barbados Joe Walcott: neither date is right: the New York Sun of 3 December 1895 reports the fight from Maspeth, \"Dec. 2\".",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1918-03-02:wikidata:Q1646026:wikidata:Q326888:wikidata:Q1646026:wikidata:Q326888",
+    "keep": "wikipedia:wikipedia:event:1918-05-02:wikidata:Q1646026:wikidata:Q326888:wikidata:Q1646026:wikidata:Q326888",
+    "source": "https://en.wikipedia.org/wiki/Jack_Britton",
+    "reason": "Jack Britton v Ted \"Kid\" Lewis: one fight, dated 1918-05-02 in one article and 1918-03-02 in the other; Lewis's own article lists the fight between 16 April and 17 May 1918, so its \"2 Mar\" is a slip for 2 May.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1925-06-02:wikidata:Q712859:wikidata:Q734471:wikidata:Q712859:wikidata:Q734471",
+    "keep": "wikipedia:wikipedia:event:1925-07-02:wikidata:Q712859:wikidata:Q734471:wikidata:Q712859:wikidata:Q734471",
+    "source": "https://boxingnewsonline.net/news/on-this-day-harry-greb-vs-mickey-walker-and-the-most-famous-street-fight-in-history/",
+    "reason": "Harry Greb v Mickey Walker: one fight, dated 1925-07-02 in one article and 1925-06-02 in the other; Boxing News gives 2 July 1925.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1939-02-27:wikidata:Q1645998:wikidata:Q3195078:wikidata:Q1645998:wikidata:Q3195078",
+    "keep": "wikipedia:wikipedia:event:1939-03-27:wikidata:Q1645998:wikidata:Q3195078:wikidata:Q1645998:wikidata:Q3195078",
+    "source": "https://en.wikipedia.org/wiki/Ken_Overlin",
+    "reason": "Teddy Yarosz v Ken Overlin: one fight, dated 1939-03-27 in one article and 1939-02-27 in the other; the text of Overlin's article also gives 27 March 1939.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1941-03-09:wikidata:Q1646251:wikidata:Q3195078:wikidata:Q1646251:wikidata:Q3195078",
+    "keep": "wikipedia:wikipedia:event:1941-05-09:wikidata:Q1646251:wikidata:Q3195078:wikidata:Q1646251:wikidata:Q3195078",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_middleweight_boxing_champions",
+    "reason": "Billy Soose v Ken Overlin: one fight, dated 1941-05-09 in one article and 1941-03-09 in the other; the list of champions and the text of Overlin's article give 9 May 1941.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1941-06-29:wikidata:Q1378567:wikidata:Q3087001:wikidata:Q1378567:wikidata:Q3087001",
+    "keep": "wikipedia:wikipedia:event:1941-07-29:wikidata:Q1378567:wikidata:Q3087001:wikidata:Q1378567:wikidata:Q3087001",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_welterweight_boxing_champions",
+    "reason": "Fritzie Zivic v Freddie 'Red' Cochrane: one fight, dated 1941-07-29 in one article and 1941-06-29 in the other; the list of champions and the text of both articles give 29 July 1941.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1981-03-21:wikidata:Q1396384:wikidata:Q4922602:wikidata:Q1396384:wikidata:Q4922602",
+    "keep": "wikipedia:wikipedia:event:1981-03-29:wikidata:Q1396384:wikidata:Q4922602:wikidata:Q1396384:wikidata:Q4922602",
+    "source": "https://en.wikipedia.org/wiki/Miguel_Canto",
+    "reason": "Miguel Canto v Gabriel Bernal: one fight, dated 1981-03-29 in one article and 1981-03-21 in the other; Canto's article has had 29 March since at least 2016; Bernal's table, added later, has 21 March; no report from the time was found.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1985-09-02:wikidata:Q1979362:wikidata:Q1979953:wikidata:Q1979362:wikidata:Q1979953",
+    "keep": "wikipedia:wikipedia:event:1985-09-21:wikidata:Q1979362:wikidata:Q1979953:wikidata:Q1979362:wikidata:Q1979953",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_cruiserweight_boxing_champions",
+    "reason": "Bernard Benton v Alfonso Ratliff: one fight, dated 1985-09-21 in one article and 1985-09-02 in the other; the list of champions and both succession boxes give 21 September 1985.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1987-06-08:wikidata:Q1686300:wikidata:Q3107899:wikidata:Q1686300:wikidata:Q3107899",
+    "keep": "wikipedia:wikipedia:event:1987-05-08:wikidata:Q1686300:wikidata:Q3107899:wikidata:Q1686300:wikidata:Q3107899",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_super-bantamweight_boxing_champions",
+    "reason": "Jeff Fenech v Samart Payakaroon: one fight, dated 1987-05-08 in one article and 1987-06-08 in the other; the list of champions and both succession boxes give 8 May 1987.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1987-07-08:wikidata:Q1979810:wikidata:Q21567428:wikidata:Q1979810:wikidata:Q21567428",
+    "keep": "wikipedia:wikipedia:event:1987-08-08:wikidata:Q1979810:wikidata:Q21567428:wikidata:Q1979810:wikidata:Q21567428",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_super-flyweight_boxing_champions",
+    "reason": "Santos Benigno Laciar v Sugar Baby Rojas: one fight, dated 1987-08-08 in one article and 1987-07-08 in the other; the list of champions and the text of Rojas's article give 8 August 1987.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1988-06-26:wikidata:Q3063834:wikidata:Q6279559:wikidata:Q3063834:wikidata:Q6279559",
+    "keep": "wikipedia:wikipedia:event:1988-09-26:wikidata:Q3063834:wikidata:Q6279559:wikidata:Q3063834:wikidata:Q6279559",
+    "source": "https://ringmagazine.com/en/news/fabrice-benichou-best-i-ever-faced",
+    "reason": "Fabrice Benichou v Jose Sanabria: one fight, dated 1988-09-26 in one article and 1988-06-26 in the other; The Ring puts the fight in September 1988.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1990-04-23:wikidata:Q1648002:wikidata:Q3259528:wikidata:Q1648002:wikidata:Q3259528",
+    "keep": "wikipedia:wikipedia:event:1990-08-17:wikidata:Q1648002:wikidata:Q3259528:wikidata:Q1648002:wikidata:Q3259528",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_light-welterweight_boxing_champions",
+    "reason": "Martín Coggi v Loreto Garza: one fight, dated 1990-08-17 in one article and 1990-04-23 in the other; the list of champions and the text of Garza's article give 17 August 1990.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1991-09-18:wikidata:Q21567428:wikidata:Q3567136:wikidata:Q21567428:wikidata:Q3567136",
+    "keep": "wikipedia:wikipedia:event:1991-09-28:wikidata:Q21567428:wikidata:Q3567136:wikidata:Q21567428:wikidata:Q3567136",
+    "source": "https://www.timeslive.co.za/sunday-times-daily/sport/2021-09-27-blast-from-the-past-sweet-victory-for-ncita-as-he-outpoints-sugar-baby-rojas/",
+    "reason": "Sugar Baby Rojas v Welcome Ncita: one fight, dated 1991-09-28 in one article and 1991-09-18 in the other; TimesLive gives 28 September 1991.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1992-03-11:wikidata:Q1686300:wikidata:Q173873:wikidata:Q1686300:wikidata:Q173873",
+    "keep": "wikipedia:wikipedia:event:1992-03-01:wikidata:Q1686300:wikidata:Q173873:wikidata:Q1686300:wikidata:Q173873",
+    "source": "https://en.wikipedia.org/wiki/Jeff_Fenech",
+    "reason": "Jeff Fenech v Azumah Nelson: one fight, dated 1992-03-01 in one article and 1992-03-11 in the other; the text of Fenech's own article gives 1 March 1992.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1993-11-16:wikidata:Q16307841:wikidata:Q6309205:wikidata:Q16307841:wikidata:Q6309205",
+    "keep": "wikipedia:wikipedia:event:1993-11-26:wikidata:Q16307841:wikidata:Q6309205:wikidata:Q16307841:wikidata:Q6309205",
+    "source": "https://en.wikipedia.org/wiki/Rolando_Pascua",
+    "reason": "Rolando Pascua v Julio César Borboa: one fight, dated 1993-11-26 in one article and 1993-11-16 in the other; the text of Pascua's own article gives 26 November 1993.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:1994-05-04:wikidata:Q1260458:wikidata:Q2388183:wikidata:Q1260458:wikidata:Q2388183",
+    "keep": "wikipedia:wikipedia:event:1994-04-05:wikidata:Q1260458:wikidata:Q2388183:wikidata:Q1260458:wikidata:Q2388183",
+    "source": "https://www.boxingnewsonline.net/the-world-heavyweight-champions-who-fought-at-york-hall",
+    "reason": "Henry Akinwande v Johnny Nelson: one fight, dated 1994-04-05 in one article and 1994-05-04 in the other; Boxing News puts Akinwande's one York Hall fight in April 1994; the other date swaps day and month.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2002-06-27:wikidata:Q250736:wikidata:Q2929190:wikidata:Q250736:wikidata:Q2929190",
+    "keep": "wikipedia:wikipedia:event:2002-07-27:wikidata:Q250736:wikidata:Q2929190:wikidata:Q250736:wikidata:Q2929190",
+    "source": "https://lasvegassun.com/news/2002/jul/25/fight-schedule/",
+    "reason": "Julio César Green v Byron Mitchell: one fight, dated 2002-07-27 in one article and 2002-06-27 in the other; the Las Vegas Sun of 25 July 2002 lists the fight as still to come.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2003-09-21:wikidata:Q462162:wikidata:Q6152106:wikidata:Q462162:wikidata:Q6152106",
+    "keep": "wikipedia:wikipedia:event:2003-06-21:wikidata:Q462162:wikidata:Q6152106:wikidata:Q462162:wikidata:Q6152106",
+    "source": "https://womenboxing.com/fightjune2003.htm",
+    "reason": "Lucia Rijker v Jane Couch: one fight, dated 2003-06-21 in one article and 2003-09-21 in the other; the report is among the fights of June 2003, on the Lewis v Klitschko card of 21 June.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2009-05-19:bda-f-6715fc1faf69bb50508b7bb9:wikidata:Q73920:bda-f-6715fc1faf69bb50508b7bb9:wikidata:Q73920",
+    "keep": "wikipedia:wikipedia:event:2009-06-19:bda-f-6715fc1faf69bb50508b7bb9:wikidata:Q73920:bda-f-6715fc1faf69bb50508b7bb9:wikidata:Q73920",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_light-heavyweight_boxing_champions",
+    "reason": "Jean Pascal v Adrian Diaconu: one fight, dated 2009-06-19 in one article and 2009-05-19 in the other; the list of champions and the text of both articles give 19 June 2009.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2011-06-20:bda-f-6715fc1faf69bb50508b7c55:wikidata:Q1164622:bda-f-6715fc1faf69bb50508b7c55:wikidata:Q1164622",
+    "keep": "wikipedia:wikipedia:event:2011-07-20:bda-f-6715fc1faf69bb50508b7c55:wikidata:Q1164622:bda-f-6715fc1faf69bb50508b7c55:wikidata:Q1164622",
+    "source": "https://en.wikipedia.org/wiki/Antonio_Tarver",
+    "reason": "Antonio Tarver v Danny Green: one fight, dated 2011-07-20 in one article and 2011-06-20 in the other; the text of both articles and the press they cite give 20 July 2011.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2012-08-12:bda-f-69a4024624d81d8526d64335:wikidata:Q348653:bda-f-69a4024624d81d8526d64335:wikidata:Q348653",
+    "keep": "wikipedia:wikipedia:event:2012-12-08:bda-f-69a4024624d81d8526d64335:wikidata:Q348653:bda-f-69a4024624d81d8526d64335:wikidata:Q348653",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_super-middleweight_boxing_champions",
+    "reason": "Mikkel Kessler v Brian Magee: one fight, dated 2012-12-08 in one article and 2012-08-12 in the other; the list of champions and the fight's own article give 8 December 2012; the other date swaps day and month.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2013-02-03:bda-f-6715fc1faf69bb50508b7c79:bda-f-696a9dc5d7f47a46953ac55f:bda-f-6715fc1faf69bb50508b7c79:bda-f-696a9dc5d7f47a46953ac55f",
+    "keep": "wikipedia:wikipedia:event:2013-03-02:bda-f-6715fc1faf69bb50508b7c79:bda-f-696a9dc5d7f47a46953ac55f:bda-f-6715fc1faf69bb50508b7c79:bda-f-696a9dc5d7f47a46953ac55f",
+    "source": "https://www.skysports.com/boxing/news/12183/8537091/matthew-hatton-loses-to-chris-van-heerden-in-ibo-welterweight-title-clash",
+    "reason": "Chris van Heerden v Matthew Hatton: one fight, dated 2013-03-02 in one article and 2013-02-03 in the other; Sky Sports of 3 March 2013 reports the fight \"on Saturday\", 2 March.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2014-03-21:bda-f-6715fc1eaf69bb50508b7960:wikidata:Q65289:bda-f-6715fc1eaf69bb50508b7960:wikidata:Q65289",
+    "keep": "wikipedia:wikipedia:event:2014-03-01:bda-f-6715fc1eaf69bb50508b7960:wikidata:Q65289:bda-f-6715fc1eaf69bb50508b7960:wikidata:Q65289",
+    "source": "https://en.wikipedia.org/wiki/List_of_world_super-middleweight_boxing_champions",
+    "reason": "Arthur Abraham v Robert Stieglitz: one fight, dated 2014-03-01 in one article and 2014-03-21 in the other; the list of champions and the text of both articles give 1 March 2014.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2016-12-26:bda-f-6715fc1faf69bb50508b7af0:wikidata:Q4921031:bda-f-6715fc1faf69bb50508b7af0:wikidata:Q4921031",
+    "keep": "wikipedia:wikipedia:event:2016-12-15:bda-f-6715fc1faf69bb50508b7af0:wikidata:Q4921031:bda-f-6715fc1faf69bb50508b7af0:wikidata:Q4921031",
+    "source": "https://cdn.com.do/deportes/deportes-nacionales/meneito-jimenez-y-la-avispa-puello-volveran-al-ring-de-boxeo-en-febrero/",
+    "reason": "Norbelto Jimenez v Felix Machado: one fight, dated 2016-12-15 in one article and 2016-12-26 in the other; neither date is right: CDN gives 16 December 2016.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "cardDate": "wikipedia:event:2016-12-15:bda-f-6715fc1faf69bb50508b7af0:wikidata:Q4921031",
+    "from": "2016-12-15",
+    "to": "2016-12-16",
+    "source": "https://cdn.com.do/deportes/deportes-nacionales/meneito-jimenez-y-la-avispa-puello-volveran-al-ring-de-boxeo-en-febrero/",
+    "reason": "Norbelto Jimenez v Felix Machado: neither date is right: CDN gives 16 December 2016.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2017-10-17:bda-f-6715fc1faf69bb50508b7a54:bda-f-68286ed8418f4e010bf89d97:bda-f-6715fc1faf69bb50508b7a54:bda-f-68286ed8418f4e010bf89d97",
+    "keep": "wikipedia:wikipedia:event:2017-10-07:bda-f-6715fc1faf69bb50508b7a54:bda-f-68286ed8418f4e010bf89d97:bda-f-6715fc1faf69bb50508b7a54:bda-f-68286ed8418f4e010bf89d97",
+    "source": "https://en.wikipedia.org/wiki/Mohamed_Mimoune",
+    "reason": "Sam Eggington v Mohamed Mimoune: one fight, dated 2017-10-07 in one article and 2017-10-17 in the other; Mimoune's article cites the report of the fight dated 7 October 2017.",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2018-05-26:bda-f-6715fc1faf69bb50508b79f8:bda-f-696f9df5112ecc42c3549603:bda-f-6715fc1faf69bb50508b79f8:bda-f-696f9df5112ecc42c3549603",
+    "keep": "wikipedia:wikipedia:event:2018-03-17:bda-f-6715fc1faf69bb50508b79f8:bda-f-696f9df5112ecc42c3549603:bda-f-6715fc1faf69bb50508b79f8:bda-f-696f9df5112ecc42c3549603",
+    "source": "https://starboxing.com/danny-oconnor-successfuly-defends-his-wbc-title-against-steve-claggett",
+    "reason": "Steve Claggett v Danny O'Connor: one fight, dated 2018-03-17 in one article and 2018-05-26 in the other; the promoter's report has it on St. Patrick's Day (17 March 2018).",
+    "decided": "owner, 2027-01-01 (round 337: fights listed twice)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:1915-08-10:wikidata:Q720924:wikidata:Q776319:wikidata:Q720924:wikidata:Q776319",
+    "source": "https://en.wikipedia.org/wiki/Sam_McVey",
+    "reason": "Sam McVey v Sam Langford, 1915-08-10: McVey knocked out Sandy Ferguson that night; his article links the wrong fighter.",
+    "decided": "owner, 2027-01-01 (round 337: the wrong fighter linked)"
   }
 ]

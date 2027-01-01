@@ -34,6 +34,9 @@ export function correctionsStatus(db: DatabaseSync, o: { fights?: FightCorrectio
       const st = resultState(db, c), label = `result of ${c.result}: ${c.winner === "draw" ? "draw" : `${c.winner} wins`}, ${c.method}`;
       push("fights.json", "result", label, st === "same" ? "applied" : st === "differs" ? "pending" : st === "no fighter" ? "waiting" : "nothing to do",
         st === "same" ? "the fight holds this result" : st === "differs" ? "the fight holds another result" : st === "no fighter" ? "the winner named is not in this fight" : "the fight is not held", c.decided);
+    } else if (c.remove !== undefined) {
+      const b = bout(c.remove);
+      push("fights.json", "remove", `remove ${c.remove}`, b ? "pending" : "applied", b ? `still held (/bouts/${b.id})` : "the fight is not held", c.decided);
     } else if (c.notHeld !== undefined) {
       const st = notHeldState(db, c);
       push("fights.json", "notHeld", `${c.notHeld} never took place`, st === "same" ? "applied" : st === "differs" ? "pending" : st === "has result" ? "waiting" : "nothing to do",

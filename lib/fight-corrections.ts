@@ -50,6 +50,8 @@ export interface FightCorrection {
   rounds?: number;
   /** round 330: a fight (a bout id) that never took place, as `source` shows */
   notHeld?: string;
+  /** round 337: a fight from Wikipedia (a `wikipedia:` id) that was never between these two (the article linked the wrong fighter), as `source` shows: taken away */
+  remove?: string;
   /** round 332: a fight (a bout id) whose titles are wrong: from the `held` ones to those it `is` for */
   titles?: string;
   held?: string[];
@@ -103,6 +105,10 @@ export function correctionProblems(c: FightCorrection): string[] {
     const a = id(c.notHeld, "notHeld"); if (a) p.push(a);
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("notHeld needs the source page (https)");
   }
+  if (c.remove !== undefined) {
+    if (!/^wikipedia:[\w:.-]{3,240}$/.test(String(c.remove))) p.push("remove must be the id of a fight from Wikipedia"); // the supplier's own fights are never simply removed
+    if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("remove needs the source page (https)");
+  }
   if (c.titles !== undefined) {
     const a = /^wikipedia:[\w:.-]{3,240}$/.test(String(c.titles)) ? null : id(c.titles, "titles"); if (a) p.push(a); // round 334: a fight from Wikipedia too
     const list = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 8 && new Set(v).size === v.length && v.every((x) => typeof x === "string" && /^(?:WBA|WBC|IBF|WBO|The Ring) .{4,80}$/.test(x));
@@ -112,7 +118,7 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("titles needs the source page (https)");
   }
   if (c.cardDate !== undefined) {
-    const a = id(c.cardDate, "cardDate"); if (a) p.push(a);
+    const a = /^wikipedia:event:[\w:.-]{1,180}$/.test(String(c.cardDate)) ? null : id(c.cardDate, "cardDate"); /* round 337: a card written for a Wikipedia fight too */ if (a) p.push(a);
     const day = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
     if (!day(c.from) || !day(c.to)) p.push("cardDate needs from and to dates (yyyy-mm-dd)");
     else if (c.from === c.to) p.push("cardDate from and to are the same date");
@@ -131,8 +137,8 @@ export function correctionProblems(c: FightCorrection): string[] {
     else if (c.was && c.was.city === c.place.city && c.was.country === c.place.country && c.place.venue === undefined) p.push("cardPlace was and place are the same");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("cardPlace needs the source page (https)");
   }
-  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined && c.notHeld === undefined && c.titles === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld or titles");
-  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined, c.notHeld !== undefined, c.titles !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
+  if (!c.drop && !c.moveCard && c.result === undefined && c.cardDate === undefined && c.dateChecked === undefined && c.cardPlace === undefined && c.notHeld === undefined && c.titles === undefined && c.remove === undefined) p.push("an entry needs drop/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles or remove");
+  if ([!!c.drop, !!c.moveCard, c.result !== undefined, c.cardDate !== undefined, c.dateChecked !== undefined, c.cardPlace !== undefined, c.notHeld !== undefined, c.titles !== undefined, c.remove !== undefined].filter(Boolean).length > 1) p.push("one change per entry");
   if (typeof c.reason !== "string" || c.reason.trim().length < 10) p.push("reason is required");
   if (typeof c.decided !== "string" || !/\d{4}-\d{2}-\d{2}/.test(c.decided)) p.push("decided needs who and the date (yyyy-mm-dd)");
   return p;
@@ -156,7 +162,7 @@ function fillCard(db: DatabaseSync, from: number, to: number) {
     db.prepare("UPDATE events SET (broadcaster, broadcaster_org_id) = (SELECT broadcaster, broadcaster_org_id FROM events WHERE id = ?) WHERE id = ? AND COALESCE(broadcaster, '') = '' AND broadcaster_org_id IS NULL").run(from, to);
 }
 
-export interface FightCorrectionResult { /** round 332: fights whose titles were changed */ titlesSet?: number; dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; /** round 330: fights marked as never held */ notHeld: number; /** round 330: the fighters (row ids) whose results were set, for the disputed mark */ touched: number[]; waiting: string[] }
+export interface FightCorrectionResult { /** round 332: fights whose titles were changed */ titlesSet?: number; dropped: number; cardsMoved: number; fightsMoved: number; resultsSet: number; cardsRedated: number; cardsPlaced: number; /** round 330: fights marked as never held */ notHeld: number; /** round 337: fights from Wikipedia taken away (the wrong fighter was linked) */ removed?: number; /** round 330: the fighters (row ids) whose results were set, for the disputed mark */ touched: number[]; waiting: string[] }
 
 const tableExists = (db: DatabaseSync, t: string) => !!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 
@@ -193,6 +199,14 @@ export function applyFightCorrections(db: DatabaseSync, list: FightCorrection[] 
         if (r === "missing") continue;
         if (r === "no fighter") { out.waiting.push(`${c.result} (the winner, ${c.winner}, is not in this fight)`); continue; }
         if (r === "changed") { out.resultsSet++; const x = resultRow(db, c.result)!; out.touched.push(x.redId, x.blueId); }
+      } else if (c.remove !== undefined) {
+        const bout = db.prepare("SELECT id, event_id ev, red_id r, blue_id u FROM bouts WHERE external_id = ?").get(c.remove) as { id: number; ev: number; r: number; u: number } | undefined;
+        if (!bout) continue; // already gone
+        for (const t of boutTables) db.prepare(`DELETE FROM ${t} WHERE bout_id = ?`).run(bout.id);
+        db.prepare("DELETE FROM bouts WHERE id = ?").run(bout.id);
+        emptyWikiCard(db, bout.ev);
+        out.touched.push(bout.r, bout.u);
+        out.removed = (out.removed ?? 0) + 1;
       } else if (c.notHeld !== undefined) {
         const st = notHeldState(db, c);
         if (st === "has result") { out.waiting.push(`${c.notHeld} (given as never held, but it has a result now)`); continue; }
@@ -288,7 +302,13 @@ function dropCopy(db: DatabaseSync, drop: number, keep: number, boutTables: read
     db.prepare(`UPDATE OR IGNORE ${t} SET bout_id = ? WHERE bout_id = ?`).run(keep, drop);
     db.prepare(`DELETE FROM ${t} WHERE bout_id = ?`).run(drop);
   }
+  const ev = (db.prepare("SELECT event_id ev FROM bouts WHERE id = ?").get(drop) as { ev: number }).ev;
   db.prepare("DELETE FROM bouts WHERE id = ?").run(drop);
+  emptyWikiCard(db, ev);
+}
+/** Round 337: a card written for one Wikipedia fight goes with it (a supplier's card stays, whatever is on it). */
+function emptyWikiCard(db: DatabaseSync, ev: number) {
+  db.prepare("DELETE FROM events WHERE id = ? AND external_id LIKE 'wikipedia:event:%' AND NOT EXISTS (SELECT 1 FROM bouts WHERE event_id = ?)").run(ev, ev);
 }
 
 type PairRow = { id: number; ext: string; date: string; x: number; y: number; winner: number | null; method: string | null; cards: number; red: string; blue: string };

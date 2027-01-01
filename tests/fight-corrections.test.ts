@@ -95,7 +95,7 @@ test("entries are checked before anything is applied; the committed file is vali
   const ok = { reason: "a reason long enough", decided: "owner, 2026-12-18" };
   assert.match(fc.correctionProblems({ ...ok, drop: "x1" }).join(), /drop and keep go together/);
   assert.match(fc.correctionProblems({ ...ok, drop: "x1", keep: "x1" }).join(), /same fight/);
-  assert.match(fc.correctionProblems({ ...ok }).join(), /needs drop\/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld or titles/);
+  assert.match(fc.correctionProblems({ ...ok }).join(), /needs drop\/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles or remove/);
   assert.match(fc.correctionProblems({ drop: "x1", keep: "x2", reason: "short", decided: "" }).join(), /reason is required.*decided/);
   fs.writeFileSync(file, JSON.stringify([{ drop: "x1", reason: "a reason long enough", decided: "owner, 2026-12-18" }]));
   assert.throws(() => fc.loadFightCorrections(), /entry 1: drop and keep go together/);

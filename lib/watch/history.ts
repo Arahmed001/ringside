@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fetchPage } from "../importers/wikipedia-champions";
-import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName } from "./fights";
+import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName, spelledClose } from "./fights";
+import { namesShareWord } from "../name-words";
 import { heldCount, officialTotals, ownDates, wikiDates, wrongPerson } from "../wrong-era";
 import { parseRecordTable, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
@@ -52,6 +53,19 @@ export function opponentOf(h: Held, holder: Boxer, row: RecordRow, born: Map<num
   const y = born.get(fits[0].id);
   return y && (year - y < 16 || year - y > 50) ? null : fits[0];
 }
+
+/**
+ * Round 337: a cell that links one fighter and shows another's name ("[[Sam Langford|Sandy Ferguson]]" in Sam McVey's record) is a slip in the article. True when nothing the
+ * cell shows is a name, alias or nickname of the linked fighter, nor a word of one ("Kenny Norton" for Ken Norton, "Prince Naseem" for Naseem Hamed are fine): then only the
+ * linked fighter's own article, having the fight that night, makes it his.
+ */
+export function shownAsAnother(row: RecordRow, b: { name: string; aliases: string[]; nickname?: string | null; title: string | null }): boolean {
+  const names = [b.name, ...b.aliases, b.nickname ?? "", (b.title ?? "").replace(/_/g, " ").replace(/\s*\(.*\)$/, "")].filter(Boolean);
+  return !names.some((n) => sameName(n, row.opponent) || namesShareWord(n, row.opponent) || spelledClose(row.opponent, n));
+}
+
+/** Round 337: the two boxers' fight whose card was written for this date, whatever the card is dated now (a cardDate correction moves the date and not the id). */
+const writtenFor = (h: Held, a: Boxer, b: Boxer, date: string) => (h.byBoxer.get(a.id) ?? []).some((q) => q.status !== "cancelled" && (q.r === b.id || q.u === b.id) && (q.x ?? "").startsWith(`${WIKI_BOUT_PREFIX}${HISTORY_EVENT_PREFIX}${date}:`));
 
 /** Why no card may be written for this fight: either boxer already fights within a day, or the two meet within three days, on a card held. */
 export function busy(h: Held, a: Boxer, b: Boxer, date: string): string | null {
@@ -184,7 +198,7 @@ export const historySource: WatchSource = {
           const [red, blue] = holder.ext < opponent.ext ? [holder, opponent] : [opponent, holder];
           const key = `${row.date}|${red.ext}|${blue.ext}`;
           if (done.has(key)) continue;
-          if (busy(h, holder, opponent, row.date)) continue; // a card is held for one of them that night: wikipedia:fights's business, or the vendor's
+          if (writtenFor(h, holder, opponent, row.date) || busy(h, holder, opponent, row.date)) continue; // a card is held for one of them that night: wikipedia:fights's business, or the vendor's
           done.add(key);
           const scope = `history|${row.date}|${red.ext}|${blue.ext}`;
           res.scope.push(scope);
@@ -205,7 +219,7 @@ export const historySource: WatchSource = {
                 const other = otherDate(row, mine.rows.filter((r) => isOf(r, opponent)), theirs.rows.filter((r) => isOf(r, holder)));
                 if (other) {
                   const theirKey = `${other}|${red.ext}|${blue.ext}`;
-                  if (done.has(theirKey) || (h.byBoxer.get(holder.id) ?? []).some((q) => q.status !== "cancelled" && q.date === other && (q.r === opponent.id || q.u === opponent.id))) {
+                  if (done.has(theirKey) || writtenFor(h, holder, opponent, other) || (h.byBoxer.get(holder.id) ?? []).some((q) => q.status !== "cancelled" && q.date === other && (q.r === opponent.id || q.u === opponent.id))) {
                     res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: `${opponent.name}'s article dates this fight ${other}, and it is held or proposed under that date; nothing proposed` }); continue;
                   }
                   done.add(theirKey);
@@ -213,6 +227,9 @@ export const historySource: WatchSource = {
                 lacking = other ? `${opponent.name}'s article dates this fight ${other}` : `${opponent.name}'s article does not have this fight`;
               }
             }
+          }
+          if (told.length === 1 && shownAsAnother(row, opponent)) {
+            res.refused.push({ scope: `${holder.name} v ${row.opponent}, ${row.date}`, reason: `the article's cell shows ${row.opponent} and links ${opponent.name}, whose own article does not have the fight: nothing proposed` }); continue;
           }
           const fights = told.map((t) => fightOf(t.row, t.holder, t.opponent));
           if (fights.some((f) => !f)) { res.refused.push({ scope: `${holder.name} v ${opponent.name}, ${row.date}`, reason: "an article's row does not give the rounds exactly" }); continue; }
