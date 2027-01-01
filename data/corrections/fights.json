@@ -18958,5 +18958,35 @@
     "source": "https://en.wikipedia.org/wiki/Joel_Casamayor",
     "reason": "Diego Corrales v Joel Casamayor, 2006-10-07: held for the WBC title alone; Casamayor's record: \"Won The Ring and vacant WBC lightweight titles\".",
     "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "result": "bda-b-696fb96c112ecc42c354d05c",
+    "winner": "bda-f-68b71905722b2ac346f56191",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Taylor_Mabika",
+    "reason": "Ilunga Makabu v Taylor Mabika, Kinshasa, 2018-08-25: both fighters' Wikipedia records (revisions 1392818589 and 1306034906) have Mabika retired in his corner after round 4 (RTD 4 of 12, 3:00); held as a TKO in round 5. An RTD is recorded in the round just finished.",
+    "decided": "owner, 2027-01-01 (round 340: both records agree)"
+  },
+  {
+    "result": "bda-b-69612b7d6d169b2d09bdbf15",
+    "winner": "bda-f-6715fc1faf69bb50508b7a83",
+    "method": "RTD",
+    "endRound": 10,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Derek_Chisora",
+    "reason": "Tyson Fury v Derek Chisora II, London, 2014-11-29: both fighters' Wikipedia records have Chisora retired in his corner after round 10 (RTD 10 of 12, 3:00); held as a decision over 12 rounds (UD).",
+    "decided": "owner, 2027-01-01 (round 340: both records agree)"
+  },
+  {
+    "result": "bda-b-696fa231112ecc42c3549ea9",
+    "winner": "bda-f-6715fc1faf69bb50508b7a10",
+    "method": "RTD",
+    "endRound": 10,
+    "roundTime": "0:06",
+    "source": "https://en.wikipedia.org/wiki/Miguel_Cotto",
+    "reason": "Miguel Cotto v Sergio Martínez, New York, 2014-06-07: both fighters' Wikipedia records have Martínez retired by his corner as round 10 began (RTD 10 of 12, 0:06); held as a decision over 12 rounds (UD).",
+    "decided": "owner, 2027-01-01 (round 340: both records agree)"
   }
 ]

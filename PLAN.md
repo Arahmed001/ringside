@@ -5309,3 +5309,20 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **A name alone is not a match:** the fighter's age and fights must fit the day (Hasim Rahman's 2005 reign had gone to his son).
 - **Measured on a copy with the live Wikipedia title fights**, full men's belts: "took the belt when the holder was not in the fight" 294 to 23, "passed on without the champion" 169 to 15. Most of the 15 are the WBA's Super title (champions of both of its lines).
 - **21 corrections:** six world title fights held twice because one fighter's article has the wrong year; two card dates; twelve missing titles; and two fights of the Venezuelan Roger Gutiérrez taken off his American namesake. García v Varela, 13 September and 13 December 2008, really was fought twice.
+
+## 469. Round 340: the fights under two dates, and three retirements held as something else (2027-01-01)
+
+The owner chose the 12 unchecked fights a Wikipedia record dates differently from the supplier (2027-01-01).
+
+**The dates: none changes, and none of the 12 is on the site twice.** (Looked at on the live pages.)
+- Ten are settled in the supplier's favour, by another record of the card or fight, or a listing of the time: Charlo v Davis (Matthysse's record),
+  Gausha v Caplinger (Gary Russell Jr.'s, Browne's), Usyk v Mendoza (Bursak's), Arthur v Orsos (Bakole's), Makabu v Mabika (Mabika's),
+  Ramírez v Villanueva (Reséndiz's), Kossobutskiy v Machimana (Lubega's), Ibeh v Cortes-Acosta (Cortes-Acosta's, Moloney's),
+  Włodarczyk v Reynoso (Masternak's, Whateley's), Williams v Garrido (Ennis's, Rodriguez's). `fights:unconfirmed` already counts these as the record's slip.
+- Two stay open, as in rounds 301-303: Kalajdzic v Theran (only a preview of the day, whose site does not resolve) and de los Santos v Antigua
+  (only an aggregator). Their dates are kept and no `dateChecked` is written: a preview or an aggregator alone is not a source.
+
+**Three results (fights.json `result`), found on the way:** Makabu v Mabika 2018 was held as TKO 5, and both records say RTD 4; Fury v Chisora II and
+Cotto v Martínez (both 2014) were held as UD 12, and both records say RTD 10. Of the 272 local fights where both fighters' cached records have
+the fight on our date, those two were the only ones with a decision against a stoppage; no winner and no round differed; 10 more are held as KO or TKO where both
+records say RTD (left as they are). The local copy links few fighters to their articles, so production holds many more fights to compare.
