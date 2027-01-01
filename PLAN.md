@@ -5418,3 +5418,27 @@ Each reported score was then looked for again next to the two fighters' names, s
 replaced or reworded by that: Sosulin v Kurbanov is now counted from the WBA's round-by-round sheet.
 
 `results:check`: 2,113 results with scores, none that does not fit its scores (32 when the check was written).
+
+## 474. Round 345: split decisions, draws and title fights (2027-01-01)
+
+The owner chose to do both together: 314 split decisions and draws whose scores were shown in the supplier's order, and 162 title fights decided on
+points with no scores.
+
+**Split decisions need no research.** Two judges for the winner, one for the loser: when two of the supplier's cards point one way and one the other, the
+two are the winner's. Checked against Wikipedia's text in the 62 fights where the third card's numbers differ from the others (so the text could have
+shown it wrong): 62 of 62 agree. 243 fights now show the winner's number first, by the rule.
+
+**Draws.** One whose cards read the same turned round (115-113, 113-115, 114-114) is right either way. For the rest the supplier mostly gives the red
+corner first, but not always (six found the other way round, Fury v Wilder among them), so each has its own source. A `scores` entry may now
+hold the same cards in `held` and `is`: a report confirms the order.
+
+**217 corrections, all approved by the owner (2027-01-01): 211 scores** (155 title fights that had none; 54 draws; two split decisions of which the supplier had one card) **and six found on the way:** Hernández v
+Aleksandrov 1997 was a split decision; Guzman v Lopez 2025 a majority decision, for a WBC International belt; Piteau v Sánchez was for the WBA Gold belt; Bellusci v
+Hernandez cannot have been for the IBF title; Perez v Crolla was in Manchester, England.
+
+**Traps met:** Wikipedia's fighter pages often give the other meeting's scores (Wright v Mosley, Forrest v Mosley, Mayweather v Maidana); Guerrero v
+Berto had ten-round scores for twelve rounds. All were looked up again. Each reported score was looked for next to the two names.
+
+**Left:** sources disagree: Perez v Takam 2014, Santiago v Taniguchi 2026, Delgado v Ramirez 2025. Report not readable: Webster v Clarkson 2020.
+Not found: Hernández v Aleksandrov, Hernández v Hernandez 1997, Morales v Chávez 2004, Díaz v Cotto 2006, Bellusci v Hernandez 2026.
+Dates that may be a day out: Chavez v Flores, Trinidad v Parra, Delgado v Ramirez (2025); Schofield v Bahdi, Sanchez v Demarco (2026).

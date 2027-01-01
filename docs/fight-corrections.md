@@ -105,7 +105,7 @@ the importer kept them (round 332), and fills them in only where a fight has a t
 
 `is` gives the cards with the **red corner's number first**; one card when the referee alone scored it (common in Britain); `[]` when the supplier's
 cannot be right and the real ones are not known (the page then shows none). `held` is what the supplier gave, `[]` for none. The supplier's own scores are
-never changed: the right ones are kept beside them (`bouts.report_scores`) and shown instead. Applied only while the supplier's are the ones in `held`.
+never changed (`held` and `is` may be the same: a report then confirms whose number is whose, as for a draw): the right ones are kept beside them (`bouts.report_scores`) and shown instead. Applied only while the supplier's are the ones in `held`.
 `npm run results:check` lists decisions whose scores do not fit the result.
 
 ### Bare-knuckle bouts (round 297)

@@ -16,7 +16,7 @@ test("round 344: the winner's number goes first where the supplier's cards can o
 });
 
 test("round 344: cards that point both ways, and a draw's, stay in the supplier's order", () => {
-  for (const b of [bout("SD", 1, ["96-94", "94-96", "93-97"]), bout("UD", 1, ["90-100", "90-100", "98-92"]), bout("DRAW", null, ["96-94", "94-96", "95-95"]), bout("UD", 1, ["98-94", "x"])])
+  for (const b of [bout("SD", 1, ["96-94", "94-96"]), bout("UD", 1, ["90-100", "90-100", "98-92"]), bout("DRAW", null, ["96-94", "95-95", "95-95"]), bout("UD", 1, ["98-94", "x"])])
     assert.deepEqual(shownScores(b), { scores: b.vendorScores, first: null, from: "supplier" });
 });
 
@@ -47,7 +47,7 @@ test("round 344: a scores entry is set beside the supplier's scores, once, and o
 
 test("round 344: a scores entry that is not plain is refused", () => {
   assert.deepEqual(correctionProblems(entry({ scores: "bout-1" })), []);
-  for (const bad of [entry({ is: ["114"] }), entry({ is: ["91-99", "92-98"] }), entry({ source: "http://example.org" }), entry({ held: undefined }), entry({ result: "b1" })]) assert.ok(correctionProblems({ ...bad, scores: "bout-1" }).length);
+  for (const bad of [entry({ is: ["114"] }), entry({ source: "http://example.org" }), entry({ held: undefined }), entry({ result: "b1" })]) assert.ok(correctionProblems({ ...bad, scores: "bout-1" }).length);
 });
 
 test("round 344: the committed scores fit the results beside them", () => {

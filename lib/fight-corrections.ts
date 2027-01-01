@@ -126,7 +126,7 @@ export function correctionProblems(c: FightCorrection): string[] {
     const a = /^wikipedia:[\w:.-]{3,240}$/.test(String(c.scores)) ? null : id(c.scores, "scores"); if (a) p.push(a);
     const cards = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 5 && v.every((x) => typeof x === "string" && /^\d{1,3}-\d{1,3}$/.test(x));
     if (!cards(c.held) || !cards(c.is)) p.push("scores needs held and is: lists of up to five cards, each like 116-112 (red's number first)");
-    else if (JSON.stringify(c.held) === JSON.stringify(c.is)) p.push("scores held and is are the same");
+    // round 345: the same cards in both are allowed: a report confirms whose number is whose, which the supplier does not say
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("scores needs the source page (https)");
   }
   if (c.cardDate !== undefined) {

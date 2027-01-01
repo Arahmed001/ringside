@@ -5,7 +5,10 @@ import type { BoutRow } from "./types";
  *   report    the scores a report of the time gives, from a `scores` entry in data/corrections/fights.json (stored red's number first)
  *   supplier  the supplier's own. It does not say whose number is whose and gives the loser's first in about one fight in six. When every card that is
  *             not level points the same way and the decision is unanimous, majority or technical, those cards can only be the winner's, so his number goes first.
- *             A split decision's or a draw's cards point both ways: they stay in the supplier's order, and the page says the order is not known.
+ *             Round 345: a split decision is two cards for the winner and one for the loser, so when two point one way and one the other, the two are the
+ *             winner's (62 of 62 split decisions with the third card's owner named in a report agree). A draw whose cards read the same turned round
+ *             (115-113, 113-115, 114-114) is right either way, so the red corner's number can be said to come first.
+ *             Any other draw stays in the supplier's order, and the page says the order is not known: Fury v Wilder is given the blue corner first.
  * Only a fight that went to the cards has scores: a stoppage or a disqualification with scores attached was a decision before a correction.
  */
 export type ShownScores = { scores: string[]; first: "red" | "blue" | null; from: "report" | "supplier" };
@@ -21,6 +24,11 @@ export function shownScores(b: Pick<BoutRow, "method" | "winnerId" | "redId" | "
   if (!cards?.length) return null;
   const v = cards.map(pairOf);
   const a = v.filter((x) => x && x[0] > x[1]).length, z = v.filter((x) => x && x[0] < x[1]).length;
-  if (!winner || !/^(UD|MD|TD)$/.test(b.method) || v.some((x) => !x) || (a > 0) === (z > 0)) return { scores: cards, first: null, from: "supplier" };
+  const asGiven: ShownScores = { scores: cards, first: null, from: "supplier" };
+  if (v.some((x) => !x)) return asGiven;
+  if (!winner) return /DRAW$/.test(b.method) && [...cards].map((c) => c.trim()).sort().join() === cards.map(turned).sort().join() ? { scores: cards, first: "red", from: "supplier" } : asGiven;
+  const split = b.method === "SD" && v.length === 3 && a + z === 3 && a > 0 && z > 0; // round 345
+  if (split) return { scores: z > a ? cards.map(turned) : cards, first: winner, from: "supplier" };
+  if (!/^(UD|MD|TD)$/.test(b.method) || (a > 0) === (z > 0)) return asGiven;
   return { scores: z ? cards.map(turned) : cards, first: winner, from: "supplier" };
 }
