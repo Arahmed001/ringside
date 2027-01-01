@@ -19866,10 +19866,10 @@
   {
     "result": "bda-b-6905aabaa08d0ebb0d8c0b51",
     "winner": "bda-f-6715fc1faf69bb50508b7aff",
-    "method": "MD",
-    "source": "https://en.wikipedia.org/wiki/Egidijus_Kavaliauskas",
-    "reason": "Egidijus Kavaliauskas v Samuel Molina, 2025-11-28: both fighters' Wikipedia records (Egidijus Kavaliauskas, Samuel Molina (boxer)) give MD 12; held as SD 12.",
-    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+    "method": "SD",
+    "source": "https://ringmagazine.com/en/news/egidijus-kavaliauskas-vacates-european-welterweight-title",
+    "reason": "Egidijus Kavaliauskas v Samuel Molina, 2025-11-28: The Ring calls it a 12-round split decision, and our own scorecards are 115-113, 115-113, 114-115. Round 341 set it to the majority decision both fighters' Wikipedia records give; this puts the split back.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
   },
   {
     "result": "bda-b-6948fb1be077de7bf74d6166",
@@ -19900,5 +19900,1044 @@
     "source": "https://www.ringmagazine.com/news/oscar-collazo-dominates-stops-jesus-haro-in-six-rounds-43LyzE1cQlt9zQgmor6jRI",
     "reason": "Oscar Collazo v Jesus Haro, 2026-03-14: RTD 6. Haro retired on his stool after round 6; Oscar Collazo (boxer)'s Wikipedia record agrees; held as UD 12.",
     "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e103738eb761fac3c695b",
+    "winner": "bda-f-69677a904dc89af5dc6c0050",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://en.wikipedia.org/wiki/Siarhei_Liakhovich",
+    "reason": "Siarhei Liakhovich v Derrell Dixon, 2000-12-02: MD 6; a report seen as a search summary (boxing.nv.gov): Nevada commission result sheet: Liakhovich by majority decision (judges Castellano, Lurie, Giampa). Siarhei Liakhovich's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e076538eb761fac3c55c1",
+    "winner": "bda-f-69678a214dc89af5dc6c1a28",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://www.arabnews.com/archive/249538",
+    "reason": "Zab Judah v Rafael Pineda, 2004-05-15: SD 12; May 2004 report: Judah won an unimpressive split decision over Pineda. Zab Judah's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fa439112ecc42c354a2ce",
+    "winner": "bda-f-69678ad34dc89af5dc6c1aea",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://lasvegassun.com/news/2007/jan/22/a-hit-with-the-fans/",
+    "reason": "José Luis Castillo v Hermann Ngoudjo, 2007-01-20: SD 12; Castillo 115-113 on two cards, Ngoudjo 115-113 on the third. José Luis Castillo's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697118149804a959acc12852",
+    "winner": "bda-f-696fbb5b112ecc42c354d4b0",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.boxingnews24.com/2008/03/diaz-defeats-montano-by-majority-decision-sets-up-bout-with-pacquiao",
+    "reason": "David Díaz v Ramón Montaño, 2008-03-15: MD 10; Majority decision for Diaz in a non-title bout. David Díaz (boxer)'s Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fac4f112ecc42c354b3d9",
+    "winner": "bda-f-69677f244dc89af5dc6c080d",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://www.boxingnews24.com/2008/10/rodela-defeats-kelley",
+    "reason": "David Rodela v Kevin Kelley, 2008-10-10: SD 8; Rodela by split decision over Kelley. Kevin Kelley (boxer)'s Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fc735112ecc42c354ed9b",
+    "winner": "bda-f-696fc734112ecc42c354ed98",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://www.boxingnews24.com/2008/11/figueroa-defeats-augustus-latest-boxing-news",
+    "reason": "Francisco Figueroa v Emanuel Augustus, 2008-11-08: SD 8; Two cards 77-75 Figueroa, one 77-75 Augustus; controversial split. Emanuel Augustus's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fb9e6112ecc42c354d16d",
+    "winner": "bda-f-696765e0c3289e2f6d1c001f",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://cornerdoleao.blogspot.com/2009/10/",
+    "reason": "Kermit Cintrón v Juliano Ramos, 2009-10-24: RTD 4; Brazilian blog round-up of 25 Oct 2009, citing a fight-news report: Cintron outclassed Ramos in rounds 3 and 4, then Ramos's corner did not let him return to the fight. An RTD is recorded in the round just finished. Held as KO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a402a124d81d8526d643de",
+    "winner": "bda-f-69a4029f24d81d8526d643db",
+    "method": "MD",
+    "endRound": 12,
+    "source": "https://www.saddoboxing.com/?p=18469",
+    "reason": "Kerry Hope v Grzegorz Proksa, 2012-03-17: MD 12; Hope by majority: Foster 115-112, Parris 114-113, McDonnell 114-114. Grzegorz Proksa's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f9b7a112ecc42c35490c0",
+    "winner": "bda-f-6715fc1faf69bb50508b79eb",
+    "method": "TKO",
+    "endRound": 3,
+    "roundTime": "1:22",
+    "source": "https://theboxinghour.com/2012/03/not-terrible-garcia-decisions-morales-in-houston-032412/",
+    "reason": "Jermell Charlo v Chris Chatman, 2012-03-24: TKO 3; Report of the night: Charlo dropped Chatman after two opening rounds and it was stopped at 1:22 of round 3. Jermell Charlo's Wikipedia record agrees. Held as KO 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69612e0d6d169b2d09bdc1df",
+    "winner": "bda-f-6861d47fe474364000f8cf9f",
+    "method": "TKO",
+    "endRound": 4,
+    "source": "https://www.hennessysports.com/news/chris-eubank-jr-no-stone-unturned/",
+    "reason": "Chris Eubank Jr. v Paul Allison, 2012-04-14: TKO 4; Promoter's interview of 10 May 2012: technical knockout victory against Paul Allison in the fourth round. Chris Eubank Jr's Wikipedia record agrees. Held as TKO 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fa845112ecc42c354ab53",
+    "winner": "bda-f-6715fc1faf69bb50508b7c36",
+    "method": "TKO",
+    "endRound": 4,
+    "roundTime": "0:13",
+    "source": "https://en.wikipedia.org/wiki/Liam_Smith_(boxer)",
+    "reason": "Liam Smith v Mark Thompson, 2013-12-07: TKO 4; a report seen as a search summary (firstclassboxing.com): Fight report: Thompson down in the third, referee Phil Edwards halted it 13 seconds into the fourth round. Liam Smith (boxer)'s Wikipedia record agrees. Held as KO 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fe13e0a37337aabf579eb",
+    "winner": "bda-f-6715fc1faf69bb50508b7ac3",
+    "method": "SD",
+    "endRound": 6,
+    "source": "https://www.espn.co.uk/boxing/story/_/id/10351192/jermell-charlo-stays-unbeaten-win-gabriel-rosado",
+    "reason": "Jamel Herring v Antonio Sanchez, 2014-01-25: SD 6; Herring by split decision; two judges 60-54 Herring, third 58-56 Sanchez. Jamel Herring's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e5be3d0b623de594ca033",
+    "winner": "bda-f-6715fc1faf69bb50508b7ba1",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://www.irish-boxing.com/wins-for-kavanagh-and-osullivan-in-boston/",
+    "reason": "Gary O'Sullivan v Jose Medina, 2014-06-05: MD 6; Majority points decision; two judges had O'Sullivan by four rounds, third a draw. Gary O'Sullivan's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a46394b4da0cbea2637d20",
+    "winner": "bda-f-682a0c519912d4416a13bfe8",
+    "method": "MD",
+    "endRound": 4,
+    "source": "https://www.boxing247.com/boxing-news/broner-vs-taylor-early-results/33321",
+    "reason": "Lamont Roach Jr. v Rocco Espinoza, 2014-09-06: MD 4; Results list: Roach Jr MD 4 Espinoza. Lamont Roach Jr.'s Wikipedia record agrees. Held as UD 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697295377ccf75e7e5f311b4",
+    "winner": "bda-f-6715fc1faf69bb50508b7c74",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://roundbyroundboxing.com/news/andy-ruiz-and-oscar-valdez-victorious-on-iron-boy-18-card/",
+    "reason": "Óscar Valdez v Jean Javier Sotelo, 2014-12-20: RTD 4; Card report: Valdez forced Sotelo to quit on his stool after the fourth round. An RTD is recorded in the round just finished. Held as TKO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e6306d0b623de594cafb8",
+    "winner": "bda-f-696e6305d0b623de594cafb5",
+    "method": "SD",
+    "endRound": 4,
+    "source": "https://www.butlereagle.com/20150330/minto-bested-in-finals",
+    "reason": "Israel Adesanya v Brian Minto, 2015-03-28: SD 4; Minto lost a split decision; level after three rounds, so a fourth deciding round was fought. Held as UD 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697604f216469a9ee0338546",
+    "winner": "bda-f-68287bec162efadfc8bc282d",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://roundbyroundboxing.com/news/jonathan-oquendo-edges-past-jhonny-gonzalez-with-md-win/",
+    "reason": "Jonathan Oquendo-Arnaldi v Jhonny González, 2015-09-12: MD 10; Oquendo by majority decision. Jhonny González's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69729d587ccf75e7e5f32678",
+    "winner": "bda-f-6715fc1faf69bb50508b7b32",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://roundbyroundboxing.com/rbrboxing-results-broner-vs-theophane-pbc-on-spike/",
+    "reason": "J'Leon Love v Michael Gbenga, 2016-04-01: RTD 5; Gbenga's corner decided he had had enough; listed as a 5th-round corner stoppage. An RTD is recorded in the round just finished. Held as TKO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f6e839af1d753a8738bf5",
+    "winner": "bda-f-6715fc1faf69bb50508b7a92",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://roundbyroundboxing.com/news/terrell-gausha-edges-steven-martinez-via-majority-decision/",
+    "reason": "Terrell Gausha v Steven Martinez, 2016-08-27: MD 10; Gausha by majority decision. Terrell Gausha's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69734f5895b280199fa43d2d",
+    "winner": "bda-f-69734f5795b280199fa43d2a",
+    "method": "SD",
+    "endRound": 10,
+    "source": "https://www.boxingnews24.com/2016/10/sam-eggington-vs-frankie-gavin-results/",
+    "reason": "Don Broadhurst v Louis Norman, 2016-10-22: SD 10; Broadhurst by split decision for the vacant English title. (Read as a search summary.) Louis Norman's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a56ac98fc7a3ec01a67bd4",
+    "winner": "bda-f-68286bae418f4e010bf89731",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.primerahora.com/deportes/boxeo/notas/experimento-boxistico-de-saldo-mixto/",
+    "reason": "Alfredo Santiago v Jayson Velez, 2016-12-10: MD 10; Official vote 95-95, and 97-93, 98-92 for Santiago. Jayson Vélez's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696778c64dc89af5dc6bfd82",
+    "winner": "bda-f-6715fc1faf69bb50508b7c61",
+    "method": "TKO",
+    "endRound": 2,
+    "source": "https://www.gettyimages.com/photos/jevgenijs-andrejevs",
+    "reason": "Jordan Thompson v Jevgenijs Andrejevs, 2017-04-08: TKO 2; Getty photo captions from the night: Thompson won by second-round stoppage at Manchester Arena. (Read as a search summary.) Jordan Thompson (boxer)'s Wikipedia record agrees. Held as KO 1.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a41384df6f0d317421d7c8",
+    "winner": "bda-f-692c8e21b81b96d008030ccc",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://boxingalongthebeltway.blogspot.com/2017/06/nicholson-drops-split-decision-in-new.html",
+    "reason": "Steve Rolls v Demond Nicholson, 2017-06-09: SD 8; Split decision: Rolls 77-74 twice, Nicholson 77-75. Steve Rolls's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696168ba6d169b2d09bdec96",
+    "winner": "bda-f-69611cce1519d8ce0157d84a",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://www.polsatsport.pl/wiadomosc/2017-06-24/polsat-boxing-night-glowacki-wygral-gladko-przed-czasem/",
+    "reason": "Krzysztof Głowacki v Hizni Altunkaya, 2017-06-24: RTD 5; Broadcaster's report: Altunkaya did not come out for the sixth round. An RTD is recorded in the round just finished. Held as TKO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a41d998fb75b5a6be0c027",
+    "winner": "bda-f-68289b71162efadfc8bc6443",
+    "method": "SD",
+    "endRound": 10,
+    "source": "https://roundbyroundboxing.com/news/alejandro-barrera-upsets-eddie-gomez-on-espn/",
+    "reason": "Alejandro Barrera v Eddie Gomez, 2017-07-29: SD 10; Barrera 96-93 twice, Gomez 95-94. Alejandro Barrera's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a46405b4da0cbea2637de4",
+    "winner": "bda-f-696e85a581e2d0f6d61d89a7",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://www.fightful.com/boxing/worldwide-boxing-results-810/",
+    "reason": "Antonio Urista v Serdar Hudayberdiyev, 2017-08-04: MD 6; Aug 4, MGM Grand Detroit: Urista by MD. Serdar Hudaýberdiýew's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fe9f60a37337aabf587fb",
+    "winner": "bda-f-6715fc1faf69bb50508b7a88",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://boxingnewsonline.net/news/yuriorkis-gamboa-earns-close-win-in-mexico/",
+    "reason": "Yuriorkis Gamboa v Alexis Reyes, 2017-08-12: MD 10; Gamboa 95-94 twice, one card 94-94. Yuriorkis Gamboa's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697115939804a959acc1227b",
+    "winner": "bda-f-6715fc1faf69bb50508b7c7d",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://en.wikipedia.org/wiki/Samuel_Vargas",
+    "reason": "Samuel Vargas v Ali Funeka, 2017-08-19: MD 10; a report seen as a search summary (www.boxingnews24.com): Vargas by majority decision. Samuel Vargas's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6975116cdff9ec056b356c51",
+    "winner": "bda-f-69751164dff9ec056b356c4a",
+    "method": "SD",
+    "endRound": 9,
+    "source": "https://boxingnewsonline.net/news/boxing-results-the-world-this-week/",
+    "reason": "Gilberto Pedroza v Saúl Juárez, 2017-10-26: SD 9; Pedroza floored Juarez in the sixth and won a split decision; listed as W PTS 8. Saúl Juárez's Wikipedia record agrees. Held as UD 9.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a47d3996070df80d8bdaee",
+    "winner": "bda-f-68287bd5162efadfc8bc2805",
+    "method": "KO",
+    "endRound": 8,
+    "roundTime": "1:07",
+    "source": "https://www.espn.com/boxing/story/_/id/21270541/jesus-soto-karass-loses-juan-carlos-abreu-eighth-round-tko",
+    "reason": "Juan Carlos Abreu v Jesús Soto Karass, 2017-11-02: KO 8; ESPN: knockdown 45 seconds into the eighth, referee Rocky Burke waved it off at 1:07 of round 8. Jesús Soto Karass's Wikipedia record agrees. Held as KO 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e887681e2d0f6d61d8e1a",
+    "winner": "bda-f-6969480e30a33bff708273bc",
+    "method": "SD",
+    "endRound": 6,
+    "source": "https://proamfighttalk.blogspot.com/2018/04/luther-lights-out-smith-loses-decision.html",
+    "reason": "Kennedy Katende v Luther Smith, 2018-04-21: SD 6; Smith lost a six-round split decision; one card 58-56 Smith, two 58-56 Katende. Kennedy Katende's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f85dde9c179ea43610742",
+    "winner": "bda-f-696f85dce9c179ea4361073f",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.fightful.com/boxing/results/results-and-exclusive-quotes-jose-sulaiman-wbc-world-invitational-tournament",
+    "reason": "Francisco Santana v Manuel Félix Díaz, 2018-04-27: MD 10; Five judges: four for Santana, one 95-95. Félix Díaz (boxer)'s Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696164326d169b2d09bde887",
+    "winner": "bda-f-696164286d169b2d09bde884",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.boxing247.com/boxing-news/results-travis-kauffman-defeats-scott-alexander/95959",
+    "reason": "Travis Kauffman v Scott Alexander, 2018-06-10: MD 10; Kauffman by majority decision. Travis Kauffman's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69755d90dff9ec056b3579d8",
+    "winner": "bda-f-6715fc1eaf69bb50508b79b4",
+    "method": "KO",
+    "endRound": 5,
+    "source": "https://en.wikipedia.org/wiki/Serhii_Bohachuk",
+    "reason": "Serhii Bohachuk v Carlos Garcia Hernandez, 2018-12-08: KO 5; a report seen as a search summary (tss.ib.tv): The Sweet Science card report: Bohachuk won by KO in the fifth round over Carlos Garcia Hernandez. Serhii Bohachuk's Wikipedia record agrees. Held as KO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69755da2dff9ec056b3579fd",
+    "winner": "bda-f-6715fc1faf69bb50508b7a5d",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://www.espn.co.cr/boxeo/nota/_/id/5062331/crossDomain",
+    "reason": "Juan Francisco Estrada v Victor Mendez, 2018-12-08: RTD 7; ESPN: Mendez could no longer continue after seven rounds. An RTD is recorded in the round just finished. Held as TKO 7.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69675e9dc3289e2f6d1bf31c",
+    "winner": "bda-f-68285f50698ae58c729b37ea",
+    "method": "RTD",
+    "endRound": 9,
+    "roundTime": "3:00",
+    "source": "https://www.ringtv.com/549846-mbenge-stops-vazquez-mchunu-decisions-oosthuizen-in-rematch/",
+    "reason": "Tulani Mbenge v Miguel Vázquez, 2018-12-08: RTD 9; The Ring: Vazquez retired on his stool between the ninth and 10th rounds. (Read as a search summary.) Miguel Vázquez's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a40adcdf6f0d317421c8be",
+    "winner": "bda-f-68286781418f4e010bf88ff2",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://lethbridgenewsnow.com/?p=121933",
+    "reason": "Patrice Volny v Ryan Young, 2018-12-15: MD 10; Volny by majority 10-round decision. Patrice Volny's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fdf6b0a37337aabf576f5",
+    "winner": "bda-f-68288bad162efadfc8bc477c",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://phillyboxinghistory.com/fight_stories/stories/2019/20190315_liacouras_01.htm",
+    "reason": "Avery Sparrow v Henry Lundy, 2019-03-15: MD 10; Sparrow by majority: LaRosa 94-94, Poturaj 96-92, Braslow 95-93. Hank Lundy's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e5f39d0b623de594ca764",
+    "winner": "bda-f-6715fc1faf69bb50508b7c81",
+    "method": "SD",
+    "endRound": 10,
+    "source": "https://ringsideblog.com/tag/ghislain-maduma/",
+    "reason": "Miguel Vázquez v Ghislain Maduma, 2019-03-16: SD 10; Split: two judges 97-93 and 98-92 Vazquez, third 97-93 Maduma. Miguel Vázquez's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697114799804a959acc11fcb",
+    "winner": "bda-f-697112f49804a959acc11c19",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://www.badlefthook.com/2019/3/17/18269831/conlan-vs-hernandez-results-vargas-nikitin-bauza-more-win-on-undercard",
+    "reason": "Vladimir Nikitin v Juan Tapia, 2019-03-17: MD 6; Nikitin by majority decision. Vladimir Nikitin (boxer)'s Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a4657db4da0cbea2638093",
+    "winner": "bda-f-6715fc1eaf69bb50508b79b4",
+    "method": "RTD",
+    "endRound": 3,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Serhii_Bohachuk",
+    "reason": "Serhii Bohachuk v Cleotis Pendarvis, 2019-03-24: RTD 3; a report seen as a search summary (roundbyroundboxing.com): Pendarvis, down in rounds one and three, did not answer the bell for the fourth round. Serhii Bohachuk's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as KO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e5b13d0b623de594c9e63",
+    "winner": "bda-f-68cae7e14c75eba9cd9db609",
+    "method": "MD",
+    "endRound": 8,
+    "source": "https://www.polsatsport.pl/wiadomosc/2019-04-06/mb-boxing-night-jezewski-minimalnie-lepszy-w-wyrownanym-pojedynku/",
+    "reason": "Nikodem Jeżewski v Shawndell Terell Winters, 2019-04-06: MD 8; Majority decision for Jezewski. Nikodem Jeżewski's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e3d92df65f4c52ebda1a6",
+    "winner": "bda-f-696142666d169b2d09bdccf1",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://mirageboxing.blogspot.com/2019/04/bosel-scores-8th-round-stoppage-of-late.html",
+    "reason": "Erik Pfeifer v Kostiantyn Dovbyshchenko, 2019-04-13: MD 6; Pfeifer by six-round majority decision. Erik Pfeifer's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6972504ae5457f28754d3fa4",
+    "winner": "bda-f-68286203698ae58c729b3d42",
+    "method": "MD",
+    "endRound": 12,
+    "source": "https://www.espabox.com/a-pesar-de-una-meritoria-actuacion-landaeta-fue-vencido-en-rusia-por-hulk-idigov/",
+    "reason": "Aslambek Idigov v Ronny Landaeta, 2019-04-18: MD 12; Idigov by majority decision. Aslambek Idigov's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671ce08e3012a998846ed07c",
+    "winner": "bda-f-6715fc1faf69bb50508b7b78",
+    "method": "KO",
+    "endRound": 3,
+    "roundTime": "2:23",
+    "source": "https://www.badlefthook.com/2019/6/15/18680058/results-jason-andrew-moloney-victorious-australia-boxing-mania-6-espn-boxing",
+    "reason": "Jason Moloney v Goodluck Mrema, 2019-06-15: KO 3; Bad Left Hook: dropped by a left hook to the ear in the third round and counted out. Jason Moloney's Wikipedia record agrees. Held as TKO 2.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671ce0803012a998846ed06e",
+    "winner": "bda-f-6715fc1faf69bb50508b7c97",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://www.ringtv.com/568300-josh-warrington-retains-title-with-split-decision-over-kid-galahad/",
+    "reason": "Josh Warrington v Kid Galahad, 2019-06-15: SD 12; 115-113 Galahad overruled by 116-113 and 116-112 for Warrington. (Read as a search summary.) Josh Warrington's Wikipedia record agrees. Held as MD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69616b866d169b2d09bdef74",
+    "winner": "bda-f-696142666d169b2d09bdccf1",
+    "method": "RTD",
+    "endRound": 2,
+    "roundTime": "3:00",
+    "source": "https://www.boxen1.com/ergebnisse-der-ecb-undercard-wallisch-und-pfeifer-siegen-in-hamburg-40765/",
+    "reason": "Erik Pfeifer v Epifanio Mendoza, 2019-07-06: RTD 2; Mendoza, beaten up for two rounds, did not come out for the third on his corner's advice. Erik Pfeifer's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as KO 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6970c03683b93e0e52c8de70",
+    "winner": "bda-f-6715fc1faf69bb50508b7b5b",
+    "method": "RTD",
+    "endRound": 2,
+    "roundTime": "3:00",
+    "source": "https://belfastmedia.com/take-two-for-mccarthys-italian-job",
+    "reason": "Tommy McCarthy v Francesco Cataldo, 2019-07-11: RTD 2; Belfast Media: McCarthy stopped Cataldo in the second round in Rome. Tommy McCarthy (boxer)'s Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69727e080b15a729e4e56563",
+    "winner": "bda-f-6715fc1faf69bb50508b7a45",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://www.irish-boxing.com/tj-doheny-powers-his-way-to-victory-on-usyk-undercard/",
+    "reason": "TJ Doheny v Jesus Martinez, 2019-10-12: RTD 5; Irish Boxing: won in five rounds, Martinez failed to emerge for the sixth. TJ Doheny's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6976029c16469a9ee0338024",
+    "winner": "bda-f-6715fc1faf69bb50508b7ab9",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.sport.de/news/ne3853895/boxen-harutyunyan-gewinnt-bei-universums-tv-einstand/",
+    "reason": "Artem Harutyunyan v Islam Dumanov, 2019-11-09: MD 10; Harutyunyan by majority decision. (Read as a search summary.) Artem Harutyunyan (boxer)'s Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671cdca93012a998846ecd32",
+    "winner": "bda-f-6715fc1faf69bb50508b7aa1",
+    "method": "KO",
+    "endRound": 4,
+    "source": "https://www.wbaboxing.com/boxing-news/goulamirian-scores-4th-round-knockout-to-retain-wba-super-title",
+    "reason": "Arsen Goulamirian v Kane Watts, 2019-11-15: KO 4; WBA report: fourth-round knockout; Ouest-France agrees (body shots, counted to 10). Arsen Goulamirian's Wikipedia record agrees. Held as KO 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e105c38eb761fac3c69b1",
+    "winner": "bda-f-6715fc1faf69bb50508b7b26",
+    "method": "SD",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://www.thefightcity.com/?p=40130",
+    "reason": "David Lemieux v Max Bursak, 2019-12-07: SD 10; Split: two cards 94-93 Lemieux, one 94-93 Bursak. David Lemieux (boxer)'s Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69621bc869fe8e5d3fd1b318",
+    "winner": "bda-f-682890fb162efadfc8bc5059",
+    "method": "SD",
+    "endRound": 3,
+    "source": "https://boxingnewsonline.net/nick-webb-gets-his-career-back-on-track/",
+    "reason": "Nick Webb v Chris Healey, 2019-12-13: SD 3; Latham and Sarginson 29-28 Webb, Alexander 29-28 Healey. Nick Webb (boxer)'s Wikipedia record agrees. Held as UD 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f8d44d417f3366db7bb9b",
+    "winner": "bda-f-6715fc1eaf69bb50508b7993",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://www.boxingnews24.com/2020/01/boxing-results-abass-baraou-dominates-stops-abraham-juarez/",
+    "reason": "Abass Baraou v Abraham Juarez, 2020-01-25: RTD 4; Juarez floored with 10 seconds left in the fourth; his corner waved it off as the fifth approached. Abass Baraou's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e0f4938eb761fac3c6759",
+    "winner": "bda-f-6715fc1faf69bb50508b7c4c",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.radiokrakow.pl/aktualnosci/sport/kontrowersyjne-zwyciestwo-artura-szpilki-w-lomzy",
+    "reason": "Artur Szpilka v Serhiy Oleksandrovych Radchenko, 2020-03-07: MD 10; Szpilka on points, 95-93, 94-94, 95-92. Artur Szpilka's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69735a9b97d31bba28dffdd1",
+    "winner": "bda-f-6715fc1faf69bb50508b7aa6",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.wz.de/nrw/wuppertal/lokalsport/boxer-vincenzo-gualtieri-aus-wuppertal-holt-dm-titel_aid-51627671",
+    "reason": "Vincenzo Gualtieri v Alexander Pavlov, 2020-06-12: MD 10; Narrow points win for the German title, cards 95:95, 96:95, 96:94; Box-Sport gives the same three. Vincenzo Gualtieri's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e68b05b6771c8a18f264a",
+    "winner": "bda-f-6828696d418f4e010bf8932b",
+    "method": "RTD",
+    "endRound": 3,
+    "roundTime": "3:00",
+    "source": "https://www.boxen1.com/zweiter-ses-hauptkampf-peter-kadiru-siegt-vorzeitig-50954/",
+    "reason": "Peter Kadiru v Eugen Buchmueller, 2020-07-18: RTD 3; Buchmueller, shoulder injured in the second, gave up in the break before the fourth round. Peter Kadiru's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696786454dc89af5dc6c1422",
+    "winner": "bda-f-68288767162efadfc8bc3f73",
+    "method": "MD",
+    "endRound": 8,
+    "source": "https://www.boxen1.com/nach-grossem-kampf-tom-dzemski-bezwingt-michael-eifert-knapp-nach-punkten-51390/",
+    "reason": "Tom Dzemski v Michael Eifert, 2020-08-22: MD 8; Dzemski narrowly won on points; two judges 77:76 for him, one level 76:76. Michael Eifert's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69729b9f7ccf75e7e5f3221e",
+    "winner": "bda-f-682887bd162efadfc8bc4023",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://3kingsboxing.com/ellis-tkos-korobov/",
+    "reason": "Ronald Ellis v Matvey Korobov, 2020-12-12: RTD 4; The fight had only gone four official rounds at the time of the stoppage, after Korobov reported an ankle problem. Matt Korobov's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f84aee9c179ea436104c8",
+    "winner": "bda-f-6715fc1faf69bb50508b7c81",
+    "method": "TKO",
+    "endRound": 7,
+    "roundTime": "0:43",
+    "source": "https://www.ringtropical.com.mx/box/titere-vazquez-esta-de-regreso-noqueo-en-siete-rounds-a-gaga-hernandez/",
+    "reason": "Miguel Vázquez v Isai Hernandez, 2021-04-16: TKO 7; Mexican report: two knockdowns in the fifth, stopped by a flurry 43 seconds into the seventh round. Miguel Vázquez's Wikipedia record agrees. Held as TKO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697289100b15a729e4e5784d",
+    "winner": "bda-f-682a3984278692e150ccbe5b",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://3kingsboxing.com/armando-resendiz-wins-american-debut/",
+    "reason": "Armando Reséndiz v Quilisto Madera, 2021-04-20: SD 8; Resendiz won his US debut by split decision, 78-74 and 77-75 for him, 77-75 for Madera. (Read as a search summary.) Armando Reséndiz's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fc862112ecc42c354efff",
+    "winner": "bda-f-6715fc1faf69bb50508b7c2c",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://www.espn.com/boxing/story/_/id/31672286/anderson-silva-stuns-julio-cesar-chavez-jr-split-decision-boxing-match",
+    "reason": "Anderson Silva v Julio César Chávez Jr., 2021-06-19: SD 8; Silva won by split decision, 75-77, 77-75, 77-75. Julio César Chávez Jr.'s Wikipedia record agrees. Our own scorecards say the same. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69750c0edff9ec056b35631b",
+    "winner": "bda-f-68297aaa13cb841653b8c28a",
+    "method": "TKO",
+    "endRound": 4,
+    "source": "https://philboxing.com/news/story-157939.html",
+    "reason": "Fernando Martínez v Gonzalo Garcia Duran, 2021-08-13: TKO 4; Past Week in Action, 16 Aug 2021: Martinez broke Garcia down to the body and the referee stopped it in round four. Fernando Martínez (boxer)'s Wikipedia record agrees. Held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a4298f8fb75b5a6be0d4d8",
+    "winner": "bda-f-68288b19162efadfc8bc4683",
+    "method": "RTD",
+    "endRound": 2,
+    "roundTime": "3:00",
+    "source": "https://www.rappler.com/sports/boxing/match-results-romero-duno-jonathan-perez-september-24-2021/",
+    "reason": "Romero Duno v Jonathan Perez, 2021-09-24: RTD 2; Rappler: Perez did not answer the third-round bell; given as a TKO at 2:59 of round 2. An RTD is recorded in the round just finished. Held as KO 3.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671cd3153012a998846ec37e",
+    "winner": "bda-f-68286260698ae58c729b3e0f",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://philboxing.com/story-159881",
+    "reason": "Denis Radovan v Brian Rose, 2021-12-03: RTD 7; Past Week in Action: W RTD 7; Rose retired after seven rounds with swelling affecting his vision. Brian Rose (boxer)'s Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6970a58925516599019e014c",
+    "winner": "bda-f-68286c12418f4e010bf89804",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.theinnersanctum.com.au/key-talking-points-from-a-monster-night-of-australian-boxing/",
+    "reason": "Floyd Masson v Mark Flanagan, 2021-12-04: MD 10; Masson won by majority decision, 94-94 and 96-92 twice. (Read as a search summary.) Floyd Masson's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696168136d169b2d09bdec0e",
+    "winner": "bda-f-68286cd8418f4e010bf89966",
+    "method": "KO",
+    "endRound": 1,
+    "source": "https://www.nur.kz/sport/boxing/1948507-bokser-bek-nurmaganbet-oderzhal-shestuyu-pobedu-na-profi-ringe-video/",
+    "reason": "Bek Nurmaganbet v Jose Miguel Torres, 2021-12-24: KO 1; Nur.kz (25 Dec 2021): knocked out Torres in the first round for his sixth win. Bek Nurmaganbet's Wikipedia record agrees. Held as KO 2.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e6b9c5b6771c8a18f2cad",
+    "winner": "bda-f-69a9fd5ebd7c232fe4724fa4",
+    "method": "MD",
+    "endRound": 12,
+    "source": "https://www.boxen1.com/istvan-szili-demontiert-felix-sturm-ueber-12-runden-punktrichter-werten-aber-zu-knapp-61804/",
+    "reason": "István Szili v Felix Sturm, 2022-03-26: MD 12; Szili won on points; two judges for him, Ferenc Budai had it 114:114. Spox gives the same cards. Felix Sturm's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e5949d0b623de594c9a53",
+    "winner": "bda-f-6715fc1faf69bb50508b7b4f",
+    "method": "KO",
+    "endRound": 2,
+    "source": "https://philboxing.com/news/story-162042.html",
+    "reason": "Jack Massey v Václav Pejsar, 2022-04-30: KO 2; Past Week in Action: Massey W TKO 2; Pejsar floored by a body shot early in round two, dropped again and stopped. Jack Massey (boxer)'s Wikipedia record agrees. Held as KO 1.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69733cf33864ef89230b8bed",
+    "winner": "bda-f-6715fc1faf69bb50508b7ad6",
+    "method": "RTD",
+    "endRound": 3,
+    "roundTime": "3:00",
+    "source": "https://queensberry.co.uk/pages/willy-hutchinson",
+    "reason": "Willy Hutchinson v Karel Horejsek, 2022-06-11: RTD 3; Promoter-side biography: third-round stoppage over Karel Horejsek in Telford. Willy Hutchinson's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696e706f5b6771c8a18f3716",
+    "winner": "bda-f-6715fc1faf69bb50508b7c65",
+    "method": "MD",
+    "endRound": 8,
+    "source": "https://www.ktsm.com/reviews/br/sports-fitness-br/boxing-br/las-cruces-boxer-austin-trout-grabs-majority-decision-win-over-florin-cardos-in-germany/",
+    "reason": "Austin Trout v Florin Cardos, 2022-07-15: MD 8; Trout won by majority decision, 79-73, 76-76, 78-76; boxen1 criticises the 76:76 card. Austin Trout's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a5612b8fc7a3ec01a671f3",
+    "winner": "bda-f-6715fc1eaf69bb50508b795f",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://www.championat.com/boxing/news-4816575-zaur-abdullaev-oderzhal-dosrochnuyu-pobedu-v-chelyabinske-ostanoviv-meksikanca-straffona.html",
+    "reason": "Zaur Abdullaev v Jovanni Straffon, 2022-09-11: RTD 5; Straffon's corner refused to continue in the break between the fifth and sixth rounds. (Read as a search summary.) Zaur Abdullaev's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as KO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696f99d9112ecc42c3548d7e",
+    "winner": "bda-f-6715fc1faf69bb50508b7bb2",
+    "method": "TKO",
+    "endRound": 5,
+    "roundTime": "2:29",
+    "source": "https://philboxing.com/story-163798",
+    "reason": "Diego Pacheco v Enrique Collazo, 2022-09-17: TKO 5; Card results: Pacheco won the vacant WBC USNBC title by fifth-round TKO at 2:29. Diego Pacheco (boxer)'s Wikipedia record agrees. Held as TKO 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a46a98b4da0cbea263894e",
+    "winner": "bda-f-6715fc1faf69bb50508b7ba2",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://philboxing.com/story-166123",
+    "reason": "Carlos Ocampo v Mauricio Gutierrez, 2023-03-25: RTD 4; Past Week in Action: W RTD 4; Gutierrez, bleeding heavily from the nose, made it to the bell and retired after the fourth. An RTD is recorded in the round just finished. Held as KO 4.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fcd32112ecc42c354f9a8",
+    "winner": "bda-f-6715fc1faf69bb50508b7a17",
+    "method": "MD",
+    "endRound": 12,
+    "source": "https://boxing.nv.gov/uploadedFiles/boxingnvgov/content/results/2023_Results/03-25-23BOXING_Redacted.pdf",
+    "reason": "Cody Crowley v Abel Ramos, 2023-03-25: MD 12; Nevada commission sheet and NY Fights: 114-114 Cheatham, 115-113 Weisfeld, 116-112 Migliore; majority decision. (Read as a search summary.) Our own scorecards say the same. Held as SD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69751607dff9ec056b357393",
+    "winner": "bda-f-68286b26418f4e010bf89658",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.ringtv.com/654295-ismailov-remains-unbeaten-dropping-foster-in-decision-win/",
+    "reason": "Juan Carlos Carrillo Palacio v Richard Van Siclen, 2023-06-09: MD 10; Carrillo beat Vansiclen by majority decision, 95-93 twice and 94-94. (Read as a search summary.) Juan Carlos Carrillo's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6962216969fe8e5d3fd1b89d",
+    "winner": "bda-f-6715fc1eaf69bb50508b7964",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://queensberry.co.uk/allevents/fnl-9-june/",
+    "reason": "David Adeleye v Emir Ahmatović, 2023-06-09: RTD 5; Promoter's result listing: Adeleye RTD 5. (Read as a search summary.) David Adeleye's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69721e4c0a9d3ca82f884e0b",
+    "winner": "bda-f-68286bb8418f4e010bf89742",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://en.wikipedia.org/wiki/Arnold_Gjergjaj",
+    "reason": "Arnold Gjergjaj v Bilal Laggoune, 2023-09-02: SD 12; a report seen as a search summary (insideboxing.com): Gjergjaj won a narrow split decision: Bracher and Roesen 115-113 for him, Bossel 115-113 for Laggoune. Arnold Gjergjaj's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fb07b112ecc42c354bcdf",
+    "winner": "bda-f-682867fb418f4e010bf890fd",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.wbaboxing.com/boxing-news/fulghum-retained-against-fox-in-phoenix",
+    "reason": "Darius Fulghum v Alantez Fox, 2024-01-27: MD 10; Majority decision for Fulghum, 98-92, 95-95, 100-90. Alantez Fox's Wikipedia record agrees. Our own scorecards say the same. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6972ac94f300ffb57ba4b6be",
+    "winner": "bda-f-68285ff8698ae58c729b3943",
+    "method": "MD",
+    "endRound": 8,
+    "source": "https://sport.interia.pl/boks/news-wielkie-kontrowersje-na-gali-boksu-w-polsce-skandaliczne-zak,nId,7295736",
+    "reason": "Paweł Stępień v Petro Lakotskyi, 2024-01-27: MD 8; Stepien won on points; cards 76-76, 78-74, 77-75. Paweł Stępień's Wikipedia record agrees. Held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-697281f50b15a729e4e56c08",
+    "winner": "bda-f-68286861418f4e010bf891d0",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://karate.ru/news/2024-02-11/predstavlyaem-polnye-itogi-turnira-professionalov-/",
+    "reason": "Vasily Voytsekhovsky v Ezequiel Maderna, 2024-02-10: MD 10; Full results of the RCC Boxing card: Voytsekhovsky beat Maderna by a majority of the judges' votes. (Read as a search summary.) Ezequiel Maderna's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a415bc8fb75b5a6be0b274",
+    "winner": "bda-f-68287b77162efadfc8bc274b",
+    "method": "TKO",
+    "endRound": 5,
+    "roundTime": "2:39",
+    "source": "https://www.ringmagazine.com/news/bruce-carrington-delante-johnson-make-statements-on-foster-nova-card-3VtsfjZ34qF6E8sz6oYX1H",
+    "reason": "Euri Cedeño v Antonio Todd, 2024-02-16: TKO 5; The Ring card report: stopped at 2:39 of the fifth round. Euri Cedeño's Wikipedia record agrees. Held as KO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a4759796070df80d8bcdff",
+    "winner": "bda-f-68286bde418f4e010bf8978f",
+    "method": "RTD",
+    "endRound": 10,
+    "roundTime": "3:00",
+    "source": "https://agon-sports.com/news/jack-culcay-verpasst-wm-chance-trotz-kampf-seines-lebens",
+    "reason": "Uisma Lima v Haro Matevosyan, 2024-04-06: RTD 10; Promoter's report: Matevosyan's corner gave up in the break before the eleventh round. Uisma Lima's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 11.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696fcb95112ecc42c354f68c",
+    "winner": "bda-f-6715fc1faf69bb50508b7a0b",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://boxingnewsonline.net/news/kieron-conway-beats-ryan-kelly-by-split-decision-in-birmingham/",
+    "reason": "Kieron Conway v Ryan Kelly, 2024-11-30: SD 12; Split decision: Every 116-112 and Parker 115-113 for Conway, Lyson 115-114 for Kelly. Kieron Conway's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-682a0354567e200e28598f9c",
+    "winner": "bda-f-682a034d567e200e28598f97",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.fightmag.com/boxing-brandon-moore-vs-stanley-wright-results/",
+    "reason": "Franchón Crews-Dezurn v Citlalli Ortiz, 2025-06-06: MD 10; Majority decision, 95-95, 96-94, 98-92. Franchón Crews-Dezurn's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-684e682c6437671584993af6",
+    "winner": "bda-f-684e68236437671584993aef",
+    "method": "TKO",
+    "endRound": 6,
+    "source": "https://rinconrojomagazine.com/2025/06/16/la-torbellino-se-impuso-sin-problemas-en-tlalnepantla/",
+    "reason": "Irma García v Maria Guadalupe Martinez, 2025-06-15: TKO 6; Mexican report: win by stoppage in six rounds over Maria Guadalupe Martinez. Irma García (boxer)'s Wikipedia record agrees. Held as KO 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-684fd3060badb9f8413948b5",
+    "winner": "bda-f-684fd2fe0badb9f8413948b0",
+    "method": "RTD",
+    "endRound": 9,
+    "roundTime": "3:00",
+    "source": "https://www.flashscore.co.uk/news/hot-rod-todd-powers-to-victory-at-gladiators-iii/4hVganif/",
+    "reason": "Tyler Jolly v Jake Tinklin, 2025-06-20: RTD 9; Ringside report: a nine-round slugfest, ended by the referee on the doctor's advice because of Tinklin's swollen eye. An RTD is recorded in the round just finished. Held as TKO 9.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-683f3cf081b7396aefe43b03",
+    "winner": "bda-f-683f3cef81b7396aefe43b01",
+    "method": "SD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://www.championat.com/boxing/news-6077378-pavel-sosulin-pobedil-magomeda-kurbanova-razdelnym-resheniem-sudej-i-ostalsya-nepobezhdyonnym.html",
+    "reason": "Pavel Sosulin v Magomed Kurbanov, 2025-07-05: SD 12; Sosulin won by split decision after 12 rounds, 116-112, 112-116, 115-113. (Read as a search summary.) Magomed Kurbanov (boxer)'s Wikipedia record agrees. Held as MD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69a41a7e8fb75b5a6be0ba95",
+    "winner": "bda-f-68c758342c0475aff6d21fe4",
+    "method": "MD",
+    "endRound": 10,
+    "source": "https://www.ringmagazine.com/news/david-picasso-wins-majority-decision-but-must-be-better-to-have-any-chance-at-naoya-inoue-73ZnwITesBmavmCKGRjm2X",
+    "reason": "David Picasso v Kyōnosuke Kameda, 2025-07-19: MD 10; Majority decision: Cheek 98-92, Migliore 97-93, Giampa 95-95. Kyonosuke Kameda's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-68a3bf3516f5d74c2cbd9cf7",
+    "winner": "bda-f-6715fc1faf69bb50508b7a91",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.heavyweightboxing.com/post/murat-gassiev-stops-jeremiah-milton-in-seven-rounds-in-miami",
+    "reason": "Murat Gassiev v Jeremiah Milton, 2025-08-23: RTD 6; Milton stayed on his stool after the sixth; the ringside doctor kept him from starting the seventh. An RTD is recorded in the round just finished. Held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-685d6fc358b2f56a126fd70e",
+    "winner": "bda-f-6715fc1faf69bb50508b7a15",
+    "method": "SD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://www.rte.ie/sport/boxing/2025/0913/1533315-crocker-gets-the-verdict-in-all-irish-world-title-fight/",
+    "reason": "Lewis Crocker v Paddy Donovan, 2025-09-13: SD 12; Crocker won the IBF title by split decision, 111-115, 114-112, 114-113. Lewis Crocker's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-68dd524c6ca9b46e4ac69380",
+    "winner": "bda-f-6715fc1eaf69bb50508b79a9",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://www.yucatan.com.mx/deportes/2025/10/13/regreso-triunfal-de-berchelt.html",
+    "reason": "Miguel Berchelt v Edixon Perez, 2025-10-11: RTD 7; Mexican press: after seven rounds Perez's corner decided he would not come out for the eighth. Miguel Berchelt's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as KO 8.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6909f32a3551bea68c206185",
+    "winner": "bda-f-6828612f698ae58c729b3bae",
+    "method": "SD",
+    "endRound": 10,
+    "source": "https://boxepunch.com/en/top-en/fight-reports/noutcho-edges-carabajal-to-claim-the-ibo-title/",
+    "reason": "Pamela Noutcho Sawa v Karen Carabajal, 2025-11-07: SD 10; Noutcho won by split decision, 97-92, 95-94, 94-95; the reporter criticised Roda's 97-92 card. Pamela Noutcho Sawa's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-68dced0e2c255aae674ff0b9",
+    "winner": "bda-f-6715fc1faf69bb50508b7a32",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://www.ringmagazine.com/news/lindolfo-delgado-scores-controversial-split-decision-victory-over-gabriel-gollaz-3GHbRHjL7PlgNn5qouKhaS",
+    "reason": "Lindolfo Delgado v Gabriel Valenzuela, 2025-11-15: SD 12; Split decision: Canul and Davis for Delgado, Tsukamoto for Gollaz. Lindolfo Delgado's Wikipedia record agrees. Held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-691e1cab8791a218ff0f1122",
+    "winner": "bda-f-6848cdbf790da3ca3a131edf",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://www.irishecho.com/2025/11/harley-goes-11-0-in-big-step-up",
+    "reason": "Harley Burke v Avtandil Khurtsidze, 2025-11-22: MD 6; Two judges for Burke, 59-55 and 58-56, the third level at 57-57. Avtandil Khurtsidze's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-693fa6f2ca7996126c64d693",
+    "winner": "bda-f-6715fc1faf69bb50508b7cb2",
+    "method": "KO",
+    "endRound": 1,
+    "source": "https://www.ffboxe.com/tony-yoka-expeditif/",
+    "reason": "Tony Yoka v Patrick Korte, 2025-12-21: KO 1; French federation and French press: knocked out by a right uppercut in the first round, after about two minutes. Tony Yoka's Wikipedia record agrees. Held as KO 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-698a7e14c76ab19c5ad3fcdc",
+    "winner": "bda-f-6715fc1eaf69bb50508b795e",
+    "method": "TKO",
+    "endRound": 10,
+    "source": "https://www.espabox.com/el-excampeon-de-europa-thomas-essomba-perdio-en-marbella/",
+    "reason": "Masood Abdullah v Thomas Essomba, 2026-02-13: TKO 10; Spanish report: Essomba gave up injured in the tenth round, before the end of the last round; all cards 89-81. Thomas Essomba's Wikipedia record agrees. Held as TKO 9.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-69b1a3041e57f949c5298451",
+    "winner": "bda-f-68287c94162efadfc8bc2980",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://iturek.net/kamil-gardzielik-zwyciezyl-na-gali-knockout-boxing-night-44-dwudziesta-wygrana-boksera-z-dobrej/",
+    "reason": "Kamil Gardzielik v Yevhen Turovskiy, 2026-03-15: MD 6; Gardzielik won on points over six rounds, 58-56, 57-57, 58-56. Kamil Gardzielik's Wikipedia record agrees. Held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6a72d2086f790ffed3b0e4dd",
+    "winner": "bda-f-6828816c162efadfc8bc33cf",
+    "method": "SD",
+    "endRound": 10,
+    "source": "https://www.mostvaluablepromotions.com/mvp-x-tiktok-live-melissa-mortensen-survives-knockdown-wins-wba-title-by-split-decision/",
+    "reason": "Melissa Mortensen v Mayelli Flores, 2026-08-21: SD 10; Promoter: Mortensen survived a knockdown and won the WBA title by split decision, 95-94, 94-95, 95-94. Melissa Mortensen's Wikipedia record agrees. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6a5eb742c22683260553bd6e",
+    "winner": "bda-f-684f619470c2e3f2edaae0dc",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://middleeasy.com/boxing/tiah-mai-ayton-commonwealth-featherweight-belt-ellie-hellewell/",
+    "reason": "Tiah-Mai Ayton v Ellie Hellewell, 2026-08-22: RTD 6; Hellewell completed the sixth, her corner ended it before round seven; recorded as a sixth-round retirement. Tiah-Mai Ayton's Wikipedia record agrees. An RTD is recorded in the round just finished. Held as TKO 7.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6a6b75e9a448457c361dca09",
+    "winner": "bda-f-6715fc1faf69bb50508b7b1b",
+    "method": "TKO",
+    "endRound": 2,
+    "roundTime": "0:47",
+    "source": "https://www.record.com.mx/historia/bronco-lara-vence-por-ko-tecnico-a-carlos-ornelas-en-menos-de-dos-rounds-2026083020531585091",
+    "reason": "Mauricio Lara v Carlos Ornelas, 2026-08-29: TKO 2; Mexican press: technical knockout in the second round, 47 seconds in by one report. Mauricio Lara's Wikipedia record agrees. Held as TKO 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6aab82f5bdb7828c5757d9f1",
+    "winner": "bda-f-6828eaed162efadfc8bcf563",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://www.worldboxingnews.com/hedges-brown-results-scorecard/",
+    "reason": "Alfie Middlemiss v Christopher Mondongo, 2026-09-19: RTD 4; Mondongo retired after the fourth round, official time 3:00; Middlemiss's first stoppage win. (Read as a search summary.) An RTD is recorded in the round just finished. Held as TKO 1.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671d02fb3012a998846eedbc",
+    "winner": "draw",
+    "method": "TDRAW",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.boxinginsider.com/headlines/pbc-on-fox-sports-1-results-lararojas-draw-elbiali-trout-win-by-kos/",
+    "reason": "Jorge Lara v Jesus M. Rojas, 2015-09-08: TDRAW 6; Lara, cut over both eyes (one from a head butt in the fifth), told the doctor after round six that he could not see; fight stopped and went to the cards, 57/57. Held as DRAW 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671cf2263012a998846edfe1",
+    "winner": "bda-f-682e015b6a0ae25e9ad8a7ad",
+    "method": "SD",
+    "endRound": 12,
+    "source": "https://www.polsatsport.pl/wiadomosc/2017-05-22/jest-protest-w-sprawie-wyniku-walki-wlodarczyk-gevor/",
+    "reason": "Noel Mikaelyan v Krzysztof Włodarczyk, 2017-05-20: SD 12; Wlodarczyk won by split decision: Brozio 116-112, Elghazaoui 115-114, Wiemann 115-113 for Gevor; Sauerland protested. Krzysztof Włodarczyk's Wikipedia record agrees. Our own scorecards say the same. Held as SD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671cdc393012a998846eccbc",
+    "winner": "draw",
+    "method": "TDRAW",
+    "endRound": 5,
+    "roundTime": "2:07",
+    "source": "https://www.bbm-japan.com/boxing/17323633",
+    "reason": "Joe Noynay v Kenichi Ogawa, 2019-12-07: TDRAW 5; Both men badly cut; doctor stopped it at 2:07 of round 5 and it was an injury draw, Noynay keeping his title. Cards 48-47, 46-49, 48-48. (Read as a search summary.) Kenichi Ogawa's Wikipedia record agrees. Held as DRAW 5.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-671cda713012a998846ecafb",
+    "winner": "bda-f-6715fc1faf69bb50508b7b38",
+    "method": "DQ",
+    "endRound": 10,
+    "source": "https://www.espn.co.uk/boxing/story/_/id/29300360/jessie-magdaleno-defeats-yenifel-vicente-via-10th-round-dq",
+    "reason": "Jessie Magdaleno v Yenifel Vicente, 2020-06-11: DQ 10; Vicente was disqualified for repeated low blows at 1:38 of round 10. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6973675ca426c9175a07d609",
+    "winner": "draw",
+    "method": "TDRAW",
+    "endRound": 7,
+    "source": "https://boxingnewsonline.net/news/tyler-denny-expects-credit-for-beating-world-ranked-opponent/",
+    "reason": "River Wilson-Bent v Tyler Denny, 2021-11-13: TDRAW 7; Stopped on Wilson-Bent's cut, ruled a head clash, and sent to the cards: 68-65 Wilson-Bent, 67-66 Denny, 67-67. Tyler Denny's Wikipedia record agrees. Held as DRAW 7.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-6971198e9804a959acc12bf5",
+    "winner": "bda-f-6715fc1faf69bb50508b7c87",
+    "method": "MD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://www.fightmag.com.au/2023/01/08/roiman-villa-takes-majority-decision-against-rashidi-ellis-video/",
+    "reason": "Roiman Villa v Rashidi Ellis, 2023-01-07: MD 12; Villa won a majority decision after two knockdowns in round 12, 114-112 twice and 113-113. (Read as a search summary.) Rashidi Ellis's Wikipedia record agrees. Our own scorecards say the same. Held as MD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-67caa63af86042d2eed0b932",
+    "winner": "bda-f-6715fc1faf69bb50508b7ad0",
+    "method": "UD",
+    "endRound": 12,
+    "source": "https://www.ringmagazine.com/news/maxi-hughes-beats-archie-sharp-unanimously-in-12-round-snooze-fest-7iRbR1zw9yBjVgwkGDIPsb",
+    "reason": "Maxi Hughes v Archie Sharp, 2025-05-23: UD 12; Hughes won a 12-round unanimous decision, 115-113, 116-112, 120-108. Our own scorecards say the same. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-68ce99efc3096c3e54151719",
+    "winner": "draw",
+    "method": "DRAW",
+    "endRound": 10,
+    "source": "https://www.ringmagazine.com/news/darius-fulghum-david-stevens-draw-in-ugly-10round-hugfest-on-ortizlubin-bill-2BC8kguarVld3QmmT0xYam",
+    "reason": "Darius Fulghum v David Stevens, 2025-11-08: DRAW 10; Majority draw: Alvarez 96-94 for Fulghum, Iacobucci and Migliore 95-95. Our own scorecards say the same. Held as MD 10 (a win for Darius Fulghum).",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
+  },
+  {
+    "result": "bda-b-696b7c35170f2cf3e2429df9",
+    "winner": "bda-f-68a894e4c48405347bf4278d",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://www.ringmagazine.com/news/misael-rodriguez-stops-austin-deanda-in-four-rounds-4Z6e3jPYcG4yFLlkyaEcHN",
+    "reason": "Misael Rodriguez v Austin DeAnda, 2026-01-23: RTD 4; Ringside doctor ruled DeAnda out in his corner after round four because of vision trouble; Rodriguez won by stoppage. An RTD is recorded in the round just finished. Held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 343: results that do not fit the evidence)"
   }
 ]

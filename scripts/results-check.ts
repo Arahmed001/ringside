@@ -5,6 +5,7 @@
  * Round 341. Read from the Wikipedia page cache only (lib/record-results.ts): nothing is fetched, and nothing in the database or the correction files
  * is changed. Two records against the supplier is strong; one alone is a question that needs a report of the time. The owner decides each one
  * (a fights.json `result`).
+ * Round 343: then the held decisions and draws that the supplier's own scorecards contradict (lib/card-misfits.ts): either the result or the cards are wrong.
  * Options: --database FILE (default DATABASE_PATH), --cache-dir DIR (default data/wikipedia-cache).
  */
 import path from "node:path";
@@ -13,12 +14,14 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { resultDiffs, type ResultCounts, type ResultDiff, type ResultKind } from "../lib/record-results";
 import { wikiCacheDir } from "../lib/wiki-record";
+import { cardMisfits, type Misfit } from "../lib/card-misfits";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] ?? "" : null; };
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const says = (x: ResultDiff["held"]) => `${x.winner ?? "no winner"}, ${x.method}${x.round ? ` ${x.round}` : ""}`;
 const line = (x: ResultDiff) => `  ${x.date} ${x.red} v ${x.blue} (/bouts/${x.boutId}) [${x.ext ?? "no id"}]: held ${says(x.held)}; ${x.pages.join(" and ")}: ${says(x.record)}`;
 const KINDS: [ResultKind, string][] = [["winner", "another winner, or none"], ["ending", "another ending"], ["round", "a stoppage in another round"], ["cards", "another kind of decision"]];
+const MISFITS: [Misfit, string][] = [["winner", "level cards for a win, or a winner's cards for a draw"], ["kind", "another kind of decision"], ["rounds", "another number of rounds"], ["mixed", "cards of different lengths (the cards are wrong)"]];
 
 function main() {
   const file = path.resolve(arg("--database") ?? process.env.DATABASE_PATH ?? path.join(os.homedir(), "ringside-real", "real.db"));
@@ -35,6 +38,14 @@ function main() {
       const list = all.filter((x) => x.both === both && x.kind === kind);
       console.log(`\n${both ? "Both records" : "One record"}, ${title}: ${list.length}`);
       for (const x of list.slice(0, limit)) console.log(line(x));
+      if (list.length > limit) console.log(`  ... and ${list.length - limit} more (--limit)`);
+    }
+    const c = cardMisfits(db);
+    console.log(`\n${plural(c.compared, "result")} compared with the supplier's own scorecards: ${c.misfits.length} do not fit`);
+    for (const [why, title] of MISFITS) {
+      const list = c.misfits.filter((x) => x.why === why);
+      console.log(`\nScorecards, ${title}: ${list.length}`);
+      for (const x of list.slice(0, limit)) console.log(`  ${x.date} ${x.red} v ${x.blue} (/bouts/${x.boutId}) [${x.ext ?? "no id"}]: held ${says(x)}; cards ${x.cards.join(", ")}`);
       if (list.length > limit) console.log(`  ... and ${list.length - limit} more (--limit)`);
     }
   } finally { db.close(); }

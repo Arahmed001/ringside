@@ -5369,3 +5369,27 @@ same before and after on the copy of the real data, and a test compares the two 
 
 **Not proved:** that this was the cause on the day. Production's log was not read, and no 503 came back here (this Mac is faster, and has no Fly proxy
 in front). The step is long enough on its own to miss the check on a slower machine. If it happens again, `site_held_up` in `fly logs` gives the length.
+
+## 472. Round 343: results that do not fit the evidence (2027-01-01)
+
+The owner chose option 1: the 123 one-record differences round 341 left listed, and the results the supplier's own scorecards contradict.
+
+**`results:check` now compares the scorecards too** (lib/card-misfits.ts): the kind of decision, level cards for a win, the number of rounds. 2,074 results
+have cards; 32 did not fit, 21 after this round. In some 330 more the loser's number comes first: that is only the supplier's order (the fight page says
+it does not know the corners), so cards that fit the other way round are in order.
+
+**148 fights looked up** (51 rounds, 72 kinds of decision, 25 scorecards), each for a report independent of Wikipedia, with the three scores where possible.
+
+**112 corrections (fights.json `result`):**
+- 111 new: the kind of decision, the round, or the ending. One changes who won: Fulghum v Stevens 2025 was a majority draw, held as a win for Fulghum.
+  For 89 the report's page was read; for 22 only a search summary of it, and the reason says so.
+- Eight stoppages keep their round and become RTD (the corner or the doctor ended it between rounds).
+- One of round 341's own is put right: Kavaliauskas v Molina goes back to the split decision the supplier had. The Ring and our cards say split; both
+  Wikipedia records say majority. Two Wikipedia records agreeing can share one mistake: cards held beside them should be looked at first.
+
+**Left:**
+- The held result was right: 20 fights (among them Velez v Nguyen, Valdez v Perez, Cherkashyn v Cota, Takei v Wang, Hermans v Blencowe).
+- No report found, or only later mentions: 11. Sources that conflict: Cañizales v Barrera, Conway v Udofia, Oliha v Njegac, García v Mateos Moreno,
+  Roque v Kongolo, and García v Vargas (weak).
+- **Wrong scorecards beside a right result** (Warren v Arroyo, Erdenebat v Fortunato, Cafu v Chauke, Ennis-Brown v Truman, Cash v Tchoffo and others, and
+  Crocker v Donovan and Sosulin v Kurbanov now that their results are right): there is no correction kind for scores yet, so they stay as the supplier gave them.
