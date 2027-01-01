@@ -104,7 +104,7 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("notHeld needs the source page (https)");
   }
   if (c.titles !== undefined) {
-    const a = id(c.titles, "titles"); if (a) p.push(a);
+    const a = /^wikipedia:[\w:.-]{3,240}$/.test(String(c.titles)) ? null : id(c.titles, "titles"); if (a) p.push(a); // round 334: a fight from Wikipedia too
     const list = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 8 && new Set(v).size === v.length && v.every((x) => typeof x === "string" && /^(?:WBA|WBC|IBF|WBO|The Ring) .{4,80}$/.test(x));
     if (!list(c.held) || !list(c.is)) p.push("titles needs held and is: lists of titles, each starting with its body");
     else if (c.division === undefined && JSON.stringify(c.held) === JSON.stringify(c.is)) p.push("titles held and is are the same");

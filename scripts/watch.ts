@@ -104,6 +104,9 @@ async function main() {
     const fm = applyFighterCorrections(m), two = fm.merged.length ? (await import("../lib/watch/handover")).handOver(m, acc).length : 0;
     if (fm.merged.length) console.log(`second profiles merged again: ${fm.merged.length}; ${two} fight(s) the vendor also holds removed`);
     if (r.applied || fx.applied || hx.applied || fm.merged.length) recomputeRatings(m);
+    const { fillRecordTitles } = await import("../lib/record-titles"); // round 334: titles the records name, also on a copy the vendor has brought
+    const rt = fillRecordTitles(m, acc, new Set(loadFightCorrections().filter((c) => c.titles).map((c) => c.titles!)));
+    if (rt.set) console.log(`titles from the fighters' records: ${rt.set} fight(s) given theirs`);
     console.log(`approved fights on new cards (Wikipedia): ${hx.applied} put back, ${hx.alreadyThere} already in place, ${hx.skipped} left alone (the vendor has brought the fight, or a boxer is gone)`);
     console.log(`approved Wikipedia fights: ${fx.applied} put back, ${fx.alreadyThere} already in place, ${fx.skipped} left alone (the vendor has brought the fight, or a boxer or card is gone)`);
     const fs2 = replayFixtures(m, acc); // round 238: coming fights from the online schedules, those still to come

@@ -12,11 +12,12 @@ const db = () => {
   const d = new DatabaseSync(":memory:");
   d.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT, aliases TEXT, nickname TEXT, wikipedia_title TEXT, birth_year INT, weight_class TEXT, rating REAL, vendor_wins INT, vendor_losses INT, vendor_draws INT, record_disputed INT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, name TEXT, date TEXT, venue TEXT, city TEXT, country TEXT, status TEXT);
-    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, event_id INT, red_id INT, blue_id INT, weight_class TEXT, rounds INT, winner_id INT, method TEXT, end_round INT, position INT, status TEXT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, event_id INT, red_id INT, blue_id INT, weight_class TEXT, rounds INT, winner_id INT, method TEXT, end_round INT, position INT, status TEXT, title TEXT, title_org_id INT, more_titles TEXT);
+    CREATE TABLE orgs (id INTEGER PRIMARY KEY, name TEXT);
     INSERT INTO boxers VALUES (1,'b1','Mike Tyson',NULL,NULL,'Mike Tyson',1966,'Heavyweight',1900,0,0,0,0),(2,'b2','Evander Holyfield',NULL,NULL,'Evander Holyfield',1962,'Heavyweight',1950,0,0,0,0),
       (3,'b3','Lennox Lewis',NULL,NULL,NULL,1965,'Heavyweight',1980,0,0,0,0),(4,'b4','Peter McNeeley',NULL,NULL,NULL,1968,'Cruiserweight',1500,0,0,0,0);
     INSERT INTO events VALUES (10,'e10','Tyson vs. McNeeley','1995-08-19',NULL,NULL,NULL,NULL);
-    INSERT INTO bouts VALUES (100,'v100',10,1,4,'Heavyweight',10,1,'DQ',1,0,NULL);`);
+    INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, position, status) VALUES (100,'v100',10,1,4,'Heavyweight',10,1,'DQ',1,0,NULL);`);
   return d;
 };
 const table = (rows: string[]) => `==Professional boxing record==\n{| class="wikitable"\n! No. !! Result !! Record !! Opponent !! Type !! Round, time !! Date !! Location !! Notes\n${rows.map((r) => `|-\n| ${r}`).join("\n")}\n|}`;
@@ -51,6 +52,7 @@ test("Tyson v Holyfield II: both articles agree, the title note gives the divisi
 
   // approving writes the card and the fight; approving again changes nothing; the card is not written twice
   assert.deepEqual(applyHistory(d, c), { ok: true, changed: true, ratings: true });
+  assert.equal((d.prepare("SELECT title t FROM bouts WHERE external_id LIKE 'wikipedia:%'").get() as { t: string }).t, "WBA World Heavyweight Champion"); // round 334: from the note
   assert.deepEqual(applyHistory(d, c), { ok: true, changed: false });
   const ev = d.prepare("SELECT name, date, venue, city, country FROM events WHERE external_id = ?").get(c.evidence.apply.newCard.externalId) as Record<string, unknown>;
   assert.deepEqual({ ...ev }, { name: "Mike Tyson vs. Evander Holyfield", date: "1997-06-28", venue: "MGM Grand Garden Arena", city: "Paradise, Nevada", country: "United States" });
@@ -110,7 +112,7 @@ test("a fight of the last two years is left to the vendor; one the vendor brings
   const card = { externalId: `${HISTORY_EVENT_PREFIX}1997-06-28:b1:b2`, name: "Mike Tyson vs. Evander Holyfield", date: "1997-06-28", venue: null, city: null, country: null };
   assert.equal(applyHistory(d, { kind: "fight_added", targetKey: "x", old: null, new: null, evidence: { apply: { eventExternalId: card.externalId, newCard: card, redExternalId: "b1", blueExternalId: "b2", winnerExternalId: "b2", method: "DQ", endRound: 3, rounds: 12, weightClass: "Heavyweight" } } }).ok, true);
   assert.equal(dropWikiDuplicates(d), 0);
-  d.exec("INSERT INTO events VALUES (20,'e20','Holyfield vs. Tyson II','1997-06-29',NULL,NULL,NULL,NULL); INSERT INTO bouts VALUES (200,'v200',20,2,1,'Heavyweight',12,2,'DQ',3,0,NULL);");
+  d.exec("INSERT INTO events VALUES (20,'e20','Holyfield vs. Tyson II','1997-06-29',NULL,NULL,NULL,NULL); INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, position, status) VALUES (200,'v200',20,2,1,'Heavyweight',12,2,'DQ',3,0,NULL);");
   assert.equal(dropWikiDuplicates(d), 1);
   assert.equal(d.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(card.externalId), undefined);
   assert.equal((d.prepare("SELECT count(*) n FROM bouts").get() as { n: number }).n, 2);

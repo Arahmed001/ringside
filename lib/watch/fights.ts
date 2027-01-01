@@ -7,6 +7,7 @@ import { DIVISIONS } from "../divisions";
 import { anyInName, namedBouts, namesAFight, namesOf } from "../card-order";
 import { markExcess, parseRecordTable, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
+import { setRecordTitles } from "../record-titles";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -369,6 +370,7 @@ export function applyFight(main: DatabaseSync, p: { kind: string; targetKey: str
   const position = ((main.prepare("SELECT MAX(position) m FROM bouts WHERE event_id = ?").get(ev.id) as { m: number | null }).m ?? -1) + 1;
   main.prepare("INSERT INTO bouts (external_id, event_id, red_id, blue_id, weight_class, rounds, winner_id, method, end_round, position) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(ext, ev.id, red, blue, a.weightClass, a.rounds, winner ?? null, a.method, a.endRound ?? null, position);
+  setRecordTitles(main, ext, ((p.evidence ?? {}) as { quote?: unknown }).quote); // round 334: the titles its own note names
   markExcess(main, [red, blue]);
   storeTitles();
   return { ok: true, changed: true, ratings: true };

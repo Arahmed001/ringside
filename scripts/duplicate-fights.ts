@@ -28,10 +28,13 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const db = await getDb();
     const fighters = loadFighterCorrections(), f = applyFighterCorrections(db, fighters);
     const { fillMoreTitles } = await import("../lib/more-titles"), titlesFilled = fillMoreTitles(db); // round 332
+    // round 334: the titles of the fights added from Wikipedia, from the notes kept with their approvals
+    const { accountsDbIfAny } = await import("../lib/accounts/store"), { fillRecordTitles } = await import("../lib/record-titles");
+    const noted = fillRecordTitles(db, accountsDbIfAny(), new Set(list.filter((c) => c.titles).map((c) => c.titles!)));
     const r = applyFightCorrections(db, list);
     // round 317: two profiles merged may have held one fight twice, once from Wikipedia: the supplier's copy stays, corrections move to it, differences go to
     // /review/handover (as after a load), and the cards that are left empty go
-    const { handOver } = await import("../lib/watch/handover"), { dropWikiDuplicates } = await import("../lib/watch/history"), { accountsDbIfAny } = await import("../lib/accounts/store");
+    const { handOver } = await import("../lib/watch/handover"), { dropWikiDuplicates } = await import("../lib/watch/history");
     const handed = handOver(db, accountsDbIfAny());
     const merged = mergeStoredDuplicates(db);
     dropWikiDuplicates(db);
@@ -65,6 +68,9 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     if (settled.length) console.log(`  record corrections: ${settled.length} fighter(s) no longer marked disputed (the held fights that count fit the supplier's total)`);
     console.log(`${list.length} correction(s) in data/corrections/fights.json: ${r.dropped} copy(ies) removed, ${r.fightsMoved} fight(s) moved off ${r.cardsMoved} card(s), ${r.resultsSet} result(s) set, ${r.notHeld} fight(s) marked as never held, ${r.cardsRedated} card date(s) changed, ${r.cardsPlaced} card place(s) changed; ratings recomputed.`);
     if (newlyDisputed) console.log(`  record corrections: ${newlyDisputed} fighter(s) newly marked disputed (the held fights come to more than the supplier's total)`);
+    if (noted.set) console.log(`  record corrections: ${noted.set} fight(s) added from Wikipedia given the titles their records name`);
+    if (noted.unclear.length) console.log(`  record corrections: ${noted.unclear.length} fight(s) added from Wikipedia whose note is not plain (given no title; a "titles" entry can):`);
+    for (const x of noted.unclear) console.log(`    ${x}`);
     if (titlesFilled) console.log(`  record corrections: ${titlesFilled} fight(s) given the other titles at stake`);
     if (r.titlesSet) console.log(`  record corrections: ${r.titlesSet} fight(s) whose titles were wrong set right`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
@@ -82,7 +88,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const c of ukNations) console.log(`  ${c.name}: ${c.city} -> ${c.nation}`);
     console.log(`${nations.length} fighter(s) with no country given their Wikidata country:`);
     for (const x of nations) console.log(`  ${x.name}: ${x.country} (Wikidata ${x.qid})`);
-    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !(f.born ?? []).length && !(f.debut ?? []).length && !(f.deaths ?? []).length && !f.women && !(f.womenByRule ?? []).length && !settled.length && !r.dropped && !r.notHeld && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !handed.length && !merged.length && !placed.length && !countries.length && !ukListed.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
+    if (!f.merged.length && !(f.split ?? []).length && !f.unlinked.length && !f.cleared.length && !f.placed.length && !(f.renamed ?? []).length && !(f.born ?? []).length && !(f.debut ?? []).length && !(f.deaths ?? []).length && !f.women && !(f.womenByRule ?? []).length && !settled.length && !noted.set && !titlesFilled && !r.titlesSet && !r.dropped && !r.notHeld && !r.cardsMoved && !r.resultsSet && !r.cardsRedated && !r.cardsPlaced && !handed.length && !merged.length && !placed.length && !countries.length && !ukListed.length && !ukNations.length && !nations.length) console.log("  (nothing to do: already applied, or the fights are not in this database)");
     return;
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });

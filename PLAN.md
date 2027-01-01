@@ -5252,3 +5252,12 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **On the test copy** belts go from 162 to 223. Put right: Opetaia (IBF cruiserweight), Shields (four heavyweight titles), Espinoza (WBO featherweight, since 2023), Taylor (junior welterweight), Hutchinson (WBC light heavyweight, kept through a reload).
 - **Left:** 89 title fights on the test copy that came from Wikipedia, whose ids differ from one database to another, so an entry cannot name them (the live site has thousands of such fights); the WBC's bridgerweight title (six fights; not a division the site lists);
   Rodriguez v Yafai 2025 (later overturned: the result needs checking first); Cameron v Mayer 2026, as in round 332; vacated titles.
+
+## 463. Round 334: titles of the fights added from Wikipedia (2027-01-01)
+
+- **Found (round 333):** a fight approved from a Wikipedia record was stored without its titles. The record's note ("Retained WBC and The Ring heavyweight titles") is kept with the approval, so nothing has to be fetched or listed by hand.
+- **A rule reads the note** (`lib/record-titles.ts`): WBA, WBC, IBF, WBO and The Ring, with the kind (Super, interim) and the division. Regional and lesser belts are left out. Where a note is not plain (only one of the two could win it, missed weight, a result changed later, stripped) no title is given and the run lists the fight.
+- **When:** as a fight is approved, when approvals are put back after a reload, and in every `fight-corrections` run for those already on the site. If the supplier has since brought the fight, its copy gets the titles, unless it has a `titles` entry of its own.
+- **Checked** against round 333's 563 entries (551 read the same, none missed; 7 not plain by design, 5 differ in kind) and the 1,611 different notes in the page cache. Two of the five were mistakes in round 333's list, interim titles entered as full ones (Gamboa v Perez 2013, Ayadi v Turhan 2025): put right.
+- **Trial:** 636 of the 650 proposals waiting in the local queue, written to a scratch copy: 65 title fights, each read through and right; a second run adds nothing.
+- **Left:** titles before the four bodies (no body named in the note), bridgerweight, vacated titles.
