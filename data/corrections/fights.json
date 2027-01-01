@@ -18988,5 +18988,917 @@
     "source": "https://en.wikipedia.org/wiki/Miguel_Cotto",
     "reason": "Miguel Cotto v Sergio Martínez, New York, 2014-06-07: both fighters' Wikipedia records have Martínez retired by his corner as round 10 began (RTD 10 of 12, 0:06); held as a decision over 12 rounds (UD).",
     "decided": "owner, 2027-01-01 (round 340: both records agree)"
+  },
+  {
+    "result": "bda-b-69711adc9804a959acc12f03",
+    "winner": "bda-f-69678a214dc89af5dc6c1a28",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Zab_Judah",
+    "reason": "Zab Judah v DeMarcus Corley, 2003-07-12: both fighters' Wikipedia records (Zab Judah, DeMarcus Corley) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fbaf0112ecc42c354d3c0",
+    "winner": "bda-f-69677223529837d2066785c9",
+    "method": "TD",
+    "endRound": 7,
+    "roundTime": "2:37",
+    "rounds": 12,
+    "source": "https://en.wikipedia.org/wiki/Juan_Manuel_M%C3%A1rquez",
+    "reason": "Juan Manuel Márquez Méndez v Derrick Gainer, 2003-11-01: both fighters' Wikipedia records (Juan Manuel Márquez, Derrick Gainer) give TD 7; held as TKO 7.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696aa0d4d7f47a46953ac86c",
+    "winner": "bda-f-6715fc1faf69bb50508b7a20",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Steve_Cunningham",
+    "reason": "Steve Cunningham v Guillermo Jones, 2005-04-02: both fighters' Wikipedia records (Steve Cunningham, Guillermo Jones) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6971172d9804a959acc12631",
+    "winner": "bda-f-6715fc1eaf69bb50508b7997",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Marco_Antonio_Barrera",
+    "reason": "Marco Antonio Barrera v Rocky Juarez, 2006-05-20: both fighters' Wikipedia records (Marco Antonio Barrera, Rocky Juarez) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a47ed396070df80d8bdd8e",
+    "winner": "bda-f-69678b414dc89af5dc6c1b6a",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Ricardo_Torres_(boxer)",
+    "reason": "Ricardo Torres v Mike Arnaoutis, 2006-11-18: both fighters' Wikipedia records (Ricardo Torres (boxer), Mike Arnaoutis) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fa288112ecc42c3549f5f",
+    "winner": "bda-f-6715fc1faf69bb50508b7a10",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Miguel_Cotto",
+    "reason": "Miguel Cotto v Joshua Clottey, 2009-06-13: both fighters' Wikipedia records (Miguel Cotto, Joshua Clottey) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a4041d24d81d8526d646bd",
+    "winner": "bda-f-696932b330a33bff70826626",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Carl_Froch",
+    "reason": "Carl Froch v Andre Dirrell, 2009-10-17: both fighters' Wikipedia records (Carl Froch, Andre Dirrell) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69677aa94dc89af5dc6c0078",
+    "winner": "bda-f-6715fc1faf69bb50508b7abe",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Nikolai_Valuev",
+    "reason": "Nikolai Valuev v David Haye, 2009-11-07: both fighters' Wikipedia records (Nikolai Valuev, David Haye) give MD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fa1bd112ecc42c3549dc8",
+    "winner": "bda-f-696f9a82112ecc42c3548eaa",
+    "method": "TD",
+    "endRound": 6,
+    "roundTime": "2:14",
+    "source": "https://en.wikipedia.org/wiki/Alfonso_G%C3%B3mez",
+    "reason": "Alfonso Gómez v Jesús Soto Karass, 2009-11-14: both fighters' Wikipedia records (Alfonso Gómez, Jesús Soto Karass) give TD 6; held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fb33c112ecc42c354c2de",
+    "winner": "bda-f-696fb33b112ecc42c354c2db",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Kelly_Pavlik",
+    "reason": "Kelly Pavlik v Alfonso Lopez, 2011-05-07: both fighters' Wikipedia records (Kelly Pavlik, Alfonso López III) give MD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fb62b112ecc42c354c941",
+    "winner": "bda-f-6715fc1faf69bb50508b7a88",
+    "method": "TD",
+    "endRound": 8,
+    "roundTime": "1:24",
+    "rounds": 12,
+    "source": "https://en.wikipedia.org/wiki/Yuriorkis_Gamboa",
+    "reason": "Yuriorkis Gamboa v Daniel Ponce de León, 2011-09-10: both fighters' Wikipedia records (Yuriorkis Gamboa, Daniel Ponce de León) give TD 8; held as TKO 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fb3c2112ecc42c354c3fe",
+    "winner": "bda-f-6715fc1faf69bb50508b7c7a",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Jessie_Vargas",
+    "reason": "Jessie Vargas v Josésito López, 2011-09-17: both fighters' Wikipedia records (Jessie Vargas, Josesito López) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696f9ffe112ecc42c3549a39",
+    "winner": "bda-f-6715fc1faf69bb50508b7a31",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/James_DeGale",
+    "reason": "James DeGale v Piotr Wilczewski, 2011-10-15: both fighters' Wikipedia records (James DeGale, Piotr Wilczewski) give MD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696157856d169b2d09bddbcf",
+    "winner": "bda-f-6715fc1faf69bb50508b79fd",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Nathan_Cleverly",
+    "reason": "Nathan Cleverly v Tony Bellew, 2011-10-15: both fighters' Wikipedia records (Nathan Cleverly, Tony Bellew) give MD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a3fdaf24d81d8526d63aa7",
+    "winner": "bda-f-6715fc1faf69bb50508b7c39",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "rounds": 6,
+    "source": "https://www.saddoboxing.com/?p=20232",
+    "reason": "Paul Smith v Tommy Tolan, 2012-11-09: RTD 4. Tolan retired on his stool after the fourth, injured eye; Paul Smith (boxer)'s Wikipedia record agrees; held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a554118fc7a3ec01a6652d",
+    "winner": "bda-f-6715fc1eaf69bb50508b79b8",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Timothy_Bradley",
+    "reason": "Timothy Bradley Jr v Juan Manuel Márquez Méndez, 2013-10-12: both fighters' Wikipedia records (Timothy Bradley, Juan Manuel Márquez) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696f6f799af1d753a8738e2a",
+    "winner": "bda-f-6715fc1faf69bb50508b7b2f",
+    "method": "TD",
+    "endRound": 8,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Josesito_L%C3%B3pez",
+    "reason": "Josésito López v Mike Arnaoutis, 2013-12-13: both fighters' Wikipedia records (Josesito López, Mike Arnaoutis) give TD 8; held as KO 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6975fb4516469a9ee0337000",
+    "winner": "bda-f-6715fc1faf69bb50508b79d0",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Paul_Butler_(boxer)",
+    "reason": "Paul Butler v Stuart Hall, 2014-06-07: both fighters' Wikipedia records (Paul Butler (boxer), Stuart Hall (boxer)) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fcac3112ecc42c354f4dd",
+    "winner": "bda-f-696fcac2112ecc42c354f4da",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Dave_Ryan_(boxer)",
+    "reason": "Dave Ryan v Tyrone Nurse, 2014-10-04: both fighters' Wikipedia records (Dave Ryan (boxer), Tyrone Nurse) give MD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696a8f1fd7f47a46953ab7a5",
+    "winner": "bda-f-69612aef6d169b2d09bdbe60",
+    "method": "TKO",
+    "endRound": 3,
+    "source": "https://en.wikipedia.org/wiki/Joey_Abell",
+    "reason": "Joey Abell v Travis Fulton, 2015-04-17: both fighters' Wikipedia records (Joey Abell, Travis Fulton) give TKO 3; held as KO 1.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fbdd5112ecc42c354da10",
+    "winner": "bda-f-682898a1162efadfc8bc5e9e",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Brad_Solomon",
+    "reason": "Brad Solomon v Adrián Granados, 2015-05-02: both fighters' Wikipedia records (Brad Solomon, Adrián Granados) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a46912b4da0cbea26386cb",
+    "winner": "bda-f-696f9d24112ecc42c354944e",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Dominic_Wade",
+    "reason": "Dominic Wade v Sam Soliman, 2015-06-26: both fighters' Wikipedia records (Dominic Wade, Sam Soliman) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69676d4f529837d206677d62",
+    "winner": "bda-f-6715fc1faf69bb50508b7acb",
+    "method": "TD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://www.ringnews24.com/2015/08/05/eric-armits-the-past-week-in-action-4-august-2015/",
+    "reason": "Jeff Horn v Viktor Plotnikov, 2015-08-01: TD 7. Stopped after seven rounds, Horn cut by head clash, won on cards; Jeff Horn's Wikipedia record agrees; held as UD 7.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a462ddb4da0cbea2637be3",
+    "winner": "bda-f-6715fc1faf69bb50508b7bc0",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Jos%C3%A9_Pedraza_(boxer)",
+    "reason": "José Pedraza v Edner Cherry, 2015-10-03: both fighters' Wikipedia records (José Pedraza (boxer), Edner Cherry) give SD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-697295de7ccf75e7e5f31384",
+    "winner": "bda-f-6715fc1faf69bb50508b7a80",
+    "method": "MD",
+    "endRound": 6,
+    "source": "https://en.wikipedia.org/wiki/Stephen_Fulton_(boxer)",
+    "reason": "Stephen Fulton v Joshua Greer Jr., 2015-12-29: both fighters' Wikipedia records (Stephen Fulton (boxer), Joshua Greer Jr.) give MD 6; held as UD 4.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e91a981e2d0f6d61d9e88",
+    "winner": "bda-f-696e05b138eb761fac3c521d",
+    "method": "TD",
+    "endRound": 6,
+    "roundTime": "2:02",
+    "rounds": 12,
+    "source": "https://en.wikipedia.org/wiki/Julius_Long",
+    "reason": "Peter Graham v Julius Long, 2016-02-27: TD 6. Both fighters' Wikipedia records: a unanimous technical decision in round 6; held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6971f759387edc057c221ddc",
+    "winner": "bda-f-6715fc1faf69bb50508b79fd",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.skysports.com/boxing/news/12183/10602453/nathan-cleverly-wins-world-title-after-juergen-braehmer-withdraws-injured",
+    "reason": "Juergen Braehmer v Nathan Cleverly, 2016-10-01: RTD 6. Braehmer retired injured before round seven; some reports call it TKO 7; Nathan Cleverly's Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69738c1180dd5070bff42347",
+    "winner": "bda-f-6715fc1faf69bb50508b79f0",
+    "method": "TD",
+    "endRound": 3,
+    "roundTime": "2:10",
+    "rounds": 4,
+    "source": "https://queensberry.co.uk/blogs/queensberry-promotions-blog/harris-collects-commonwealth-crown-poxton-picks-up-southern-area-strap-full-undercard-results-from-york-hall",
+    "reason": "Zak Chelli v Jacob Lucas, 2017-02-24: TD 3. Lucas cut in accidental head clash, referee scored 30-26 to Chelli; Zak Chelli's Wikipedia record agrees; held as TKO 3.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e44f5df65f4c52ebdb1ca",
+    "winner": "bda-f-6715fc1faf69bb50508b7a54",
+    "method": "KO",
+    "endRound": 8,
+    "roundTime": "1:50",
+    "source": "https://en.wikipedia.org/wiki/Sam_Eggington",
+    "reason": "Sam Eggington v Paulie Malignaggi, 2017-03-04: both fighters' Wikipedia records (Sam Eggington, Paulie Malignaggi) give KO 8; held as KO 9.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69750fe4dff9ec056b356a2e",
+    "winner": "bda-f-68286e5d418f4e010bf89c97",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Nikolai_Potapov",
+    "reason": "Nikolai Potapov v Antonio Nieves, 2017-03-10: both fighters' Wikipedia records (Nikolai Potapov, Antonio Nieves) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69616a696d169b2d09bdee53",
+    "winner": "bda-f-69614c3e6d169b2d09bdd4c5",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Amir_Mansour",
+    "reason": "Amir Mansour v Travis Kauffman, 2017-03-17: both fighters' Wikipedia records (Amir Mansour, Travis Kauffman) give MD 12; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cf34d3012a998846ee0d4",
+    "winner": "bda-f-6715fc1faf69bb50508b7b11",
+    "method": "RTD",
+    "endRound": 10,
+    "roundTime": "0:05",
+    "source": "https://en.wikipedia.org/wiki/Shun_Kubo",
+    "reason": "Shun Kubo v Nehomar Cermeño, 2017-04-09: both fighters' Wikipedia records (Shun Kubo, Nehomar Cermeño) give RTD 10; held as RTD 11.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696feb0e0a37337aabf58a14",
+    "winner": "bda-f-6715fc1faf69bb50508b7c47",
+    "method": "TD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "rounds": 6,
+    "source": "https://www.espn.com/boxing/story/_/id/19221624/shakur-stevenson-defeats-edgar-brito-professional-debut-stubhub-center",
+    "reason": "Shakur Stevenson v Edgar Brito, 2017-04-22: TD 6. Doctor stopped it moments into the sixth; The Ring says after five; Shakur Stevenson's Wikipedia record agrees; held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fea030a37337aabf58815",
+    "winner": "bda-f-696fea010a37337aabf58812",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://www.reviewjournal.com/sports/boxing/robinson-castellanos-upsets-yuriorkis-gamboa-on-mgm-grand-boxing-card/amp",
+    "reason": "Robinson Castellanos v Yuriorkis Gamboa, 2017-05-05: RTD 7. Gamboa declined to continue after the seventh round; Yuriorkis Gamboa's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-697297957ccf75e7e5f317e1",
+    "winner": "bda-f-6715fc1faf69bb50508b7a41",
+    "method": "DQ",
+    "endRound": 8,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Andre_Dirrell",
+    "reason": "Andre Dirrell v José Uzcátegui, 2017-05-20: both fighters' Wikipedia records (Andre Dirrell, José Uzcátegui) give DQ 8; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cf19e3012a998846edf72",
+    "winner": "bda-f-6715fc1faf69bb50508b79c9",
+    "method": "UD",
+    "source": "https://en.wikipedia.org/wiki/Lee_Haskins",
+    "reason": "Lee Haskins v Ryan Burnett, 2017-06-10: both fighters' Wikipedia records (Lee Haskins, Ryan Burnett) give UD 12; held as SD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6975fb8c16469a9ee03370b2",
+    "winner": "bda-f-6715fc1faf69bb50508b79ef",
+    "method": "DQ",
+    "endRound": 3,
+    "roundTime": "1:30",
+    "source": "https://www.skysports.com/boxing/news/12183/11016340/nxtgen-jake-ball-outpoints-joe-sherriff-while-ted-cheeseman-wins-via-a-peculiar-disqualification",
+    "reason": "Ted Cheeseman v Francesco Lezzi, 2017-09-01: DQ 3. Lezzi disqualified for shoving the referee; Ted Cheeseman's Wikipedia record agrees; held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696a8cfed7f47a46953ab5b1",
+    "winner": "bda-f-6715fc1faf69bb50508b7c73",
+    "method": "RTD",
+    "endRound": 8,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Jos%C3%A9_Uzc%C3%A1tegui",
+    "reason": "José Uzcátegui v Andre Dirrell, 2018-03-03: both fighters' Wikipedia records (José Uzcátegui, Andre Dirrell) give RTD 8; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696a9f2bd7f47a46953ac6c2",
+    "winner": "bda-f-6715fc1faf69bb50508b7c1d",
+    "method": "DQ",
+    "endRound": 6,
+    "roundTime": "1:12",
+    "source": "https://en.wikipedia.org/wiki/Tom_Schwarz",
+    "reason": "Tom Schwarz v Senad Gashi, 2018-04-21: both fighters' Wikipedia records (Tom Schwarz, Senad Gashi) give DQ 6; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-697337823864ef89230b7dc8",
+    "winner": "bda-f-6715fc1faf69bb50508b7a46",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Nonito_Donaire",
+    "reason": "Nonito Donaire v Ryan Burnett, 2018-11-03: both fighters' Wikipedia records (Nonito Donaire, Ryan Burnett) give RTD 4; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671ce4803012a998846ed437",
+    "winner": "bda-f-6715fc1faf69bb50508b7a9c",
+    "method": "KO",
+    "endRound": 2,
+    "roundTime": "1:17",
+    "source": "https://en.wikipedia.org/wiki/Joet_Gonzalez",
+    "reason": "Joet Gonzalez v Javier Gallo, 2018-12-08: both fighters' Wikipedia records (Joet Gonzalez, Javier Gallo) give KO 2; held as KO 1.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671ce3f03012a998846ed3af",
+    "winner": "bda-f-68286060698ae58c729b3a07",
+    "method": "RTD",
+    "endRound": 10,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Wenfeng_Ge",
+    "reason": "Wenfeng Ge v Giemel Magramo, 2019-01-05: both fighters' Wikipedia records (Wenfeng Ge, Giemel Magramo) give RTD 10; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671ce3b03012a998846ed373",
+    "winner": "draw",
+    "method": "DRAW",
+    "endRound": 10,
+    "source": "https://www.thefightcity.com/germain-vs-claggett-casino-montreal-boxing/",
+    "reason": "Mathieu Germain v Steve Claggett, 2019-01-26: DRAW 10. Judges returned a split draw; Steve Claggett's Wikipedia record agrees; held as SD 10 (a win for Mathieu Germain).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69677c224dc89af5dc6c0301",
+    "winner": "bda-f-6715fc1faf69bb50508b7b43",
+    "method": "DQ",
+    "endRound": 8,
+    "roundTime": "0:53",
+    "source": "https://www.badlefthook.com/2019/3/16/18269114/spence-vs-garcia-results-charles-martin-gets-dq-win-over-gregory-corbin",
+    "reason": "Charles Martin v Gregory Corbin, 2019-03-16: DQ 8. Corbin disqualified in the eighth for repeated low blows; Charles Martin (boxer)'s Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6973880780dd5070bff419a0",
+    "winner": "bda-f-6715fc1faf69bb50508b7a5c",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Ekow_Essuman",
+    "reason": "Ekow Essuman v Tyrone Nurse, 2019-03-16: both fighters' Wikipedia records (Ekow Essuman, Tyrone Nurse) give MD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a5727e8fc7a3ec01a68372",
+    "winner": "bda-f-6715fc1faf69bb50508b7a9c",
+    "method": "KO",
+    "endRound": 5,
+    "roundTime": "2:27",
+    "source": "https://en.wikipedia.org/wiki/Joet_Gonzalez",
+    "reason": "Joet Gonzalez v Rodrigo Guerrero, 2019-03-30: both fighters' Wikipedia records (Joet Gonzalez, Rodrigo Guerrero (boxer)) give KO 5; held as KO 3.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a3fb5224d81d8526d63658",
+    "winner": "bda-f-68289cf8162efadfc8bc66ff",
+    "method": "SD",
+    "endRound": 8,
+    "source": "https://www.boxingnews24.com/2019/04/boxing-results-from-the-weekend-andrew-robinson-keith-hunter-paul-peers",
+    "reason": "Damian Jonak v Andrew Robinson, 2019-04-06: SD 8. Robinson took a split decision, 78-74, 77-75, 75-77; Damian Jonak's Wikipedia record agrees; held as KO 5.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69751525dff9ec056b35722b",
+    "winner": "draw",
+    "method": "DRAW",
+    "endRound": 10,
+    "source": "https://3kingsboxing.com/korobov-aleem-majority-draw",
+    "reason": "Matvey Korobov v Immanuwel Aleem, 2019-05-11: DRAW 10. First read as a Korobov win, corrected to a majority draw; Matt Korobov's Wikipedia record agrees; held as MD 10 (a win for Matvey Korobov).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e457cdf65f4c52ebdb2f1",
+    "winner": "bda-f-69613b9e6d169b2d09bdcaf1",
+    "method": "UD",
+    "source": "https://www.stiripesurse.ro/romania-s-cojanu-wins-match-against-georgia-s-zadishvili-at-a-professional-gala-in-monte-carlo_1394182.html",
+    "reason": "Răzvan Cojanu v Tamaz Zadishvili, 2019-10-20: UD 6. Romanian report: Cojanu won on points over six rounds; Răzvan Cojanu's Wikipedia record agrees; held as KO 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cdc8c3012a998846ecd16",
+    "winner": "bda-f-6715fc1faf69bb50508b7a29",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://www.skysports.com/boxing/news/12183/11867495/the-golden-contract-ohara-davies-blasts-past-logan-yoon-to-book-semi-final-spot",
+    "reason": "Ohara Davies v Logan Yoon, 2019-11-22: RTD 7. Yoon forced to retire after seven rounds; Ohara Davies's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cdc523012a998846eccd7",
+    "winner": "draw",
+    "method": "NC",
+    "source": "https://en.wikipedia.org/wiki/Radzhab_Butaev",
+    "reason": "Alexander Besputin v Radzhab Butaev, 2019-11-30: NC 12. Both fighters' Wikipedia records: a decision for Besputin, ruled a no contest after he failed a drug test; held as UD 12 (a win for Alexander Besputin).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cdb2a3012a998846ecbac",
+    "winner": "bda-f-6715fc1faf69bb50508b7c0a",
+    "method": "DQ",
+    "endRound": 6,
+    "roundTime": "1:31",
+    "source": "https://www.maxboxing.com/news/sub-lead/gary-russell-jr-and-guillermo-rigondeaux-victorious-in-allentown",
+    "reason": "Gary Antonio Russell v Jesus Martinez, 2020-02-08: DQ 6. Martinez disqualified in the sixth for fouls while behind 50-45; Gary Antonio Russell's Wikipedia record agrees; held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69733e383864ef89230b8f05",
+    "winner": "bda-f-68286203698ae58c729b3d42",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Aslambek_Idigov",
+    "reason": "Aslambek Idigov v Ryan Ford, 2020-02-21: both fighters' Wikipedia records (Aslambek Idigov, Ryan Ford (fighter)) give MD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69733c5d3864ef89230b8a49",
+    "winner": "bda-f-69733c583864ef89230b8a44",
+    "method": "DQ",
+    "endRound": 2,
+    "roundTime": "1:39",
+    "rounds": 4,
+    "source": "https://www.boxingnews24.com/2020/02/ringside-foster-vs-reid-2-results",
+    "reason": "Muhammad Ali v Stefan Sashev, 2020-02-22: DQ 2. Ringside report: Sashev disqualified in the second round; Muhammad Ali (British boxer)'s Wikipedia record agrees; held as KO 2.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a47e6f96070df80d8bdced",
+    "winner": "bda-f-682a769b71d21b5554e6b768",
+    "method": "TD",
+    "endRound": 7,
+    "roundTime": "0:57",
+    "rounds": 8,
+    "source": "https://www.ringtv.com/?p=594465",
+    "reason": "Brian Norman Jr. v Flavio Rodriguez, 2020-03-13: TD 7. Rodriguez cut in head clash, Norman ahead 69-64, 68-65, 68-65; Brian Norman Jr.'s Wikipedia record agrees; held as TKO 7.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6962145e69fe8e5d3fd1abe5",
+    "winner": "bda-f-682880a7162efadfc8bc3228",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Kingsley_Ibeh",
+    "reason": "Kingsley Ibeh v Patrick Mailata, 2020-07-02: both fighters' Wikipedia records (Kingsley Ibeh, Patrick Mailata) give MD 6; held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cd9643012a998846ec9f5",
+    "winner": "bda-f-6715fc1faf69bb50508b7ac3",
+    "method": "DQ",
+    "endRound": 8,
+    "roundTime": "3:00",
+    "source": "https://africa.espn.com/boxing/story/_/id/29822125/jamel-herring-retains-wbo-title-jonathan-oquendo-disqualified-head-butt",
+    "reason": "Jamel Herring v Jonathan Oquendo-Arnaldi, 2020-09-05: DQ 8. Oquendo disqualified after eight rounds over intentional head-butt; Jamel Herring's Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6973561f97d31bba28dff30a",
+    "winner": "bda-f-6715fc1eaf69bb50508b79a8",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Mark_Heffron",
+    "reason": "Mark Heffron v Denzel Bentley, 2020-11-13: both fighters' Wikipedia records (Mark Heffron, Denzel Bentley) give RTD 4; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-697354ef97d31bba28dff063",
+    "winner": "bda-f-6715fc1faf69bb50508b7be5",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.boxinginsider.com/headlines/pbc-pay-per-view-recap-abel-ramos-retires-omar-figueroa-in-six/",
+    "reason": "Abel Ramos v Omar Figueroa Jr., 2021-05-01: RTD 6. Figueroa's corner ended it after round 6; Omar Figueroa Jr.'s Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6973408b3864ef89230b94e4",
+    "winner": "bda-f-6715fc1faf69bb50508b79d0",
+    "method": "SD",
+    "source": "https://en.wikipedia.org/wiki/Paul_Butler_(boxer)",
+    "reason": "Paul Butler v Willibaldo Garcia, 2021-06-25: both fighters' Wikipedia records (Paul Butler (boxer), Willibaldo García) give SD 10; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6970b9d783b93e0e52c8cf08",
+    "winner": "bda-f-682a3b13278692e150ccbf29",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.ringtv.com/?p=624124",
+    "reason": "William Zepeda v Hector Tanajara, 2021-07-09: RTD 6. Tanajara corner stopped it after six; often written as TKO; William Zepeda's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696a9892d7f47a46953ac0be",
+    "winner": "bda-f-696a9889d7f47a46953ac0b9",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Mathieu_Bauderlique",
+    "reason": "Mathieu Bauderlique v Igor Mikhalkin, 2021-09-10: both fighters' Wikipedia records (Mathieu Bauderlique, Igor Mikhalkin) give RTD 7; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69675df3c3289e2f6d1bf1fc",
+    "winner": "bda-f-6715fc1faf69bb50508b7ac1",
+    "method": "TKO",
+    "endRound": 6,
+    "roundTime": "2:38",
+    "source": "https://en.wikipedia.org/wiki/Robert_Helenius",
+    "reason": "Robert Helenius v Adam Kownacki, 2021-10-09: both fighters' Wikipedia records (Robert Helenius, Adam Kownacki) give TKO 6; held as DQ 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696f81f4e9c179ea4360fe95",
+    "winner": "bda-f-6962243369fe8e5d3fd1bb04",
+    "method": "TD",
+    "endRound": 7,
+    "roundTime": "1:05",
+    "source": "https://en.wikipedia.org/wiki/Kamshybek_Kunkabayev",
+    "reason": "Kamshybek Kunkabayev v Steven Ward, 2021-12-11: both fighters' Wikipedia records (Kamshybek Kunkabayev, Steven Ward (boxer)) give TD 7; held as TKO 7.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6972813a0b15a729e4e56b27",
+    "winner": "bda-f-68285ff8698ae58c729b3943",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Pawe%C5%82_St%C4%99pie%C5%84",
+    "reason": "Paweł Stępień v Ezequiel Maderna, 2022-03-26: both fighters' Wikipedia records (Paweł Stępień, Ezequiel Maderna) give MD 8; held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-671cd0273012a998846ec067",
+    "winner": "draw",
+    "method": "NC",
+    "endRound": 4,
+    "roundTime": "0:34",
+    "source": "https://en.wikipedia.org/wiki/Jason_Cunningham",
+    "reason": "Jason Cunningham v Zolani Tete, 2022-07-02: both fighters' Wikipedia records (Jason Cunningham, Zolani Tete) give NC 4; held as KO 4 (a win for Zolani Tete).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e7de98d4d0417ea24fd6b",
+    "winner": "bda-f-68cf96221be192fb6cb39607",
+    "method": "RTD",
+    "endRound": 8,
+    "roundTime": "3:00",
+    "source": "https://sports.yahoo.com/sergey-lipinets-batters-stops-overmatched-043909178.html",
+    "reason": "Sergei Lipinets v Omar Figueroa Jr., 2022-08-20: RTD 8. Figueroa corner ended it after the eighth round; Omar Figueroa Jr.'s Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696fc104112ecc42c354e0c8",
+    "winner": "bda-f-6715fc1faf69bb50508b7c0e",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "0:01",
+    "source": "https://en.wikipedia.org/wiki/John_Ryder_(boxer)",
+    "reason": "John Ryder v Zach Parker, 2022-11-26: both fighters' Wikipedia records (John Ryder (boxer), Zach Parker) give RTD 5; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696a6442044c5885c9c75757",
+    "winner": "bda-f-6715fc1eaf69bb50508b798c",
+    "method": "TKO",
+    "endRound": 12,
+    "source": "https://www.skysports.com/boxing/news/12040/12831020/dan-azeez-scores-epic-last-round-finish-to-beat-thomas-faure-and-win-european-title-in-france",
+    "reason": "Dan Azeez v Thomas Faure, 2023-03-11: TKO 12. Referee stopped it under a minute into the last round; Dan Azeez's Wikipedia record agrees; held as TD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696786054dc89af5dc6c13b0",
+    "winner": "bda-f-696210ba69fe8e5d3fd1a835",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Mark_Petrovskii",
+    "reason": "Mark Petrovski v Kevin Johnson, 2023-08-18: both fighters' Wikipedia records (Mark Petrovskii, Kevin Johnson (boxer)) give MD 6; held as UD 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e6dfd5b6771c8a18f31b9",
+    "winner": "bda-f-6715fc1eaf69bb50508b7967",
+    "method": "DQ",
+    "endRound": 4,
+    "roundTime": "0:33",
+    "source": "https://en.wikipedia.org/wiki/Efe_Ajagba",
+    "reason": "Efe Ajagba v Zhan Kossobutskiy, 2023-08-26: both fighters' Wikipedia records (Efe Ajagba, Zhan Kossobutskiy) give DQ 4; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69750ab2dff9ec056b356158",
+    "winner": "bda-f-6715fc1faf69bb50508b7c1c",
+    "method": "DQ",
+    "endRound": 5,
+    "roundTime": "2:07",
+    "rounds": 8,
+    "source": "https://www.ringmagazine.com/news/floyd-schofield-defeats-esteuri-suero-via-dq-on-zepeda-hughes-dazn-undercard-in-las-vegas-4OJYu8M15qUyrfnfllw4e7",
+    "reason": "Floyd Schofield v Esteuri Suero, 2024-03-16: DQ 5. Suero disqualified in the fifth for a low blow; Floyd Schofield's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-697366f9a426c9175a07d50d",
+    "winner": "bda-f-6715fc1faf69bb50508b7a33",
+    "method": "TD",
+    "endRound": 5,
+    "roundTime": "0:35",
+    "source": "https://en.wikipedia.org/wiki/Tyler_Denny",
+    "reason": "Tyler Denny v Felix Cash, 2024-06-22: both fighters' Wikipedia records (Tyler Denny, Felix Cash) give TD 5; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696f7fdae9c179ea4360f9f7",
+    "winner": "bda-f-682a75b971d21b5554e6b6e8",
+    "method": "DQ",
+    "endRound": 2,
+    "roundTime": "1:39",
+    "source": "https://fightmag.com/video-vito-mielnicki-jr-drops-laszlo-toth-with-left-hook-wins-via-stoppage",
+    "reason": "Vito Mielnicki Jr. v Laszlo Toth, 2024-08-10: DQ 2. Toth disqualified after his cornerman entered the ring; Vito Mielnicki Jr.'s Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696f7f40e9c179ea4360f894",
+    "winner": "bda-f-68f135208cdb1a073453cea4",
+    "method": "DQ",
+    "endRound": 5,
+    "roundTime": "2:02",
+    "source": "https://ringtv.com/?p=713171",
+    "reason": "Richard Torrez Jr. v Joey Dawejko, 2024-09-20: DQ 5. Dawejko disqualified in round 5 for losing his mouthpiece repeatedly; Richard Torrez's Wikipedia record agrees; held as UD 8.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696782d94dc89af5dc6c0e53",
+    "winner": "bda-f-6715fc1faf69bb50508b7c9c",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://skysports.com/boxing/news/12040/13274661/dillian-whyte-beats-ebenezer-tetteh-with-seventh-round-stoppage-in-heavyweight-bout-in-gibraltar",
+    "reason": "Dillian Whyte v Ebenezer Tetteh, 2024-12-15: RTD 7. Tetteh retired on his stool after round 7; Dillian Whyte's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-696e7c9a8d4d0417ea24fab1",
+    "winner": "bda-f-6715fc1eaf69bb50508b79b4",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Serhii_Bohachuk",
+    "reason": "Serhii Bohachuk v Ishmael Davis, 2024-12-21: both fighters' Wikipedia records (Serhii Bohachuk, Ishmael Davis) give RTD 6; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a5ba03e83cd3bf147c9b86",
+    "winner": "draw",
+    "method": "NC",
+    "endRound": 7,
+    "roundTime": "1:08",
+    "source": "https://www.ukad.org.uk/sites/default/files/2025-08/issued_decision_-_sofiane_khati.pdf",
+    "reason": "Nathan Heaney v Sofiane Khati, 2025-02-08: NC 7. UK Anti-Doping's decision of 15 July 2025 disqualified Khati's result after a failed test; Nathan Heaney's Wikipedia record agrees; held as TKO 7 (a win for Sofiane Khati).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-678652a5fecd1a7a6d80813b",
+    "winner": "bda-f-69a775cdcf518f50ea7ee200",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Pat_McCormack_(boxer,_born_1995)",
+    "reason": "Pat McCormack v Robbie Davies Jr., 2025-02-15: both fighters' Wikipedia records (Pat McCormack (boxer, born 1995), Robbie Davies Jr.) give RTD 6; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-67bdb209d59a66302dede917",
+    "winner": "bda-f-68287eba162efadfc8bc2dfb",
+    "method": "RTD",
+    "endRound": 3,
+    "roundTime": "3:00",
+    "source": "https://www.boxing247.com/boxing-news/the-axe-mans-comeback-comes-to-an-end-former-champ-walters-is-pulled-out-after-three-rounds-in-losing-fight-with-luis-torres/288074",
+    "reason": "Luis Torres v Nicholas Walters, 2025-03-08: RTD 3. Walters pulled out by his corner after three rounds; Nicholas Walters's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-67e1f36d3193225b2140bef5",
+    "winner": "bda-f-6715fc1faf69bb50508b7b4d",
+    "method": "TKO",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://ringmagazine.com/en/news/abdullah-mason-drops-carlos-ornelas-three-times-doctor-stops-bout-before-start-of-the-seventh-round",
+    "reason": "Abdullah Mason v Carlos Ornelas, 2025-04-05: TKO 6. The doctor stopped it after round 6; Abdullah Mason's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69a4747096070df80d8bcbce",
+    "winner": "bda-f-6715fc1faf69bb50508b7a56",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Jaron_Ennis",
+    "reason": "Jaron Ennis v Eimantas Stanionis, 2025-04-12: both fighters' Wikipedia records (Jaron Ennis, Eimantas Stanionis) give RTD 6; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6812ba25843aa2f1d2834c3b",
+    "winner": "bda-f-6715fc1faf69bb50508b79ff",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://boxingnewsonline.net/news/khalil-coe-defeats-manuel-gallegos-by-round-six-tko/",
+    "reason": "Khalil Coe v Manuel Gallegos, 2025-05-30: RTD 5. Gallegos's corner pulled him out before round 6 could begin; an RTD is recorded in the round just finished; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-683c44a4757e9812435ef0de",
+    "winner": "bda-f-6715fc1faf69bb50508b7a46",
+    "method": "TD",
+    "endRound": 9,
+    "source": "https://en.wikipedia.org/wiki/Nonito_Donaire",
+    "reason": "Nonito Donaire v Andres Campos, 2025-06-14: both fighters' Wikipedia records (Nonito Donaire, Andrés Campos (boxer)) give TD 9; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6847ed0740f3c4ef94a29f0f",
+    "winner": "bda-f-6715fc1faf69bb50508b7b6e",
+    "method": "RTD",
+    "endRound": 4,
+    "roundTime": "3:00",
+    "source": "https://www.rtbf.be/article/boxe-ryad-merhy-empoche-le-titre-wbc-silver-et-s-approche-d-un-championnat-du-monde-11562038",
+    "reason": "Ryad Merhy v Andrej Pesic, 2025-06-14: RTD 4. Pesic, floored in the fourth, stayed on his stool for the fifth; Ryad Merhy's Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6819519a535debdd8d433044",
+    "winner": "bda-f-6715fc1faf69bb50508b7c8f",
+    "method": "TD",
+    "endRound": 5,
+    "roundTime": "0:01",
+    "source": "https://ringmagazine.com/en/news/nasty-eye-gash-sees-callum-walsh-score-fifth-round-technical-decision-win-against-elias-espadas",
+    "reason": "Callum Walsh v Elias Espadas, 2025-06-21: TD 5. Head-clash cut ended it in the fifth, Walsh won on cards; Callum Walsh's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-682a0998567e200e285992cf",
+    "winner": "draw",
+    "method": "NC",
+    "source": "https://en.wikipedia.org/wiki/Francisco_Rodr%C3%ADguez_Jr.",
+    "reason": "Francisco Rodriguez Jr. v Galal Yafai, 2025-06-21: both fighters' Wikipedia records (Francisco Rodríguez Jr., Galal Yafai) give NC 12; held as UD 12 (a win for Francisco Rodriguez Jr.).",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-682f4ba7750a25e30bfa2fe7",
+    "winner": "bda-f-6715fc1faf69bb50508b7bb8",
+    "method": "RTD",
+    "endRound": 5,
+    "roundTime": "3:00",
+    "source": "https://ringmagazine.com/en/news/liam-paro-drops-stops-jonathan-navarro-after-five-rounds-to-seal-triumphant-comeback",
+    "reason": "Liam Paro v Jonathan Navarro, 2025-06-25: RTD 5. Navarro dropped in the fifth and retired before the sixth; Liam Paro's Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-682a7bd271d21b5554e6ba05",
+    "winner": "bda-f-6715fc1faf69bb50508b7a81",
+    "method": "RTD",
+    "endRound": 7,
+    "roundTime": "3:00",
+    "source": "https://en.wikipedia.org/wiki/Sebastian_Fundora",
+    "reason": "Sebastian Fundora v Tim Tszyu, 2025-07-19: both fighters' Wikipedia records (Sebastian Fundora, Tim Tszyu) give RTD 7; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-689bd73ca2a6e6a0f189e277",
+    "winner": "bda-f-68286ba1418f4e010bf89719",
+    "method": "TKO",
+    "endRound": 8,
+    "roundTime": "2:27",
+    "source": "https://en.wikipedia.org/wiki/Kenneth_Llover",
+    "reason": "Kenneth Llover v Luis Concepción, 2025-08-17: both fighters' Wikipedia records (Kenneth Llover, Luis Concepción) give TKO 8; held as KO 4.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-688d5736e86c4bb01af38f93",
+    "winner": "bda-f-69a775cdcf518f50ea7ee200",
+    "method": "RTD",
+    "endRound": 9,
+    "roundTime": "3:00",
+    "source": "https://www.fightmag.com/boxing-pat-mccormack-vs-miguel-parra-results/",
+    "reason": "Pat McCormack v Miguel Parra, 2025-09-06: RTD 9. Parra corner kept him in after nine rounds; Pat McCormack (boxer, born 1995)'s Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-68d77fef4f686e9883610085",
+    "winner": "bda-f-6715fc1faf69bb50508b7b90",
+    "method": "TD",
+    "endRound": 8,
+    "roundTime": "1:28",
+    "source": "https://www.badlefthook.com/boxing-news/111021/luis-nery-wins-john-riel-casimero-falls-in-bishkek",
+    "reason": "Luis Nery v Sathaporn Saart, 2025-10-26: TD 8. Accidental head clash ended it in the eighth, Nery won on cards; Luis Nery (boxer)'s Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-68e7fa7f9126af293ee3acdd",
+    "winner": "bda-f-68286e1b418f4e010bf89bfd",
+    "method": "TD",
+    "endRound": 5,
+    "roundTime": "1:27",
+    "source": "https://www.fightmag.com/boxing-tenshin-nasukawa-vs-takuma-inoue-results/",
+    "reason": "Riku Masuda v Jose Miguel Calderon, 2025-11-24: TD 5. Technical majority decision, Calderon cut by clash of heads; Riku Masuda (boxer)'s Wikipedia record agrees; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6905aabaa08d0ebb0d8c0b51",
+    "winner": "bda-f-6715fc1faf69bb50508b7aff",
+    "method": "MD",
+    "source": "https://en.wikipedia.org/wiki/Egidijus_Kavaliauskas",
+    "reason": "Egidijus Kavaliauskas v Samuel Molina, 2025-11-28: both fighters' Wikipedia records (Egidijus Kavaliauskas, Samuel Molina (boxer)) give MD 12; held as SD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-6948fb1be077de7bf74d6166",
+    "winner": "bda-f-6828615b698ae58c729b3bee",
+    "method": "TD",
+    "endRound": 7,
+    "roundTime": "1:44",
+    "source": "https://en.wikipedia.org/wiki/Stephanie_Han",
+    "reason": "Stephanie Han v Holly Holm, 2026-01-03: both fighters' Wikipedia records (Stephanie Han, Holly Holm) give TD 7; held as UD 10.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-68dea363dd5b2a15f81e4bd3",
+    "winner": "bda-f-6715fc1faf69bb50508b7c3a",
+    "method": "TKO",
+    "endRound": 5,
+    "roundTime": "2:24",
+    "source": "https://en.wikipedia.org/wiki/Subriel_Mat%C3%ADas",
+    "reason": "Subriel Matías v Dalton Smith, 2026-01-10: both fighters' Wikipedia records (Subriel Matías, Dalton Smith (boxer)) give TKO 5; held as TKO 6.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
+  },
+  {
+    "result": "bda-b-69955a06017138363552230f",
+    "winner": "bda-f-6715fc1faf69bb50508b7a03",
+    "method": "RTD",
+    "endRound": 6,
+    "roundTime": "3:00",
+    "source": "https://www.ringmagazine.com/news/oscar-collazo-dominates-stops-jesus-haro-in-six-rounds-43LyzE1cQlt9zQgmor6jRI",
+    "reason": "Oscar Collazo v Jesus Haro, 2026-03-14: RTD 6. Haro retired on his stool after round 6; Oscar Collazo (boxer)'s Wikipedia record agrees; held as UD 12.",
+    "decided": "owner, 2027-01-01 (round 341: results against the fighters' own records)"
   }
 ]

@@ -5326,3 +5326,27 @@ The owner chose the 12 unchecked fights a Wikipedia record dates differently fro
 Cotto v Martínez (both 2014) were held as UD 12, and both records say RTD 10. Of the 272 local fights where both fighters' cached records have
 the fight on our date, those two were the only ones with a decision against a stoppage; no winner and no round differed; 10 more are held as KO or TKO where both
 records say RTD (left as they are). The local copy links few fighters to their articles, so production holds many more fights to compare.
+
+## 470. Round 341: results against the fighters' own records (2027-01-01)
+
+The owner chose option 1 after round 340 found two famous fights held as decisions that had ended in the corner.
+
+**The cause.** The supplier files many fights that ended by corner retirement, disqualification or an early technical decision as a decision over the full
+distance (UD 12), and never corrects a result changed later to a no contest.
+
+**`npm run results:check`** (lib/record-results.ts, scripts/results-check.ts) compares every held result with the fighters' Wikipedia records: read from the
+page cache only, nothing changed. Two records must agree with each other; one alone is listed apart. It tells another winner, another ending, another
+round and another kind of decision apart, and only counts a KO the records call TKO. For this round all 2,248 linked fighters' articles were read through
+Wikipedia's API into a scratch folder (the local cache holds 977); on production it reads the volume's cache.
+
+**Found on the local copy:** 8,221 results compared (2,631 with both records). Both against ours: 59 (2 winner, 22 ending, 7 round, 28 kind of decision).
+One against ours: 176 (7, 46, 51, 72).
+
+**97 corrections (fights.json `result`):**
+- All 59 that both records give.
+- 38 of the 53 one-record winners and endings: 36 with a report or ruling independent of Wikipedia, and two (Besputin v Butaev, Graham v Long)
+  where the other fighter's article, not linked here, says the same. Coe v Gallegos is RTD 5, not the record's TKO 6: his corner pulled him out before round 6.
+- Left as held, 15: contradicted or unproved (Adams v Duversonne: several reports give our KO 2; O'Doherty v Khoumari: the promoter has our UD 12;
+  Theophane v Arce; Adams v Lopez; Puello v Bolano, a stoppage in round 3 or 4), or only a record listing (Acevedo v García, Kownacki v Cusumano,
+  Corrales v Macias, Langford v Warren, Vallily v Svacina, Massey v Svacina, Centeno v Cortes, Zorro v Kalinovskij, Nyika v Charalampous, Ataev v Rouzi).
+- The 123 one-record differences of round or kind of decision are listed by the command and left: no report was looked for.
