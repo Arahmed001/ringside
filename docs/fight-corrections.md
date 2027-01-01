@@ -90,6 +90,8 @@ the titles in `held`; if it holds others, `corrections:status` shows the entry w
 A fight added from Wikipedia gets its titles from its own record's note (`lib/record-titles.ts`, round 334): when it is approved, after a reload, and in
 each `fight-corrections` run. When the note is not plain, the title comes from Wikipedia's list of champions if it starts the winner's reign that day (round 335); the run lists the fights still without one, which need an entry if they had a title. Its id starts `wikipedia:`.
 A title the winner could not win (they missed the weight) is not entered: the site would make them champion.
+A belt with a word of its own after the body ("WBC FECONSUR", "WBC Middle East Silver") is not read as a world title, whether the word is known or not (round 338). A title on a no contest is shown on the fight and changes no reign.
+A Wikipedia article whose record table is another fighter's goes in `NOT_THEIR_RECORD` (`lib/watch/results.ts`): nothing is read from it again. Its fights already on the site need a `remove` entry each.
 
 `data/corrections/more-titles.json` is not a list of corrections: it holds the supplier's own second to fifth titles for fights loaded before
 the importer kept them (round 332), and fills them in only where a fight has a title and no list.

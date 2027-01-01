@@ -5292,3 +5292,11 @@ Round 327's wider report, run on production, listed nine fighters with a fight f
 - **A `cardDate` entry may name a card from Wikipedia**, and a fight whose card was dated right is not proposed again under the old date (`writtenFor`, `lib/watch/history.ts`). The card of a dropped copy goes with it.
 - **The wrong fighter:** Sam McVey's article has `[[Sam Langford|Sandy Ferguson]]` for 10 August 1915. Since round 244 the link decided, whatever the cell showed. Now a cell that shows somebody else's name (`shownAsAnother`) needs the linked fighter's own article to have the fight that night.
 - **`remove`:** a new entry in `data/corrections/fights.json` for a Wikipedia fight that was never between those two. A replay of the approvals applies all three kinds again.
+
+## 467. Round 338: the missing fights, titles with no fight behind them, and a copied record (2027-01-01)
+
+- **The approved Wikipedia fights not on the site:** none was lost. 22 are the same fight as the supplier's on the same night, 20 are held under another date, and 27 are the copies and the wrong fight taken off in round 337.
+- **The Ring's titles** (`beltName`, `lib/lineage.ts`) are read by the division they name. They took the fight's own, so a featherweight title fight filed at super featherweight made a second featherweight belt.
+- **Regional belts read as world titles** (`lib/record-titles.ts`): only known words may stand between a body and its division, or before the "and" or comma that starts the next belt. Checked on the notes of all 3,728 live Wikipedia title fights: six were wrong (CABOFE, FECONSUR, Middle East Silver, and three women's International titles).
+- **A copied record:** the table in Sukhdeep Singh Chakria's article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights, results, methods and rounds the same). `recordRowsOf` reads nothing from it. The same comparison over the 1,165 articles with a title fight here found no other pair sharing more than 4.
+- **`cardPlace`** may name a card from Wikipedia, as `cardDate` can since round 337.

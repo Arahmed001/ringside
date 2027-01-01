@@ -18586,5 +18586,189 @@
     "source": "https://en.wikipedia.org/wiki/Sam_McVey",
     "reason": "Sam McVey v Sam Langford, 1915-08-10: McVey knocked out Sandy Ferguson that night; his article links the wrong fighter.",
     "decided": "owner, 2027-01-01 (round 337: the wrong fighter linked)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:1932-01-27:wikidata:Q1646246:wikidata:Q2362164:wikidata:Q1646246:wikidata:Q2362164",
+    "held": [],
+    "is": [
+      "The Ring Featherweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Christopher_Battalino",
+    "reason": "Freddie Miller v Christopher Battalino, 1932-01-27: Battalino's NBA and The Ring titles were at stake; he came in overweight and it was ruled a no contest.",
+    "decided": "owner, 2027-01-01 (round 338: titles missing)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2013-05-17:bda-f-6715fc1faf69bb50508b7b20:bda-f-696a9b73d7f47a46953ac332:bda-f-6715fc1faf69bb50508b7b20:bda-f-696a9b73d7f47a46953ac332",
+    "held": [],
+    "is": [
+      "WBA World Cruiserweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Guillermo_Jones",
+    "reason": "Denis Lebedev v Guillermo Jones, 2013-05-17: the WBA title was at stake; Jones's knockout was later ruled a no contest after he failed a drug test.",
+    "decided": "owner, 2027-01-01 (round 338: titles missing)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2009-08-01:bda-f-6715fc1eaf69bb50508b79b8:bda-f-68287af8162efadfc8bc263f:bda-f-6715fc1eaf69bb50508b79b8:bda-f-68287af8162efadfc8bc263f",
+    "held": [],
+    "is": [
+      "WBO World Junior Welterweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Timothy_Bradley",
+    "reason": "Timothy Bradley v Nate Campbell, 2009-08-01: the WBO title was at stake; Bradley's win was later ruled a no contest.",
+    "decided": "owner, 2027-01-01 (round 338: titles missing)"
+  },
+  {
+    "titles": "bda-b-686d4db07ecf2ea938ca6ed6",
+    "held": [],
+    "is": [
+      "WBO World Lightweight Champion"
+    ],
+    "division": "Lightweight",
+    "source": "https://en.wikipedia.org/wiki/Abdullah_Mason",
+    "reason": "Abdullah Mason v Sam Noakes, 2025-11-22: for the vacant WBO lightweight title; the supplier gives no title and files it under light heavyweight.",
+    "decided": "owner, 2027-01-01 (round 338: titles missing)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2012-06-09:bda-f-6975116bdff9ec056b356c4f:wikidata:Q21914371:bda-f-6975116bdff9ec056b356c4f:wikidata:Q21914371",
+    "held": [
+      "WBC World Light Flyweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Jos%C3%A9_Argumedo",
+    "reason": "Saúl Juárez v José Argumedo, 2012-06-09: for the WBC-CABOFE title, a regional one.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2023-09-17:bda-f-6828820d162efadfc8bc351a:bda-f-6828bf44162efadfc8bca665:bda-f-6828820d162efadfc8bc351a:bda-f-6828bf44162efadfc8bca665",
+    "held": [
+      "WBC World Light Heavyweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Hasan_Kubilay_Alcu",
+    "reason": "Hasan Kubilay Alcu v Ismat Eynullayev, 2023-09-17: for the WBC Middle East Silver title.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2019-05-10:bda-f-68acfc2d3ba2eaf916923f64:bda-f-69a9fd7dbd7c232fe4724ffe:bda-f-68acfc2d3ba2eaf916923f64:bda-f-69a9fd7dbd7c232fe4724ffe",
+    "held": [
+      "WBC World Middleweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Am%C3%ADlcar_Vidal",
+    "reason": "Martín Bulacio v Amílcar Vidal, 2019-05-10: for the WBC FECONSUR title, a regional one.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2016-12-17:bda-f-68285e6c698ae58c729b3600:bda-f-684e68236437671584993aef:bda-f-68285e6c698ae58c729b3600:bda-f-684e68236437671584993aef",
+    "held": [
+      "WBC World Bantamweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Mariana_Ju%C3%A1rez",
+    "reason": "Mariana Juárez v Irma García, 2016-12-17: for a WBC International title.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2024-10-12:bda-f-68286004698ae58c729b395d:bda-f-69ba4d04973e409ab4fba0b2:bda-f-68286004698ae58c729b395d:bda-f-69ba4d04973e409ab4fba0b2",
+    "held": [
+      "WBC World Minimumweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Camila_Zamorano",
+    "reason": "Camila Zamorano v Norj Guro, 2024-10-12: for the WBC International atomweight title.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2024-09-20:bda-f-68285edf698ae58c729b36ea:bda-f-68285f03698ae58c729b373d:bda-f-68285edf698ae58c729b36ea:bda-f-68285f03698ae58c729b373d",
+    "held": [
+      "WBA World Middleweight Champion"
+    ],
+    "is": [],
+    "source": "https://en.wikipedia.org/wiki/Melinda_Watpool",
+    "reason": "Natasha Spence v Melinda Watpool, 2024-09-20: for the WBA International title.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "titles": "wikipedia:wikipedia:event:2006-01-28:wikidata:Q2734897:wikidata:Q4684538:wikidata:Q2734897:wikidata:Q4684538",
+    "held": [
+      "WBC World Flyweight Champion"
+    ],
+    "is": [
+      "WBC Interim World Flyweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jorge_Arce",
+    "reason": "Jorge Arce v Adonis Rivas, 2006-01-28: Arce kept the interim title; Rivas's article leaves the word out.",
+    "decided": "owner, 2027-01-01 (round 338: lesser belts shown as world titles)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2024-05-18:bda-f-68288775162efadfc8bc3f8b:bda-f-687a77bce029fb78c4753ca7:bda-f-68288775162efadfc8bc3f8b:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Lukasz Maciec, 2024-05-18: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2023-08-26:bda-f-687a77bce029fb78c4753ca7:bda-f-698881c83a1839e346d3c112:bda-f-687a77bce029fb78c4753ca7:bda-f-698881c83a1839e346d3c112",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Gino Natalio Godoy, 2023-08-26: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2021-12-19:bda-f-68288331162efadfc8bc373b:bda-f-687a77bce029fb78c4753ca7:bda-f-68288331162efadfc8bc373b:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Luis Vidales Gutierrez, 2021-12-19: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2020-10-08:bda-f-6828d0d2162efadfc8bcc39a:bda-f-687a77bce029fb78c4753ca7:bda-f-6828d0d2162efadfc8bcc39a:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Victor Ionascu, 2020-10-08: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2020-02-22:bda-f-6828b3c7162efadfc8bc9171:bda-f-687a77bce029fb78c4753ca7:bda-f-6828b3c7162efadfc8bc9171:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Xhuljo Vrenozi, 2020-02-22: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2019-10-05:bda-f-686523f9c09c102c4bcc4682:bda-f-687a77bce029fb78c4753ca7:bda-f-686523f9c09c102c4bcc4682:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Esteban Villalba, 2019-10-05: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2018-12-22:bda-f-6828aa68162efadfc8bc7fe2:bda-f-687a77bce029fb78c4753ca7:bda-f-6828aa68162efadfc8bc7fe2:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Jordan Balmir, 2018-12-22: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "remove": "wikipedia:wikipedia:event:2016-04-23:bda-f-682ae717be5f88bb23e39103:bda-f-687a77bce029fb78c4753ca7:bda-f-682ae717be5f88bb23e39103:bda-f-687a77bce029fb78c4753ca7",
+    "source": "https://en.wikipedia.org/wiki/Sukhdeep_Singh_Chakria",
+    "reason": "Sukhdeep Singh Chakria v Mitch Louis-Charles, 2016-04-23: the record table in his article is Denys Berinchyk's with the opponents' names changed (16 of 20 nights and results are the same).",
+    "decided": "owner, 2027-01-01 (round 338: a copied record)"
+  },
+  {
+    "cardDate": "wikipedia:event:1922-05-05:wikidata:Q326888:wikidata:Q983406",
+    "from": "1922-05-05",
+    "to": "1922-05-11",
+    "source": "https://en.wikipedia.org/wiki/Georges_Carpentier",
+    "reason": "Georges Carpentier v Ted Kid Lewis was on 11 May 1922: Carpentier's record and the text of Lewis's own article.",
+    "decided": "owner, 2027-01-01 (round 338: a wrong date)"
+  },
+  {
+    "cardPlace": "wikipedia:event:1922-05-05:wikidata:Q326888:wikidata:Q983406",
+    "was": {
+      "city": "Brighton, Sussex, England",
+      "country": "United Kingdom"
+    },
+    "place": {
+      "venue": "Olympia",
+      "city": "Kensington, London",
+      "country": "England"
+    },
+    "source": "https://en.wikipedia.org/wiki/Georges_Carpentier",
+    "reason": "Georges Carpentier v Ted Kid Lewis was at Olympia, London: Carpentier's record and the text of Lewis's own article.",
+    "decided": "owner, 2027-01-01 (round 338: a wrong place)"
   }
 ]

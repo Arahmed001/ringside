@@ -5,7 +5,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { fetchPage, searchTitles } from "../importers/wikipedia-champions";
 import { DIVISIONS } from "../divisions";
 import { anyInName, namedBouts, namesAFight, namesOf } from "../card-order";
-import { markExcess, parseRecordTable, type RecordRow } from "./results";
+import { markExcess, recordRowsOf, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
 import { setRecordTitles } from "../record-titles";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -290,7 +290,7 @@ export const fightsSource: WatchSource = {
               if (/has no page/.test((e as Error).message)) { missing.add(title); continue; }
               res.refused.push({ scope: card.name, reason: `could not read ${title}: ${(e as Error).message}` }); continue;
             }
-            const rows = parseRecordTable(page.wikitext);
+            const rows = recordRowsOf(page.page, page.wikitext);
             res.compared += rows.length;
             // round 228: a guessed title that is a disambiguation page leads on to its boxer entries ("Jorge Silva" -> "Jorge Silva (Brazilian boxer)")
             if (!rows.length && !b.title) for (const t of boxerSenses(page.wikitext, b)) if (!titles.includes(t)) titles.splice(titles.includes(SEARCH) ? titles.indexOf(SEARCH) : titles.length, 0, t);
@@ -317,7 +317,7 @@ export const fightsSource: WatchSource = {
           if (missing.has(title)) continue;
           let page;
           try { page = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); } catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); continue; }
-          const rows = parseRecordTable(page.wikitext);
+          const rows = recordRowsOf(page.page, page.wikitext);
           const hits = rowsForCard(h, card, stepIn.opponent, [stepIn.holder], rows);
           if (hits.length === 1) { found.push({ card, holder: stepIn.opponent, opponent: hits[0].opponent, row: hits[0].row, page: page.page, revision: page.revision }); break; }
           if (rows.length) break;

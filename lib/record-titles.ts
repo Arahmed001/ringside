@@ -24,6 +24,12 @@ const BODY = /\b(WBA|WBC|IBF|WBO|The Ring)\b/g;
 /** What makes a belt a regional or lesser one: after its body ("WBO Inter-Continental", "WBC-ABCO", "WBA (Gold)"). */
 const LESSER = /^[\s/–-]*\(?\s*(?:interim\s+|vacant\s+|world\s+)?(?:international|inter[\s-]?continental|continental|silver|gold|youth|junior world|diamond|franchise|emeritus|eternal|honorary|asia|asian|asia[\s-]pacific|oriental|africa|african|latin|latino|latin[\s-]?america|europe|european|global|abco?|ebu|opbf|epbc|usba|nabf|naba|nabo|paba|fecarbox|fecombox|cisbb|cis|fed\w+|americas?|north america|south america|central america|australasian?|oceania|eurasian?|baltic|balkan|mediterranean|francophone|mundo|caribbean|caricom|pan|usnbc|u\.?s\.?a?\b|united states|east|west|south|north|china|chinese|japan|indian|german|british|english|scottish|nordic|scandinavian|iberian|ibero|hispanic|islander|muay|grand prix|tournament|cup|eliminator|bridge|supercup|super cup|legends|all[\s-]?africa|inter[\s-]?american|interamerican|regional|national|penta|sub|world boxing council)\b/i;
 const KIND = /^\s*\((super|unified|undisputed|regular|interim)\)/i;
+/**
+ * Round 338: all that may stand between a body and its division, or the "and" or comma that starts the next belt, when the belt is a world title. Any other word makes it a belt
+ * of its own, whether we know it or not ("WBC FECONSUR", "WBC-CABOFE", "WBC Middle East Silver"): LESSER alone let those through as world titles.
+ */
+const PLAIN = /^(?:[\s/()–'"-]|\b(?:vacant|inaugural|new|first|world|interim|super|unified|undisputed|regular|full|primary|title|titles|championships?|belts?|at|in|a|of|for|his|her|men's|women's|male|female|WBA|WBC|IBF|WBO|IBO|IBA|WBF|NYSAC|NBA|The Ring|magazine)\b)*$/i;
+const ownWords = (after: string) => { const d = DIVISION.exec(after), stop = after.search(/[,;&]|\b(?:and?|or|plus|as well as)\b/i); return after.slice(0, Math.min(d ? d.index : 0, stop < 0 ? Infinity : stop)); };
 /** Words that say who could win it, or that it was taken back: the site would name the wrong champion. */
 const UNCLEAR = /eliminator|not at stake|at stake only|only at stake|missed weight|missed the weight|overweight|came in over|failed to make|stripped|later (?:ruled|changed|overturned|reinstated|vacated|returned)|reinstated|overturned|refused|withdrew recognition|not recogni[sz]ed|unsanctioned/i;
 
@@ -50,6 +56,7 @@ export function titlesInNote(raw: string): NotedTitle[] | "unclear" {
       if (!k && !interim) for (let j = i + 1, gap = upTo; j < m.length && /^[\s,&/]*(?:\b(?:and|vacant|the|inaugural|IBO|IBA|IBC|WBF|lineal|\([a-z]+\))\b[\s,&/]*)*$/i.test(gap); gap = m[j + 1] ? clause.slice(m[j].from + m[j].body.length, m[j + 1].from) : "x", j++) if (lesser[j]) return;
       if (/^\s*,?\s*(?:and\s+)?(?:vacant\s+)?(?:NABA|NABF|NABO|USBA|PABA)\b/i.test(x.after)) return;
       const d = DIVISION.exec(x.after)?.[1] ?? null;
+      if (!PLAIN.test(ownWords(x.after))) return; // round 338: "WBC FECONSUR middleweight title", "WBC-CABOFE", "WBC Middle East Silver light heavyweight title"
       const kind = interim && x.body !== "The Ring" ? "Interim" : x.body === "WBA" && k && /^(?:super|unified|undisputed)$/.test(k) ? "Super" : "";
       const division = d ? (/^bridger/i.test(d) ? "bridgerweight" : normalizeDivision(d)) : null;
       if (division && division !== "bridgerweight") out.push({ body: x.body, kind, division });

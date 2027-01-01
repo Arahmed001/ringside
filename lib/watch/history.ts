@@ -7,7 +7,7 @@ import { fetchPage } from "../importers/wikipedia-champions";
 import { applyFight, divisionOf, fightOf, noteDivision, readHeld, sameName, spelledClose } from "./fights";
 import { namesShareWord } from "../name-words";
 import { heldCount, officialTotals, ownDates, wikiDates, wrongPerson } from "../wrong-era";
-import { parseRecordTable, type RecordRow } from "./results";
+import { recordRowsOf, type RecordRow } from "./results";
 import { WIKI_BOUT_PREFIX } from "../wiki-bouts";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -141,7 +141,7 @@ export const historySource: WatchSource = {
       let out: { page: string; revision: string; rows: RecordRow[] } | null = null;
       const title = b.title!.replace(/ /g, "_");
       if (!missing.has(title)) {
-        try { const p = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); out = { page: p.page, revision: p.revision, rows: parseRecordTable(p.wikitext) }; res.compared += out.rows.length; }
+        try { const p = await fetchPage(title, { ...ctx.fetch, log: ctx.log }); out = { page: p.page, revision: p.revision, rows: recordRowsOf(p.page, p.wikitext) }; res.compared += out.rows.length; }
         catch (e) { if (/has no page/.test((e as Error).message)) missing.add(title); else res.refused.push({ scope: b.name, reason: `could not read ${title}: ${(e as Error).message}` }); }
       }
       pages.set(b.id, out);

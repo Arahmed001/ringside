@@ -130,7 +130,7 @@ export function correctionProblems(c: FightCorrection): string[] {
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("dateChecked needs the source page (https)");
   }
   if (c.cardPlace !== undefined) {
-    const a = id(c.cardPlace, "cardPlace"); if (a) p.push(a);
+    const a = /^wikipedia:event:[\w:.-]{1,180}$/.test(String(c.cardPlace)) ? null : id(c.cardPlace, "cardPlace"); /* round 338: as cardDate */ if (a) p.push(a);
     const text = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 120;
     if (!c.was || !text(c.was.city) || !text(c.was.country)) p.push("cardPlace needs was: the held city and country");
     if (!c.place || !text(c.place.city) || !text(c.place.country) || (c.place.venue !== undefined && !text(c.place.venue))) p.push("cardPlace needs place: the right city and country (and venue, if given)");

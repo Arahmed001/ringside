@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { parseRecordTable, type RecordRow } from "./watch/results";
+import { recordRowsOf, type RecordRow } from "./watch/results";
 import { titlesFor, sameName, spelledClose } from "./watch/fights";
 import { namesShareWord } from "./name-words";
 import { editDistance } from "./fuzzy";
@@ -23,7 +23,7 @@ export function cachedRecord(main: DatabaseSync, fighterId: number, dir = wikiCa
   for (const t of titlesFor({ ...b, aliases: [], nickname: null })) {
     let text: string;
     try { text = (JSON.parse(fs.readFileSync(path.join(dir, `${t.replace(/[^A-Za-z0-9_-]/g, "_")}.json`), "utf8")) as { wikitext?: string }).wikitext ?? ""; } catch { continue; }
-    const rows = parseRecordTable(text);
+    const rows = recordRowsOf(t, text);
     if (rows.length) return { page: t, rows };
   }
   return null;
@@ -88,7 +88,7 @@ export async function fetchRecord(main: DatabaseSync, fighterId: number, o: { di
   for (const t of titlesFor({ ...b, aliases: [], nickname: null })) {
     try {
       const page = await fetchPage(t, { cacheDir: dir, gapMs: o.gapMs ?? 1500, log: o.log, fetchImpl: o.fetchImpl });
-      const rows = parseRecordTable(page.wikitext);
+      const rows = recordRowsOf(t, page.wikitext);
       if (rows.length) return { page: t, rows };
     } catch (e) {
       if (/has no page/.test((e as Error).message)) continue;

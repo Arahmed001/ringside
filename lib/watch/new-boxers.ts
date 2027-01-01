@@ -6,7 +6,7 @@ import { canonicalCountry } from "../format";
 import { DIVISIONS, normalizeDivision } from "../divisions";
 import { careerSubject, fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
 import { sameName } from "./fights";
-import { isoDate, parseRecordTable } from "./results";
+import { isoDate, parseRecordTable, recordRowsOf } from "./results";
 import { wikidataDeaths } from "../fighter-merge";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
@@ -198,7 +198,7 @@ export async function opponentsInRecords(db: DatabaseSync, legends: { name: stri
   for (const l of legends) {
     await pace?.(); // round 246
     let rows: ReturnType<typeof parseRecordTable> = [];
-    try { rows = parseRecordTable((await fetchPage(l.title.replace(/ /g, "_"), fetch ?? {})).wikitext); } catch { unread.push(l.name); continue; }
+    try { rows = recordRowsOf(l.title, (await fetchPage(l.title.replace(/ /g, "_"), fetch ?? {})).wikitext); } catch { unread.push(l.name); continue; }
     for (const r of rows) if (r.opponentLink) {
       const a = foughtBy.get(r.opponentLink) ?? foughtBy.set(r.opponentLink, []).get(r.opponentLink)!; if (!a.includes(l.name)) a.push(l.name);
       (fights.get(r.opponentLink) ?? fights.set(r.opponentLink, []).get(r.opponentLink)!).push({ legend: l.name, legendId: l.id, date: isoDate(r.date) });

@@ -32,6 +32,11 @@ const METHOD: Record<string, string> = { KO: "KO", TKO: "TKO", UD: "UD", PTS: "U
 const keepText = (c: string) => c.replace(/\{\{\s*abbr\s*\|([^{}|]*)\|[^{}]*\}\}/gi, "$1").replace(/\{\{\s*nowrap\s*\|([^{}]*)\}\}/gi, "$1").replace(/\{\{\s*sortname\s*\|([^{}|]*)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi, "$1 $2");
 const cleanCell = (c: string) => plain(keepText(c).replace(/^[|!]/, "").replace(/\{\{\s*(?:yes2|no2|draw2|partial2|maybe2|nc2)\s*\|([^{}|]*)\}\}/gi, "$1").replace(/^\s*(?:[a-z-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)+\|(?!\|)/i, ""));
 
+/** Round 338: articles whose record table is another fighter's with the opponents' names changed (Chakria's is Denys Berinchyk's: 16 of 20 nights, results and rounds the same). Nothing is read from them. */
+const NOT_THEIR_RECORD = new Set(["Sukhdeep Singh Chakria"]);
+/** The record rows of an article, none when its table is known to be somebody else's. */
+export const recordRowsOf = (title: string, wikitext: string): RecordRow[] => NOT_THEIR_RECORD.has(title.replace(/_/g, " ")) ? [] : parseRecordTable(wikitext);
+
 /** Rows of the professional record table. The columns are found from the header, so a table without the "No." or "Record" column still reads; a table that lacks the opponent, result, type, round or date column reads as nothing. */
 export function parseRecordTable(wikitext: string): RecordRow[] {
   const h = wikitext.search(/==\s*Professional (?:boxing )?record(?:\s*\([^)\n]*\))?\s*==/i); // round 228: "(incomplete)" too
@@ -165,7 +170,7 @@ export const resultsSource: WatchSource = {
       await ctx.pace?.(); // round 246: keep to the run's share of the processor
       let page;
       try { page = await fetchPage(f.title, { ...ctx.fetch, log: ctx.log }); } catch (e) { res.refused.push({ scope: f.name, reason: `could not read the article: ${(e as Error).message}` }); continue; }
-      const rows = parseRecordTable(page.wikitext);
+      const rows = recordRowsOf(f.title, page.wikitext);
       if (!rows.length) { res.refused.push({ scope: f.name, reason: "no readable professional record table in the article" }); continue; }
       const { changes, looked } = compareFighter(ctx.main, f, rows, page.revision, ctx.vendorCheck);
       res.changes.push(...changes);

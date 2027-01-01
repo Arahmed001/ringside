@@ -123,6 +123,9 @@ const SHAPE = /^(WBA|WBC|IBF|WBO)( Super| Interim)? World (.+?)(?: Champion)?$/;
  * is the title's own when it names one (a minimumweight title filed under a light flyweight fight is still the minimumweight title). A title of any other shape is left as written.
  */
 export function beltName(title: string, weightClass: string): { key: string; name: string; division: string; interimOf: string | null } {
+  // round 338: The Ring's titles name their division too (a featherweight title on a fight filed at super featherweight made a second featherweight belt)
+  const ring = /^The Ring (.+?)(?: Champion)?$/.exec(title.trim()), ringDivision = ring && normalizeDivision(ring[1]);
+  if (ring && ringDivision) return { key: "the-ring", name: `The Ring ${ring[1]} Champion`, division: ringDivision, interimOf: null };
   const m = SHAPE.exec(title.trim());
   const named = m && normalizeDivision(m[3]);
   if (!m || !named) return { key: slugify(title), name: title, division: weightClass, interimOf: null };
