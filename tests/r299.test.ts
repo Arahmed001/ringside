@@ -90,7 +90,7 @@ test("round 299: a cardDate entry is checked", () => {
   assert.match(correctionProblems({ ...COTTO, source: "http://x" }).join(), /source page/);
   assert.match(correctionProblems({ ...COTTO, cardDate: "a b" }).join(), /cardDate must be an id/);
   assert.match(correctionProblems({ ...COTTO, result: "CM1" }).join(), /one change per entry/);
-  assert.match(correctionProblems({ reason: "nothing to change here", decided: "owner, 2026-12-28" }).join(), /drop\/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles, scores or remove/);
+  assert.match(correctionProblems({ reason: "nothing to change here", decided: "owner, 2026-12-28" }).join(), /drop\/keep, moveCard, result, cardDate, dateChecked, cardPlace, notHeld, titles, scores, referee or remove/);
 });
 
 test("round 299: a cardDate entry changes the card's date once, never a card dated otherwise; the status follows", () => {

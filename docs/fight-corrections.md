@@ -110,6 +110,16 @@ Scores approved from a fight's Wikipedia article (the queue) are kept apart too 
 gives any, with a link to the article; an entry for such a fight has `held: []`.
 `npm run results:check` lists decisions whose scores do not fit the result.
 
+### The referee (round 347)
+
+```json
+{ "referee": "<fight id>", "held": ["Mills Lane"], "is": ["Richard Steele"],
+  "source": "https://...", "reason": "...", "decided": "..." }
+```
+
+For a fight that holds another fight's referee. `held` and `is` each hold one name; `is` is `[]` when the right one is not known (the page then shows none).
+Applied only while the fight holds the referee in `held`, or none. A person the site does not know is added.
+
 ### Bare-knuckle bouts (round 297)
 
 Not a correction entry: a bout on a bare-knuckle card (BKFC, BYB, "Bare Knuckle" in the card's name; a card billed as gloved stays boxing) is

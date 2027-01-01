@@ -77,6 +77,7 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     if (titlesFilled) console.log(`  record corrections: ${titlesFilled} fight(s) given the other titles at stake`);
     if (wikiScores) console.log(`  record corrections: ${wikiScores} fight(s) whose approved Wikipedia scores stood among the supplier's: now shown as Wikipedia's`);
     if (r.scoresSet) console.log(`  record corrections: ${r.scoresSet} fight(s) given the judges' scores a report gives`);
+    if (r.refereesSet) console.log(`  record corrections: ${r.refereesSet} fight(s) whose referee was another fight's set right`);
     if (r.titlesSet) console.log(`  record corrections: ${r.titlesSet} fight(s) whose titles were wrong set right`);
     for (const w of r.waiting) console.log(`  waiting: ${w}`);
     console.log(`${handed.length} fight(s) from Wikipedia that the supplier also holds removed (${handed.filter((h) => h.differs.length).length} told differently: /review/handover; ${handed.reduce((n, h) => n + h.carried.length, 0)} correction(s) moved)`);

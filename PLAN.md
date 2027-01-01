@@ -5466,3 +5466,30 @@ Chisora II had the first fight's, unseen since the result became a retirement: d
   unless one is the set held.
 - A proposal keeps the fight's own id. An older one has only the row's number, which a load from scratch may give to another fight: it is put back only
   when both surnames stand in its words.
+
+## 476. Round 347: the referees approved from Wikipedia, and the updates waiting (2027-01-02)
+
+The owner chose both together. Production's list (`list-wiki-approvals.cjs`) gave 127 approved referees, 81 corrections entered from Wikipedia and 49 updates waiting.
+
+**Referees: eight of 127 were another fight's**, seven of them shown up by a check not used before: the category Wikipedia files a fight under ("Boxing matches
+refereed by …"). Six were the undercard's, two from another fight told in the article. One more had a full stop in the name.
+
+**Changes.**
+- The reader takes the box, then the category, then a sentence; a part under a heading naming another fight is not read. A category alone is enough, so
+  fights with no sentence get a proposal too (56 on my copy).
+- An approved referee keeps the fight's own id; an older one goes back after a load only when both surnames stand in its words (as the scores, round 346).
+- A `referee` entry in fights.json, with its state in `corrections:status`.
+
+**The 81 corrections** all name the right fight. Seven follow an article's prose where both fighters' tables say otherwise: Wright v Archibald 1941,
+Lopopolo v Fuji 1967, Olivares v Herrera 1972, Nazarov v Gamache 1994, Cardenas v Barrera 2003, Griffin v Green 2007 (tables KO), Katsidis v Chávez 2009 (tables RTD 8).
+
+**The 49 waiting:** 46 are the other article's version of a fight already held (or the same fight a day out) and can only be rejected; three are Prizefighter bouts
+not held, to approve (7742, 9132, 10458). Where a report or BoxRec's wiki settles it against the held version, the held fight is corrected: 16 results, and
+Huck v Afolabi IV's date (27 February 2016). Where nothing settles it (most of the KO or TKO pairs), the held version stays.
+
+**Read from production's second list** (`list-wiki-fights.cjs`): 117 fights approved with two articles disagreeing, and 85 pairs held twice within 70 days.
+- Of the pairs, one is a double: Rogan v Harrison, 23 March and 23 February 2013 (February is right). The rest read as rematches.
+- Hamed v Medina 1996 ended between rounds: RTD 11.
+- 42 of the 117 differ only in KO or TKO; most of the others in the scheduled rounds, or in which round a retirement is counted to. Not all were researched.
+
+Corrections, all 31 approved by the owner: 9 referees, 18 results, 2 dates, 1 double, and the Schofield v Bahdi entry's `held` scores.

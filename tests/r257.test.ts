@@ -133,12 +133,12 @@ test("5. the referee from the fight's own article: proposed where none is held, 
   const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, name TEXT, wikipedia_title TEXT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, date TEXT);
-    CREATE TABLE bouts (id INTEGER PRIMARY KEY, event_id INTEGER, red_id INTEGER, blue_id INTEGER, method TEXT, status TEXT);
+    CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT, event_id INTEGER, red_id INTEGER, blue_id INTEGER, method TEXT, status TEXT);
     CREATE TABLE people (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, slug TEXT UNIQUE, name TEXT, country TEXT, wikidata_id TEXT);
     CREATE TABLE officials (bout_id INTEGER, role TEXT, person_id INTEGER, seat INTEGER);
     INSERT INTO boxers VALUES (1, 'Tyson Fury', 'Tyson_Fury'), (2, 'Oleksandr Usyk', 'Oleksandr_Usyk');
     INSERT INTO events VALUES (1, '2024-05-18');
-    INSERT INTO bouts VALUES (1, 1, 2, 1, 'SD', NULL);
+    INSERT INTO bouts VALUES (1, 'bout-1', 1, 2, 1, 'SD', NULL);
     INSERT INTO people VALUES (9, 'x', 'mark-nelson', 'Someone Else', NULL, NULL);`);
   const dir = path.join(tmp, "r"); fs.mkdirSync(dir);
   page(dir, "Tyson Fury vs. Oleksandr Usyk", box({ "fight date": "May 18, 2024", fighter1: "[[Tyson Fury]]", fighter2: "[[Oleksandr Usyk]]", referee: "[[Mark Nelson (boxing referee)|Mark Nelson]]" }));

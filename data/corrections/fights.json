@@ -24450,15 +24450,19 @@
   },
   {
     "scores": "bda-b-6a7deb3ff8d3c8223feb8381",
-    "held": [],
+    "held": [
+      "116-110",
+      "119-108",
+      "115-111"
+    ],
     "is": [
       "119-108",
       "116-110",
       "115-111"
     ],
     "source": "https://kfgo.com/2026/10/19/boxing-promoter-challenges-decision-in-wba-lightweight-title-bout-over-officiating-errors/",
-    "reason": "Floyd Schofield v Lucas Bahdi, 2026-10-11: the judges' scores as the source gives them; none were held.",
-    "decided": "owner, 2027-01-01 (round 345: all 217 approved)"
+    "reason": "Floyd Schofield v Lucas Bahdi, 2026-10-11: the same cards as the supplier now gives, in the source's order.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
   },
   {
     "scores": "bda-b-6a81df3fda9069837444ec9f",
@@ -24666,5 +24670,308 @@
     "source": "https://en.wikipedia.org/wiki/Roy_Jones_Jr._vs._Mike_McCallum",
     "reason": "Roy Jones Jr v Mike McCallum, 1996-11-22: the commission's three judges all had 120-107. The approved 119-108, 117-110, 116-111 were cards the WBC kept beside them.",
     "decided": "owner, 2027-01-01 (round 346: all 5 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1983-09-23:wikidata:Q1552362:wikidata:Q961948:wikidata:Q1552362:wikidata:Q961948",
+    "held": [
+      "Joey Curtis"
+    ],
+    "is": [
+      "Tony Perez"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Michael_Dokes_vs._Gerrie_Coetzee",
+    "reason": "Gerrie Coetzee v Michael Dokes, 1983-09-23: Joey Curtis refereed Dokes v Weaver in 1982, told in the same article. Wikipedia files this fight under Tony Perez; BoxRec's wiki and Sports Illustrated name Perez too.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1988-04-16:wikidata:Q1362465:wikidata:Q661920:wikidata:Q1362465:wikidata:Q661920",
+    "held": [
+      "Richard Steele"
+    ],
+    "is": [
+      "Mills Lane"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Marlon_Starling_vs._Mark_Breland_II",
+    "reason": "Mark Breland v Marlon Starling, 1988-04-16: Richard Steele refereed Chávez v Aguilar on the same card. Wikipedia files this fight under Mills Lane; BoxRec's wiki names Lane too.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1992-09-12:bda-f-69cd98b63dda0e68972f7f17:wikidata:Q471461:bda-f-69cd98b63dda0e68972f7f17:wikidata:Q471461",
+    "held": [
+      "Mills Lane"
+    ],
+    "is": [
+      "Richard Steele"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Julio_C%C3%A9sar_Ch%C3%A1vez_vs._H%C3%A9ctor_Camacho",
+    "reason": "Héctor Camacho v Julio César Chávez, 1992-09-12: Mills Lane refereed Nunn v Córdoba on the same card. The article says Steele was named for this fight (UPI, 10 September 1992).",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1994-05-07:wikidata:Q2004305:wikidata:Q3484222:wikidata:Q2004305:wikidata:Q3484222",
+    "held": [
+      "Joe Cortez"
+    ],
+    "is": [
+      "Richard Steele"
+    ],
+    "source": "https://boxrec.com/wiki/index.php/Simon_Brown_vs._Terry_Norris_(2nd_meeting)",
+    "reason": "Terry Norris v Simon Brown, 1994-05-07: Joe Cortez refereed McClellan v Jackson on the same card. BoxRec's wiki names Richard Steele.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1994-12-03:bda-f-6acd47bd17d383191e07ef76:wikidata:Q708185:bda-f-6acd47bd17d383191e07ef76:wikidata:Q708185",
+    "held": [
+      "Arthur Mercante Sr."
+    ],
+    "is": [
+      "Mills Lane"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Riddick_Bowe_vs._Larry_Donald",
+    "reason": "Larry Donald v Riddick Bowe, 1994-12-03: Arthur Mercante Sr. refereed Bowe v Mathis in August 1994, told in the same article. Wikipedia files this fight under Mills Lane; BoxRec's wiki names Lane too.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:1996-11-09:bda-f-6715fc1faf69bb50508b7ac8:bda-f-6715fc1faf69bb50508b7c6c:bda-f-6715fc1faf69bb50508b7ac8:bda-f-6715fc1faf69bb50508b7c6c",
+    "held": [
+      "Mills Lane"
+    ],
+    "is": [
+      "Mitch Halpern"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mike_Tyson_vs._Evander_Holyfield",
+    "reason": "Evander Holyfield v Mike Tyson, 1996-11-09: Mills Lane refereed Moorer v Botha on the same card. The article's opening names Mitch Halpern for this fight.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "bda-b-697294c57ccf75e7e5f31088",
+    "held": [
+      "Tony Weeks"
+    ],
+    "is": [
+      "Kenny Bayless"
+    ],
+    "source": "https://www.boxinginsider.com/columns/santa-cruz-plays-smart-victory-frampton/",
+    "reason": "Leo Santa Cruz v Carl Frampton, 2017-01-28: Tony Weeks refereed Garcia v Zlatičanin on the same card. Boxing Insider's report names Kenny Bayless.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:2005-05-14:bda-f-69cd98b93dda0e68972f7f35:wikidata:Q1386524:bda-f-69cd98b93dda0e68972f7f35:wikidata:Q1386524",
+    "held": [
+      "Joe Cortez"
+    ],
+    "is": [
+      "Jay Nady"
+    ],
+    "source": "https://en.wikipedia.org/wiki/F%C3%A9lix_Trinidad_vs._Winky_Wright",
+    "reason": "Félix Trinidad v Ronald Wright, 2005-05-14: Joe Cortez refereed Judah v Rivera on the same card. Wikipedia files this fight under Jay Nady; BoxRec's wiki names Nady too.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "referee": "wikipedia:wikipedia:event:2006-03-04:bda-f-696e0a6638eb761fac3c5c9c:wikidata:Q471383:bda-f-696e0a6638eb761fac3c5c9c:wikidata:Q471383",
+    "held": [
+      "Raul Caiz."
+    ],
+    "is": [
+      "Raul Caiz Sr."
+    ],
+    "source": "https://en.wikipedia.org/wiki/Joe_Calzaghe_vs._Jeff_Lacy",
+    "reason": "Jeff Lacy v Joe Calzaghe, 2006-03-04: The name was read with the full stop that ended the sentence. Wikipedia files this fight under Raul Caiz Sr.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2007-02-03:bda-f-6967816d4dc89af5dc6c0bec:bda-f-69a776e4cf518f50ea7ee439:bda-f-6967816d4dc89af5dc6c0bec:bda-f-69a776e4cf518f50ea7ee439",
+    "winner": "bda-f-6967816d4dc89af5dc6c0bec",
+    "method": "KO",
+    "endRound": 3,
+    "roundTime": "0:22",
+    "source": "https://boxrec.com/wiki/index.php/Jesus_Chavez_vs._Julio_Diaz",
+    "reason": "Julio Díaz v Jesús Chávez, 2007-02-03: Chávez's knee gave way 22 seconds into the third round; BoxRec's wiki and his own article say KO 3. Held as UD 12.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2007-12-29:bda-f-6967864e4dc89af5dc6c1430:bda-f-696ffa4e0a37337aabf59825:bda-f-6967864e4dc89af5dc6c1430:bda-f-696ffa4e0a37337aabf59825",
+    "winner": "bda-f-6967864e4dc89af5dc6c1430",
+    "method": "KO",
+    "endRound": 1,
+    "roundTime": "2:08",
+    "source": "https://www.boxingnews24.com/2007/12/hernandez-destroys-azzaoui",
+    "reason": "Yoan Pablo Hernández v Mohamed Azzaoui, 2007-12-29: The report says Azzaoui was counted out at 2:08 of the first round. Held as KO 3.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1934-11-16:wikidata:Q1643853:wikidata:Q2907789:wikidata:Q1643853:wikidata:Q2907789",
+    "winner": "wikidata:Q2907789",
+    "method": "SD",
+    "endRound": 15,
+    "source": "https://boxrec.com/wiki/index.php/Maxie_Rosenbloom_vs._Bob_Olin",
+    "reason": "Maxie Rosenbloom v Bob Olin, 1934-11-16: BoxRec's wiki gives a split decision, with the judges; Rosenbloom's article only a decision. Held as UD 15.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1942-07-07:wikidata:Q115033:wikidata:Q259186:wikidata:Q115033:wikidata:Q259186",
+    "winner": "wikidata:Q115033",
+    "method": "SD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://www.phillyboxinghistory.com/venues/main_events/shibe_park_history.htm",
+    "reason": "Sammy Angott v Bob Montgomery, 1942-07-07: Philly Boxing History and BoxRec's wiki give twelve rounds. Held as SD 10 of 10.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1992-10-22:wikidata:Q2346903:wikidata:Q332341:wikidata:Q2346903:wikidata:Q332341",
+    "winner": "wikidata:Q332341",
+    "method": "UD",
+    "endRound": 12,
+    "source": "https://boxrec.com/wiki/index.php/Steve_Collins",
+    "reason": "Steve Collins v Sumbu Kalambay, 1992-10-22: BoxRec's wiki and Irish-Boxing.com say unanimous. Held as SD 12.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1980-12-08:wikidata:Q1979810:wikidata:Q3666667:wikidata:Q1979810:wikidata:Q3666667",
+    "winner": "wikidata:Q3666667",
+    "method": "UD",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://en.wikipedia.org/wiki/Charlie_Magri",
+    "reason": "Santos Benigno Laciar v Charlie Magri, 1980-12-08: Magri's article gives ten rounds. Held as UD 12 of 12.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2010-10-15:bda-f-6715fc1faf69bb50508b7c55:bda-f-696e0a8138eb761fac3c5cdb:bda-f-6715fc1faf69bb50508b7c55:bda-f-696e0a8138eb761fac3c5cdb",
+    "winner": "bda-f-6715fc1faf69bb50508b7c55",
+    "method": "UD",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://www.boxingscene.com/articles/antonio-tarver-decisions-nagy-aguilera-miami",
+    "reason": "Antonio Tarver v Nagy Aguilera, 2010-10-15: The reports give a ten-round fight, 98-92 on all three cards. Held as UD 12 of 12.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2014-04-26:bda-f-6715fc1faf69bb50508b7a5d:bda-f-69cd968f3dda0e68972f6c79:bda-f-6715fc1faf69bb50508b7a5d:bda-f-69cd968f3dda0e68972f6c79",
+    "winner": "bda-f-6715fc1faf69bb50508b7a5d",
+    "method": "RTD",
+    "endRound": 9,
+    "source": "https://wbaboxing.com/boxing-news/estrada-stops-mepranum-retains-wbawbo-belts",
+    "reason": "Juan Francisco Estrada v Richie Mepranum, 2014-04-26: Mepranum did not come out for round ten (WBA); the WBO's official result says RTD 9. Held as TKO 10.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2000-12-16:wikidata:Q1367962:wikidata:Q1981343:wikidata:Q1367962:wikidata:Q1981343",
+    "winner": "wikidata:Q1367962",
+    "method": "RTD",
+    "endRound": 6,
+    "source": "https://en.wikipedia.org/wiki/Rafael_M%C3%A1rquez_(boxer)",
+    "reason": "Rafael Márquez Méndez v Aquiles Guzmán, 2000-12-16: Retired at 0:10 of the seventh, so the sixth was the round just finished; Guzmán's article says RTD 6. Held as RTD 7.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2001-02-23:bda-f-69a776e4cf518f50ea7ee439:wikidata:Q3530756:bda-f-69a776e4cf518f50ea7ee439:wikidata:Q3530756",
+    "winner": "bda-f-69a776e4cf518f50ea7ee439",
+    "method": "RTD",
+    "endRound": 7,
+    "source": "https://boxrec.com/wiki/index.php/Jesus_Chavez_vs._Tom_Johnson",
+    "reason": "Jesús Chávez v Tom Johnson, 2001-02-23: BoxRec's wiki says RTD at 0:10 of the eighth, so the seventh was the round just finished; a Texas Senate resolution says the seventh. Held as TKO 8.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2019-10-20:bda-f-6715fc1faf69bb50508b7b63:bda-f-6962262369fe8e5d3fd1bce9:bda-f-6715fc1faf69bb50508b7b63:bda-f-6962262369fe8e5d3fd1bce9",
+    "winner": "bda-f-6715fc1faf69bb50508b7b63",
+    "method": "RTD",
+    "endRound": 3,
+    "rounds": 10,
+    "source": "https://supersport.com/boxing/south-africa/news/191023_Nkululeko_Mhlongo_wins_SA_middleweight_title",
+    "reason": "Thabiso Mchunu v Willbeforce Shihepo, 2019-10-20: SuperSport's report gives the third round of a scheduled ten. Held as RTD 3 of 12.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2000-09-09:bda-f-696fb312112ecc42c354c284:bda-f-696fbd34112ecc42c354d8bd:bda-f-696fb312112ecc42c354c284:bda-f-696fbd34112ecc42c354d8bd",
+    "winner": "bda-f-696fb312112ecc42c354c284",
+    "method": "TKO",
+    "endRound": 11,
+    "roundTime": "1:56",
+    "source": "https://boxrec.com/wiki/index.php/Freddie_Norwood_vs._Derrick_Gainer",
+    "reason": "Derrick Gainer v Freddie Norwood, 2000-09-09: The referee, Paul Sita, stopped it; BoxRec's wiki and Norwood's article say TKO. Held as KO 11.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1998-09-12:bda-f-696f9b55112ecc42c3549074:bda-f-697116ff9804a959acc125c7:bda-f-696f9b55112ecc42c3549074:bda-f-697116ff9804a959acc125c7",
+    "winner": "bda-f-696f9b55112ecc42c3549074",
+    "method": "TKO",
+    "endRound": 4,
+    "roundTime": "2:55",
+    "source": "https://boxrec.com/wiki/index.php/Fight:12795",
+    "reason": "Erik Morales v Junior Jones, 1998-09-12: BoxRec's wiki and Jones's article say TKO. Held as KO 4.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2010-01-23:bda-f-6715fc1faf69bb50508b7a88:bda-f-696fa321112ecc42c354a095:bda-f-6715fc1faf69bb50508b7a88:bda-f-696fa321112ecc42c354a095",
+    "winner": "bda-f-6715fc1faf69bb50508b7a88",
+    "method": "TKO",
+    "endRound": 2,
+    "roundTime": "2:35",
+    "source": "https://www.boxingscene.com/articles/yuriorkis-gamboa-destroys-rogers-mtagwa-two-rounds",
+    "reason": "Yuriorkis Gamboa v Rogers Mtagwa, 2010-01-23: The referee, Steve Smoger, waved it off. Held as KO 2.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:2014-04-19:bda-f-6715fc1faf69bb50508b7bd8:bda-f-68287e95162efadfc8bc2da5:bda-f-6715fc1faf69bb50508b7bd8:bda-f-68287e95162efadfc8bc2da5",
+    "winner": "bda-f-6715fc1faf69bb50508b7bd8",
+    "method": "TKO",
+    "endRound": 2,
+    "roundTime": "1:56",
+    "source": "https://www.matchroomboxing.com/news/quigg-stops-munyai-manchester/",
+    "reason": "Scott Quigg v Tshifhiwa Munyai, 2014-04-19: The promoter's report says stopped; Quigg's article says TKO. Held as KO 2.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1972-04-07:wikidata:Q1324327:wikidata:Q887932:wikidata:Q1324327:wikidata:Q887932",
+    "winner": "wikidata:Q887932",
+    "method": "KO",
+    "endRound": 2,
+    "roundTime": "2:55",
+    "source": "https://vault.si.com/vault/1972/04/17/a-heavy-loss-to-a-light-heavy",
+    "reason": "Vicente Rondón v Bob Foster, 1972-04-07: Sports Illustrated says the referee, Cy Gottfried, counted ten over him. Held as TKO 2.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1996-08-31:bda-f-696ff5320a37337aabf5960e:wikidata:Q3286889:bda-f-696ff5320a37337aabf5960e:wikidata:Q3286889",
+    "winner": "bda-f-696ff5320a37337aabf5960e",
+    "method": "RTD",
+    "endRound": 11,
+    "source": "https://boxrec.com/wiki/index.php/Naseem_Hamed_vs._Manuel_Medina",
+    "reason": "Naseem Hamed v Manuel Medina, 1996-08-31: Withdrawn between the eleventh and twelfth rounds on the doctor's advice. Held as TKO 11.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "result": "wikipedia:wikipedia:event:1970-06-29:wikidata:Q313684:wikidata:Q948595:wikidata:Q313684:wikidata:Q948595",
+    "winner": "wikidata:Q313684",
+    "method": "RTD",
+    "endRound": 9,
+    "source": "https://boxrec.com/wiki/index.php/Sonny_Liston_vs._Chuck_Wepner",
+    "reason": "Sonny Liston v Chuck Wepner, 1970-06-29: BoxRec's wiki says Wepner stayed on his stool after nine rounds. Held as TKO 9.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "cardDate": "wikipedia:event:2016-02-26:bda-f-6715fc1faf69bb50508b7acf:bda-f-696a61db044c5885c9c75534",
+    "from": "2016-02-26",
+    "to": "2016-02-27",
+    "source": "https://www.skysports.com/boxing/news/12183/10184998/marco-huck-targets-wbo-cruiserweight-crown-after-beating-ola-afolabi",
+    "reason": "Marco Huck v Ola Afolabi IV: the report of Sunday 28 February says Saturday night, the 27th.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "drop": "wikipedia:wikipedia:event:2013-03-23:bda-f-69612dfc6d169b2d09bdc1cb:bda-f-696a8b48d7f47a46953ab412:bda-f-69612dfc6d169b2d09bdc1cb:bda-f-696a8b48d7f47a46953ab412",
+    "keep": "wikipedia:wikipedia:event:2013-02-23:bda-f-69612dfc6d169b2d09bdc1cb:bda-f-696a8b48d7f47a46953ab412:bda-f-69612dfc6d169b2d09bdc1cb:bda-f-696a8b48d7f47a46953ab412",
+    "reason": "Martin Rogan v Audley Harrison is held twice, 23 March and 23 February 2013. The Prizefighter night was 23 February; one article has the month wrong.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
+  },
+  {
+    "cardDate": "wikipedia:event:2013-03-23:bda-f-69616a946d169b2d09bdee79:bda-f-696a8b48d7f47a46953ab412",
+    "from": "2013-03-23",
+    "to": "2013-02-23",
+    "source": "https://boxrec.com/wiki/index.php/Fight:1779436",
+    "reason": "Audley Harrison v Derric Rossy (waiting for approval): the same Prizefighter night as Rogan v Harrison, 23 February 2013.",
+    "decided": "owner, 2027-01-02 (round 347: all 31 approved)"
   }
 ]
