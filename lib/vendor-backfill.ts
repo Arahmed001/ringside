@@ -17,7 +17,9 @@ export function foreignFighters(db: DatabaseSync): { total: number; fromFeed: nu
   const total = q("SELECT COUNT(*) c FROM boxers");
   // round 236: fighters added on review from Wikidata (approved Hall of Famers and champions, "wikidata:Q…") belong with the real ones: not foreign. Counting
   // them stopped the nightly update on 22 December, the night after the first 1,171 were approved.
-  const own = `(external_id LIKE '${FEED_FIGHTER_PREFIX}%' OR external_id LIKE 'wikidata:%')`;
+  // round 355 (found rehearsing 4 January): the profiles our own corrections make when two boxers shared one ("split:…") and the ones the online fixtures add
+  // ("online:boxer:…") are ours as well. Seven split profiles would have stopped the first night after the vendor's allowance came back.
+  const own = `(${[FEED_FIGHTER_PREFIX, "wikidata:", "split:", "online:boxer:"].map((p) => `external_id LIKE '${p}%'`).join(" OR ")})`;
   const fromFeed = q(`SELECT COUNT(*) c FROM boxers WHERE ${own}`);
   const example = (db.prepare(`SELECT name FROM boxers WHERE NOT ${own} LIMIT 1`).get() as { name: string } | undefined)?.name ?? null;
   return { total, fromFeed, foreign: total - fromFeed, example };
@@ -42,15 +44,34 @@ export function writeCatchup(file: string, oldestLeft: string | null, left: numb
 }
 
 export function updateSince(db: DatabaseSync, today: string, overlapDays = 14, catchupFile?: string): string | null {
-  // round 252 (found rehearsing 3 January): only the vendor's own cards count. Cards the Wikipedia queue and the online fixtures add (from 19 December, while
-  // the allowance was used up) would move the start past the first days the vendor was not asked about, if the first night after the reset ran late
+  const held = vendorHeldUntil(db, today);
+  if (!held) return null;
+  const since = new Date(Date.parse(held) - overlapDays * 86400000).toISOString().slice(0, 10);
+  const left = catchupFile ? readCatchup(catchupFile) : null;
+  return left && left.since < since ? left.since : since;
+}
+
+/**
+ * The newest day the vendor's results are held for: its newest past card, but never later than the day before it last answered an update.
+ * - Round 252 (found rehearsing 3 January): only the vendor's own cards count. Cards the Wikipedia queue and the online fixtures add while the allowance is
+ *   used up would move the start past the first days the vendor was not asked about.
+ * - Round 355 (found rehearsing it again): a card announced weeks ahead is held before anyone asks how it ended, so after two weeks without an update the newest
+ *   past card says nothing about what was fetched. The update's own record (`ingest_runs`) does. The same day tells the days a short plan left out.
+ */
+export function vendorHeldUntil(db: DatabaseSync, today: string): string | null {
   const hasExt = (db.prepare("SELECT COUNT(*) n FROM pragma_table_info('events') WHERE name = 'external_id'").get() as { n: number }).n > 0;
   const notWatch = hasExt ? " AND COALESCE(external_id, '') NOT LIKE 'wikipedia:%' AND COALESCE(external_id, '') NOT LIKE 'online:%'" : "";
   const row = db.prepare(`SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'${notWatch}`).get(today) as { d: string | null };
   if (!row.d) return null;
-  const since = new Date(Date.parse(row.d) - overlapDays * 86400000).toISOString().slice(0, 10);
-  const left = catchupFile ? readCatchup(catchupFile) : null;
-  return left && left.since < since ? left.since : since;
+  const asked = lastVendorUpdate(db);
+  const before = asked ? new Date(Date.parse(asked.slice(0, 10)) - 86400000).toISOString().slice(0, 10) : null;
+  return before && before < row.d ? before : row.d;
+}
+
+/** When the vendor last answered a load or an update that was written (the run's own stamp), or null. */
+export function lastVendorUpdate(db: DatabaseSync): string | null {
+  try { return (db.prepare("SELECT at FROM ingest_runs WHERE provider = 'boxing-data-api' ORDER BY id DESC LIMIT 1").get() as { at: string | null } | undefined)?.at ?? null; }
+  catch { return null; } // a database from before the table
 }
 
 /** Why an update has no starting date: the newest card the database holds (cancelled ones do not count) against today. An empty database, or a clock that is behind. */

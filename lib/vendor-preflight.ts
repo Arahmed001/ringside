@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { DEFAULT_UPDATE_FIGHTERS } from "./nightly";
 import { allowanceRenewed, allowanceWait, nextSlot, parseSchedule, type NightlyStatus } from "./nightly-status";
-import { catchupPath, readCatchup, updateSince } from "./vendor-backfill";
+import { catchupPath, foreignFighters, lastVendorUpdate, readCatchup, updateSince } from "./vendor-backfill";
 import type { Finding } from "./doctor";
 
 /**
@@ -22,6 +22,18 @@ export interface Preflight { lines: string[]; findings: Finding[]; night: string
 
 const KEEP = new Set(["sports-db", "accounts-db", "backup", "disk", "data-dir"]);
 const iso = (d: Date | string) => (typeof d === "string" ? d : d.toISOString()).slice(0, 16).replace("T", " ");
+
+/** Round 355: the vendor's cards held, week by week, so the weeks nobody asked about stand out (the live site stopped for eight weeks in the autumn, and nothing said which were never filled). */
+export function cardsByWeek(db: PreflightInput["db"], today: string, weeks = 16): string[] {
+  const monday = Date.parse(today) - ((new Date(today).getUTCDay() + 6) % 7) * 86400000, day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const st = db.prepare("SELECT COUNT(DISTINCT e.id) c, COUNT(b.id) n, SUM(b.method IS NOT NULL) r FROM events e JOIN bouts b ON b.event_id = e.id WHERE e.date >= ? AND e.date < ? AND e.external_id LIKE 'bda-e-%' AND COALESCE(e.status, '') != 'cancelled'");
+  const out: string[] = [];
+  for (let k = weeks - 1; k >= 0; k--) {
+    const from = monday - k * 7 * 86400000, r = st.get(day(from), day(from + 7 * 86400000)) as { c: number; n: number; r: number | null };
+    out.push(`  week of ${day(from)}: ${r.c} card(s), ${r.n} fight(s), ${r.r ?? 0} with a result`);
+  }
+  return ["The vendor's cards held, by week (an ordinary week has 50 or more):", ...out];
+}
 
 export function preflight(i: PreflightInput): Preflight {
   const findings: Finding[] = [];
@@ -52,6 +64,13 @@ export function preflight(i: PreflightInput): Preflight {
     fights = Math.round(r.n / 2); fighters = r.f;
     lines.push(`It starts from ${since}${left ? ` (a catch-up left ${left.left} fight(s) from ${left.since})` : " (the newest vendor card less 14 days)"} and runs to ${nightDay}: ${fights} fight(s) on cards we already hold, ${fighters} fighter(s). The vendor will name more fights than we hold, so take this as the least.`);
   } else findings.push({ level: "warn", id: "since", message: "No completed vendor card is held, so the update has no starting date.", fix: "The nightly update needs a loaded database first." });
+  // round 355: what the update itself checks first, and the days a plan with a short date range would leave out
+  const f = foreignFighters(i.db);
+  if (f.foreign > 0) findings.push({ level: "fail", id: "foreign", message: `The update would refuse to start: ${f.foreign} fighter(s) are neither the vendor's nor ours (for example ${f.example}).`, fix: "Send this line back: the update must be told what they are before the night." });
+  const asked = lastVendorUpdate(i.db)?.slice(0, 10);
+  if (asked && Date.parse(nightDay) - Date.parse(asked) > 6 * 86400000) findings.push({ level: "warn", id: "gap", message: `The vendor last answered an update on ${asked}. A plan whose date range is shorter than that (it covered seven days in December) leaves out the days between, and the night says which.`,
+    fix: `Ask the vendor for a plan that reaches back to ${asked}, then run once: npm run vendor:backfill -- --update --since ${asked}.` });
+  lines.push(...cardsByWeek(i.db, nightDay));
   const nights = perNight > 0 ? Math.max(1, Math.ceil(fighters / perNight)) : 1;
   lines.push(perNight > 0 ? `At ${perNight} fighters a night (NIGHTLY_UPDATE_FIGHTERS${perNightRaw ? "" : ", the default"}), about ${nights} night(s), oldest results first; over 300 fighters it paces itself at 400 requests an hour.` : "NIGHTLY_UPDATE_FIGHTERS=0: the whole catch-up in one night.");
 

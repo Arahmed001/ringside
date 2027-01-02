@@ -4,6 +4,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { FeedData } from "../feed";
 import { POLICY, TABLE_OF, type GateSettings, type Table } from "./vendor-policy";
 export { TABLE_OF };
+import { dropDecided } from "./decided";
 import { reconcile } from "./proposals";
 import { applyRules, recordRuleUse, type Rule, type RuleUse } from "./rules";
 import type { Change } from "./types";
@@ -351,7 +352,9 @@ export function gateHooks(o: HookOptions): GateHooks & { last: () => GateReport 
         } catch (e) { o.log(`vendor gate: could not observe this update (${(e as Error).message}); the update goes on`); try { dropSnapshot(db); } catch { /* the transaction will end the same way */ } }
         return;
       }
-      const cs = collectChanges(db, feed);
+      // round 355: what a committed correction decides is put back like the rest, but nobody is asked about it, and it does not count towards the flood guard
+      const { asked: cs, decided, count } = dropDecided(collectChanges(db, feed));
+      if (count) o.log(`vendor gate: ${count} change(s) not asked about: a committed correction already decides them, and it stands`);
       last = buildReport(cs, feed, o.settings, { mode: o.mode, now: o.now?.(), baseline: o.baseline });
       for (const l of describeGateReport(last)) o.log(l);
       if (o.mode === "report") throw new GateRollback();
@@ -364,6 +367,7 @@ export function gateHooks(o: HookOptions): GateHooks & { last: () => GateReport 
         last.acceptedByRule = ruled.uses.map((u) => ({ field: u.rule.field, condition: u.rule.condition, amount: u.rule.amount, count: u.count }));
         o.log(`  accepted by standing rule, so not held: ${last.acceptedByRule.map((a) => `${a.field} ${a.condition === "max_delta" ? `within ${a.amount}` : a.condition}: ${a.count}`).join("; ")}`);
       }
+      restoreHeld(db, decided);
       restoreHeld(db, ruled.held);
       dropSnapshot(db);
       held = ruled.held;

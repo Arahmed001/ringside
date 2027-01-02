@@ -5650,3 +5650,30 @@ left open and the town's other cards may give it (lib/card-places.ts). Cards alr
 fights are put back. The supplier's own cards are not touched by this.
 
 All 4 corrections were approved by the owner.
+
+## 484. Round 355: the vendor's return rehearsed, and the women champions' fights (2027-01-02)
+
+The owner's options 1 and 2. The allowance comes back on 3 January 2027 at 13:03 UTC and the night of 4 January (03:30 UTC) asks the vendor by itself. The real update command was run
+on copies against a stand-in on this machine, answering from the saved vendor answers of October (52,644 fights; the days since were last year's, moved on a year), once
+with the seven-day date range seen in December and once without a limit. No vendor request was made.
+
+**Found and mended**
+- **The update refused to start.** It counted the seven profiles our own corrections made (`split:…`, rounds 284-354) as strangers and stopped, as it did on 22 December over the
+  Wikidata fighters. Those and the online fixtures' (`online:boxer:…`) are ours now (`foreignFighters`).
+- **Missed days were hidden.** The newest card held was taken as the last day fetched, also when it was a Wikipedia card or one announced weeks ahead. The day now comes from the
+  update's own record (`vendorHeldUntil`), for the start and for the count of days a short plan leaves out.
+- **Women became men.** A blank gender was read as "male". Now it changes nothing we hold; a new fighter without one is a man until told.
+- **The queue asked whether to undo our corrections** (`lib/watch/decided.ts`). A change a committed correction decides is put back as before, but nobody is asked and it does not count towards
+  the flood guard, as long as it is the value the correction was made against. With this and the blank gender, the largest run held 3,013 changes instead of 4,682.
+- `vendor:preflight` also says whether the update would refuse, which days a short plan may leave out, and the vendor's cards by week.
+
+**What the nights do.** Seven-day plan: 165 fights loaded, 60 changes held, a warning naming 8 days not fetched. No limit: 504 fights the first night, 1,169 left for the next, 110 held.
+Nothing held was lost: the 41,474 fights, 33,741 fighters and 3,644 reigns were the same after, and the 2,703 corrections still stood.
+
+**Not solved by the night.** It goes back two weeks. The autumn weeks the live site missed and the results that came late (about 6,800 fights of 2025-26 without one) need a plan that
+covers those dates and a run with `--since`. Rehearsed from May 2025: late results arrive and wait for approval, but it asks for every fighter older than a week (about
+30,000 requests, three days at 400 an hour), and its 3,013 held changes are over the flood guard's 2,000 a night, so nothing would load. A way to read results from the fight list
+alone (about 390 requests) is worth building first.
+
+**The women champions' fights.** The records reader over the 137 women without a fight: 640 fights proposed for 127 of them, 392 told alike by both boxers' articles, four told two ways. No fight is within ten
+days of another held, no opponent is a man, and the opponents first held in 2025-26 have long careers.

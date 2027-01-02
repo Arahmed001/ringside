@@ -128,6 +128,7 @@ test("updates:gap: what the gap button would approve, group by group, with the g
 
 test("vendor:preflight: the first night after the reset, where it starts, how many nights, and the doctor's backup and disk", () => {
   const d = world();
+  d.exec("UPDATE boxers SET external_id = 'bda-f-' || external_id"); // round 355: the vendor's own fighters, or the check says the update would refuse them
   d.exec("INSERT INTO events VALUES (12,'bda-e-1','Vendor card','2026-12-12',NULL,NULL,NULL,NULL),(13,'wikipedia:x','Watch card','2026-12-28',NULL,NULL,NULL,NULL); INSERT INTO bouts (id, external_id, event_id, red_id, blue_id, rounds, winner_id, method, position) VALUES (103,'v4',12,1,3,10,1,'UD',0),(104,'v5',13,2,4,10,2,'UD',0);");
   const status = { version: 1, started: "2026-12-26T03:34:27Z", finished: "2026-12-26T03:42:37Z", result: "ok", exitCode: 0, exitMeaning: "", next: null,
     steps: [{ name: "update", exitCode: null, ok: true, skipped: true, seconds: 0, meaning: "", message: "not asked: the vendor's request allowance is used up until 2027-01-03 13:03 UTC (the allowance resets at 2027-01-03T13:03Z); the site keeps its data", allowance: { remaining: 0, limit: 10000, resetsAt: "2027-01-03T13:03Z", at: "2026-12-19T03:40:00Z" }, peakMemoryMb: 412 }] } as unknown as NightlyStatus;

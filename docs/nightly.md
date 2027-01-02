@@ -60,7 +60,7 @@ The update reads the vendor's fight list for the last 14 days (so a late result 
 
 A vendor plan covers a date range of its own, and the update's window starts 14 days before the newest card held. When the plan's range starts later, the vendor answers `403 DateOutOfRange`. Until round 181 that stopped the update every night, and since each failed night moved the window no further, the site never moved again (live, 23 October to 16 December 2026).
 
-Now the update finds the plan's first day (about seven one-row requests), updates from there, and counts only the days **after the newest card already held** as missed (the ones before it were fetched on earlier nights; a late result among them is not seen):
+Now the update finds the plan's first day (about seven one-row requests), updates from there, and counts only the days **after the vendor last answered** as missed (the ones before it were fetched on earlier nights; a late result among them is not seen). Round 355: the day comes from the update's own record, not from the newest card, because a card announced ahead or added from Wikipedia says nothing about what was fetched:
 
 - No missed days (an ordinary night on a short plan): the log says `the plan's date range starts …, after …: updating from …` and the night is `ok`.
 - Missed days (after a run of failed nights, or a plan that shrank): the log names them, `fights from A to B (N day(s)) were not fetched`, the update's summary says `N day(s) before the plan's date range not fetched`, and the night is a **warning** (exit 0): the site has moved on, and the gap is a thing to look at. To fill it, a plan that covers those dates, then `npm run vendor:backfill -- --update --since A`.

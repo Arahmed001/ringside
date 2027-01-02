@@ -114,11 +114,13 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
         vendor_ko_wins = COALESCE(excluded.vendor_ko_wins, boxers.vendor_ko_wins), vendor_stopped = COALESCE(excluded.vendor_stopped, boxers.vendor_stopped),
         record_disputed = COALESCE(excluded.record_disputed, boxers.record_disputed)
       RETURNING id`);
+    // round 355: a feed that does not say keeps what we hold (4,000 fighters came without a gender, and each load read that as a man); a new fighter is a man until told
+    const heldSex = db.prepare("SELECT sex FROM boxers WHERE external_id = ?");
     for (const b of boxers) {
       const row = insB.get(b.externalId, boxerSlug(b.name), b.name, b.nickname ?? null, b.country, b.birthYear, b.stance, b.heightCm, b.reachCm,
         division(b.weightClass), b.turnedPro, b.active ? 1 : 0, b.photoUrl ?? null, b.birthDate ?? null, b.birthPlace ?? null, b.residence ?? null,
         b.wikidataId ?? null, b.boxrecId ?? null, b.aliases?.length ? JSON.stringify(b.aliases) : null, b.debutDate ?? null, b.retiredDate ?? null,
-        b.sex === "female" ? "female" : "male", b.careerRecord?.wins ?? null, b.careerRecord?.losses ?? null, b.careerRecord?.draws ?? null, b.careerRecord?.koWins ?? null, b.careerRecord?.stopped ?? null, b.recordDisputed === undefined ? null : b.recordDisputed ? 1 : 0) as { id: number };
+        b.sex ?? (heldSex.get(b.externalId) as { sex: string | null } | undefined)?.sex ?? "male", b.careerRecord?.wins ?? null, b.careerRecord?.losses ?? null, b.careerRecord?.draws ?? null, b.careerRecord?.koWins ?? null, b.careerRecord?.stopped ?? null, b.recordDisputed === undefined ? null : b.recordDisputed ? 1 : 0) as { id: number };
       bx.set(b.externalId, row.id);
     }
 

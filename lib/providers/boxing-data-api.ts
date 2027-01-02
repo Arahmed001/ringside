@@ -388,6 +388,9 @@ export function nationOf(nationality: string | null | undefined, code: string | 
  * A fighter -> a boxer. A fact the feed does not give is null, never a guess: no birth year from an age (it can be a year out), no stance, height or reach
  * filled in from a median, no debut year taken from the first fight we happen to hold. Each is counted in the notes, so the load says how much is unknown.
  */
+/** Round 355: what the vendor says, and nothing when it says nothing (a seventh of its fighters come without a gender): the load then keeps what we hold. */
+const sexOf = (g: unknown): "female" | "male" | undefined => { const c = typeof g === "string" ? g.trim().toLowerCase()[0] : undefined; return c === "f" ? "female" : c === "m" ? "male" : undefined; };
+
 export function mapFighter(f: ApiFighter, notes: Notes): ProviderBoxer | null {
   const name = cleanText(f.name, notes); // text only, without controls or direction overrides, cut at 200: a number or an object is no name
   if (!f.id || !name) return null;
@@ -405,7 +408,7 @@ export function mapFighter(f: ApiFighter, notes: Notes): ProviderBoxer | null {
   const nick = realText(cleanText(f.nickname, notes)) ?? realText(cleanText(f.alias, notes)); // "None" and "N/A" are no nickname
   return {
     externalId: fighterId(f.id), name, ...(nick ? { nickname: nick } : {}),
-    country: nationOf(f.nationality, f.nationality_code, notes), birthYear, stance, sex: (typeof f.gender === "string" ? f.gender : "").toLowerCase().startsWith("f") ? "female" : "male",
+    country: nationOf(f.nationality, f.nationality_code, notes), birthYear, stance, sex: sexOf(f.gender),
     heightCm, reachCm, weightClass: divisionOf(div) ?? (div || "Unknown"),
     turnedPro, active: false, // settled in `finishBoxers`, which can see the fights
   };

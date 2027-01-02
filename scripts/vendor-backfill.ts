@@ -35,7 +35,7 @@ import { loadFeed } from "../lib/feed";
 import type { DataProvider } from "../lib/providers";
 import { countBySeverity, groupIssues, sanitizeFeed } from "../lib/validate";
 import { todayIso } from "../lib/clock";
-import { CheckRefusedError, acquireBackfillLock, describeNothingToUpdate, describePlan, exitCodeFor, skippedSummary, lagDays, foreignFighters, releaseBackfillLock, updateSince, catchupPath, writeCatchup } from "../lib/vendor-backfill";
+import { CheckRefusedError, acquireBackfillLock, describeNothingToUpdate, describePlan, exitCodeFor, skippedSummary, lagDays, foreignFighters, releaseBackfillLock, updateSince, vendorHeldUntil, catchupPath, writeCatchup } from "../lib/vendor-backfill";
 import { coherentCore, describeConflictReport, disputedCsv, dropConflicted, describeReconciliation, explainConflicts, reconcileDb, reconcileFeed, recordGate, restrictFeed } from "../lib/vendor-verify";
 
 /** how many days the vendor's career totals may trail a result before a surplus counts as a contradiction: one setting for the daily update audit, a longer one for a load */
@@ -102,7 +102,7 @@ async function main() {
       const since = updateSince(db, todayIso(), 14, catchupPath(mainDbFile())); // round 254: never past a fight a catch-up left for tonight
       if (!since) throw new Error(describeNothingToUpdate(db, todayIso()));
       base.since = arg("since") ?? since;
-      if (!arg("since")) base.heldUntil = (db.prepare("SELECT MAX(date) d FROM events WHERE date <= ? AND COALESCE(status, '') != 'cancelled'").get(todayIso()) as { d: string | null }).d ?? undefined;
+      if (!arg("since")) base.heldUntil = vendorHeldUntil(db, todayIso()) ?? undefined; // round 355: not a card from Wikipedia, nor one announced ahead: they hid the days a short plan leaves out
       log(`updating from ${base.since}`);
       // fights the database already holds, unchanged, are not fetched again (their fighters would cost an hour-limited request each, for nothing); --refetch-all brings the old behaviour back
       if (!flag("refetch-all")) { const { knownSignatures } = await import("../lib/vendor-unchanged"); base.known = knownSignatures(db, base.since); if (arg("fighter-max-age-days") !== undefined) base.fighterMaxAgeDays = Number(arg("fighter-max-age-days")); log(`${base.known.size} fights from ${base.since} on are already in the database`); }
