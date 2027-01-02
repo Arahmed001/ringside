@@ -182,13 +182,14 @@ export function loadFightCorrections(file = correctionsFile()): FightCorrection[
  * Round 348: a correction entered by hand on the site (the accounts database) and an entry of this file may speak about the same field of one fight. The later
  * decision stands. Which fields of which fight this file decides, and the day each was decided; read again only when the file changes, as pages ask.
  */
-let decidedCache: { key: string; fields: Map<string, string> } | null = null;
-function decidedFields(): Map<string, string> {
+type Decided = { fields: Map<string, string>; off: Map<string, { reason: string; source: string }> };
+let decidedCache: ({ key: string } & Decided) | null = null;
+function decidedByFile(): Decided {
   const file = correctionsFile();
   let key = `${file}|none`;
   try { const st = fs.statSync(/* turbopackIgnore: true */ file); key = `${file}|${st.mtimeMs}|${st.size}`; } catch { /* no file: nothing decided */ }
-  if (decidedCache?.key === key) return decidedCache.fields;
-  const fields = new Map<string, string>();
+  if (decidedCache?.key === key) return decidedCache;
+  const fields: Decided["fields"] = new Map(), off: Decided["off"] = new Map();
   const put = (ext: string, field: string, day: string) => { const k = `${field}|${ext}`; if (day > (fields.get(k) ?? "")) fields.set(k, day); };
   try {
     for (const c of loadFightCorrections(file)) {
@@ -200,14 +201,22 @@ function decidedFields(): Map<string, string> {
       }
       if (c.titles) put(c.titles, "title", day);
       if (c.scores) put(c.scores, "scores", day);
+      if (c.notHeld) off.set(c.notHeld, { reason: c.reason, source: c.source! });
     }
   } catch (e) { console.error("fight corrections not read:", (e as Error).message); }
-  decidedCache = { key, fields };
-  return fields;
+  decidedCache = { key, fields, off };
+  return decidedCache;
+}
+/** Round 350: why a fight the file gives as never held did not take place, and the page that says so, for the fight's own page. Null for a fight the supplier cancelled. */
+const notHeldNote = (boutExt: string) => decidedByFile().off.get(boutExt) ?? null;
+/** The same by the fight's database id. */
+export function whyCancelled(db: DatabaseSync, boutId: number): { reason: string; source: string } | null {
+  const ext = (db.prepare("SELECT external_id e FROM bouts WHERE id = ?").get(boutId) as { e: string } | undefined)?.e;
+  return ext ? notHeldNote(ext) : null;
 }
 /** Whether an entry of the file, decided the same day or later, replaces a hand correction to this field of this fight made at `at`. */
 export function replacedByEntry(boutExt: string, field: string, at: string | null): boolean {
-  const day = decidedFields().get(`${field}|${boutExt}`);
+  const day = decidedByFile().fields.get(`${field}|${boutExt}`);
   return !!day && (at ?? "").slice(0, 10) <= day;
 }
 

@@ -6,6 +6,7 @@ import { boutTitles } from "@/lib/lineage";
 import { getWorld, recordStr } from "@/lib/world";
 import { boutPageNotes } from "@/lib/accounts/corrections";
 import { CorrectionNotes } from "@/components/CorrectionNotes";
+import { whyCancelled } from "@/lib/fight-corrections";
 import { FightCorrection } from "@/components/FightCorrection";
 import { DivisionNote } from "@/components/DivisionNote";
 import { farDivisionOf } from "@/lib/division-far";
@@ -88,6 +89,7 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
   const db = await getDb();
   const locked = b.upcoming && b.status !== "cancelled" ? lockedFor(db, b.id) : null;
   const punches = punchLines(db, b.id);
+  const cancelled = !b.method && (b.status === "cancelled" || ev.status === "cancelled"), why = cancelled ? whyCancelled(db, b.id) : null; // round 350
   const off = b.offRecord, shown = shownResult(b); // round 326: a bout in no record is shown with its own result
   const winner = shown.winnerId ? (shown.winnerId === red.id ? red : blue) : null;
   const judged = shownScores({ ...b, method: shown.method, winnerId: shown.winnerId }), first = judged?.first ? t.name(judged.first === "red" ? red.name : blue.name) : ""; // round 344: the judges' scores, the winner's first where that is known
@@ -135,6 +137,8 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
                   <div className="font-display text-2xl font-bold">{offRecordLabel(b, t)}</div>
                   <div className="text-xs text-muted">{off.kind === "bareKnuckle" ? t("Not boxing: in neither fighter’s boxing record") : off.kind === "teamCombat" ? t("Team format: in neither fighter’s boxing record") : off.kind === "amateur" ? t("Amateur bout: in neither fighter’s professional record") : t("Not in either fighter’s record")}</div>
                 </div>
+              ) : cancelled ? (
+                <div className="mt-3"><span className="chip !border-red/40 !text-red-ink">{t("Cancelled")}</span></div>
               ) : b.method && (
                 <div className="mt-3">
                   <div className="font-display text-2xl font-bold">{methodLabel(b.method, b.endRound, t)}</div>
@@ -150,6 +154,12 @@ export default async function BoutPage({ params }: { params: Promise<{ id: strin
               {b.kdRed > 0 && <span className="chip !border-red/50 !text-red-ink">{t("{name} down {n}×", { name: surname(red.name), n: b.kdRed })}</span>}
               {b.kdBlue > 0 && <span className="chip !border-blue/50 !text-blue">{t("{name} down {n}×", { name: surname(blue.name), n: b.kdBlue })}</span>}
             </div>
+          )}
+          {cancelled && (
+            <p className="mt-4 border-t border-line/60 pt-3 text-center text-sm text-muted">
+              {ev.date > w.today ? t("This fight will not take place on this date.") : t("This fight did not take place on this date, and it is in neither boxer’s record.")}
+              {why && <>{" "}<span lang="en" dir="auto">{why.reason}</span>{" "}<a href={why.source} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-dotted hover:text-ink">{t("source")}</a></>}
+            </p>
           )}
           <CorrectionNotes rows={boutPageNotes(db, b.id).map((n) => ({ ...n, names: [t.name(red.name), t.name(blue.name)] as [string, string] }))} />
           {(() => { const far = b.method && b.status !== "cancelled" ? farDivisionOf(db, b.id) : null; return far ? <DivisionNote held={far.wc} likely={far.likely} usual={far.usual} sex={red.sex} /> : null; })() /* round 270 (option 5) */}

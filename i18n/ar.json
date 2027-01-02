@@ -3937,5 +3937,7 @@
  "From the fight’s Wikipedia article. {name}’s score is first on each card.": "من مقال ويكيبيديا عن النزال. نتيجة {name} هي الأولى في كل بطاقة.",
  "Read the article": "اقرأ المقال",
  "Bridgerweight": "وزن البريدجر",
- "The body did away with the division": "ألغت الهيئة هذه الفئة من الأوزان"
+ "The body did away with the division": "ألغت الهيئة هذه الفئة من الأوزان",
+ "This fight did not take place on this date, and it is in neither boxer’s record.": "لم يُقَم هذا النزال في هذا التاريخ، ولا يُحتسب في سجل أي من الملاكمَين.",
+ "This fight will not take place on this date.": "لن يُقام هذا النزال في هذا التاريخ."
 }

@@ -5540,3 +5540,25 @@ Barrios, Kabayel); no other reign did.
 replaced opponents and moved dates.
 
 32 corrections, all approved by the owner.
+
+## 479. Round 350: cancelled fights say so, and the replaced 2025-26 listings (2027-01-02)
+
+**The label.** A cancelled fight's own page looked like any fight with no result yet (4,190 of them); only its card said "Cancelled". The page now shows
+"Cancelled" under VS and one sentence: it did not take place on this date and is in neither boxer's record (or will not, for a date still to come). When an
+entry of data/corrections/fights.json says so (`notHeld`), its reason and a link to its source follow (`whyCancelled`, lib/fight-corrections.ts). The reason
+is in English on the Arabic page too, marked as English, as the correction notes already are.
+
+**The listings.** 42 past listings with no result were checked: 9 where a boxer fought someone else that day, 33 where the same two have a result within 60
+days. **A later meeting does not show that the first listing was called off:** the cards of 28 February 2026 (Bangkok), 18 June (Moscow) and 24 July
+(Dar es Salaam) have no results here and did take place, and Mgender v Kritiphak was a draw on the first date and boxed again in April. So each entry has a
+page of its own: a commission's sheet, a report of the night, or a boxer's record.
+
+- 15 never held: Sasaki v Hisataka; B. Smith v Days; Alakel v Reyes; J. Smith v Ettore; the seven fights of the Trenton card of 25 November 2025 (postponed
+  the day before); Mossely v Simwaka in Kinshasa; Bailey v Valverde in Brampton; Andiego v Mdemu on 27 March; Rudell v Djiminger in Gothenburg.
+- 1 copy removed: Curtiss v Kibazange (an American's profile) is Tony Curtis v Kibazange.
+- 1 result and its scores: Mgender v Kritiphak, 28 February 2026, a majority draw (97-93, 95-95, 95-95).
+
+**Left as they are (no page found):** McDougal v Hadley, Adam Rashid v Mlipani, Khiankhwao v Wirat Sinsiri, Muwenge v Phil Williams, and the other pairs of the
+33 (Richmond, Dhaka, Long Beach, Managua, Nairobi 29 May, Dar es Salaam, Manila and single fights). Tapology and BoxRec have pages for some; they are not used.
+
+18 corrections, all approved by the owner.

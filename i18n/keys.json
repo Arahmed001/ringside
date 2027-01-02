@@ -4811,6 +4811,7 @@
  {
   "key": "Cancelled",
   "files": [
+   "app/[locale]/bouts/[id]/page.tsx",
    "app/[locale]/events/[id]/page.tsx",
    "components/Poster.tsx",
    "components/TonightBoard.tsx",
@@ -15773,6 +15774,7 @@
  {
   "key": "source",
   "files": [
+   "app/[locale]/bouts/[id]/page.tsx",
    "app/[locale]/boxers/[slug]/page.tsx",
    "components/CorrectionNotes.tsx"
   ]
@@ -18370,6 +18372,12 @@
   ]
  },
  {
+  "key": "This fight did not take place on this date, and it is in neither boxer’s record.",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
+  ]
+ },
+ {
   "key": "This fight has no result yet, so there is nothing to correct.",
   "files": [
    "lib/account-text.ts"
@@ -18379,6 +18387,12 @@
   "key": "This fight is locked: picks close when fight day begins.",
   "files": [
    "lib/account-text.ts"
+  ]
+ },
+ {
+  "key": "This fight will not take place on this date.",
+  "files": [
+   "app/[locale]/bouts/[id]/page.tsx"
   ]
  },
  {
