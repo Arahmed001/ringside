@@ -12974,14 +12974,19 @@
       "WBC World Super Welterweight Champion",
       "WBA World Super Welterweight Champion"
     ],
-    "is": [
+    "wasTitles": [
       "WBC World Super Welterweight Champion",
       "WBA Super World Super Welterweight Champion",
       "The Ring Junior Middleweight Champion"
     ],
-    "source": "https://en.wikipedia.org/w/index.php?title=Canelo_Álvarez&oldid=1393161457",
-    "reason": "Austin Trout v Canelo Álvarez, 2013-04-20: the supplier has it for WBC World Super Welterweight Champion, WBA World Super Welterweight Champion; both fighters' Wikipedia records give it as \"Retained WBC light middleweight title; Won WBA (Unified) and vacant The Ring light middleweight titles\".",
-    "decided": "owner, 2027-01-01 (round 333: titles missing)"
+    "is": [
+      "WBC World Super Welterweight Champion",
+      "WBA World Super Welterweight Champion",
+      "The Ring Junior Middleweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/List_of_WBA_world_champions",
+    "reason": "Trout v Álvarez, 2013-04-20: Trout held the WBA's second title; Floyd Mayweather was its Super champion from 2012. The round 333 entry had read \"WBA (Unified)\" as Super.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   },
   {
     "titles": "bda-b-671d0fa23012a998846ef809",
@@ -13013,15 +13018,15 @@
     "titles": "bda-b-69a4024724d81d8526d64337",
     "held": [
       "IBF World Super Middleweight Champion",
-      "WBA World Super Middleweight Champion"
+      "WBA Super World Super Middleweight Champion"
     ],
     "is": [
       "IBF World Super Middleweight Champion",
-      "WBA Super World Super Middleweight Champion"
+      "WBA World Super Middleweight Champion"
     ],
-    "source": "https://en.wikipedia.org/w/index.php?title=Carl_Froch&oldid=1389505990",
-    "reason": "Carl Froch v Mikkel Kessler, 2013-05-25: the supplier has it for IBF World Super Middleweight Champion, WBA World Super Middleweight Champion; both fighters' Wikipedia records give it as \"Retained IBF super-middleweight title; Won WBA (Unified) super-middleweight title\".",
-    "decided": "owner, 2027-01-01 (round 333: titles missing)"
+    "source": "https://en.wikipedia.org/wiki/List_of_WBA_world_champions",
+    "reason": "Froch v Kessler II, 2013-05-25: Kessler held the WBA's second title; Andre Ward was its Super champion from 2009 to 2015. The round 333 entry had read \"WBA (Unified)\" as Super.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   },
   {
     "titles": "bda-b-696fe9b00a37337aabf5876e",
@@ -13159,15 +13164,15 @@
     "titles": "bda-b-696fa077112ecc42c3549b2e",
     "held": [
       "IBF World Super Middleweight Champion",
-      "WBA World Super Middleweight Champion"
+      "WBA Super World Super Middleweight Champion"
     ],
     "is": [
       "IBF World Super Middleweight Champion",
-      "WBA Super World Super Middleweight Champion"
+      "WBA World Super Middleweight Champion"
     ],
-    "source": "https://en.wikipedia.org/w/index.php?title=Carl_Froch&oldid=1389505990",
-    "reason": "Carl Froch v George Groves, 2013-11-23: the supplier has it for IBF World Super Middleweight Champion, WBA World Super Middleweight Champion; both fighters' Wikipedia records give it as \"Retained WBA (Unified) and IBF super-middleweight titles\".",
-    "decided": "owner, 2027-01-01 (round 333: titles missing)"
+    "source": "https://en.wikipedia.org/wiki/List_of_WBA_world_champions",
+    "reason": "Froch v Groves, 2013-11-23: Froch held the WBA's second title; Andre Ward was its Super champion and had defended that title a week before. The round 333 entry had read \"WBA (Unified)\" as Super.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   },
   {
     "titles": "bda-b-696158fe6d169b2d09bddd4c",
@@ -13308,13 +13313,17 @@
       "WBA Super World Super Middleweight Champion",
       "WBA Interim World Super Middleweight Champion"
     ],
-    "is": [
+    "wasTitles": [
       "WBA Super World Super Middleweight Champion",
       "IBF World Super Middleweight Champion"
     ],
-    "source": "https://en.wikipedia.org/w/index.php?title=Carl_Froch&oldid=1389505990",
-    "reason": "Carl Froch v George Groves, 2014-05-31: the supplier has it for WBA Super World Super Middleweight Champion, WBA Interim World Super Middleweight Champion; both fighters' Wikipedia records give it as \"Retained WBA (Unified) and IBF super-middleweight titles\".",
-    "decided": "owner, 2027-01-01 (round 333: titles missing)"
+    "is": [
+      "WBA World Super Middleweight Champion",
+      "IBF World Super Middleweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/List_of_WBA_world_champions",
+    "reason": "Froch v Groves II, 2014-05-31: Froch held the WBA's second title; Andre Ward was its Super champion from 2009 to 2015. The round 333 entry had read \"WBA (Unified)\" as Super.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   },
   {
     "titles": "bda-b-671d0cf83012a998846ef5e1",
@@ -15429,14 +15438,19 @@
       "IBF World Bantamweight Champion",
       "WBA World Bantamweight Champion"
     ],
-    "is": [
+    "wasTitles": [
       "IBF World Bantamweight Champion",
       "WBA Super World Bantamweight Champion",
       "The Ring Bantamweight Champion"
     ],
-    "source": "https://en.wikipedia.org/w/index.php?title=Naoya_Inoue&oldid=1392999652",
-    "reason": "Naoya Inoue v Emmanuel Rodríguez, 2019-05-18: the supplier has it for IBF World Bantamweight Champion, WBA World Bantamweight Champion; both fighters' Wikipedia records give it as \"Retained WBA (Unified) bantamweight title; Won IBF and vacant The Ring bantamweight titles; World Boxing Super Series: bantamweight semi-final\".",
-    "decided": "owner, 2027-01-01 (round 333: titles missing)"
+    "is": [
+      "IBF World Bantamweight Champion",
+      "WBA World Bantamweight Champion",
+      "The Ring Bantamweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/List_of_WBA_world_champions",
+    "reason": "Inoue v Rodríguez, 2019-05-18: Inoue held the WBA's second title; Nonito Donaire was its Super champion until Inoue beat him on 7 November 2019. The round 333 entry had read \"WBA (Unified)\" as Super.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   },
   {
     "titles": "bda-b-696a9783d7f47a46953abfb2",
@@ -25571,5 +25585,77 @@
     "source": "https://www.therespondents.co.tz/2026/03/ibrahim-class-challenges-thailand-fight.html",
     "reason": "Ibrahim Class Mgender v Kritiphak Duangnut, 2026-02-28: one judge had Mgender ahead, two had it level.",
     "decided": "owner, 2027-01-02 (round 350: all 18 approved)"
+  },
+  {
+    "cardDate": "bda-e-684a1ffc087b7779037c147e",
+    "from": "2025-07-25",
+    "to": "2025-07-24",
+    "source": "https://tss.ib.tv/boxing/manny-gucci-flores-and-jorge-chavez-fight-to-a-draw-at-fantasy-springs",
+    "reason": "Flores v Chavez, Indio: the report of the night, published on 24 July 2025, says it was boxed on Thursday (24 July).",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-686b0e84e3f3d86dd3f5c95d",
+    "from": "2025-08-16",
+    "to": "2025-08-15",
+    "source": "https://tss.ib.tv/boxing/mizuki-hiruta-wins-trinidad-draws-with-parra-at-chumash-casino",
+    "reason": "Trinidad v Parra, Santa Ynez: the report says Friday evening (15 August 2025), and Mizuki Hiruta's Wikipedia page has her fight on this card on 15 August.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-687a6d0d46acd06246fb843d",
+    "from": "2025-07-19",
+    "to": "2025-07-18",
+    "source": "https://www.panamaamerica.com.pa/deportes/nataly-delgado-gana-titulo-mundial-de-boxeo-al-vencer-la-mexicana-ramirez-1251235",
+    "reason": "Delgado v Ramírez, Panama City: the report of 19 July 2025 says Friday night (18 July), as does the record on Nataly Delgado's Wikipedia page.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-690fda4add14144d0c71ab1f",
+    "from": "2025-11-09",
+    "to": "2025-11-08",
+    "source": "https://wbcboxing.com/en/gabriela-sanchez-and-tamara-demarco-set-for-march-28-rematch",
+    "reason": "Sánchez v Demarco, Puebla: the WBC dates the first fight 8 November 2025.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-69c86c66cd1eccbda95f2226",
+    "from": "2026-03-29",
+    "to": "2026-03-28",
+    "source": "https://www.razon.com.mx/deportes/2026/03/24/mauricio-sulaiman-presenta-el-capitulo-final-entre-gaby-la-bonita-sanchez-y-la-argentina-tamara-demarco/",
+    "reason": "Sánchez v Demarco II, Puebla: set for Saturday 28 March 2026 with the weigh-in on Friday 27; its result was in print on 29 March.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-69a4780896070df80d8bd22c",
+    "from": "2020-10-25",
+    "to": "2020-10-24",
+    "source": "https://en.wikipedia.org/wiki/Sergey_Lipinets",
+    "reason": "Lipinets v Clayton, Uncasville: the pages of both boxers have 24 October 2020.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "cardDate": "bda-e-67a5be2b3a9d5d37f580ef4a",
+    "from": "2025-04-20",
+    "to": "2025-04-19",
+    "source": "https://ringmagazine.com/en/news/callum-walsh-vs-elias-espadas-on-june-21-at-chumash-casino",
+    "reason": "Akhmedov v Espadas, Commerce: The Ring dates the fight 19 April 2025.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "dateChecked": "bda-e-6971179e9804a959acc12735",
+    "date": "2014-11-23",
+    "source": "https://abcnews.com/Sports/lomachenko-hurts-hand-wins-big/story?id=27112265",
+    "reason": "Pacquiao v Algieri, Macao: boxed on Sunday morning there, 23 November 2014; 22 November is the date in America.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
+  },
+  {
+    "result": "bda-b-6911321775eb73fba50c2d07",
+    "winner": "draw",
+    "method": "TDRAW",
+    "endRound": 2,
+    "source": "https://wbcboxing.com/en/gabriela-sanchez-and-tamara-demarco-set-for-march-28-rematch",
+    "reason": "Sánchez v Demarco, 2025-11-08: a technical draw, stopped in the second round after an accidental clash of heads.",
+    "decided": "owner, 2027-01-02 (round 351: all 14 approved)"
   }
 ]

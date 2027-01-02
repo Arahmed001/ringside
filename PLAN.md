@@ -5562,3 +5562,28 @@ page of its own: a commission's sheet, a report of the night, or a boxer's recor
 33 (Richmond, Dhaka, Long Beach, Managua, Nairobi 29 May, Dar es Salaam, Manila and single fights). Tapology and BoxRec have pages for some; they are not used.
 
 18 corrections, all approved by the owner.
+
+## 480. Round 351: title lines without the champion, and eight card dates (2027-01-02)
+
+**The title lines.** A reign could end "passed on without the champion", and the next one begin with "the holder was not in the fight". Counted on a copy with The
+Ring's list imported there were 43 and 49 of them. Each was compared with Wikipedia's lists.
+
+- **Men's full titles: all settled.** Five fights carried "WBA Super" when the WBA's second title was at stake: Froch v Kessler II, Froch v Groves I and II,
+  Trout v Álvarez, and Inoue v Rodríguez. The mistake was ours: round 333 read "WBA (Unified)" in the fighters' records as Super, and the supplier had had four of them
+  right. Every titles entry that says Super was checked against the list; there are no others. The five entries are corrected in place. `wasTitles` (new) names what an
+  entry's first version had set, so production is put right and a fresh load is too.
+- **The WBA's list does not always say "Super".** Its first champion is the Super one while it has a second beside him, so Mormeck (2007), Kyoguchi (2018), Judah (2005)
+  and others are now in the line, and the fights that followed are a win from the holder or a defence. A champion promoted or reinstated days before a fight (Charlo 2019, Khan 2012)
+  was not made champion in it. A second champion called "Unified" still holds the plain title (Inoue, May to November 2019).
+- **Women's and interim titles: when it ended is not known.** The site counted such a reign up to the next fight for the title: Gaballo was shown as interim champion for seven
+  years after one fight. Now it says "by Jun 2025" and counts only to the champion's last fight for the title ("at least 2.9 years", or "length not known"). The longest-reign
+  tables and legacy scores use the same number.
+
+**Card dates.** Seven were a day late, each checked against a report or a fighter's record: Flores v Chavez I (24 July 2025), Trinidad v Parra (15 August 2025), Delgado v Ramírez (18 July
+2025), Sánchez v Demarco I and II (8 November 2025, 28 March 2026), Lipinets v Clayton (24 October 2020), Akhmedov v Espadas (19 April 2025). Pacquiao v Algieri is right as held: it was
+Sunday 23 November 2014 in Macao. Sánchez v Demarco I also gets its result, a technical draw in round 2. The Ring calls Trinidad v Parra a Saturday; the report of the night and
+Hiruta's record for the same card say Friday the 15th.
+
+**For another round:** Wikipedia has lists of women's champions for the WBA, WBC, IBF, WBO and The Ring. Importing them would give the real days for about 16 of these women's lines.
+
+14 corrections, all approved by the owner.

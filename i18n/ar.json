@@ -3939,5 +3939,12 @@
  "Bridgerweight": "وزن البريدجر",
  "The body did away with the division": "ألغت الهيئة هذه الفئة من الأوزان",
  "This fight did not take place on this date, and it is in neither boxer’s record.": "لم يُقَم هذا النزال في هذا التاريخ، ولا يُحتسب في سجل أي من الملاكمَين.",
- "This fight will not take place on this date.": "لن يُقام هذا النزال في هذا التاريخ."
+ "This fight will not take place on this date.": "لن يُقام هذا النزال في هذا التاريخ.",
+ "Each bar is one reign; gaps are periods when the belt was vacant, or when it is not known who held it. Hover for dates and defences.": "كل شريط يمثّل فترة حكم واحدة، والفراغات هي الفترات التي كان فيها الحزام شاغرًا أو لا يُعرف من كان يحمله. مرّر المؤشر لرؤية التواريخ والدفاعات.",
+ "No longer champion by the next fight for the title": "لم يعد بطلًا عند النزال التالي على اللقب",
+ "Champion from this fight at the latest": "بطل منذ هذا النزال على أبعد تقدير",
+ "at least {time}": "{time} على الأقل",
+ "by {date}": "قبل {date}",
+ "length not known": "المدة غير معروفة",
+ "{name} won the {belt}: the last champion was not in the ring.": "{name} فاز بـ{belt}: البطل السابق لم يكن في الحلبة."
 }

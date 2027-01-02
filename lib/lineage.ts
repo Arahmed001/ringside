@@ -23,11 +23,14 @@ export interface Reign {
   how: HowWon;
   defenses: Defense[];
   draws: number; // title fights drawn while champion (the belt is kept)
+  lastDraw?: string;
   /** Round 335, from Wikipedia's lists of champions: stripped, retired, gave up the title, made champion in recess, moved up to a higher title, or another way or a fight we do not hold ("elsewhere"). */
   endedBy: "lost" | "vacated" | "passed" | "second" | "promoted" | ListedEnd | null; // lost = beaten in a title fight, vacated = a vacant-title fight was held, passed = a title fight was won by someone else without the holder, second = so, and the WBA had both as champions by the list, promoted = an interim champion won the body's full title
   endedByBoutId: number | null;
   /** The list gives only the year it ended: `end` is then that year's last day, or the day before the next title fight, and only the year is shown. */
   endYearOnly?: boolean;
+  /** Round 351: another fight for the title was held without them and nothing says when they stopped being champion: `end` is the day it was over BY, and `days` runs to their last title fight only. */
+  endBy?: boolean;
   days: number;
 }
 
@@ -63,6 +66,7 @@ export function endFromNote(note: string | null): ListedEnd {
   if (/\bdiscontinu(?:ed|ing) the division\b/i.test(note)) return "dropped";
   if (/\b(?:discontinued|ended the list|stopped recogni[sz]ing)\b/i.test(note)) return "discontinued"; // The Ring named no champions from 1990 to 2001
   if (/\bstripped\b/i.test(note)) return "stripped"; // before "lost": Peterson was stripped after he lost a non-title fight
+  if (/\bto champion in recess\b/i.test(note)) return "recess"; // before "lost": Lebedev had lost a fight for another title first
   if (/\b(?:lost|loses)\b/i.test(note)) return "elsewhere";
   const own = note.replace(/\binterim champion[^.]*/gi, ""); // who came next is not how this one ended
   if (/\bretire(?:s|d|ment)\b/i.test(own)) return "retired";
@@ -104,7 +108,10 @@ const WBA_SUPER_SINCE = "2001-01-01";
 function listRows(w: World, belt: string, division: string, sex: string): ListedReign[] {
   const m = LISTED.exec(belt);
   if (!m || m[2] === " Interim" || sex === "female") return [];
-  return (w.listedReigns?.get(`${m[1]}|${division}`) ?? []).filter((r) => r.start?.length === 10 && !(m[1] === "WBA" && r.start < WBA_SINCE) && !(m[2] === " Super" && (/^secondary/.test(r.category) || !HIGHER.test(r.status ?? ""))));
+  const all = (w.listedReigns?.get(`${m[1]}|${division}`) ?? []).filter((r) => r.start?.length === 10 && !(m[1] === "WBA" && r.start < WBA_SINCE));
+  // round 351: the list does not always say "Super": its first champion is the Super one while it has a second champion beside him (Mormeck 2007, Kyoguchi 2018)
+  const beside = (r: ListedReign) => r.start! >= WBA_SUPER_SINCE && all.some((x) => /^secondary/.test(x.category) && x.start! <= r.start! && (!x.end || x.end > r.start!));
+  return m[2] === " Super" ? all.filter((r) => !/^secondary/.test(r.category) && (HIGHER.test(r.status ?? "") || beside(r))) : all;
 }
 /** The fighter of ours a row names, or null. A name alone is not enough: their age and the fights we hold have to fit the day too (Hasim Rahman's 2005 reign is not his son's). */
 function rowFighter(w: World, r: ListedReign): number | null {
@@ -142,7 +149,7 @@ export function listedEnd(w: World, boxerId: number, belt: string, division: str
   // a list with the day or month of the winning fight wrong (17 May for 17 March): the fighter's only reign to begin soon after
   if (!row) { const near = rows.filter((r) => r.start! > start && r.start! <= plusDays(start, 62) && !(m[2] === " Super" && second(r))); if (near.length === 1) row = near[0]; }
   for (let next = row; next; ) { // the same champion's next row, the same day or within the month it took the body to list it: the title went on under another heading
-    next = rows.find((r) => r !== next && row!.end?.length === 10 && r.start! >= row!.end && r.start! <= plusDays(row!.end, 31) && (m[2] === " Super" || !HIGHER.test(r.status ?? "")) && (r.end === null || r.end > row!.end!))!;
+    next = rows.find((r) => r !== next && row!.end?.length === 10 && r.start! >= row!.end && r.start! <= plusDays(row!.end, 31) && (m[2] === " Super" || second(r) || !HIGHER.test(r.status ?? "")) && (r.end === null || r.end > row!.end!))!;
     if (next) row = next;
   }
   if (!row || row.current || !row.end) return null;
@@ -210,7 +217,7 @@ const slugOf = (orgName: string, title: string, division: string, sex: string) =
  *  - a reign that Wikipedia's list of the body's champions ends outside the ring ends on that day (round 335, `listedEnd`): the next winner won a vacant belt.
  *  - round 339: The Ring's list counts too, and a champion whom only the list has (we do not hold the winning fight, or there was none) is put in the line
  *    from it, when the fighter is one of ours and the list gives the full day; a fight of ours always comes before the list.
- * What neither shows (women's titles and interim titles given up) is not guessed.
+ * What neither shows (women's titles and interim titles given up) is not guessed: the reign was over by the next fight for the title (round 351, `endBy`).
  */
 export const belts = (w: World): Belt[] => memo(w, "belts", () => {
   const groups = new Map<string, { names: Map<string, number>; orgId: number | null; orgName: string; division: string; sex: "male" | "female"; interimOf: string | null; bouts: BoutRow[] }>();
@@ -238,6 +245,8 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
     const reigns: Reign[] = [];
     let cur = null as Reign | null;
     const end = (r: Reign, date: string, how: Reign["endedBy"], boutId: number | null) => { r.end = date; r.endedBy = how; r.endedByBoutId = boutId; r.days = daysBetween(r.start, date); };
+    /** They were champion until some day before this fight that nothing here gives: counted to their last fight for the title. */
+    const endedBefore = (r: Reign) => { r.endBy = true; r.days = daysBetween(r.start, [r.start, r.defenses.at(-1)?.date ?? "", r.lastDraw ?? ""].sort()[2]); };
     const crown = (boxerId: number, b: { date: string; id: number | null }, opponentId: number | null, how: HowWon): Reign => {
       const r: Reign = { n: reigns.length + 1, boxerId, start: b.date, end: null, boutId: b.id, opponentId, how, defenses: [], draws: 0, endedBy: null, endedByBoutId: null, days: 0 };
       reigns.push(r);
@@ -276,7 +285,8 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
     };
     const rows = listRows(w, title, rest.division, rest.sex), wba = /^WBA/.test(title);
     const began = (r: ListedReign, b: BoutRow) => b.date >= plusDays(r.start!, -3) && b.date <= plusDays(r.start!, 3);
-    const holds = (r: ListedReign, on: string) => r.start! < plusDays(on, -3) && (!r.end || r.end >= plusDays(on, -3).slice(0, r.end.length));
+    // round 351: a champion promoted or put back did not win a fight that day, so the day needs no grace (Charlo was made champion three days before a defence)
+    const holds = (r: ListedReign, on: string) => r.start! < (/promoted|reinstated/.test(r.wonNote ?? "") ? on : plusDays(on, -3)) && (!r.end || r.end >= plusDays(on, -3).slice(0, r.end.length));
     const fromList = (r: ListedReign, boxerId: number) => {
       if (cur) end(cur, r.start!, "elsewhere", null);
       const from = [r.start!, reigns.at(-1)?.end ?? ""].sort()[1]; // never under the reign before it
@@ -310,15 +320,16 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
         }
       }
       const winner = hasWinner(b.method) ? b.winnerId : null;
-      if (!winner) { if (cur && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) cur.draws++; continue; }
+      if (!winner) { if (cur && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) { cur.draws++; cur.lastDraw = b.date; } continue; }
       const loser = winner === b.redId ? b.blueId : b.redId;
       if (!cur) cur = crown(winner, b, loser, !b.titleVacant && reigns.at(-1)?.endedBy === "elsewhere" && !openTo(winner, b) ? "inherited" : b.titleVacant || reigns.length ? "vacant" : "first");
-      else if (b.titleVacant) { end(cur, b.date, "vacated", b.id); cur = crown(winner, b, loser, "vacant"); }
+      else if (b.titleVacant) { end(cur, b.date, "vacated", b.id); endedBefore(cur); cur = crown(winner, b, loser, "vacant"); }
       else if (winner === cur.boxerId) cur.defenses.push({ boutId: b.id, opponentId: loser, date: b.date, method: b.method, endRound: b.endRound });
       else if (loser === cur.boxerId) { end(cur, b.date, "lost", b.id); cur = crown(winner, b, loser, "won"); }
       else { // neither is the champion we have
         const champ = w.byId.get(cur.boxerId)!, both = wba && rows.some((r) => holds(r, b.date) && r.end !== b.date && rowIs(r, champ, r.start!)) && rows.some((r) => (holds(r, b.date) || began(r, b)) && rowIs(r, w.byId.get(winner)!, r.start!));
         end(cur, b.date, both ? "second" : "passed", b.id);
+        if (!both) endedBefore(cur);
         cur = crown(winner, b, null, both ? "second" : "inherited");
       }
     }

@@ -36,8 +36,8 @@ function beltDescription(w: World, b: Belt, t: T): string {
   });
 }
 
-const HOW = { second: msg("Champion beside another: the WBA had two at the time"), listed: msg("Champion by Wikipedia's list: no fight on this site shows how"), awarded: msg("Awarded the title with no fight"), raised: msg("Interim champion, made champion with no fight"), won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Took the belt when the holder was not in the fight") } as const;
-const ENDED = { second: msg("The WBA had a second champion"), died: msg("Died as champion"), discontinued: msg("The Ring stopped naming a champion"), dropped: msg("The body did away with the division"), lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title"), stripped: msg("Stripped of the title"), retired: msg("Retired as champion"), gaveup: msg("Gave up the title"), recess: msg("Made champion in recess"), raised: msg("Moved up to a higher title"), elsewhere: msg("Reign over by Wikipedia's list") } as const;
+const HOW = { second: msg("Champion beside another: the WBA had two at the time"), listed: msg("Champion by Wikipedia's list: no fight on this site shows how"), awarded: msg("Awarded the title with no fight"), raised: msg("Interim champion, made champion with no fight"), won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Champion from this fight at the latest") } as const;
+const ENDED = { second: msg("The WBA had a second champion"), died: msg("Died as champion"), discontinued: msg("The Ring stopped naming a champion"), dropped: msg("The body did away with the division"), lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("No longer champion by the next fight for the title"), promoted: msg("Won the full title"), stripped: msg("Stripped of the title"), retired: msg("Retired as champion"), gaveup: msg("Gave up the title"), recess: msg("Made champion in recess"), raised: msg("Moved up to a higher title"), elsewhere: msg("Reign over by Wikipedia's list") } as const;
 
 export default async function BeltPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -102,7 +102,7 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
 
       <section>
         <SectionTitle eyebrow={t("Through time")} title={t("The line of champions")} />
-        <div className="card p-5"><ReignTimeline w={w} belt={belt} /><p className="mt-3 text-xs text-muted">{t("Each bar is one reign; gaps are periods when the belt was vacant. Hover for dates and defences.")}</p></div>
+        <div className="card p-5"><ReignTimeline w={w} belt={belt} /><p className="mt-3 text-xs text-muted">{t("Each bar is one reign; gaps are periods when the belt was vacant, or when it is not known who held it. Hover for dates and defences.")}</p></div>
       </section>
 
       <section>
@@ -130,9 +130,9 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
                     </div>
                   </div>
                   <div className="w-full text-sm sm:w-auto sm:text-end">
-                    <div className="tabular"><b>{days(r.days)}</b> · {t.n(r.defenses.length, "{n} defence", "{n} defences")}{r.draws ? ` · ${t.n(r.draws, "{n} draw", "{n} draws")}` : ""}</div>
+                    <div className="tabular"><b>{!r.endBy ? days(r.days) : r.days ? t("at least {time}", { time: days(r.days) }) : t("length not known")}</b> · {t.n(r.defenses.length, "{n} defence", "{n} defences")}{r.draws ? ` · ${t.n(r.draws, "{n} draw", "{n} draws")}` : ""}</div>
                     <div className="text-xs text-muted">
-                      {r.end ? `${t(ENDED[r.endedBy!])}${winnerName ? ` · ${t("to {name}", { name: winnerName })}` : ""} · ${fmtDate(r.end, r.endYearOnly ? { year: "numeric" } : { month: "short", year: "numeric" }, t.locale)}` : belt.stale ? t("reign still on the books") : t("current champion")}
+                      {r.end ? `${t(ENDED[r.endedBy!])}${winnerName ? ` · ${t("to {name}", { name: winnerName })}` : ""} · ${r.endBy ? t("by {date}", { date: fmtDate(r.end, { month: "short", year: "numeric" }, t.locale) }) : fmtDate(r.end, r.endYearOnly ? { year: "numeric" } : { month: "short", year: "numeric" }, t.locale)}` : belt.stale ? t("reign still on the books") : t("current champion")}
                     </div>
                   </div>
                 </div>

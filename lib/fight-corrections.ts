@@ -23,7 +23,7 @@ import { foldName, personFor } from "./people";
  *        one the supplier later gives a result is left alone (and reported)
  *   { "titles": "<bout id>", "held": ["WBO World Welterweight Champion"], "is": [], "source": "https://...", ... }
  *        round 332: the titles at stake as the source gives them, the one the fight is listed under first; [] when it was for no world title (the supplier
- *        writes some regional belts as world ones). `division` (optional) when the fight is filed in the wrong one. Changed only while it holds the titles in `held`
+ *        writes some regional belts as world ones). `division` (optional) when the fight is filed in the wrong one. Changed only while it holds the titles in `held` (or, round 351, in `wasTitles`)
  *   { "scores": "<bout id>", "held": ["91-99", "92-98", "92-98"], "is": ["114-112", "114-113", "111-115"], "source": "https://...", ... }
  *        round 344: the judges' scores as the source gives them, the red corner's number first; [] when the supplier's cannot be right and the real ones
  *        are not known. `held` is what the supplier gave ([] for none). Kept beside the supplier's (bouts.report_scores), which are never changed
@@ -67,6 +67,8 @@ export interface FightCorrection {
   referee?: string;
   held?: string[];
   is?: string[];
+  /** round 351: for `titles`, what an earlier version of the entry had put there, so that a database it was applied to is set right too */
+  wasTitles?: string[];
   /** round 332: the division the fight was made at, when the held one is wrong too (the supplier files some super flyweight fights under super lightweight) */
   division?: string;
   /** round 299: a card (an event id) whose date is wrong: from the held date to the right one */
@@ -126,6 +128,7 @@ export function correctionProblems(c: FightCorrection): string[] {
     const list = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 8 && new Set(v).size === v.length && v.every((x) => typeof x === "string" && /^(?:WBA|WBC|IBF|WBO|The Ring) .{4,80}$/.test(x));
     if (!list(c.held) || !list(c.is)) p.push("titles needs held and is: lists of titles, each starting with its body");
     else if (c.division === undefined && JSON.stringify(c.held) === JSON.stringify(c.is)) p.push("titles held and is are the same");
+    if (c.wasTitles !== undefined && (!list(c.wasTitles) || JSON.stringify(c.wasTitles) === JSON.stringify(c.is))) p.push("wasTitles must be a list of titles other than is");
     if (c.division !== undefined && normalizeDivision(String(c.division)) !== c.division) p.push("titles division must be a division as the site writes it");
     if (typeof c.source !== "string" || !/^https:\/\//.test(c.source)) p.push("titles needs the source page (https)");
   }
@@ -349,7 +352,7 @@ export function titlesState(db: DatabaseSync, c: FightCorrection): "missing" | "
   const low = (l: string[]) => l.map((x) => x.toLowerCase()).sort(); // the supplier writes "Light heavyweight" too: a capital is no difference (round 335)
   const is = (l?: string[]) => JSON.stringify(low(l ?? [])) === JSON.stringify(low(now));
   const division = c.division === undefined || (db.prepare("SELECT weight_class w FROM bouts WHERE external_id = ?").get(c.titles!) as { w: string }).w === c.division;
-  return is(c.is) && division ? "same" : is(c.held) || is(c.is) ? "differs" : "other";
+  return is(c.is) && division ? "same" : is(c.held) || is(c.is) || (c.wasTitles && is(c.wasTitles)) ? "differs" : "other";
 }
 
 const hasReportScores = (db: DatabaseSync) => (db.prepare("PRAGMA table_info(bouts)").all() as { name: string }[]).some((x) => x.name === "report_scores");

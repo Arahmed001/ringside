@@ -150,7 +150,7 @@ export function recapLines(r: Recap, w: World, t: T = tEn): string[] {
       const belt = beltName(r.title.beltSlug);
       titleLine = (r.title.how === "vacant" ? t("{name} won the vacant {belt}.", { name: winner, belt })
         : r.title.how === "first" ? t("{name} became the first champion on record of the {belt}.", { name: winner, belt })
-        : r.title.how === "inherited" || r.title.how === "second" ? t("{name} took the {belt}: the champion was not in the ring.", { name: winner, belt })
+        : r.title.how === "inherited" || r.title.how === "second" ? t("{name} won the {belt}: the last champion was not in the ring.", { name: winner, belt })
         : r.title.days !== null && r.title.defenses !== null ? t.n(r.title.defenses, "{name} took the {belt}, ending {loser}'s reign of {days} days and {n} defence.", "{name} took the {belt}, ending {loser}’s reign of {days} days and {n} defences.", { name: winner, belt, loser, days: r.title.days })
         : t("{name} beat the champion and took the {belt}.", { name: winner, belt }));
     } else if (r.title.kind === "defended") titleLine = (t("{name} made defence number {n} of the {belt}.", { name: winner, n: r.title.number, belt: beltName(r.title.beltSlug) }));

@@ -1653,12 +1653,6 @@
   ]
  },
  {
-  "key": "{name} took the {belt}: the champion was not in the ring.",
-  "files": [
-   "lib/recap.ts"
-  ]
- },
- {
   "key": "{name} trains at {gym}.",
   "files": [
    "lib/ask/tools.ts"
@@ -1692,6 +1686,12 @@
   "key": "{name} won after being knocked down",
   "files": [
    "lib/fight-score.ts"
+  ]
+ },
+ {
+  "key": "{name} won the {belt}: the last champion was not in the ring.",
+  "files": [
+   "lib/recap.ts"
   ]
  },
  {
@@ -3937,6 +3937,12 @@
   ]
  },
  {
+  "key": "at least {time}",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "At least 10 characters. A few words make a good password.",
   "files": [
    "components/AccountPanel.tsx"
@@ -4180,12 +4186,6 @@
   "key": "Belt",
   "files": [
    "lib/ask/tools.ts"
-  ]
- },
- {
-  "key": "Belt passed on without the champion",
-  "files": [
-   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -4673,6 +4673,14 @@
   ]
  },
  {
+  "key": "by {date}",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx",
+   "components/ReignTimeline.tsx",
+   "components/TitlesCard.tsx"
+  ]
+ },
+ {
   "key": "by {who}, {when}",
   "files": [
    "components/RetirementCheck.tsx"
@@ -4921,6 +4929,12 @@
  },
  {
   "key": "Champion by Wikipedia's list: no fight on this site shows how",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
+  "key": "Champion from this fight at the latest",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
   ]
@@ -6425,7 +6439,7 @@
   ]
  },
  {
-  "key": "Each bar is one reign; gaps are periods when the belt was vacant. Hover for dates and defences.",
+  "key": "Each bar is one reign; gaps are periods when the belt was vacant, or when it is not known who held it. Hover for dates and defences.",
   "files": [
    "app/[locale]/titles/[slug]/page.tsx"
   ]
@@ -9871,6 +9885,12 @@
   ]
  },
  {
+  "key": "length not known",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
+  ]
+ },
+ {
   "key": "LFLY",
   "files": [
    "lib/i18n/dynamic-keys.ts"
@@ -11347,6 +11367,12 @@
   "key": "No live champions found there.",
   "files": [
    "lib/ask/tools.ts"
+  ]
+ },
+ {
+  "key": "No longer champion by the next fight for the title",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
@@ -18841,12 +18867,6 @@
   "key": "Too many tries. Wait a while and try again.",
   "files": [
    "lib/account-text.ts"
-  ]
- },
- {
-  "key": "Took the belt when the holder was not in the fight",
-  "files": [
-   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {
