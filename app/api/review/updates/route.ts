@@ -2,7 +2,8 @@ import { getDb, noteDataChanged } from "@/lib/db";
 import { accountsDb } from "@/lib/accounts/store";
 import { fail, isRole, json, postBody, str, userOf } from "@/lib/accounts/api";
 import { limits } from "@/lib/accounts/guard";
-import { listProposals, proposalCounts } from "@/lib/watch/proposals";
+import { proposalCounts } from "@/lib/watch/proposals";
+import { queuePage, PAGE_STEP } from "@/lib/watch/queue-page";
 import { decide, MAX_BATCH, type DecideError } from "@/lib/watch/decide";
 import { SOURCES } from "@/lib/watch/run";
 import { heldFight } from "@/lib/watch/held";
@@ -13,7 +14,8 @@ const status: Record<DecideError, number> = { forbidden: 403, not_found: 404, no
 
 /**
  * Round 251: a waiting "fight added" item has `held` (lib/watch/held.ts) when the fight is already on the site.
- * Changes that public sources seem to have made to data we hold, for ADMINS only: ?status=pending (default) | approved | rejected | superseded, and ?source=. */
+ * Changes that public sources seem to have made to data we hold, for ADMINS only: ?status=pending (default) | approved | rejected | superseded, ?group= (source|kind|group),
+ * ?q= (words of the line, or an update's number), ?offset= and ?limit= (100; 0 for the counts alone). `total` and `kinds` count every match, shown or not (round 356). */
 export async function GET(req: Request) {
   const user = userOf(req);
   if (!isRole(user, "admin")) return fail(user ? "forbidden" : "unauthorized", user ? 403 : 401);
@@ -21,7 +23,10 @@ export async function GET(req: Request) {
   const st = q.get("status") ?? "pending";
   if (!["pending", "approved", "rejected", "superseded"].includes(st)) return fail("bad_request");
   const sources = SOURCES.map((s) => ({ id: s.id, label: s.label, kind: s.kind, terms: s.terms }));
-  const items = listProposals(acc, { status: st, source: q.get("source") ?? undefined });
+  const whole = (k: string, or: number) => { const v = q.get(k); return v === null ? or : /^\d{1,6}$/.test(v) ? Number(v) : NaN; };
+  const offset = whole("offset", 0), limit = whole("limit", PAGE_STEP);
+  if (Number.isNaN(offset) || Number.isNaN(limit)) return fail("bad_request");
+  const { items, total, kinds } = queuePage(acc, { status: st, group: q.get("group") ?? undefined, q: str(q.get("q"), 200), offset, limit });
   // round 251 (option 1): a waiting "fight added" row whose fight is already on the site says so, and whether the site says the same
   if (st === "pending" && items.some((i) => i.kind === "fight_added")) {
     const main = await getDb(), room = recordRoom(main);
@@ -32,7 +37,7 @@ export async function GET(req: Request) {
       if (say) i.totals = say;
     }
   }
-  return json({ items, counts: proposalCounts(acc), sources, max: MAX_BATCH });
+  return json({ items, total, kinds, counts: proposalCounts(acc), sources, max: MAX_BATCH });
 }
 
 /**

@@ -5677,3 +5677,15 @@ alone (about 390 requests) is worth building first.
 
 **The women champions' fights.** The records reader over the 137 women without a fight: 640 fights proposed for 127 of them, 392 told alike by both boxers' articles, four told two ways. No fight is within ten
 days of another held, no opponent is a man, and the opponents first held in 2025-26 have long careers.
+
+## 485. Round 356: the updates page (2027-01-02)
+
+The owner's decisions on the 694 waiting updates did not reach the database, and the page gave no useful sign of it. Rejecting over HTTP on a copy saved with a note and was refused without one.
+
+- **Hidden rows.** The one-by-one list stopped at the first 500 rows without saying so (194 could not be reached), and a group's rows were looked for among those 500. `lib/watch/queue-page.ts`
+  applies the group and the search to every row and gives 100 at a time, with the full count and "Show more". The groups view asks for the counts alone. `npm run watch -- --list` stopped at 500 too.
+- **Unseen refusals.** What a decision did was written at the top of the page. It is now at the foot of the window wherever the list is scrolled to, and a missing note is said at the note itself, with nothing sent.
+- **Numbers and a search.** Each update shows its number ("No. 8674") here and in the groups' samples; the search takes a name, a date or that number.
+- "Approve all" is not offered in a list holding disputed fights, whose two versions would both be in it. Decided updates are listed newest decision first.
+
+Not explained: the owner saw the count fall to 693 while the database held 694 and no new decision; the page shows only the server's count.

@@ -54,9 +54,10 @@ export function reconcile(acc: DatabaseSync, source: string, changes: Change[], 
 }
 
 export interface ProposalRow { id: number; source: string; kind: string; targetKey: string; label: string; old: unknown; new: unknown; evidence: unknown; status: string; firstSeen: string; lastSeen: string; decidedBy: string | null; decidedAt: string | null; note: string | null; /** round 250: checked by an administrator and found unsourced (still waiting) */ checked?: { note: string; at: string | null; by: string | null } | null; /** round 251: a waiting "fight added" whose fight is already on the site (pending list only) */ held?: Held | null; /** round 275: a waiting disputed fight, what the fighters' official totals make of its two versions (pending list only) */ totals?: TotalsSay | null }
-export function listProposals(acc: DatabaseSync, o: { status?: string; source?: string; limit?: number } = {}): ProposalRow[] {
-  const rows = acc.prepare(`SELECT p.*, u.username decided_name FROM proposals p LEFT JOIN users u ON u.id = p.decided_by WHERE p.status = ? ${o.source ? "AND p.source = ?" : ""} ORDER BY p.source, p.kind, p.target_key LIMIT ?`)
-    .all(...(o.source ? [o.status ?? "pending", o.source, o.limit ?? 500] : [o.status ?? "pending", o.limit ?? 500])) as Record<string, string | number | null>[];
+export function listProposals(acc: DatabaseSync, o: { status?: string; source?: string; limit?: number; /** only these rows (lib/watch/queue-page.ts) */ ids?: number[] } = {}): ProposalRow[] {
+  if (o.ids && !o.ids.length) return [];
+  const rows = acc.prepare(`SELECT p.*, u.username decided_name FROM proposals p LEFT JOIN users u ON u.id = p.decided_by WHERE p.status = ? ${o.source ? "AND p.source = ?" : ""} ${o.ids ? "AND p.id IN (SELECT value FROM json_each(?))" : ""} ORDER BY p.source, p.kind, p.target_key LIMIT ?`)
+    .all(o.status ?? "pending", ...(o.source ? [o.source] : []), ...(o.ids ? [JSON.stringify(o.ids)] : []), o.limit ?? o.ids?.length ?? 500) as Record<string, string | number | null>[];
   const j = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : null);
   return rows.map((r) => ({ id: r.id as number, source: r.source as string, kind: r.kind as string, targetKey: r.target_key as string, label: r.label as string, old: j(r.old_json), new: j(r.new_json), evidence: j(r.evidence_json), status: r.status as string, firstSeen: r.first_seen as string, lastSeen: r.last_seen as string, decidedBy: (r.decided_name as string | null) ?? null, decidedAt: (r.decided_at as string | null) ?? null, note: (r.note as string | null) ?? null, checked: r.checked_note ? { note: r.checked_note as string, at: (r.checked_at as string | null) ?? null, by: (r.checked_by as string | null) ?? null } : null }));
 }

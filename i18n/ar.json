@@ -3947,5 +3947,9 @@
  "by {date}": "قبل {date}",
  "length not known": "المدة غير معروفة",
  "{name} won the {belt}: the last champion was not in the ring.": "{name} فاز بـ{belt}: البطل السابق لم يكن في الحلبة.",
- "Atomweight": "وزن الذرة"
+ "Atomweight": "وزن الذرة",
+ "Find an update by a name, a date or its number": "ابحث عن تحديث باسم أو تاريخ أو برقمه",
+ "No. {n}": "رقم {n}",
+ "Nothing was saved: write a note here first, then press the button again.": "لم يُحفظ شيء: اكتب ملاحظة هنا أولًا، ثم اضغط الزر مرة أخرى.",
+ "Search to reach the rest.": "ابحث للوصول إلى البقية."
 }

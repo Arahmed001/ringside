@@ -7,7 +7,6 @@ import { explain } from "@/lib/account-text";
 import { MAX_TRIES, retryDelayMs, serverBusy } from "@/lib/review/busy";
 import type { ProposalRow } from "@/lib/watch/proposals";
 import type { Fit, TotalsSay } from "@/lib/watch/totals-say";
-import { groupKeyOf } from "@/lib/watch/group-key";
 import { correctLink, HELD_NOTE } from "@/lib/watch/held";
 import { METHOD_NAME, type Method } from "@/lib/methods";
 import { UpdateGroups, fieldTitle } from "@/components/UpdateGroups";
@@ -16,7 +15,11 @@ import { kindTitle } from "@/components/kind-title";
 
 type Status = "pending" | "approved" | "rejected" | "superseded";
 interface SourceInfo { id: string; label: string; kind: string; terms: string }
-interface Loaded { key: string; items: ProposalRow[]; counts: Record<string, number>; sources: SourceInfo[]; max: number }
+interface Loaded { key: string; items: ProposalRow[]; total: number; kinds: Record<string, number>; counts: Record<string, number>; sources: SourceInfo[]; max: number }
+
+/** Rows asked for at a time, and how many more "Show more" brings (round 356). */
+const STEP = 100;
+type Decide = (ids: number[], d: "approved" | "rejected", note: string, done: string) => void;
 
 /**
  * Administrators' queue for changes that public sources seem to have made to data we hold. Nothing here is applied until an administrator approves it; approving writes
@@ -32,20 +35,27 @@ export function UpdateQueue() {
   const [mode, setMode] = useState<"groups" | "list">("groups");
   const [focus, setFocus] = useState<GroupView | null>(null);
   const isAdmin = me?.role === "admin";
-  const key = status;
+  // round 356: the group and the search are applied by the server to every row, not to the first 500 here; the groups view needs the counts alone
+  const [find, setFind] = useState(""), [q, setQ] = useState("");
+  const [size, setSize] = useState(STEP);
+  const listed = status !== "pending" || mode === "list" || !!focus;
+  const key = new URLSearchParams({ status, ...(listed && focus ? { group: focus.key } : {}), ...(listed && q ? { q } : {}), ...(listed ? {} : { view: "counts" }) }).toString();
+  const url = `/api/review/updates?${key}&limit=${listed ? size : 0}`;
   const data = loaded?.key === key ? loaded : null;
 
   // round 248: a busy server is tried again after a pause (see lib/review/busy.ts) instead of showing an empty list
-  const tries = useRef(0), retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), again = useRef<(st: Status) => void>(() => {});
-  const load = useCallback((st: Status) => {
+  const tries = useRef(0), retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), again = useRef<() => void>(() => {}), asked = useRef(0);
+  const load = useCallback(() => {
     clearTimeout(retry.current);
-    void api<{ items: ProposalRow[]; counts: Record<string, number>; sources: SourceInfo[]; max: number }>(`/api/review/updates?status=${st}`, "GET").then((r) => {
-      if (!r.ok && serverBusy(r) && ++tries.current < MAX_TRIES) { setMsg(t("The server is busy. Trying again in a moment…")); retry.current = setTimeout(() => again.current(st), retryDelayMs(tries.current)); return; }
+    const n = ++asked.current; // an answer to an older question never replaces a newer one
+    void api<Omit<Loaded, "key">>(url, "GET").then((r) => {
+      if (n !== asked.current) return;
+      if (!r.ok && serverBusy(r) && ++tries.current < MAX_TRIES) { setMsg(t("The server is busy. Trying again in a moment…")); retry.current = setTimeout(() => again.current(), retryDelayMs(tries.current)); return; }
       tries.current = 0;
-      if (r.ok) { setLoaded({ key: st, ...r.data }); setMsg((m) => (m === t("The server is busy. Trying again in a moment…") ? "" : m)); } else { setLoaded({ key: st, items: [], counts: {}, sources: [], max: 50 }); setMsg(serverBusy(r) ? t("The server has been busy for a long while. Reload the page in a few minutes.") : explain(t, r.data.error)); }
+      if (r.ok) { setLoaded({ key, ...r.data }); setMsg((m) => (m === t("The server is busy. Trying again in a moment…") ? "" : m)); } else { setLoaded({ key, items: [], total: 0, kinds: {}, counts: {}, sources: [], max: 50 }); setMsg(serverBusy(r) ? t("The server has been busy for a long while. Reload the page in a few minutes.") : explain(t, r.data.error)); }
     });
-  }, [t]);
-  useEffect(() => { again.current = load; if (isAdmin) load(status); return () => clearTimeout(retry.current); }, [isAdmin, status, load]);
+  }, [t, key, url]);
+  useEffect(() => { again.current = load; if (isAdmin) load(); return () => clearTimeout(retry.current); }, [isAdmin, load]);
 
   if (me === undefined) return <p className="text-sm text-muted">{t("Loading…")}</p>;
   if (!me || !isAdmin) return <div className="card p-6"><p className="text-muted">{me ? t("Only administrators can decide on source updates.") : t("Sign in as an administrator to decide on source updates.")}</p>{!me && <p className="mt-3"><Link href="/account" className="underline decoration-dotted hover:text-ink">{t("Sign in")}</Link></p>}</div>;
@@ -55,12 +65,12 @@ export function UpdateQueue() {
     const r = await api<{ approved: number; rejected: number; results: { id: number; ok: boolean; error?: string }[]; showsSoon?: boolean }>("/api/review/updates", "POST", { ids, decision, note });
     setBusy(false);
     // round 248: busy is not a refusal: the decision may have been written before the answer was lost, so it is not sent again and the list is read again in a moment
-    if (!r.ok && serverBusy(r)) { setMsg(t("The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.")); tries.current = 0; retry.current = setTimeout(() => load(status), retryDelayMs(1)); return; }
+    if (!r.ok && serverBusy(r)) { setMsg(t("The server is busy and its answer did not come back. Your decision may already have gone through: the list is read again when the server answers.")); tries.current = 0; retry.current = setTimeout(() => again.current(), retryDelayMs(1)); return; }
     if (!r.ok) { setMsg(explain(t, r.data.error)); return; }
     const failed = (r.data.results ?? []).filter((x) => !x.ok);
     const soon = r.data.showsSoon ? ` ${t("The pages show it within a few minutes.")}` : "";
-    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: ids.length - failed.length, all: ids.length })} ${[...new Set(failed.map((f) => explain(t, f.error)))].join(" ")}${soon}` : `${done}${soon}`);
-    load(status);
+    setMsg(failed.length ? `${t("Done for {done} of {all}.", { done: ids.length - failed.length, all: ids.length })} ${[...new Set(failed.map((f) => explain(t, f.error)))].join(" ")}${soon}` : `${ids.length === 1 ? `${t("No. {n}", { n: ids[0] })}: ` : ""}${done}${soon}`);
+    again.current();
   }
 
   // round 251 (option 2): write the other article's version of a disputed fight instead of the row's
@@ -68,9 +78,9 @@ export function UpdateQueue() {
     setBusy(true); setMsg("");
     const r = await api<{ otherRow: number | null }>("/api/review/updates/other", "POST", { id });
     setBusy(false);
-    if (!r.ok) { setMsg(serverBusy(r) ? t("The server is busy. Trying again in a moment…") : explain(t, r.data.error)); load(status); return; }
-    setMsg(`${t("The other article's version is written; this row is closed.")} ${t("The pages show it within a few minutes.")}`);
-    load(status);
+    if (!r.ok) { setMsg(serverBusy(r) ? t("The server is busy. Trying again in a moment…") : explain(t, r.data.error)); again.current(); return; }
+    setMsg(`${t("No. {n}", { n: id })}: ${t("The other article's version is written; this row is closed.")} ${t("The pages show it within a few minutes.")}`);
+    again.current();
   }
 
   // round 250 (option 4): checked and found unsourced: it stays waiting, in its group's checked part; null unmarks
@@ -80,36 +90,50 @@ export function UpdateQueue() {
     setBusy(false);
     if (!r.ok) { setMsg(serverBusy(r) ? t("The server is busy. Trying again in a moment…") : explain(t, r.data.error)); return; }
     setMsg(note === null ? t("Back among the ones to decide.") : t("Marked as checked: it waits in the group's checked part."));
-    load(status);
+    again.current();
   }
 
   const tabs: [Status, string][] = [["pending", t("Waiting")], ["approved", t("Approved")], ["rejected", t("Not accepted")], ["superseded", t("No longer true")]];
-  const allItems = data?.items ?? [];
-  const items = focus ? allItems.filter((i) => `${i.source}|${i.kind}|${groupKeyOf(i.kind, i.targetKey, i.evidence, i.checked?.note)}` === focus.key) : allItems;
+  const items = data?.items ?? [], counts = data?.counts ?? loaded?.counts;
   const groups = [...new Set(items.map((i) => `${i.source}|${i.kind}`))].map((g) => ({ g, rows: items.filter((i) => `${i.source}|${i.kind}` === g) }));
   return (
     <div className="space-y-5">
       <div role="group" aria-label={t("Show")} className="flex flex-wrap gap-2 text-sm">
-        {tabs.map(([k, text]) => <button key={k} aria-pressed={status === k} onClick={() => { setStatus(k); setMsg(""); setFocus(null); }} className={`rounded-full border px-3 py-1 ${status === k ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{text}{data ? ` (${data.counts[k] ?? 0})` : ""}</button>)}
+        {tabs.map(([k, text]) => <button key={k} aria-pressed={status === k} onClick={() => { setStatus(k); setMsg(""); setFocus(null); setSize(STEP); setFind(""); setQ(""); }} className={`rounded-full border px-3 py-1 ${status === k ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{text}{counts ? ` (${counts[k] ?? 0})` : ""}</button>)}
       </div>
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted">{msg}</p>
+      <form role="search" className="flex flex-wrap items-end gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); setMsg(""); setSize(STEP); setQ(find.trim()); if (find.trim()) setMode("list"); }}>
+        <div className="min-w-[14rem] flex-1">
+          <label htmlFor="uq-find" className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Find an update by a name, a date or its number")}</label>
+          <input id="uq-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} maxLength={200} autoComplete="off" spellCheck={false} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" />
+        </div>
+        <button type="submit" className="rounded-xl border border-line bg-panel2 px-4 py-2 hover:border-white/30">{t("Search")}</button>
+        {q && <button type="button" className="rounded-xl border border-line bg-panel2 px-4 py-2 hover:border-white/30" onClick={() => { setFind(""); setQ(""); setSize(STEP); }}>{t("Clear")}</button>}
+      </form>
       {status === "pending" && (
         <div role="group" aria-label={t("View")} className="flex flex-wrap items-center gap-2 text-xs">
-          <button aria-pressed={mode === "groups" && !focus} onClick={() => { setMode("groups"); setFocus(null); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "groups" && !focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("By group")}</button>
-          <button aria-pressed={mode === "list" || !!focus} onClick={() => { setMode("list"); setFocus(null); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "list" || focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("One by one")}</button>
-          {focus && <span className="text-muted">{fieldTitle(t, focus.kind, focus.field, focus.source)} · <button className="underline decoration-dotted hover:text-ink" onClick={() => { setFocus(null); setMode("groups"); }}>{t("Back to the groups")}</button></span>}
+          <button aria-pressed={mode === "groups" && !focus} onClick={() => { setMode("groups"); setFocus(null); setFind(""); setQ(""); setSize(STEP); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "groups" && !focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("By group")}</button>
+          <button aria-pressed={mode === "list" || !!focus} onClick={() => { setMode("list"); setFocus(null); setSize(STEP); }} className={`rounded-full border px-2.5 py-0.5 ${mode === "list" || focus ? "border-gold/60 bg-gold/10 text-ink" : "border-line text-muted hover:text-ink"}`}>{t("One by one")}</button>
+          {focus && <span className="text-muted">{fieldTitle(t, focus.kind, focus.field, focus.source)} · <button className="underline decoration-dotted hover:text-ink" onClick={() => { setFocus(null); setMode("groups"); setFind(""); setQ(""); setSize(STEP); }}>{t("Back to the groups")}</button></span>}
         </div>
       )}
       {status === "pending" && mode === "groups" && !focus ? (
-        <UpdateGroups onFocus={(g) => { setFocus(g); setMode("list"); }} onChanged={() => load(status)} setMsg={setMsg} busy={busy} setBusy={setBusy} />
-      ) : data === null ? <p className="text-sm text-muted">{t("Loading…")}</p> : items.length === 0 ? <p className="text-sm text-muted">{status === "pending" ? t("Nothing is waiting.") : t("Nothing here yet.")}</p> : (
+        <UpdateGroups onFocus={(g) => { setFocus(g); setMode("list"); setSize(STEP); }} onChanged={() => again.current()} setMsg={setMsg} busy={busy} setBusy={setBusy} />
+      ) : data === null ? <p className="text-sm text-muted">{t("Loading…")}</p> : items.length === 0 ? <p className="text-sm text-muted">{q ? t("Nothing matches that.") : status === "pending" ? t("Nothing is waiting.") : t("Nothing here yet.")}</p> : (
         <div className="space-y-8">
           {groups.map(({ g, rows }) => {
             const src = data.sources.find((s) => s.id === rows[0].source);
-            return <Group key={g} rows={rows} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} check={check} other={other} />;
+            return <Group key={g} rows={rows} total={data.kinds[g] ?? rows.length} source={src} max={data.max} pending={status === "pending"} busy={busy} decide={decide} check={check} other={other} />;
           })}
+          {items.length < data.total && (
+            <p className="flex flex-wrap items-center gap-3 text-sm text-muted">{t("Showing {n} of {all}.", { n: items.length, all: data.total })}
+              {size < 1000 ? <button className="rounded-xl border border-line bg-panel2 px-4 py-2 text-ink hover:border-white/30 disabled:opacity-60" disabled={busy} onClick={() => setSize(size + STEP)}>{t("Show more")}</button> : t("Search to reach the rest.")}</p>
+          )}
         </div>
       )}
+      {/* round 356: at the foot of the window, wherever the list is scrolled to: at the top of the page nobody far down a long list saw that a decision was refused */}
+      <div className="pointer-events-none sticky bottom-4 z-20">
+        <p role="status" aria-live="polite" className={msg ? "pointer-events-auto rounded-xl border border-gold/60 bg-panel p-3 text-sm text-ink shadow-lg" : "sr-only"}>{msg}</p>
+      </div>
     </div>
   );
 }
@@ -148,7 +172,7 @@ function ScheduledEvidence({ ev, t }: { ev: ScheduledEv; t: ReturnType<typeof us
 }
 
 
-function Group({ rows, source, max, pending, busy, decide, check, other }: { rows: ProposalRow[]; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
+function Group({ rows, total, source, max, pending, busy, decide, check, other }: { rows: ProposalRow[]; total: number; source?: SourceInfo; max: number; pending: boolean; busy: boolean; decide: Decide; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
   const t = useT();
   const [confirm, setConfirm] = useState(false);
   const shown = rows.slice(0, max);
@@ -156,16 +180,17 @@ function Group({ rows, source, max, pending, busy, decide, check, other }: { row
     <section aria-labelledby={`g-${rows[0].id}`} className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id={`g-${rows[0].id}`} className="font-display text-2xl font-bold">{rows[0].source === "wikidata:boxers" ? t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)") : rows[0].source === "wikipedia:history" ? t("Fights on nights we hold no card for, from Wikipedia records (a new card is written)") : kindTitle(t, rows[0].kind)} <span className="text-muted">({rows.length})</span></h2>
+          <h2 id={`g-${rows[0].id}`} className="font-display text-2xl font-bold">{rows[0].source === "wikidata:boxers" ? t("Hall of Famers and world champions we do not hold, from Wikidata (a new fighter is written)") : rows[0].source === "wikipedia:history" ? t("Fights on nights we hold no card for, from Wikipedia records (a new card is written)") : kindTitle(t, rows[0].kind)} <span className="text-muted">({total})</span></h2>
           {source && <p className="text-xs text-muted">{source.label} · {source.terms}</p>}
         </div>
-        {pending && rows.length > 1 && (confirm ? (
+        {/* both versions of a disputed fight are in the list, so never all at once (as in the groups view, round 245) */}
+        {pending && rows.length > 1 && !rows.some((r) => (r.evidence as { disputed?: unknown } | null)?.disputed) && (confirm ? (
           <div className="flex items-center gap-2 text-sm">
             <span>{t("Approve {n} changes?", { n: shown.length })}</span>
             <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => { setConfirm(false); decide(shown.map((r) => r.id), "approved", "", t("Approved.")); }}>{t("Yes, approve")}</button>
             <button className="rounded-xl border border-line bg-panel2 px-4 py-2 hover:border-white/30" onClick={() => setConfirm(false)}>{t("Cancel")}</button>
           </div>
-        ) : <button className="rounded-xl border border-line bg-panel2 px-4 py-2 text-sm hover:border-white/30 disabled:opacity-60" disabled={busy} onClick={() => setConfirm(true)}>{rows.length > max ? t("Approve the first {n}", { n: max }) : t("Approve all {n}", { n: rows.length })}</button>)}
+        ) : <button className="rounded-xl border border-line bg-panel2 px-4 py-2 text-sm hover:border-white/30 disabled:opacity-60" disabled={busy} onClick={() => setConfirm(true)}>{total > shown.length ? t("Approve the first {n}", { n: shown.length }) : t("Approve all {n}", { n: rows.length })}</button>)}
       </div>
       <ul className="space-y-4">{rows.map((r) => <Item key={r.id} r={r} pending={pending} busy={busy} decide={decide} check={check} other={other} />)}</ul>
     </section>
@@ -186,9 +211,13 @@ function fieldLabel(t: ReturnType<typeof useT>, k: string): string {
   }
 }
 
-function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pending: boolean; busy: boolean; decide: (ids: number[], d: "approved" | "rejected", note: string, done: string) => void; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
+function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pending: boolean; busy: boolean; decide: Decide; check: (id: number, note: string | null) => void; other: (id: number) => void }) {
   const t = useT();
   const [note, setNote] = useState("");
+  // round 356: a missing note is said at the field itself, and nothing is sent
+  const [missing, setMissing] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const withNote = (go: () => void) => { if (note.trim()) { setMissing(false); go(); } else { setMissing(true); field.current?.focus(); } };
   const ev = (r.evidence ?? {}) as { url?: string; site?: string; sources?: { site: string; url: string }[]; page?: string; revision?: string; seen?: string; held?: string; quote?: string; divisionFrom?: string; corroboration?: string; roundsQuote?: string; notes?: string; vendor?: { outcome?: string | null }; others?: { lang: string; url: string; agrees: boolean; says: string | null }[] };
   const old = (r.old ?? {}) as Record<string, unknown>, now = (r.new ?? {}) as Record<string, unknown>;
   // round 265 (the owner's options 2 and 3): the other Wikipedias' fight articles read for this proposal, each linked, agreeing or not
@@ -251,6 +280,7 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
   const btn = "rounded-xl border border-line bg-panel2 px-4 py-2 transition hover:border-white/30 disabled:opacity-60";
   return (
     <li className="card space-y-3 p-5 text-sm">
+      <p className="text-xs text-muted">{t("No. {n}", { n: r.id })}</p>
       <div {...(r.kind.startsWith("result_set") || r.kind === "fight_added" || r.kind.startsWith("team_") ? { lang: "en", dir: "ltr" as const } : {})} className="font-display text-xl font-bold">{r.kind === "reign_changed" ? r.label.split(": ").slice(0, -1).join(": ") : r.label}</div>
       <table className="w-full text-start">
         <caption className="sr-only">{r.label}</caption>
@@ -301,14 +331,15 @@ function Item({ r, pending, busy, decide, check, other }: { r: ProposalRow; pend
           {!r.held && <button className="rounded-xl bg-red-btn px-4 py-2 font-bold text-white hover:brightness-90 disabled:opacity-60" disabled={busy} onClick={() => decide([r.id], "approved", note, t("Approved."))}>{t("Approve")}</button>}
           <div className="min-w-[12rem] flex-1">
             <label htmlFor={`un-${r.id}`} className="mb-1 block text-xs uppercase tracking-widest text-muted">{t("Note (needed to reject or to mark checked)")}</label>
-            <input id={`un-${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 outline-none focus:border-gold/60" />
+            <input ref={field} id={`un-${r.id}`} value={note} onChange={(e) => { setNote(e.target.value); setMissing(false); }} maxLength={500} aria-invalid={missing || undefined} aria-describedby={missing ? `um-${r.id}` : undefined} className={`w-full rounded-xl border bg-panel2 px-3 py-2 outline-none ${missing ? "border-red" : "border-line focus:border-gold/60"}`} />
+            {missing && <p id={`um-${r.id}`} role="alert" className="mt-1 font-semibold text-ink">{t("Nothing was saved: write a note here first, then press the button again.")}</p>}
           </div>
-          <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => decide([r.id], "rejected", note, t("Not accepted. It will not be raised again unless the source says something different."))}>{t("Reject")}</button>
+          <button className={`${btn} hover:!border-red/60`} disabled={busy} onClick={() => withNote(() => decide([r.id], "rejected", note, t("Not accepted. It will not be raised again unless the source says something different.")))}>{t("Reject")}</button>
           {r.held?.same && <button className={btn} disabled={busy} onClick={() => decide([r.id], "rejected", HELD_NOTE, t("Closed: that fight is already on the site."))}>{t("Reject: already held")}</button>}
           {r.held && !r.held.same && <Link href={correctLink(r.held, ev)} className={btn}>{t("Correct the held fight instead")}</Link>}
           {!r.held && !!(ev as { disputed?: unknown }).disputed && <button className={btn} disabled={busy} onClick={() => other(r.id)} title={t("Writes the version the other fighter's article gives, and closes this row")}>{t("Approve the other article's version")}</button>}
           {r.checked ? <button className={btn} disabled={busy} onClick={() => check(r.id, null)}>{t("Back to deciding")}</button>
-            : <button className={btn} disabled={busy} onClick={() => check(r.id, note)} title={t("It stays waiting, in its group's checked part; the note says what was looked at")}>{t("Checked: no source")}</button>}
+            : <button className={btn} disabled={busy} onClick={() => withNote(() => check(r.id, note))} title={t("It stays waiting, in its group's checked part; the note says what was looked at")}>{t("Checked: no source")}</button>}
         </div>
       ) : r.decidedAt ? (
         <p className="border-t border-line pt-3 text-xs text-muted">{t("Decided by {name} on {date}", { name: r.decidedBy ?? "?", date: r.decidedAt.slice(0, 10) })}{r.note ? ` · ${r.note}` : ""}</p>

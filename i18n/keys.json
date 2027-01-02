@@ -5196,7 +5196,8 @@
  {
   "key": "Clear",
   "files": [
-   "components/ListFinder.tsx"
+   "components/ListFinder.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -7943,6 +7944,12 @@
   "key": "Find a trainer by name",
   "files": [
    "app/[locale]/people/page.tsx"
+  ]
+ },
+ {
+  "key": "Find an update by a name, a date or its number",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -11605,6 +11612,13 @@
   ]
  },
  {
+  "key": "No. {n}",
+  "files": [
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
+  ]
+ },
+ {
   "key": "No. {n} at {division}",
   "files": [
    "components/TitlesCheck.tsx"
@@ -12104,7 +12118,8 @@
  {
   "key": "Nothing matches that.",
   "files": [
-   "components/CommandPalette.tsx"
+   "components/CommandPalette.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -12141,6 +12156,12 @@
   "key": "Nothing was changed ({error}).",
   "files": [
    "components/WebPhotoReview.tsx"
+  ]
+ },
+ {
+  "key": "Nothing was saved: write a note here first, then press the button again.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -14974,7 +14995,8 @@
   "files": [
    "app/[locale]/boxers/page.tsx",
    "app/[locale]/not-found.tsx",
-   "components/CommandPalette.tsx"
+   "components/CommandPalette.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -15028,6 +15050,12 @@
    "components/ContributeForm.tsx",
    "components/EmbedBuilder.tsx",
    "components/ReportForm.tsx"
+  ]
+ },
+ {
+  "key": "Search to reach the rest.",
+  "files": [
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -15290,7 +15318,8 @@
  {
   "key": "Show more",
   "files": [
-   "components/Discussion.tsx"
+   "components/Discussion.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {
@@ -15320,7 +15349,8 @@
  {
   "key": "Showing {n} of {all}.",
   "files": [
-   "components/UpdateGroups.tsx"
+   "components/UpdateGroups.tsx",
+   "components/UpdateQueue.tsx"
   ]
  },
  {

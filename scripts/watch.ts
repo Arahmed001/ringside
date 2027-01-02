@@ -58,7 +58,7 @@ async function main() {
     if (!lock.ok) { console.error(`another watch run (process ${lock.pid}, since ${lock.since}) is still going: wait for it to finish, then run this again`); process.exit(4); }
   }
   if (flag("list")) {
-    const rows = listProposals(acc);
+    const rows = listProposals(acc, { limit: -1 }); // every one (round 356: it stopped at 500)
     for (const p of rows) console.log(`#${p.id} [${p.source}] ${p.kind}: ${p.label}`);
     console.log(`${rows.length} pending`);
     return;
