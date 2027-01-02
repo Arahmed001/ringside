@@ -5515,3 +5515,28 @@ A `result` entry for a fight from Wikipedia may now give up to 45 rounds.
 Kalambay v DeWitt 1988, Peralta v Maldonado 2022 (10 or 12 rounds), Fragomeni v Branco 2012, Camacho v Vaca 1999's date. Not every one of the rest was looked up: where nothing was found, the held version stays.
 
 16 corrections, all approved by the owner.
+
+## 478. Round 349: the missing results, and the bridgerweight titles (2027-01-02)
+
+The owner chose both together.
+
+**Missing results.** With the corrections applied, 39 fights up to 2024 or on a title had no result, not the 40 first counted on the uncorrected copy. By kind:
+- 14 are left without one by earlier decisions: exhibitions (KSI v Paul 2018 among them) and Team Combat League rounds.
+- 8 have no good source: Bańbuła v Boloz and Grafka v Jackiewicz 2020, Bacurin v Radmilovic and Albehadili v Mendoza 2022, Mena v Matute 2023,
+  Castegnaro v Ben Rejeb, Medina v Coronado and Bernáth v Babic 2024. For four of them only one statistics site gives a result; nothing was entered.
+- The rest are entered. Two never took place (Figueroa v Kameda and Delgado v Biyarslanov, October 2026). Three were for a lesser title than the one held.
+- Two cards were a day late: Schofield v Bahdi is 10 October 2026, Kubicki v Micheo Santizo 13 June 2026.
+- Paul v Danis 2023 is the least certain: Wikipedia has it in Paul's professional record, ESPN called it an exhibition.
+
+**Bridgerweight.** The WBC's title, and the WBA's until 30 June 2026, are lines of their own on the titles pages, between heavyweight and cruiserweight
+(`titleDivision`). Fights and fighters stay under Heavyweight, and the rankings link goes there. Six title fights are entered: four for the WBC's title and two
+interim ones. When a body does away with a division its interim champion's reign ends that day ("dropped").
+
+**Interim champions made champion with no fight.** When the list has the promotion and the fighter's next fight was for the full title, the site said he won it
+in that fight and that no fight showed how he became champion. Now the promotion comes first. About 40 interim reigns changed on the copy (Dubois, Haney, Wardley,
+Barrios, Kabayel); no other reign did.
+
+**For another round:** 2025-26 fights with no result. Nine have one boxer meeting someone else that day, and 33 the same two boxers with a result within 60 days; most look like
+replaced opponents and moved dates.
+
+32 corrections, all approved by the owner.

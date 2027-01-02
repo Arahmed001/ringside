@@ -1,4 +1,4 @@
-import { normalizeDivision } from "../divisions";
+import { titleDivision } from "../divisions";
 import type { T } from "./t";
 
 /**
@@ -24,7 +24,7 @@ export function beltNameAr(en: string, t: T): string | null {
   const m = SHAPE.exec(en.trim());
   if (!m) return null;
   const [, code, modifier, ring, rest] = m;
-  const division = normalizeDivision(rest);
+  const division = titleDivision(rest);
   if (!division) return null;
   const d = t(division);
   if (ring) return `لقب «ذا رينغ» في ${d}`;

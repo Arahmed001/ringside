@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { beltName, boutTitles } from "../lib/lineage";
-import { normalizeDivision } from "../lib/divisions";
+import { normalizeDivision, titleDivision } from "../lib/divisions";
 import { titleBody } from "../lib/providers/boxing-data-api";
 import type { World } from "../lib/world";
 import type { BoutRow } from "../lib/types";
@@ -27,7 +27,7 @@ test("every title entered is a belt the site can place: a body it knows, a divis
       const ring = /^The Ring (.+) Champion$/.exec(t);
       // the division the title names, as the champions page reads it: never another one because of the fight's own
       const named = ring ? normalizeDivision(ring[1]) : beltName(t, c.division ?? "").division;
-      assert.ok(named && normalizeDivision(named) === named, `${c.reason}: ${t}`);
+      assert.ok(named && titleDivision(named) === named, `${c.reason}: ${t}`);
       if (c.division && c.is!.length === 1) assert.equal(named, c.division, c.reason);
       const key = `${ring ? "ring" : beltName(t, named!).key}|${named}`;
       assert.ok(!keys.has(key), `${c.reason}: ${t} twice`); keys.add(key);

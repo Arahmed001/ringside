@@ -25133,5 +25133,325 @@
     "source": "https://boxrec.com/wiki/index.php/Fight:132727",
     "reason": "Jimmy Goodrich v Sid Terris, 1925-01-13: BoxRec's wiki: a decision over twelve rounds; ten was held, from one of two articles that disagree.",
     "decided": "owner, 2027-01-02 (round 348: all 16 approved)"
+  },
+  {
+    "result": "bda-b-696fa722112ecc42c354a8e5",
+    "winner": "bda-f-6828c880162efadfc8bcb56d",
+    "method": "UD",
+    "endRound": 4,
+    "rounds": 4,
+    "source": "https://boxingnewsonline.net/boxing-results-paul-butler-liam-smith-derry-mathews-chris-eubank-jnr-tom-stalker-and-many-more-in-liverpool/",
+    "reason": "Mason Cartwright v Duane Green, 2014-10-25: Cartwright won on points over four rounds (a referee's decision, stored as UD).",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-696e058538eb761fac3c51af",
+    "winner": "bda-f-6715fc1faf69bb50508b7cbc",
+    "method": "UD",
+    "endRound": 4,
+    "rounds": 4,
+    "source": "https://en.wikipedia.org/wiki/Zhilei_Zhang",
+    "reason": "Zhilei Zhang v Eric George, 2015-03-14: a unanimous decision over four rounds. New Jersey's commission has the same result.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6970a6bb25516599019e043c",
+    "winner": "bda-f-6970a6b625516599019e0437",
+    "method": "UD",
+    "endRound": 4,
+    "rounds": 4,
+    "source": "https://queensberry.co.uk/blogs/queensberry-promotions-blog/catterall-retains-and-full-results-from-bolton",
+    "reason": "Dale Coyne v Christian Gomez, 2016-05-13: Coyne won on points over four rounds (one card, 39-38; stored as UD).",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6880272a9dbe7ccfc4719e60",
+    "winner": "bda-f-682dfa916a0ae25e9ad8a439",
+    "method": "UD",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://www.wbaboxing.com/wba-scores-analysis?id=47953",
+    "reason": "Josue Aguero v Diego Aleman, 2025-08-08: a unanimous decision over ten rounds, 100-90 three times.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "scores": "bda-b-6880272a9dbe7ccfc4719e60",
+    "held": [],
+    "is": [
+      "100-90",
+      "100-90",
+      "100-90"
+    ],
+    "source": "https://www.wbaboxing.com/wba-scores-analysis?id=47953",
+    "reason": "Josue Aguero v Diego Aleman, 2025-08-08: the WBA's own scores page.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-6880272a9dbe7ccfc4719e60",
+    "held": [
+      "WBA World Super Featherweight Champion"
+    ],
+    "is": [],
+    "source": "https://www.wbaboxing.com/wba-scores-analysis?id=47953",
+    "reason": "Josue Aguero v Diego Aleman, 2025-08-08: for the WBA Gold title, not the world title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-689af54c866264389528120e",
+    "winner": "bda-f-68288456162efadfc8bc3959",
+    "method": "UD",
+    "endRound": 12,
+    "rounds": 12,
+    "source": "https://www.boxen1.com/piergiulio-ruhe-neuer-wba-gold-champion-ergebnisse-aus-hameln-97448/",
+    "reason": "Piergiulio Ruhe v Abeid Zugo, 2025-09-13: Ruhe won a unanimous decision over twelve rounds.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-689af54c866264389528120e",
+    "held": [
+      "WBA Super World Welterweight Champion"
+    ],
+    "is": [],
+    "source": "https://www.boxen1.com/piergiulio-ruhe-neuer-wba-gold-champion-ergebnisse-aus-hameln-97448/",
+    "reason": "Piergiulio Ruhe v Abeid Zugo, 2025-09-13: for the WBA Gold super welterweight title, not the world title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6a04a0bafb18cd85a1f26aee",
+    "winner": "draw",
+    "method": "DRAW",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://www.abqjournal.com/sports/lindenmuth-fights-to-a-draw-in-denmark/3044079",
+    "reason": "Linn Sandström v Katherine Lindenmuth, 2026-05-16: a majority draw over ten rounds.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "scores": "bda-b-6a04a0bafb18cd85a1f26aee",
+    "held": [],
+    "is": [
+      "92-98",
+      "95-95",
+      "95-95"
+    ],
+    "source": "https://www.abqjournal.com/sports/lindenmuth-fights-to-a-draw-in-denmark/3044079",
+    "reason": "Linn Sandström v Katherine Lindenmuth, 2026-05-16: one card 98-92 for Lindenmuth, two level.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-6a04a0bafb18cd85a1f26aee",
+    "held": [
+      "WBA World Flyweight Champion"
+    ],
+    "is": [
+      "WBA Interim World Flyweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Linn_Sandstr%C3%B6m",
+    "reason": "Linn Sandström v Katherine Lindenmuth, 2026-05-16: for the vacant WBA interim title, not the full one.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6a2d9b375e8ef07d9b336ad7",
+    "winner": "draw",
+    "method": "DRAW",
+    "endRound": 10,
+    "rounds": 10,
+    "source": "https://tpf.ib.tv/kayla-gomez-enters-pro-arena-in-long-beach/",
+    "reason": "Alexas Kubicki v Maria Micheo Santizo, 2026-06-13: a draw over ten rounds.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "cardDate": "bda-e-6a28a9913ded9efcbbb7626a",
+    "from": "2026-06-14",
+    "to": "2026-06-13",
+    "source": "https://tpf.ib.tv/kayla-gomez-enters-pro-arena-in-long-beach/",
+    "reason": "Kopas Boxing Series 11, Saskatoon: a report of that week has the main fight on Saturday 13 June 2026.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6ab85d801248ed0de1fba330",
+    "winner": "bda-f-6864e862881e2d12f4b4903e",
+    "method": "TKO",
+    "endRound": 5,
+    "roundTime": "1:46",
+    "rounds": 12,
+    "source": "https://en.wikipedia.org/wiki/Ricardo_Sandoval",
+    "reason": "Ricardo Sandoval v Sergio Mendoza, 2026-10-10: Mendoza stopped Sandoval in the fifth round. The WBC reports the same.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "cardDate": "bda-e-6a7deb3df8d3c8223feb8380",
+    "from": "2026-10-11",
+    "to": "2026-10-10",
+    "source": "https://en.wikipedia.org/wiki/Floyd_Schofield",
+    "reason": "Schofield v Bahdi, Chicago: the records of Schofield, Bahdi, Sandoval and Jahmal Harvey all have 10 October 2026.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "notHeld": "bda-b-6a9178bbe334f1f9266a59a7",
+    "source": "https://www.espn.com/boxing/story/_/id/50202902/wba-champion-figueroa-stripped-title-bout-canceled",
+    "reason": "Brandon Figueroa v Tomoki Kameda, October 2026: cancelled. Figueroa missed the weight, lost the title on the scales and withdrew on the day.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-696e85e881e2d0f6d61d8a23",
+    "winner": "bda-f-68287f35162efadfc8bc2f09",
+    "method": "UD",
+    "endRound": 8,
+    "rounds": 8,
+    "source": "https://www.boxingscene.com/erick-deleon-ali-izmailov-get-big-ko-wins-detroit-brawl-card--165230",
+    "reason": "Brandon Moore v Curtis Harper, 2022-04-02: Moore won a unanimous decision over eight rounds.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "scores": "bda-b-696e85e881e2d0f6d61d8a23",
+    "held": [],
+    "is": [
+      "79-72",
+      "80-71",
+      "80-71"
+    ],
+    "source": "https://www.boxingscene.com/erick-deleon-ali-izmailov-get-big-ko-wins-detroit-brawl-card--165230",
+    "reason": "Brandon Moore v Curtis Harper, 2022-04-02: the three cards in the report.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-671ccbdb3012a998846ebb57",
+    "winner": "draw",
+    "method": "TDRAW",
+    "endRound": 9,
+    "rounds": 12,
+    "source": "https://www.boxingnews24.com/2023/08/boxing-results-dennis-mccann-vs-ionut-baluta-ends-in-draw",
+    "reason": "Dennis McCann v Ionut Baluta, 2023-08-18: stopped in the ninth for a cut from a clash of heads; a technical draw.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "scores": "bda-b-671ccbdb3012a998846ebb57",
+    "held": [],
+    "is": [
+      "86-85",
+      "86-86",
+      "86-86"
+    ],
+    "source": "https://www.boxingnews24.com/2023/08/boxing-results-dennis-mccann-vs-ionut-baluta-ends-in-draw",
+    "reason": "Dennis McCann v Ionut Baluta, 2023-08-18: one card for McCann, two level.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6970a0d525516599019df5a6",
+    "winner": "bda-f-68287a8e162efadfc8bc255f",
+    "method": "KO",
+    "endRound": 2,
+    "rounds": 8,
+    "source": "https://boxingshowtimes.com/boxers/claudio-the-red-bull-squeo",
+    "reason": "Claudio Squeo v Dragan Dragojević, 2021-06-26: over in the second round of eight. The listings have a knockout; the page's text calls it a TKO.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-6970a0a125516599019df52d",
+    "winner": "bda-f-68287a8e162efadfc8bc255f",
+    "method": "TKO",
+    "endRound": 2,
+    "rounds": 6,
+    "source": "https://boxingshowtimes.com/boxers/claudio-the-red-bull-squeo",
+    "reason": "Claudio Squeo v Hrvoje Bozinovic, 2021-07-30: stopped in the second round of six.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-69738e0c80dd5070bff4284b",
+    "winner": "bda-f-68286f13418f4e010bf89e05",
+    "method": "TKO",
+    "endRound": 4,
+    "rounds": 6,
+    "source": "https://www.verbanonews.it/canali-tematici/sport/2022/04/20/il-campione-di-boxe-ivan-zucco-si-giochera-il-titolo-internazionale-a-verbania/942888/",
+    "reason": "Ivan Zucco v Giorgi Gujejiani, 2021-12-19: Zucco won inside the distance in the fourth round of six.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-696f75fd9af1d753a8739c9b",
+    "winner": "bda-f-6715fc1faf69bb50508b7bdd",
+    "method": "MD",
+    "endRound": 4,
+    "rounds": 4,
+    "source": "https://en.wikipedia.org/wiki/Hasim_Rahman_Jr.",
+    "reason": "Hasim Rahman Jr v Dell Long, 2024-11-23: a majority decision over four rounds.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "result": "bda-b-671ccb403012a998846eba96",
+    "winner": "bda-f-6715fc1faf69bb50508b7bbc",
+    "method": "DQ",
+    "endRound": 6,
+    "roundTime": "2:55",
+    "rounds": 6,
+    "source": "https://en.wikipedia.org/wiki/Logan_Paul",
+    "reason": "Logan Paul v Dillon Danis, 2023-10-14: Danis was disqualified in the sixth. Wikipedia counts it in Paul's professional record; ESPN called it an exhibition.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-696f714e9af1d753a873922f",
+    "held": [],
+    "is": [
+      "WBC World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/%C3%93scar_Rivas",
+    "reason": "Óscar Rivas v Ryan Rozicki, 2021-10-22: for the first WBC bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-6970b90a83b93e0e52c8cd0e",
+    "held": [],
+    "is": [
+      "WBC World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lawrence_Okolie",
+    "reason": "Łukasz Różański v Lawrence Okolie, 2024-05-24: for Różański's WBC bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-67c16d943ffaef9b626dd0d8",
+    "held": [],
+    "is": [
+      "WBC World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kevin_Lerena",
+    "reason": "Kevin Lerena v Serhiy Radchenko, 2025-05-01: Lerena's first defence of the WBC bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-69b1a3561e57f949c529847f",
+    "held": [],
+    "is": [
+      "WBC World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Ryad_Merhy",
+    "reason": "Ryad Merhy v Kevin Lerena, 2026-05-30: for Lerena's WBC bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-696e3ed8df65f4c52ebda45c",
+    "held": [],
+    "is": [
+      "WBC Interim World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kevin_Lerena",
+    "reason": "Kevin Lerena v Senad Gashi, 2023-11-25: for the vacant WBC interim bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "titles": "bda-b-6979acf1fd3fe995765b3681",
+    "held": [],
+    "is": [
+      "WBA Interim World Bridgerweight Champion"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vartan_Arutyunyan",
+    "reason": "Vartan Arutyunyan v Georgy Yunovidov, 2026-02-14: for the WBA interim bridgerweight title.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
+  },
+  {
+    "notHeld": "bda-b-6a64518ef22486444242671e",
+    "source": "https://www.fightmag.com/delgado-vs-biyarslanov-rebooked-for-las-vegas-in-january/",
+    "reason": "Lindolfo Delgado v Arthur Biyarslanov, 2026-10-31: Delgado withdrew before the card in Riyadh; the fight was set again for 30 January 2027 in Las Vegas.",
+    "decided": "owner, 2027-01-02 (round 349: all 32 approved)"
   }
 ]

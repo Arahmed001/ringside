@@ -1,4 +1,4 @@
-import { DIVISIONS } from "../divisions";
+import { BRIDGERWEIGHT, DIVISIONS } from "../divisions";
 import { METHODS, METHOD_NAME } from "../methods";
 import { ARCHETYPES } from "../style";
 import { ROLE_LABEL } from "../team";
@@ -14,7 +14,7 @@ import { WEIGHT_CLASSES } from "../types";
 export function dynamicKeys(): string[] {
   const keys = new Set<string>();
   const add = (...xs: string[]) => xs.forEach((x) => keys.add(x));
-  add(...DIVISIONS.map((d) => d.name), ...DIVISIONS.map((d) => d.short), ...WEIGHT_CLASSES);
+  add(...DIVISIONS.map((d) => d.name), ...DIVISIONS.map((d) => d.short), ...WEIGHT_CLASSES, BRIDGERWEIGHT);
   add(...METHODS, ...Object.values(METHOD_NAME));
   add(...ARCHETYPES, ...Object.values(ROLE_LABEL), ...Object.values(TERMS).map((x) => x.label));
   add("Orthodox", "Southpaw", "Switch", "Toss-up", "Lean", "Clear favourite", "Heavy favourite");

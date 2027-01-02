@@ -4604,6 +4604,12 @@
   ]
  },
  {
+  "key": "Bridgerweight",
+  "files": [
+   "lib/i18n/dynamic-keys.ts"
+  ]
+ },
+ {
   "key": "broadcast",
   "files": [
    "app/[locale]/data/page.tsx"
@@ -16770,6 +16776,12 @@
   "key": "The bodies' own lists",
   "files": [
    "app/[locale]/rankings/[division]/page.tsx"
+  ]
+ },
+ {
+  "key": "The body did away with the division",
+  "files": [
+   "app/[locale]/titles/[slug]/page.tsx"
   ]
  },
  {

@@ -1,7 +1,7 @@
 import type { World } from "./world";
 import type { BoutRow, BoxerFull, ListedReign, Method } from "./types";
 import { hasWinner } from "./methods";
-import { normalizeDivision, slugifyDivision } from "./divisions";
+import { normalizeDivision, slugifyDivision, titleDivision } from "./divisions";
 import { slugify } from "./slug";
 import { bodyCode } from "./bodies";
 import { memo } from "./memo";
@@ -31,7 +31,7 @@ export interface Reign {
   days: number;
 }
 
-export type ListedEnd = "stripped" | "retired" | "gaveup" | "recess" | "raised" | "died" | "discontinued" | "elsewhere";
+export type ListedEnd = "stripped" | "retired" | "gaveup" | "recess" | "raised" | "died" | "discontinued" | "dropped" | "elsewhere"; // dropped: the body did away with the division (round 349: the WBA's bridgerweight)
 
 export interface Belt {
   slug: string;
@@ -60,6 +60,7 @@ const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z")
 export function endFromNote(note: string | null): ListedEnd {
   if (!note) return "elsewhere";
   if (/\bdied\b/i.test(note)) return "died";
+  if (/\bdiscontinu(?:ed|ing) the division\b/i.test(note)) return "dropped";
   if (/\b(?:discontinued|ended the list|stopped recogni[sz]ing)\b/i.test(note)) return "discontinued"; // The Ring named no champions from 1990 to 2001
   if (/\bstripped\b/i.test(note)) return "stripped"; // before "lost": Peterson was stripped after he lost a non-title fight
   if (/\b(?:lost|loses)\b/i.test(note)) return "elsewhere";
@@ -131,7 +132,10 @@ export function listedEnd(w: World, boxerId: number, belt: string, division: str
   const rows = (w.listedReigns?.get(`${m[1]}|${division}`) ?? []).filter((r) => r.start?.length === 10 && rowIs(r, who, start)).sort((a, b) => a.start!.localeCompare(b.start!));
   if (m[2] === " Interim") { // the lists have full champions only: an interim champion who appears on one later was made champion then
     const up = rows.find((r) => r.start! > start);
-    return up ? { date: up.start!, how: "raised" } : null;
+    if (up) return { date: up.start!, how: "raised" };
+    // round 349: a division the body did away with has no interim champion either
+    const all = w.listedReigns?.get(`${m[1]}|${division}`) ?? [], over = all.some((r) => r.current) ? undefined : all.find((r) => r.end?.length === 10 && r.end > start && endFromNote(r.endNote) === "dropped");
+    return over ? { date: over.end!, how: "dropped" } : null;
   }
   const second = (r: { category: string }) => /^secondary/.test(r.category);
   let row = rows.filter((r) => r.start! <= plusDays(start, 7) && (!r.end || r.end > start || start.startsWith(r.end)) && !(m[2] === " Super" && second(r))).sort((a, b) => Number(second(b)) - Number(second(a)) || b.start!.localeCompare(a.start!))[0];
@@ -169,7 +173,7 @@ export function beltName(title: string, weightClass: string): { key: string; nam
   const ring = /^The Ring (.+?)(?: Champion)?$/.exec(title.trim()), ringDivision = ring && normalizeDivision(ring[1]);
   if (ring && ringDivision) return { key: "the-ring", name: `The Ring ${ring[1]} Champion`, division: ringDivision, interimOf: null };
   const m = SHAPE.exec(title.trim());
-  const named = m && normalizeDivision(m[3]);
+  const named = m && titleDivision(m[3]); // round 349: bridgerweight too
   if (!m || !named) return { key: slugify(title), name: title, division: weightClass, interimOf: null };
   const [, body, mod = "", rest] = m;
   const slipped = mod === " Super" && named !== weightClass && normalizeDivision(`Super ${rest}`) === weightClass; // "Super World Welterweight" for "World Super Welterweight"
@@ -242,6 +246,7 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
     const settleInterim = (before: string | null) => { // full-title fights up to a date (null: all): the interim champion in one either moved up or lost
       for (; f < full.length && (before === null || full[f].date < before); f++) {
         const b = full[f], winner = hasWinner(b.method) ? b.winnerId : null;
+        if (cur && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) settleListed(b.date); // round 349: made champion before this fight, it was not won in it
         if (cur && winner && b.date > cur.start && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) { end(cur, b.date, winner === cur.boxerId ? "promoted" : "lost", b.id); cur = null; }
       }
     };

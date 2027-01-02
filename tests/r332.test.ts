@@ -95,7 +95,7 @@ test("a titles entry sets the titles, the body and the division, and leaves a fi
 });
 
 test("the committed titles: one entry a fight, bodies and divisions the site knows, none the fill would undo", async () => {
-  const { beltName } = await import("../lib/lineage"), { normalizeDivision } = await import("../lib/divisions");
+  const { beltName } = await import("../lib/lineage"), { titleDivision } = await import("../lib/divisions");
   const at = (f: string) => path.join(process.cwd(), "data", "corrections", f);
   const list = fc.loadFightCorrections(at("fights.json")).filter((c) => c.titles), fill = (JSON.parse(fs.readFileSync(at("more-titles.json"), "utf8")) as { fights: Record<string, string[]> }).fights;
   assert.ok(list.length > 80);
@@ -103,7 +103,7 @@ test("the committed titles: one entry a fight, bodies and divisions the site kno
   for (const c of list) {
     assert.ok(c.is!.length !== 1 || !fill[c.titles!], `${c.titles}: the fill would add titles back`);
     for (const t of c.is!) {
-      const d = normalizeDivision(t.replace(/^The Ring |^\S+( Super| Interim)? World | Champion$/g, "").replace(/ Champion$/, ""));
+      const d = titleDivision(t.replace(/^The Ring |^\S+( Super| Interim)? World | Champion$/g, "").replace(/ Champion$/, ""));
       assert.ok(d, t);
       if (c.division) assert.equal(d, c.division, t);
       if (!t.startsWith("The Ring")) assert.equal(beltName(t, d).division, d, t);

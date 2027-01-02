@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "@/components/L";
 import { getWorld } from "@/lib/world";
 import { beltBySlug, beltLabel, beltStats, type Belt, type Reign } from "@/lib/lineage";
-import { divisionLabel, slugifyDivision } from "@/lib/divisions";
+import { divisionLabel, rankedIn, slugifyDivision } from "@/lib/divisions";
 import { Headshot } from "@/components/Portrait";
 import { ReignTimeline } from "@/components/ReignTimeline";
 import { SectionTitle, Stat } from "@/components/ui";
@@ -37,7 +37,7 @@ function beltDescription(w: World, b: Belt, t: T): string {
 }
 
 const HOW = { second: msg("Champion beside another: the WBA had two at the time"), listed: msg("Champion by Wikipedia's list: no fight on this site shows how"), awarded: msg("Awarded the title with no fight"), raised: msg("Interim champion, made champion with no fight"), won: msg("Won the belt"), vacant: msg("Won the vacant belt"), first: msg("First champion on record"), inherited: msg("Took the belt when the holder was not in the fight") } as const;
-const ENDED = { second: msg("The WBA had a second champion"), died: msg("Died as champion"), discontinued: msg("The Ring stopped naming a champion"), lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title"), stripped: msg("Stripped of the title"), retired: msg("Retired as champion"), gaveup: msg("Gave up the title"), recess: msg("Made champion in recess"), raised: msg("Moved up to a higher title"), elsewhere: msg("Reign over by Wikipedia's list") } as const;
+const ENDED = { second: msg("The WBA had a second champion"), died: msg("Died as champion"), discontinued: msg("The Ring stopped naming a champion"), dropped: msg("The body did away with the division"), lost: msg("Lost it in the ring"), vacated: msg("Belt vacated"), passed: msg("Belt passed on without the champion"), promoted: msg("Won the full title"), stripped: msg("Stripped of the title"), retired: msg("Retired as champion"), gaveup: msg("Gave up the title"), recess: msg("Made champion in recess"), raised: msg("Moved up to a higher title"), elsewhere: msg("Reign over by Wikipedia's list") } as const;
 
 export default async function BeltPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -63,7 +63,7 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
        <div>
         <div className="eyebrow mb-2"><Link href="/titles" className="inline-block py-1 hover:text-ink">{t("Title lineages")}</Link> · {divisionLabel(belt.division, belt.sex, t)}</div>
         <h1 className="font-display text-5xl font-extrabold uppercase leading-none">{beltLabel(belt, t)}</h1>
-        <p className="mt-2 text-muted">{divisionLabel(belt.division, belt.sex, t)} · {t("{from} to {to}", { from: fmtDate(belt.firstDate, { month: "short", year: "numeric" }, t.locale), to: fmtDate(belt.lastDate, { month: "short", year: "numeric" }, t.locale) })} · <Link href={`/rankings/${slugifyDivision(belt.division)}${belt.sex === "female" ? "?sex=female" : ""}`} className="hover:text-ink">{t("Division rankings")}</Link></p>
+        <p className="mt-2 text-muted">{divisionLabel(belt.division, belt.sex, t)} · {t("{from} to {to}", { from: fmtDate(belt.firstDate, { month: "short", year: "numeric" }, t.locale), to: fmtDate(belt.lastDate, { month: "short", year: "numeric" }, t.locale) })} · <Link href={`/rankings/${slugifyDivision(rankedIn(belt.division))}${belt.sex === "female" ? "?sex=female" : ""}`} className="hover:text-ink">{t("Division rankings")}</Link></p>
        </div>
        {beltPicture && code && <CreditedPicture picture={beltPicture} alt={t("A {body} championship belt", { body: code })} imgClassName="max-h-28" />}
       </div>

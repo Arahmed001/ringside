@@ -35,6 +35,17 @@ export const DIVISION_NAMES = DIVISIONS.map((d) => d.name);
 /** For anything shown as a list of weight classes: heavyweight first, down to minimumweight (DIVISIONS itself stays lightest to heaviest, which the logic indexes). */
 export const DIVISIONS_HEAVIEST_FIRST: Division[] = [...DIVISIONS].reverse();
 export const DIVISION_NAMES_HEAVIEST_FIRST = DIVISIONS_HEAVIEST_FIRST.map((d) => d.name);
+/**
+ * Round 349: a division only a title can be in. The WBC (from 2020) and the WBA (2023 to 2026) have had a bridgerweight title, 200 to 224 lb, between cruiserweight
+ * and heavyweight. Its fighters and fights are filed under Heavyweight, the other bodies' limit for them, so it has no rankings; its titles are their own line.
+ */
+export const BRIDGERWEIGHT = "Bridgerweight";
+/** The divisions a title can be in, heaviest first. */
+export const TITLE_DIVISIONS_HEAVIEST_FIRST = DIVISION_NAMES_HEAVIEST_FIRST.flatMap((d) => (d === "Cruiserweight" ? [BRIDGERWEIGHT, d] : [d]));
+/** The division a title's name gives: one of ours, or bridgerweight. */
+export const titleDivision = (raw: string): string | null => normalizeDivision(raw) ?? (/^bridger ?weight$/i.test(raw.trim()) ? BRIDGERWEIGHT : null);
+/** The division a title's fighters are ranked in on this site. */
+export const rankedIn = (division: string): string => (division === BRIDGERWEIGHT ? "Heavyweight" : division);
 const byName = new Map(DIVISIONS.map((d) => [d.name.toLowerCase(), d]));
 const byAlias = new Map<string, Division>();
 for (const d of DIVISIONS) for (const a of d.aliases) byAlias.set(a, d);

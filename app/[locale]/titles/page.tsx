@@ -1,7 +1,7 @@
 import Link from "@/components/L";
 import { getWorld } from "@/lib/world";
 import { belts, beltLabel } from "@/lib/lineage";
-import { DIVISIONS_HEAVIEST_FIRST, divisionLabel, slugifyDivision } from "@/lib/divisions";
+import { TITLE_DIVISIONS_HEAVIEST_FIRST, divisionLabel, rankedIn, slugifyDivision } from "@/lib/divisions";
 import { Headshot } from "@/components/Portrait";
 import { SectionTitle, Stat } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
@@ -45,15 +45,15 @@ export default async function Titles({ searchParams }: { searchParams: Promise<{
       </section>
 
       <nav aria-label={t("Jump to a division")} className="-mt-6 flex flex-wrap gap-1.5">
-        {DIVISIONS_HEAVIEST_FIRST.filter((d) => mine.some((b) => b.division === d.name)).map((d) => <a key={d.name} href={`#div-${slugifyDivision(d.name)}`} className="chip hover:!text-ink">{divisionLabel(d.name, sex, t)}</a>)}
+        {TITLE_DIVISIONS_HEAVIEST_FIRST.filter((d) => mine.some((b) => b.division === d)).map((d) => <a key={d} href={`#div-${slugifyDivision(d)}`} className="chip hover:!text-ink">{divisionLabel(d, sex, t)}</a>)}
       </nav>
 
-      {DIVISIONS_HEAVIEST_FIRST.map((d) => {
-        const list = mine.filter((b) => b.division === d.name);
+      {TITLE_DIVISIONS_HEAVIEST_FIRST.map((d) => {
+        const list = mine.filter((b) => b.division === d);
         if (!list.length) return null;
         return (
-          <section key={d.name} id={`div-${slugifyDivision(d.name)}`}>
-            <SectionTitle eyebrow={`${list.length} ${list.length === 1 ? t("belt") : t("belts")}`} title={divisionLabel(d.name, sex, t)} href={`/rankings/${slugifyDivision(d.name)}${q}`} cta={t("Rankings")} />
+          <section key={d} id={`div-${slugifyDivision(d)}`}>
+            <SectionTitle eyebrow={`${list.length} ${list.length === 1 ? t("belt") : t("belts")}`} title={divisionLabel(d, sex, t)} href={`/rankings/${slugifyDivision(rankedIn(d))}${q}`} cta={t("Rankings")} />
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {list.map((b) => {
                 const champ = b.current ? w.byId.get(b.current.boxerId) : undefined;
