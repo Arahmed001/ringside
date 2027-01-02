@@ -5608,3 +5608,28 @@ is, and the men's and women's never mix. No men's line changed with the import.
 - **One card date:** Bahdi v Racaza, Toronto, 7 March 2025.
 
 48 corrections, all approved by the owner.
+
+## 482. Round 353: champions linked to their fighters, and 29 title corrections (2027-01-02)
+
+**The links.** 193 names on the women's lists had no fighter of ours, some of whom we hold. Two causes, and the men's lists had both:
+
+- **Wikidata does not call every champion a boxer.** Cameron, McCaskill and Hiruta have another occupation there and Han has none, so the listing by occupation never staged them.
+  `npm run wikidata:import -- --champions` stages whoever the lists name that is missing (30 people), then enriches and links. Names Wikidata keeps only in its
+  language-neutral label are now read too: 2,022 staged boxers have a bare number for a name until the next full import.
+- **The lists link a name once and repeat it plain** (Usyk, Bivol, Hopkins, Roy Jones Jr). Such a row is now linked by the name and a fight won on the day, or by the other rows of that name.
+
+On a copy 260 more reigns are linked (221 men's, 39 women's), none changed hands, and 11 women's title lines gained a champion: Brækhus 2009 to 2020, Han, McGee, Bytyqi.
+
+**New fighters.** The lists' women we do not hold (about 141) come as proposals from the boxers source, for the owner to approve. They carry the name their article has,
+not Wikidata's label, and both are searched. The duplicate check now compares those names as well: "Sara Hagnighat-Joo" is our Sara Bailey and
+"Dahiana Santana Lazil" our Dahianna Santana. Kali Reis and Go Shindo stay out: Wikidata gives neither as male or female. Some 20 champions have no Wikidata entry.
+
+**The title lines.** An interim champion whom the list makes full champion within three days after the interim title was fought for again was moved up (Shumenov, May 2016).
+
+**The corrections.** Every linked champion's record (616 articles) was compared with our fights that have no title: 29 had one at stake, among them Brækhus v McCaskill I and II,
+Cameron v McCaskill, Vitali Klitschko v Briggs, and defences by Lebedev and Goulamirian. Left alone, because someone missed weight: Walters v Marriaga, Mikey Garcia v López,
+Commey v Beltrán, Ríos v Murray and Romero v Yigit. The other fights without a title during a reign were not for one.
+
+**Ages.** A fighter's age was the year less the birth year, so from 1 January everyone was a year older until their birthday. It now counts the birthday where the full date is known.
+
+All 29 corrections were approved by the owner.

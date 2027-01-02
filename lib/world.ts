@@ -9,7 +9,7 @@ import { realText } from "./placeholder";
 import { collectGarbage } from "./gc";
 import { applyFittedWeights } from "./model-fit";
 import { snapshotUpcomingSafe } from "./ledger";
-import { currentYear, todayIso } from "./clock";
+import { todayIso } from "./clock";
 import { countsInRecord, isStoppage } from "./methods";
 import { isExhibition, knownResult } from "./exhibitions";
 import { isAmateurTally } from "./in-records";
@@ -105,6 +105,12 @@ const g = globalThis as unknown as { __world?: World; __worldKey?: string; __wor
  * which the server does at start-up). A hook rather than an import, so this module, which nearly every page imports, does not depend on what is built on top
  * of it. Kept on globalThis, like the world itself, because Next loads separate copies of this module for the start-up hook and for the pages.
  */
+/** Round 353: a fighter's age on a day. The birthday counts when the full date is known (and is of the year we hold): by the year alone, everyone was a year older from 1 January. */
+export function ageOn(birthDate: string | null, birthYear: number, day: string): number {
+  const years = Number(day.slice(0, 4)) - birthYear;
+  return birthDate?.length === 10 && Number(birthDate.slice(0, 4)) === birthYear && day.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
 export function setRebuildWarmUp(fn: ((w: World) => Promise<void>) | undefined): void { g.__worldWarmUp = fn; }
 
 /**
@@ -539,7 +545,6 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     }
   }
 
-  const year = currentYear();
   await pause();
   const boxers = await mapSlices(boxersBase, (b): BoxerFull => {
     const list = (boutsByBoxer.get(b.id) ?? []).filter((x) => !x.upcoming && countsInRecord(x.method));
@@ -570,7 +575,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
     return {
       ...b, wins, losses, draws, kos, koLosses, bouts: n, koRate: wins ? kos / wins : 0,
       winRate: n ? wins / n : 0, avgRounds: n ? rounds / n : 0, lastFight: n ? list[n - 1].date : null,
-      streak, age: b.birthYear === null || b.deathDate ? null : year - b.birthYear,
+      streak, age: b.birthYear === null || b.deathDate ? null : ageOn(b.birthDate, b.birthYear, today),
     };
   });
 

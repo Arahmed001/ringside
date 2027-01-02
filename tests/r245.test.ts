@@ -20,7 +20,7 @@ function legends() {
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, name TEXT, date TEXT, venue TEXT, city TEXT, country TEXT, status TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, event_id INT, red_id INT, blue_id INT, weight_class TEXT, rounds INT, winner_id INT, method TEXT, end_round INT, position INT, status TEXT);
     CREATE TABLE wikidata_boxers (qid TEXT PRIMARY KEY, name TEXT, birth_date TEXT, birth_year INT, country TEXT, height_cm INT, weight_kg REAL, ibhof_id TEXT, enwiki TEXT, nickname TEXT, death_date TEXT, matched_boxer_id INT);
-    CREATE TABLE title_reigns (id INTEGER PRIMARY KEY, org TEXT, division TEXT, start_date TEXT, wikidata_id TEXT, boxer_id INT, wiki_title TEXT);
+    CREATE TABLE title_reigns (id INTEGER PRIMARY KEY, org TEXT, division TEXT, start_date TEXT, wikidata_id TEXT, boxer_id INT, wiki_title TEXT, name TEXT);
     INSERT INTO boxers (id, external_id, slug, name, wikipedia_title, birth_year, weight_class, rating, wikidata_id) VALUES
       (1,'wikidata:Q36107','muhammad-ali','Muhammad Ali','Muhammad Ali',1942,'Heavyweight',1561,'Q36107'),(2,'v2','pac','Manny Pacquiao','Manny Pacquiao',1978,'Welterweight',1800,NULL);
     INSERT INTO events VALUES (1,'e1','Ali v X','1961-02-07',NULL,NULL,NULL,NULL),(2,'e2','Pac v Y','1999-12-01',NULL,NULL,NULL,NULL);

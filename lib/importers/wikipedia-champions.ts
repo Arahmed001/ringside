@@ -14,6 +14,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { titleDivision } from "../divisions";
 import { userAgent } from "../media/wikimedia";
+import { rowNameKey } from "../names/roma";
 
 export interface ChampionSource { org: string; page: string; sex: "male" | "female" }
 /** The lists of the four major bodies and (round 339) The Ring magazine's, the men's and (round 352) the women's. */
@@ -371,15 +372,60 @@ export async function importChampions(db: DatabaseSync, o: FetchOptions & { sour
   return { pages: parsed.length, reigns, skipped: notes.rowsSkipped + notes.datesUnread, qidsResolved: qids.size, linked: linkReigns(db), notes };
 }
 
-/** Links each reign to our fighter through the Wikidata ID, and only when exactly one of our fighters carries it. Returns how many reigns are linked. */
+/**
+ * Links each reign to our fighter through the Wikidata ID, and only when exactly one of our fighters carries it. Returns how many reigns are linked.
+ * Round 353: then the rows left, by name and something else that agrees (`linkByFight`): the lists link a name once and repeat it plain (Usyk, Bivol), and Wikidata
+ * does not know every champion as a boxer (Cameron, McCaskill).
+ */
 export function linkReigns(db: DatabaseSync): number {
   ensureReignTable(db);
   db.exec(`UPDATE title_reigns SET boxer_id = NULL`);
   const hasStaging = (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='wikidata_boxers'").get() as unknown) !== undefined;
-  if (!hasStaging) return 0;
-  db.exec(`UPDATE title_reigns SET boxer_id = (
+  if (hasStaging) db.exec(`UPDATE title_reigns SET boxer_id = (
       SELECT w.matched_boxer_id FROM wikidata_boxers w WHERE w.qid = title_reigns.wikidata_id AND w.matched_boxer_id IS NOT NULL
         AND (SELECT COUNT(*) FROM wikidata_boxers w2 WHERE w2.matched_boxer_id = w.matched_boxer_id) = 1)
     WHERE wikidata_id IS NOT NULL`);
+  linkByFight(db);
   return (db.prepare("SELECT COUNT(*) c FROM title_reigns WHERE boxer_id IS NOT NULL").get() as { c: number }).c;
+}
+
+const letters = (s: string) => rowNameKey(s.replace(/[æÆ]/g, "ae").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/[đĐð]/g, "d").replace(/ı/g, "i"));
+
+/**
+ * Round 353: a row linked to nobody is a fighter's when
+ *  - it starts on the day (or the day after or before) of a fight won by exactly one fighter of ours with that name, of the list's sex; or
+ *  - its name carries no article, and every row of that name on the lists of that sex that is linked belongs to one fighter, who fought within five years of it.
+ * A row that names a Wikidata person is never given to a fighter known to be another one, and every other row of that person goes with it. A name alone links nothing.
+ */
+function linkByFight(db: DatabaseSync): void {
+  type Row = { id: number; name: string; q: string | null; t: string | null; start: string | null; f: number; b: number | null };
+  const rows = (db.prepare("SELECT id, name, wikidata_id q, wiki_title t, start_date start, instr(source, '_female_') > 0 f, boxer_id b FROM title_reigns").all() as Row[]);
+  if (!rows.some((r) => r.b === null)) return;
+  const boxers = new Map<string, { id: number; q: string | null }[]>();
+  for (const b of db.prepare("SELECT id, name, aliases, sex, wikidata_id q FROM boxers").all() as { id: number; name: string; aliases: string | null; sex: string | null; q: string | null }[]) {
+    let aliases: string[] = [];
+    try { aliases = b.aliases ? (JSON.parse(b.aliases) as string[]) : []; } catch { /* not a list: none */ }
+    for (const k of new Set([b.name, ...aliases].map((n) => `${b.sex === "female" ? 1 : 0}|${letters(n)}`))) (boxers.get(k) ?? boxers.set(k, []).get(k)!).push({ id: b.id, q: b.q });
+  }
+  const won = db.prepare("SELECT 1 x FROM bouts b JOIN events e ON e.id = b.event_id WHERE b.winner_id = ? AND ABS(julianday(e.date) - julianday(?)) <= 1");
+  const near = db.prepare("SELECT 1 x FROM bouts b JOIN events e ON e.id = b.event_id WHERE (b.red_id = ?1 OR b.blue_id = ?1) AND b.winner_id IS NOT NULL AND ABS(julianday(e.date) - julianday(?2)) <= 1827");
+  const set = db.prepare("UPDATE title_reigns SET boxer_id = ? WHERE id = ?");
+  const person = new Map<string, number>(); // a Wikidata person -> our fighter, where the days agree
+  const give = (r: Row, id: number) => { r.b = id; set.run(id, r.id); };
+  for (const r of rows) {
+    if (r.b !== null || r.start?.length !== 10) continue;
+    const fits = (boxers.get(`${r.f}|${letters(r.name)}`) ?? []).filter((b) => !(r.q && b.q && b.q !== r.q) && won.get(b.id, r.start));
+    if (fits.length !== 1) continue;
+    give(r, fits[0].id);
+    if (r.q) person.set(r.q, fits[0].id);
+  }
+  for (const r of rows) if (r.b === null && r.q && person.has(r.q)) give(r, person.get(r.q)!);
+  const named = new Map<string, Set<number>>();
+  for (const r of rows) if (r.b !== null) { const k = `${r.f}|${letters(r.name)}`; (named.get(k) ?? named.set(k, new Set()).get(k)!).add(r.b); }
+  for (const r of rows) {
+    if (r.b !== null || r.q || r.t || !r.start) continue;
+    const who = named.get(`${r.f}|${letters(r.name)}`);
+    const day = r.start.length === 4 ? `${r.start}-07-01` : r.start.length === 7 ? `${r.start}-15` : r.start;
+    if (who?.size === 1 && near.get([...who][0], day)) give(r, [...who][0]);
+  }
 }

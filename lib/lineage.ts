@@ -323,6 +323,14 @@ export const belts = (w: World): Belt[] => memo(w, "belts", () => {
       const winner = hasWinner(b.method) ? b.winnerId : null;
       if (!winner) { if (cur && (b.redId === cur.boxerId || b.blueId === cur.boxerId)) { cur.draws++; cur.lastDraw = b.date; } continue; }
       const loser = winner === b.redId ? b.blueId : b.redId;
+      // round 353: the interim title was fought for a day or so before the list makes its holder full champion: they moved up, nobody took it from them (Shumenov, May 2016)
+      if (cur && interimOf && cur.boxerId !== winner && cur.boxerId !== loser) {
+        const l = listedEnd(w, cur.boxerId, title, rest.division, cur.start);
+        if (l?.how === "raised" && !l.partial && l.date >= b.date && l.date <= plusDays(b.date, 3)) {
+          (raised.get(interimOf) ?? raised.set(interimOf, []).get(interimOf)!).push({ boxerId: cur.boxerId, date: l.date });
+          end(cur, b.date, "raised", null); cur = null;
+        }
+      }
       if (!cur) cur = crown(winner, b, loser, !b.titleVacant && reigns.at(-1)?.endedBy === "elsewhere" && !openTo(winner, b) ? "inherited" : b.titleVacant || reigns.length ? "vacant" : "first");
       else if (b.titleVacant) { end(cur, b.date, "vacated", b.id); endedBefore(cur); cur = crown(winner, b, loser, "vacant"); }
       else if (winner === cur.boxerId) cur.defenses.push({ boutId: b.id, opponentId: loser, date: b.date, method: b.method, endRound: b.endRound });

@@ -47,7 +47,7 @@ export function batchQuery(qids: string[]): string {
   OPTIONAL { ?b wdt:P551 ?res }
   OPTIONAL { ?b wdt:P570 ?dod }
   OPTIONAL { ?b wdt:P1066 ?teacher }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }
 }`;
 }
 
@@ -90,7 +90,7 @@ export function extrasQuery(qids: string[]): string {
   OPTIONAL { ?b wdt:P1449 ?nick . FILTER(LANG(?nick) = "en" || LANG(?nick) = "mul" || LANG(?nick) = "") }
   OPTIONAL { ?page schema:about ?b ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?enwiki }
   OPTIONAL { ?b p:P166 ?st . ?st ps:P166 ?award . OPTIONAL { ?st pq:P585 ?awardYear } }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }
 }`;
 }
 
@@ -237,7 +237,19 @@ export interface ImportOptions {
   extrasOnly?: boolean; // fetch only the extras, for boxers already staged without them (no listing, no biography query)
   maxAgeDays?: number; // boxers fetched more recently than this are skipped, which is what makes an interrupted run resumable
   force?: boolean; // ignore maxAgeDays
+  champions?: boolean; // round 353: only the champions on the bodies' lists that are not staged, or staged without a name (no listing of every boxer)
   log?: (m: string) => void;
+}
+
+/**
+ * Round 353: the people the bodies' champion lists name who are not staged. Wikidata does not call every champion a boxer (Jessica McCaskill and Mizuki Hiruta are
+ * "boxing" something else, Jennifer Han has no occupation), so the listing by occupation never has them. Also those staged under a bare Q-id for want of an English
+ * label: their name is now read from the label every language shares ("mul").
+ */
+export function championsNotStaged(db: DatabaseSync): string[] {
+  if (!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get()) return [];
+  return (db.prepare(`SELECT DISTINCT r.wikidata_id q FROM title_reigns r LEFT JOIN wikidata_boxers w ON w.qid = r.wikidata_id
+    WHERE r.wikidata_id IS NOT NULL AND (w.qid IS NULL OR w.name IS NULL OR w.name = w.qid) ORDER BY 1`).all() as { q: string }[]).map((r) => r.q);
 }
 
 /**
@@ -246,7 +258,7 @@ export interface ImportOptions {
  * Boxers staged before the extras existed are filled in with `extrasOnly`, without re-fetching their biographies.
  */
 export async function importWikidata(db: DatabaseSync, opts: ImportOptions = {}): Promise<ImportSummary> {
-  const { limit = Infinity, batch = 120, extras = true, extrasOnly = false, maxAgeDays = 30, force = false, log = () => {} } = opts;
+  const { limit = Infinity, batch = 120, extras = true, extrasOnly = false, maxAgeDays = 30, force = false, champions = false, log = () => {} } = opts;
   const setExtras = db.prepare("UPDATE wikidata_boxers SET ibhof_id = ?, olympedia_id = ?, awards = ?, ar_label = ?, nickname = ?, enwiki = ?, extras_at = ?, labels_at = ? WHERE qid = ?");
   const empty = (qid: string): WikidataExtras => ({ qid, ibhofId: null, olympediaId: null, awards: [], arabicName: null, nickname: null, enwiki: null });
   const store = (x: WikidataExtras, now: string) => setExtras.run(x.ibhofId, x.olympediaId, JSON.stringify(x.awards), x.arabicName, x.nickname, x.enwiki, now, now, x.qid);
@@ -269,10 +281,11 @@ export async function importWikidata(db: DatabaseSync, opts: ImportOptions = {})
     return { listed: todo.length, stored, batches, skipped: 0 };
   }
 
-  const listed = await listBoxerIds(limit);
-  log(`listed ${listed.length} boxer ids`);
+  const missing = championsNotStaged(db);
+  const listed = champions ? missing : [...new Set([...await listBoxerIds(limit), ...(Number.isFinite(limit) ? [] : missing)])];
+  log(`listed ${listed.length} ${champions ? "champions that are not staged, or have no name" : "boxer ids"}`);
   const cutoff = new Date(Date.now() - maxAgeDays * 86400000).toISOString();
-  const fresh = force ? new Set<string>() : new Set((db.prepare("SELECT qid FROM wikidata_boxers WHERE fetched_at > ?").all(cutoff) as { qid: string }[]).map((r) => r.qid));
+  const fresh = force || champions ? new Set<string>() : new Set((db.prepare("SELECT qid FROM wikidata_boxers WHERE fetched_at > ?").all(cutoff) as { qid: string }[]).map((r) => r.qid));
   const ids = listed.filter((q) => !fresh.has(q));
   const skipped = listed.length - ids.length;
   if (skipped) log(`skipping ${skipped} boxers fetched in the last ${maxAgeDays} days (use --force to refetch)`);

@@ -183,7 +183,7 @@ function whyNotable(db: DatabaseSync, s: Staged, foughtBy?: Map<string, string[]
   const fought = s.enwiki ? foughtBy?.get(s.enwiki) : undefined;
   if (fought?.length) why.push(`fought ${fought.join(", ")} (their Wikipedia record)`);
   if (s.ibhof_id) why.push("International Boxing Hall of Fame");
-  const reigns = db.prepare("SELECT DISTINCT org, division FROM title_reigns WHERE wikidata_id = ? AND boxer_id IS NULL ORDER BY org, division").all(s.qid) as { org: string; division: string }[];
+  const reigns = db.prepare("SELECT DISTINCT r.org, r.division FROM title_reigns r LEFT JOIN boxers b ON b.id = r.boxer_id WHERE r.wikidata_id = ? AND (r.boxer_id IS NULL OR b.wikidata_id IS NULL) ORDER BY r.org, r.division").all(s.qid) as { org: string; division: string }[];
   if (reigns.length) why.push(`world champion: ${reigns.map((r) => `${r.org} ${r.division}`).join(", ")}`);
   return why;
 }
@@ -239,7 +239,7 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
   const titles = opts.foughtBy ? JSON.stringify([...opts.foughtBy.keys()]) : null;
   const staged = db.prepare(`SELECT qid, name, birth_date, birth_year, country, height_cm, weight_kg, ibhof_id, enwiki, nickname, death_date FROM wikidata_boxers w
     WHERE matched_boxer_id IS NULL AND name IS NOT NULL AND qid NOT IN (SELECT wikidata_id FROM boxers WHERE wikidata_id IS NOT NULL)
-      AND ${titles ? "enwiki IN (SELECT value FROM json_each(?))" : `(ibhof_id IS NOT NULL ${hasReigns ? "OR qid IN (SELECT wikidata_id FROM title_reigns WHERE boxer_id IS NULL AND wikidata_id IS NOT NULL)" : ""})`}
+      AND ${titles ? "enwiki IN (SELECT value FROM json_each(?))" : `(ibhof_id IS NOT NULL ${hasReigns ? "OR qid IN (SELECT r.wikidata_id FROM title_reigns r LEFT JOIN boxers b ON b.id = r.boxer_id WHERE r.wikidata_id IS NOT NULL AND (r.boxer_id IS NULL OR b.wikidata_id IS NULL))" : ""})`}
     ORDER BY (ibhof_id IS NOT NULL) DESC, birth_year, qid LIMIT ?`).all(...(titles ? [titles] : []), opts.limit ?? -1) as unknown as Staged[];
   res.compared = staged.length;
   // round 236: with each held boxer's first and last fight, so a namesake with no birth year is judged by when they fought
@@ -260,18 +260,26 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     if (/^Q\d+$/.test(s.name) && s.enwiki && !careerSubject(s.enwiki)) s.name = s.enwiki.replace(/\s*\([^)]*\)\s*$/, "").trim();
     if (/^Q\d+$/.test(s.name)) { res.refused.push({ scope: s.name, reason: "no name: no English label on Wikidata and no English Wikipedia article" }); continue; }
     if (careerSubject(s.name)) { res.refused.push({ scope: s.name, reason: `an article about ${careerSubject(s.name)}'s career, not a person: the lists' reigns linked to it are given to the person (their own Wikidata item)` }); continue; }
-    const twins = (byLast.get(last(s.name)) ?? []).filter((h) => [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])].some((n) => sameName(n, s.name)) && maySamePerson(h, s.birth_year));
+    // round 353: a fighter of ours the lists' rows of this person are linked to (they won a fight on the day a reign began), with no Wikidata person yet: the same one, whatever year we hold
+    const byReign = hasReigns ? db.prepare("SELECT DISTINCT b.name, b.birth_year y, b.external_id ext FROM title_reigns r JOIN boxers b ON b.id = r.boxer_id WHERE r.wikidata_id = ? AND b.wikidata_id IS NULL").all(s.qid) as { name: string; y: number | null; ext: string }[] : [];
+    // round 353: the names the English article and the bodies' lists use count too (Wikidata's "Sara Hagnighat-Joo" is the lists' Sara Bailey, whom we hold)
+    const article = s.enwiki && !careerSubject(s.enwiki) ? s.enwiki.replace(/\s*\([^)]*\)\s*$/, "").trim() : null;
+    const listed = hasReigns ? (db.prepare("SELECT DISTINCT name n FROM title_reigns WHERE wikidata_id = ? ORDER BY start_date DESC").all(s.qid) as { n: string }[]).map((r) => r.n) : [];
+    const known = [...new Set([s.name, ...(article ? [article] : []), ...listed])];
+    const twins = [...new Set(known.flatMap((k) => byLast.get(last(k)) ?? []))].filter((h) => [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])].some((n) => known.some((k) => sameName(n, k))) && maySamePerson(h, s.birth_year));
     const twin = twins[0];
     // round 237: the one namesake we hold, unlinked, born within a year of the Wikidata person: proposed as a link (our fighter is this Hall of Famer or
     // champion), which brings the item's facts, reigns and photo to the profile we have, not a second profile. A weaker match stays refused, for a merge by hand.
-    if (twin && twins.length === 1 && !twin.wq && twin.y && s.birth_year && Math.abs(twin.y - s.birth_year) <= 1) {
+    const sure = byReign.length === 1 ? byReign[0] : null;
+    const same = sure ?? (twin && twins.length === 1 && !twin.wq && twin.y && s.birth_year && Math.abs(twin.y - s.birth_year) <= 1 ? twin : null);
+    if (same) {
       const why = whyNotable(db, s, opts.foughtBy);
-      const apply = { qid: s.qid, ext: twin.ext, name: s.name, birthDate: s.birth_date, birthYear: s.birth_year, wikipediaTitle: s.enwiki, deathDate: s.death_date };
+      const apply = { qid: s.qid, ext: same.ext, name: s.name, birthDate: s.birth_date, birthYear: s.birth_year, wikipediaTitle: s.enwiki, deathDate: s.death_date };
       res.changes.push({
-        kind: "boxer_linked", targetKey: `link|${twin.ext}|${s.qid}`,
-        label: `${twin.name} (born ${twin.y}) is ${s.name} (born ${s.birth_year}) on Wikidata: ${why.join("; ")} (${s.qid}); link them`,
+        kind: "boxer_linked", targetKey: `link|${same.ext}|${s.qid}`,
+        label: `${same.name} (born ${same.y ?? "?"}) is ${s.name} (born ${s.birth_year ?? "?"}) on Wikidata: ${why.join("; ")} (${s.qid}); link them`,
         old: { wikidata: null }, new: { wikidata: s.qid, name: s.name, born: s.birth_date ?? s.birth_year },
-        evidence: { url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why, corroboration: "the same name, born within a year, the only namesake we hold", ...(s.enwiki ? { page: s.enwiki.replace(/ /g, "_") } : {}), held: twin.name, apply },
+        evidence: { url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why, corroboration: sure ? "won a fight on the day one of this champion's listed reigns began" : "the same name, born within a year, the only namesake we hold", ...(s.enwiki ? { page: s.enwiki.replace(/ /g, "_") } : {}), held: same.name, apply },
       });
       continue;
     }
@@ -282,12 +290,14 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
       ?? (s.enwiki && opts.fights?.get(s.enwiki)?.length ? divisionFromOpponent(db, opts.fights.get(s.enwiki)!) : null); // round 245
     if (!div) { res.refused.push({ scope: s.name, reason: "no division known (no title reign on the bodies' lists, no weight on Wikidata, none in the article's infobox, none from a held fighter they fought)" }); continue; }
     const why = whyNotable(db, s, opts.foughtBy);
-    const fields = { name: s.name, sex: sx, birthDate: s.birth_date, birthYear: s.birth_year, country: country.get(s.qid) ?? null, heightCm: s.height_cm, nickname: s.nickname, wikipediaTitle: s.enwiki, deathDate: s.death_date, ibhofId: s.ibhof_id, weightClass: div.division, divisionFrom: div.from, roles: rolesFromOccupations(occ.get(s.qid) ?? []),
-      aliases: [...new Set(alias.get(s.qid) ?? [])].filter((x) => x !== s.name).slice(0, 8) };
+    // a champion goes by the name the article has, or else the lists ("Ann Saccurato", not "Ann Marie Saccurato"); the others are kept for the search
+    const name = listed.length ? article ?? listed[0] : s.name;
+    const fields = { name, sex: sx, birthDate: s.birth_date, birthYear: s.birth_year, country: country.get(s.qid) ?? null, heightCm: s.height_cm, nickname: s.nickname, wikipediaTitle: s.enwiki, deathDate: s.death_date, ibhofId: s.ibhof_id, weightClass: div.division, divisionFrom: div.from, roles: rolesFromOccupations(occ.get(s.qid) ?? []),
+      aliases: [...new Set([...known, ...(alias.get(s.qid) ?? [])])].filter((x) => x !== name).slice(0, 8) };
     const change: Change = {
       kind: "boxer_added",
       targetKey: scope,
-      label: `${s.name}${s.birth_year ? ` (born ${s.birth_year}${fields.country ? `, ${fields.country}` : ""})` : ""}: ${why.join("; ")} (Wikidata ${s.qid}; not in the vendor's data)`,
+      label: `${name}${s.birth_year ? ` (born ${s.birth_year}${fields.country ? `, ${fields.country}` : ""})` : ""}: ${why.join("; ")} (Wikidata ${s.qid}; not in the vendor's data)`,
       old: null,
       new: fields,
       evidence: {
