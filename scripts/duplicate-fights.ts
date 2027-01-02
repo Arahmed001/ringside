@@ -47,7 +47,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     const newlyDisputed = markExcess(db, r.touched);
     const { clearSettledMarks } = await import("../lib/in-records");
     const settled = clearSettledMarks(db);
-    const { placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } = await import("../lib/card-places");
+    const { rereadWikiPlaces, placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } = await import("../lib/card-places");
+    const reread = rereadWikiPlaces(db); // round 354
     const placed = placeStoredCards(db);
     const countries = fixCardCountries(db);
     const ukListed = placeListedUkCards(db);
@@ -86,6 +87,8 @@ const dbPath = (flag("database") ?? process.env.DATABASE_PATH ?? path.join(proce
     for (const h of handed) console.log(`  ${h.fight} (${h.date})`);
     console.log(`${merged.length} more fight(s) listed twice merged by the importer's rule (a day apart, or a week when a result tells the copies apart):`);
     for (const m of merged) console.log(`  ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`);
+    console.log(`${reread.length} card(s) from Wikipedia with a state or a town for a country read again:`);
+    for (const c of reread.slice(0, 200)) console.log(`  place read again: ${c.name}: "${c.from}" -> ${c.to}`);
     console.log(`${placed.length} card(s) with no country placed from their own text or their city:`);
     for (const c of placed) console.log(`  ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`);
     console.log(`${countries.length} card(s) with a wrong country put right (Georgia for a US Georgia city, a two-letter code):`);

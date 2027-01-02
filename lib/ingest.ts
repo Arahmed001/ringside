@@ -4,7 +4,7 @@ import { clearSettledMarks } from "./in-records";
 import { isExhibition } from "./exhibitions";
 import { applyFightCorrections, mergeStoredDuplicates } from "./fight-corrections";
 import { fillMoreTitles } from "./more-titles";
-import { placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } from "./card-places";
+import { rereadWikiPlaces, placeStoredCards, fixCardCountries, placeUkNations, placeListedUkCards } from "./card-places";
 import { countriesFromWikidata } from "./fighter-places";
 import { applyFighterCorrections } from "./fighter-merge";
 import type { DatabaseSync } from "node:sqlite";
@@ -223,6 +223,8 @@ export async function ingest(db: DatabaseSync, provider = getProvider(), opts: {
   try { for (const m of mergeStoredDuplicates(db)) console.log(`[duplicates] ${m.fighters} (${m.date}): kept ${m.kept}, removed ${m.dropped.join(", ")}`); } catch (e) { console.error("stored duplicates not merged:", (e as Error).message); }
   // round 324: a mark that no longer fits comes off, as amateur bouts are in no record
   try { const n = clearSettledMarks(db).length; if (n) console.log(`[records] ${n} record(s) no longer marked disputed: the held fights that count fit the supplier's total`); } catch (e) { console.error("disputed marks not reviewed:", (e as Error).message); }
+  // round 354: Wikipedia cards with a state or a town for a country
+  try { for (const c of rereadWikiPlaces(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.to}`); } catch (e) { console.error("Wikipedia card places not read again:", (e as Error).message); }
   // cards the supplier placed in one piece ("Mexico", "Las Vegas"): a country from their own text, or from their city
   try { for (const c of placeStoredCards(db)) console.log(`[card-places] ${c.name}: "${c.from}" -> ${c.city}, ${c.country}`); } catch (e) { console.error("cards not placed:", (e as Error).message); }
   // round 307: cards in a US Georgia city given the country Georgia, and countries given as a two-letter code ("MX", "CA")

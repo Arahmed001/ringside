@@ -6,6 +6,7 @@ import { canonicalCountry } from "../format";
 import { DIVISIONS, normalizeDivision } from "../divisions";
 import { careerSubject, fetchPage, type FetchOptions } from "../importers/wikipedia-champions";
 import { sameName } from "./fights";
+import { editDistance } from "./fixtures";
 import { isoDate, parseRecordTable, recordRowsOf } from "./results";
 import { wikidataDeaths } from "../fighter-merge";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
@@ -35,6 +36,22 @@ export function maySamePerson(h: { y: number | null; first: string | null; last:
   const a = Number(h.first.slice(0, 4)) - born, b = Number(h.last.slice(0, 4)) - born;
   return a >= 16 && b <= 50;
 }
+
+const nameWords = (n: string) => n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).filter(Boolean);
+/**
+ * Round 354: the same name but for a letter or two: "Yulihan Luna" and the supplier's Yuliahn Luna, "Sumire Yamanaka" and Sumira Yamanaka, whom round 353
+ * made twice. As many words, one of them at least the same (in any order), and the other two letters apart at most, five letters or longer.
+ */
+export function nearName(a: string, b: string): boolean {
+  const x = nameWords(a), y = nameWords(b);
+  if (x.length < 2 || x.length !== y.length) return false;
+  const left = [...y], odd: string[] = [];
+  for (const w of x) { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); else odd.push(w); }
+  return odd.length === 1 && left.length === 1 && Math.min(odd[0].length, left[0].length) >= 5 && editDistance(odd[0], left[0]) <= 2;
+}
+/** Round 354: whether a held fighter with a near name may be this person: the same sex, the same birth year, and no other country when both are known. */
+export const nearTwin = (h: { y: number | null; sex: string | null; country: string | null }, s: { born: number | null; sex: string | null; country: string | null }): boolean =>
+  !!h.y && h.y === s.born && !!h.sex && h.sex === s.sex && (!h.country || !s.country || canonicalCountry(h.country) === canonicalCountry(s.country));
 
 export type Role = "trainer" | "referee" | "promoter" | "manager" | "writer" | "official";
 /** Round 237: the roles outside the ring that Wikidata's occupations (P106) name, in a fixed order; "boxer" and others give none. */
@@ -243,8 +260,8 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     ORDER BY (ibhof_id IS NOT NULL) DESC, birth_year, qid LIMIT ?`).all(...(titles ? [titles] : []), opts.limit ?? -1) as unknown as Staged[];
   res.compared = staged.length;
   // round 236: with each held boxer's first and last fight, so a namesake with no birth year is judged by when they fought
-  const held = db.prepare(`SELECT b.name, b.aliases, b.birth_year y, b.external_id ext, b.wikidata_id wq, MIN(e.date) first, MAX(e.date) last FROM boxers b
-    LEFT JOIN bouts x ON x.red_id = b.id OR x.blue_id = b.id LEFT JOIN events e ON e.id = x.event_id GROUP BY b.id`).all() as { name: string; aliases: string | null; y: number | null; ext: string; wq: string | null; first: string | null; last: string | null }[];
+  const held = db.prepare(`SELECT b.name, b.aliases, b.birth_year y, b.external_id ext, b.wikidata_id wq, b.sex, b.country, MIN(e.date) first, MAX(e.date) last FROM boxers b
+    LEFT JOIN bouts x ON x.red_id = b.id OR x.blue_id = b.id LEFT JOIN events e ON e.id = x.event_id GROUP BY b.id`).all() as { name: string; aliases: string | null; y: number | null; ext: string; wq: string | null; sex: string | null; country: string | null; first: string | null; last: string | null }[];
   const byLast = new Map<string, typeof held>();
   const last = (n: string) => n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).at(-1) ?? "";
   for (const h of held) for (const n of [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])]) (byLast.get(last(n)) ?? byLast.set(last(n), []).get(last(n))!).push(h);
@@ -286,6 +303,21 @@ export async function newBoxerChanges(db: DatabaseSync, opts: { limit?: number; 
     if (twin) { res.refused.push({ scope: s.name, reason: `we already hold ${twin.name}${twin.y ? ` (born ${twin.y})` : ""}: probably the same person, not linked to Wikidata; a merge or a link is the way, not a new fighter` }); continue; }
     const sx = sex.get(s.qid);
     if (!sx) { res.refused.push({ scope: s.name, reason: "Wikidata does not give the sex as male or female" }); continue; }
+    // round 354: a fighter we hold, with no Wikidata person, whose name is a letter or two off and everything else the same: proposed as a link, for the administrator to judge
+    const near = held.filter((h) => !h.wq && nearTwin(h, { born: s.birth_year, sex: sx, country: country.get(s.qid) ?? null })
+      && [h.name, ...(h.aliases ? (JSON.parse(h.aliases) as string[]) : [])].some((n) => known.some((k) => nearName(n, k))));
+    if (near.length === 1) {
+      const why = whyNotable(db, s, opts.foughtBy), h = near[0];
+      res.changes.push({
+        kind: "boxer_linked", targetKey: `link|${h.ext}|${s.qid}`,
+        label: `${h.name} (born ${h.y}) is ${s.name} (born ${s.birth_year}) on Wikidata, spelled another way: ${why.join("; ")} (${s.qid}); link them`,
+        old: { wikidata: null }, new: { wikidata: s.qid, name: s.name, born: s.birth_date ?? s.birth_year },
+        evidence: { url: `https://www.wikidata.org/wiki/${s.qid}`, wikidata: s.qid, why, corroboration: "a name a letter or two off, the same birth year, sex and country", ...(s.enwiki ? { page: s.enwiki.replace(/ /g, "_") } : {}),
+          apply: { qid: s.qid, ext: h.ext, name: s.name, birthDate: s.birth_date, birthYear: s.birth_year, wikipediaTitle: s.enwiki, deathDate: s.death_date } },
+      });
+      continue;
+    }
+    if (near.length > 1) { res.refused.push({ scope: s.name, reason: `we hold ${near.map((h) => h.name).join(" and ")}, born the same year, a letter or two off: which one is not clear` }); continue; }
     const div = await divisionForNew(db, { qid: s.qid, name: s.name, weightKg: s.weight_kg ?? null, enwiki: s.enwiki }, opts.fetch)
       ?? (s.enwiki && opts.fights?.get(s.enwiki)?.length ? divisionFromOpponent(db, opts.fights.get(s.enwiki)!) : null); // round 245
     if (!div) { res.refused.push({ scope: s.name, reason: "no division known (no title reign on the bodies' lists, no weight on Wikidata, none in the article's infobox, none from a held fighter they fought)" }); continue; }

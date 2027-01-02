@@ -5633,3 +5633,20 @@ Commey v Beltrán, Ríos v Murray and Romero v Yigit. The other fights without a
 **Ages.** A fighter's age was the year less the birth year, so from 1 January everyone was a year older until their birthday. It now counts the birthday where the full date is known.
 
 All 29 corrections were approved by the owner.
+
+## 483. Round 354: two doubled champions, two wrong opponents, and places read as countries (2027-01-02)
+
+**The doubles.** Of the 140 new fighters approved after round 353, two were already ours under a supplier's misspelling: Yulihan Luna (our Yuliahn Luna, born 1994) and
+Sumire Yamanaka (our Sumira Yamanaka, born 2001). Both are merged into the supplier's profiles. The duplicate check compared whole names only; it now also finds a name with one
+word a letter or two off when the sex and the birth year are the same and the countries do not differ, and proposes a link instead of a new fighter. Measured on a copy:
+61,269 pairs compared, these two and no other.
+
+**The wrong opponents.** Two Wikipedia fights went to a namesake the era rule could not tell: Provodnikov v David Torres (2012; he was 21-2-2, of Othello, Washington; ours is a
+Mexican, 6-26-1) and Roberto García v Juan Carlos Rubio (2006; he was 33-7-3; ours is 19-2-0 in all). Each fight moves to a profile of its own.
+
+**Places.** Wikipedia's place cells do not always end with a country, and the last part was taken as one: "Las Vegas, Nevada" stood in the country Nevada and "Government Complex,
+Lusaka" in the country Lusaka. `placeOf` now knows a state or a province (the supplier's own list, lib/providers/boxing-data-api.ts) from a country, and a town from both: then the country is
+left open and the town's other cards may give it (lib/card-places.ts). Cards already stored are read again after every load, in `npm run fight-corrections` and when approved
+fights are put back. The supplier's own cards are not touched by this.
+
+All 4 corrections were approved by the owner.

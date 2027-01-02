@@ -98,6 +98,8 @@ async function main() {
       console.log(`divisions of new fighters: ${fd.set.length} set, ${fd.left.length} not known; ${fd.deaths.length} death date(s) written`);
     }
     const hx = replayHistory(m, acc, movedCards(loadFightCorrections())); // round 234: fights on cards the vendor does not have, with their cards (round 315: or on the card theirs was merged into)
+    const { rereadWikiPlaces, placeStoredCards } = await import("../lib/card-places"); // round 354: fights approved before a state was known from a country
+    if (hx.applied) { const re = rereadWikiPlaces(m).length; placeStoredCards(m); if (re) console.log(`places of cards from Wikipedia read again: ${re}`); }
     const again = applyFightCorrections(m, loadFightCorrections().filter((c) => c.drop?.startsWith("wikipedia:") || c.remove || c.cardDate?.startsWith("wikipedia:") || c.cardPlace?.startsWith("wikipedia:"))); // round 336: a fight approved twice, under each article's date, was just put back twice; round 337: so was one with the wrong fighter linked, and a card under a wrong date
     const copies = again.dropped + (again.removed ?? 0) + again.cardsRedated;
     if (copies) console.log(`fights from Wikipedia corrected again: ${again.dropped} copy(ies) and ${again.removed ?? 0} with the wrong fighter removed, ${again.cardsRedated} card date(s) changed`);

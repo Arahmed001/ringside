@@ -4790,5 +4790,37 @@
     "splitInto": "bda-f-69a775cacf518f50ea7ee1fc",
     "reason": "The Roger Gutiérrez who stopped Eduardo Hernández (2019) and beat René Alvarado again for the WBA title (2021) is the Venezuelan, \"The Kid\" (https://en.wikipedia.org/wiki/Roger_Guti%C3%A9rrez), whose profile holds his first win over Alvarado; this profile is the American \"El Puas\", 9-5-2.",
     "decided": "owner, 2027-01-01 (round 339: champions by the lists)"
+  },
+  {
+    "merge": "wikidata:Q102291218",
+    "into": "bda-f-6913f2c17d1cd266b95a2e6b",
+    "reason": "Yulihan Luna (made from Wikidata Q102291218, no fights) and the supplier's Yuliahn Luna (28-5-1), one person: the same but for two letters, both born in 1994, a former world champion at bantamweight (https://en.wikipedia.org/wiki/Yulihan_Luna). The supplier's profile is kept.",
+    "decided": "owner, 2027-01-02 (round 354: all 4 approved)"
+  },
+  {
+    "merge": "wikidata:Q113566615",
+    "into": "bda-f-69579fcb7f8ab6acbf0e2bd2",
+    "reason": "Sumire Yamanaka (made from Wikidata Q113566615, no fights) and the supplier's Sumira Yamanaka (10-1-0), one person: the same but for one letter, both Japanese, born in 2001, at the same weight (https://en.wikipedia.org/wiki/Sumire_Yamanaka). The supplier's profile is kept.",
+    "decided": "owner, 2027-01-02 (round 354: all 4 approved)"
+  },
+  {
+    "split": "bda-f-68ad6a6c15575c14e29ede56",
+    "bouts": [
+      "on:2012-01-27"
+    ],
+    "name": "David Torres",
+    "newId": "split:david-torres-2012",
+    "reason": "Ruslan Provodnikov's opponent in Airway Heights was David Torres of Othello, Washington, 21-2-2 before the fight (https://www.spokesman.com/stories/2012/jan/28/provodnikov-kos-torres-at-friday-night-fights/); this profile is a Mexican super middleweight, 6-26-1, who boxed in 2025.",
+    "decided": "owner, 2027-01-02 (round 354: all 4 approved)"
+  },
+  {
+    "split": "bda-f-6a80ff42720d48b898887f1b",
+    "bouts": [
+      "on:2006-03-10"
+    ],
+    "name": "Juan Carlos Rubio",
+    "newId": "split:juan-carlos-rubio-2006",
+    "reason": "Roberto García's opponent in McAllen was 33-7-3 before the fight (https://champinon.info/boxing/roberto-garcia/); this profile is a super middleweight, 19-2-0 in all, who boxed in 2021 and 2026.",
+    "decided": "owner, 2027-01-02 (round 354: all 4 approved)"
   }
 ]

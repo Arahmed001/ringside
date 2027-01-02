@@ -21,7 +21,7 @@ test("a place written in one piece gives its country only when the text itself n
 
 test("stored cards with no country take one from their own text, or from a city whose other cards all but agree; anything else is left", () => {
   const db = new DatabaseSync(":memory:");
-  db.exec("CREATE TABLE events (id INTEGER PRIMARY KEY, name TEXT, city TEXT, country TEXT)");
+  db.exec("CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT, city TEXT, country TEXT)");
   const add = db.prepare("INSERT INTO events (name, city, country) VALUES (?, ?, ?)");
   for (let i = 0; i < 20; i++) add.run(`LV ${i}`, "Las Vegas", "United States");
   add.run("LV odd", "Las Vegas", "Argentina"); // one supplier slip among 21 does not stop the city lending its country

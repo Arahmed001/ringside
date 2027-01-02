@@ -30,7 +30,7 @@ type Held = ReturnType<typeof readHeld>;
 type Boxer = Held["boxers"][number];
 
 export { placeOf } from "../place"; // round 256: moved, so the method check can read a place without the watcher
-import { placeOf } from "../place";
+import { isCountry, placeOf } from "../place";
 
 const TITLES = new WeakMap<Held, Map<string, Boxer[]>>();
 /** Held fighters by their article title (built once per run). */
@@ -311,7 +311,9 @@ export function applyHistory(main: DatabaseSync, p: { kind: string; targetKey: s
   const to = moved?.get(c.externalId);
   if (to && main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(to)) return applyFight(main, p, to);
   const had = !!main.prepare("SELECT 1 x FROM events WHERE external_id = ?").get(c.externalId);
-  if (!had) main.prepare("INSERT INTO events (external_id, name, date, venue, city, country) VALUES (?,?,?,?,?,?)").run(c.externalId, c.name, c.date, c.venue ?? null, c.city ?? null, c.country ?? null);
+  // round 354: a proposal made before a state was known from a country ("Las Vegas" in "Nevada") has its place read again
+  const at = c.country && !isCountry(c.country) ? placeOf([c.venue, c.city, c.country].filter(Boolean).join(", ")) : { venue: c.venue ?? null, city: c.city ?? null, country: c.country ?? null };
+  if (!had) main.prepare("INSERT INTO events (external_id, name, date, venue, city, country) VALUES (?,?,?,?,?,?)").run(c.externalId, c.name, c.date, at.venue, at.city, at.country);
   const out = applyFight(main, p);
   if (!out.ok && !had) main.prepare("DELETE FROM events WHERE external_id = ? AND NOT EXISTS (SELECT 1 FROM bouts b JOIN events e ON e.id = b.event_id WHERE e.external_id = ?)").run(c.externalId, c.externalId);
   return out;

@@ -188,8 +188,10 @@ export function parseLocation(raw: string | null | undefined, notes: Notes): { c
   else if (REGIONS[key]) { notes.locationCountryInferred++; return { city: parts[0], country: REGIONS[key] }; }
   return { city: parts[0], country: eventCountry(last) };
 }
+/** Round 354: whether the text is one of the regions above (a state, a province or a big city), not a country of its own. */
+export const isRegion = (t: string): boolean => { const k = t.trim().toLowerCase(); return !!REGIONS[k] && REGIONS[k].toLowerCase() !== k && !countryCode(t); };
 /** The country a place's own text names, or null: a region ("Queensland"), a country, or a home nation; never an ambiguous region ("Georgia"). */
-function countryOfText(t: string): string | null {
+export function countryOfText(t: string): string | null {
   const key = t.toLowerCase();
   if (AMBIGUOUS_REGIONS.has(key)) return null;
   if (REGIONS[key]) return REGIONS[key];

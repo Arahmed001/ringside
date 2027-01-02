@@ -24,7 +24,7 @@ const FRAZIER = table(["| 1 || Loss || 0–1 || align=left|[[Muhammad Ali]] || R
 function world(dir: string) {
   for (const [page, wikitext] of [["Muhammad_Ali", ALI], ["Ken_Norton", NORTON], ["Joe_Frazier", FRAZIER]]) fs.writeFileSync(path.join(dir, `${page}.json`), JSON.stringify({ page, revision: "1", wikitext }));
   const d = new DatabaseSync(":memory:");
-  d.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, slug TEXT, name TEXT, aliases TEXT, nickname TEXT, wikipedia_title TEXT, birth_year INT, weight_class TEXT, rating REAL DEFAULT 1500);
+  d.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, slug TEXT, name TEXT, aliases TEXT, nickname TEXT, wikipedia_title TEXT, birth_year INT, sex TEXT, country TEXT, weight_class TEXT, rating REAL DEFAULT 1500);
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, name TEXT, date TEXT, venue TEXT, city TEXT, country TEXT, status TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, event_id INT, red_id INT, blue_id INT, weight_class TEXT, rounds INT, winner_id INT, method TEXT, end_round INT, position INT, status TEXT);
     INSERT INTO boxers (id, external_id, slug, name, wikipedia_title, birth_year, weight_class, rating) VALUES
