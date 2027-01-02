@@ -21,7 +21,7 @@ function db(boxers: [number, string, string | null][], reigns: [string, string, 
   d.exec(`CREATE TABLE boxers (id INTEGER PRIMARY KEY, external_id TEXT, name TEXT, aliases TEXT, nickname TEXT, wikipedia_title TEXT, birth_year INT, weight_class TEXT, slug TEXT, photo_url TEXT);
     CREATE TABLE events (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, name TEXT, date TEXT, venue TEXT, city TEXT, country TEXT, status TEXT);
     CREATE TABLE bouts (id INTEGER PRIMARY KEY, external_id TEXT UNIQUE, event_id INT, red_id INT, blue_id INT, weight_class TEXT, rounds INT, winner_id INT, method TEXT, end_round INT, position INT, status TEXT);
-    CREATE TABLE title_reigns (id INTEGER PRIMARY KEY, org TEXT, division TEXT, category TEXT DEFAULT '', name TEXT, status TEXT, start_date TEXT, current INT);
+    CREATE TABLE title_reigns (id INTEGER PRIMARY KEY, org TEXT, division TEXT, category TEXT DEFAULT '', name TEXT, status TEXT, start_date TEXT, current INT, source TEXT DEFAULT '');
     INSERT INTO events VALUES (1, 'e1', 'Card', '2026-06-01', NULL, NULL, NULL, 'completed');`);
   const ins = d.prepare("INSERT INTO boxers (id, external_id, name, weight_class, slug) VALUES (?, ?, ?, ?, ?)");
   for (const [id, name, wc] of boxers) { ins.run(id, `b${id}`, name, wc, name.toLowerCase().replace(/ /g, "-")); d.prepare("INSERT INTO bouts (external_id, event_id, red_id, blue_id, status) VALUES (?, 1, ?, 999, 'completed')").run(`x${id}`, id); }

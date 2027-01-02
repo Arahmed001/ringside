@@ -3946,5 +3946,6 @@
  "at least {time}": "{time} على الأقل",
  "by {date}": "قبل {date}",
  "length not known": "المدة غير معروفة",
- "{name} won the {belt}: the last champion was not in the ring.": "{name} فاز بـ{belt}: البطل السابق لم يكن في الحلبة."
+ "{name} won the {belt}: the last champion was not in the ring.": "{name} فاز بـ{belt}: البطل السابق لم يكن في الحلبة.",
+ "Atomweight": "وزن الذرة"
 }

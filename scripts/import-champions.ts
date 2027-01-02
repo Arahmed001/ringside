@@ -3,6 +3,7 @@
  *
  *   npm run champions:import                      fetch the five men's lists (cached), read every reign, store them, link them to our fighters
  *   npm run champions:import -- --org WBO,IBF     only some bodies
+ *   npm run champions:import -- --women           only the women's lists (round 352; --men for the men's)
  *   npm run champions:import -- --link-only       no network: re-link the stored reigns (after a wikidata:import --enrich)
  *   npm run champions:import -- --refresh         ignore the cache and fetch the pages again
  *   npm run champions:import -- --apply-all       replace the stored reigns with the pages' at once, without approval (the owner's own override; logged)
@@ -29,11 +30,19 @@ async function main() {
   const db = await getDb();
   if (flag("link-only")) { console.log(`linked ${linkReigns(db)} reigns`); return; }
   const orgs = arg("org")?.split(",").map((s) => s.trim().toUpperCase());
-  const sources = CHAMPION_SOURCES.filter((s) => !orgs || orgs.includes(s.org.toUpperCase()));
+  let sources = CHAMPION_SOURCES.filter((s) => (!orgs || orgs.includes(s.org.toUpperCase())) && !(flag("women") && s.sex !== "female") && !(flag("men") && s.sex !== "male"));
   if (!sources.length) throw new Error(`No such body: ${arg("org")}. Choose from ${CHAMPION_SOURCES.map((s) => s.org).join(", ")}.`);
   const fetch = { refresh: flag("refresh"), gapMs: Number(arg("gap-ms") ?? 1500), cacheDir: path.resolve(arg("cache-dir") ?? path.join(process.cwd(), "data", "wikipedia-cache")) };
   ensureReignTable(db);
-  const held = (db.prepare(`SELECT COUNT(*) c FROM title_reigns WHERE source IN (${sources.map(() => "?").join(",")})`).get(...sources.map((x) => x.page)) as { c: number }).c;
+  const heldOf = (x: { page: string }) => (db.prepare("SELECT COUNT(*) c FROM title_reigns WHERE source = ?").get(x.page) as { c: number }).c;
+  // round 352: a list of which nothing is held is stored at once, whatever is held of the others: there is nothing of it to approve over
+  const fresh = sources.filter((x) => !heldOf(x));
+  if (fresh.length && fresh.length < sources.length && !flag("apply-all")) {
+    const s = await importChampions(db, { sources: fresh, ...fetch, log: (m) => console.log(m) });
+    console.log(`${s.reigns} reigns stored from ${s.pages} list(s) not held before; ${s.linked} reigns linked to our fighters in all${s.skipped ? `; ${s.skipped} row(s) could not be read and were left out` : ""}\n`);
+    sources = sources.filter((x) => !fresh.includes(x));
+  }
+  const held = sources.reduce((n, x) => n + heldOf(x), 0);
   if (held > 0 && !flag("apply-all")) {
     console.log(`${held} reign(s) are already held for ${sources.map((x) => x.org).join(", ")}: looking for differences instead of replacing them (use --apply-all to replace them without approval).`);
     const r = await runWatch("champions", { main: db, championSources: sources, fetch, log: (m) => console.log(m) }, accountsDb());

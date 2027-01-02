@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { linkReigns, readChampionLists, type ChampionLists, type ParsedReign } from "../importers/wikipedia-champions";
+import { womensList } from "../divisions";
 import type { ApplyOutcome, Change, WatchContext, WatchResult, WatchSource } from "./types";
 
 /**
@@ -17,12 +18,14 @@ const FIELDS = ["name", "status", "start", "end", "current", "wonVs", "defences"
 type Snapshot = { key: string; org: string; division: string; row: Record<(typeof FIELDS)[number], string | number | boolean | null>; page: string; revision: string | null; rowId?: number; cols?: Record<string, string | number | null> };
 
 const norm = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+/** A body's women's list is a scope of its own, so that reading one list never closes what waits for the other. */
+const bodyOf = (org: string, page: string) => (womensList(page) ? `${org} women` : org);
 const nul = (v: unknown) => (v === undefined || v === "" ? null : (v as string | number | boolean | null));
 
 function keyed(rows: Omit<Snapshot, "key">[], who: (r: Omit<Snapshot, "key">, i: number) => string, cat: (i: number) => string): Snapshot[] {
   const count = new Map<string, number>();
   return rows.map((r, i) => {
-    const base = `reign|${r.org}|${r.division}|${cat(i)}|${who(r, i)}|${r.row.start ?? ""}`;
+    const base = `reign|${bodyOf(r.org, r.page)}|${r.division}|${cat(i)}|${who(r, i)}|${r.row.start ?? ""}`;
     const n = (count.get(base) ?? 0) + 1; count.set(base, n);
     return { ...r, key: n > 1 ? `${base}#${n}` : base };
   });
@@ -45,7 +48,7 @@ function fromFresh(reigns: ParsedReign[], page: string, revision: string, qids: 
   return keyed(base, (_, i) => String((reigns[i].wikiTitle && qids.get(reigns[i].wikiTitle!)) ?? norm(reigns[i].name)), (i) => reigns[i].category ?? "");
 }
 
-const describe = (s: Snapshot) => `${s.org} ${s.division}: ${s.row.name}, from ${s.row.start ?? "a date not stated"}${s.row.current ? " (current)" : s.row.end ? ` to ${s.row.end}` : ""}`;
+const describe = (s: Snapshot) => `${bodyOf(s.org, s.page)} ${s.division}: ${s.row.name}, from ${s.row.start ?? "a date not stated"}${s.row.current ? " (current)" : s.row.end ? ` to ${s.row.end}` : ""}`;
 
 /** The differences between the reigns we hold for one page and the page as it reads now. Pure: no network, no writes. */
 export function diffPage(live: Snapshot[], fresh: Snapshot[]): Change[] {
@@ -66,14 +69,14 @@ export function diffPage(live: Snapshot[], fresh: Snapshot[]): Change[] {
 export function compareLists(main: DatabaseSync, lists: ChampionLists, floodShare = 0.05, minFlood = 10): WatchResult {
   const res: WatchResult = { changes: [], scope: [], refused: [], compared: 0 };
   for (const { src, page, reigns } of lists.parsed) {
-    const scope = `reign|${src.org}|`;
+    const scope = `reign|${bodyOf(src.org, page.page)}|`;
     const live = fromLive(main, page.page);
     const fresh = fromFresh(reigns, page.page, page.revision, lists.qids);
-    if (!live.length) { res.refused.push({ scope: src.org, reason: "nothing held yet for this list: run the importer once (champions:import); there is nothing to approve over" }); continue; }
-    if (!fresh.length) { res.refused.push({ scope: src.org, reason: "the page read as empty: layout change, a failed fetch or a blanked page; nothing proposed" }); continue; }
+    if (!live.length) { res.refused.push({ scope: bodyOf(src.org, page.page), reason: "nothing held yet for this list: run the importer once (champions:import); there is nothing to approve over" }); continue; }
+    if (!fresh.length) { res.refused.push({ scope: bodyOf(src.org, page.page), reason: "the page read as empty: layout change, a failed fetch or a blanked page; nothing proposed" }); continue; }
     const diffs = diffPage(live, fresh);
     const share = diffs.length / Math.max(live.length, fresh.length);
-    if (diffs.length >= minFlood && share > floodShare) { res.refused.push({ scope: src.org, reason: `${diffs.length} changes in ${Math.max(live.length, fresh.length)} rows (${Math.round(share * 100)}%): the page changed shape or was vandalised; the parser or the page needs a look before anything is proposed` }); continue; }
+    if (diffs.length >= minFlood && share > floodShare) { res.refused.push({ scope: bodyOf(src.org, page.page), reason: `${diffs.length} changes in ${Math.max(live.length, fresh.length)} rows (${Math.round(share * 100)}%): the page changed shape or was vandalised; the parser or the page needs a look before anything is proposed` }); continue; }
     res.compared += fresh.length;
     res.scope.push(scope);
     res.changes.push(...diffs);

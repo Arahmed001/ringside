@@ -44,7 +44,7 @@ test("without a contact it refuses before any request", async () => {
 });
 
 test("it stores the reigns, says how many were linked and what to do when none were, and a re-run is the same", async () => {
-  const r = await run(["--org", "WBO,IBF"]);
+  const r = await run(["--men", "--org", "WBO,IBF"]);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /WBO: 77 reigns from revision 77/); assert.match(r.out, /IBF: 52 reigns/);
   assert.match(r.out, /129 reigns from 2 page\(s\); 1 Wikidata IDs resolved; 0 reigns linked/);
@@ -54,7 +54,7 @@ test("it stores the reigns, says how many were linked and what to do when none w
   assert.equal((db.prepare("SELECT wikidata_id w FROM title_reigns WHERE name = 'Larry Holmes' AND org = 'IBF'").get() as { w: string }).w, "Q3");
   db.close();
   const n = requests.filter((q) => q.startsWith("parse")).length;
-  const again = await run(["--org", "WBO,IBF"]);
+  const again = await run(["--men", "--org", "WBO,IBF"]);
   assert.equal(again.code, 0, again.out);
   assert.equal(requests.filter((q) => q.startsWith("parse")).length, n, "the pages came from the cache");
   assert.match(again.out, /129 reign\(s\) are already held for (?:IBF, WBO|WBO, IBF): looking for differences instead of replacing them/);
@@ -66,14 +66,14 @@ test("once reigns are held, the import only proposes: a changed page changes not
   pages = { ...pages, List_of_WBO_world_champions: pages.List_of_WBO_world_champions.replace("|11 Jan – 28 Dec 1991", "|11 Jan – 29 Dec 1991") };
   try {
     const held = () => { const db = new DatabaseSync(path.join(root, "r.db"), { readOnly: true }); try { return (db.prepare("SELECT end_date e FROM title_reigns WHERE name = 'Ray Mercer' AND org = 'WBO'").get() as { e: string }).e; } finally { db.close(); } };
-    const r = await run(["--org", "WBO,IBF", "--refresh"]);
+    const r = await run(["--men", "--org", "WBO,IBF", "--refresh"]);
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /1 difference\(s\)/); assert.match(r.out, /proposals: 1 new/); assert.match(r.out, /Decide on them at \/review\/updates/);
     assert.equal(held(), "1991-12-28", "nothing live changed");
     const acc = new DatabaseSync(path.join(root, "accounts.db"), { readOnly: true });
     assert.equal((acc.prepare("SELECT COUNT(*) c FROM proposals WHERE status = 'pending'").get() as { c: number }).c, 1);
     acc.close();
-    const all = await run(["--org", "WBO,IBF", "--refresh", "--apply-all"]);
+    const all = await run(["--men", "--org", "WBO,IBF", "--refresh", "--apply-all"]);
     assert.equal(all.code, 0, all.out);
     assert.match(all.out, /--apply-all: 129 held reign\(s\) replaced by 129 from the pages, without approval \(logged\)/);
     assert.equal(held(), "1991-12-29");

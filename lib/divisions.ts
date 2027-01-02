@@ -40,12 +40,21 @@ export const DIVISION_NAMES_HEAVIEST_FIRST = DIVISIONS_HEAVIEST_FIRST.map((d) =>
  * and heavyweight. Its fighters and fights are filed under Heavyweight, the other bodies' limit for them, so it has no rankings; its titles are their own line.
  */
 export const BRIDGERWEIGHT = "Bridgerweight";
+/**
+ * Round 352: the same for the women's titles at 102 lb: the WBC, the WBO and The Ring call it atomweight, the WBA light minimumweight and the IBF junior mini flyweight.
+ * Each has a minimumweight title beside it. Its fighters are filed under Minimumweight.
+ */
+export const ATOMWEIGHT = "Atomweight";
 /** The divisions a title can be in, heaviest first. */
-export const TITLE_DIVISIONS_HEAVIEST_FIRST = DIVISION_NAMES_HEAVIEST_FIRST.flatMap((d) => (d === "Cruiserweight" ? [BRIDGERWEIGHT, d] : [d]));
-/** The division a title's name gives: one of ours, or bridgerweight. */
-export const titleDivision = (raw: string): string | null => normalizeDivision(raw) ?? (/^bridger ?weight$/i.test(raw.trim()) ? BRIDGERWEIGHT : null);
+export const TITLE_DIVISIONS_HEAVIEST_FIRST = [...DIVISION_NAMES_HEAVIEST_FIRST.flatMap((d) => (d === "Cruiserweight" ? [BRIDGERWEIGHT, d] : [d])), ATOMWEIGHT];
+/** The division a title's name gives: one of ours, bridgerweight or atomweight. */
+export const titleDivision = (raw: string): string | null => (/^(?:atom ?weight|(?:light|junior) (?:minimum|mini ?fly) ?weight)$/i.test(raw.trim()) ? ATOMWEIGHT : null) ?? normalizeDivision(raw) ?? (/^bridger ?weight$/i.test(raw.trim()) ? BRIDGERWEIGHT : null);
 /** The division a title's fighters are ranked in on this site. */
-export const rankedIn = (division: string): string => (division === BRIDGERWEIGHT ? "Heavyweight" : division);
+export const rankedIn = (division: string): string => (division === BRIDGERWEIGHT ? "Heavyweight" : division === ATOMWEIGHT ? "Minimumweight" : division);
+/** Where a body's list of champions in a division is kept (round 352: the women's lists apart from the men's). */
+export const listKey = (org: string, division: string, sex: string | null | undefined): string => `${org}|${division}${sex === "female" ? "|women" : ""}`;
+/** Whether a list page is one of the women's: the page's own name says so. */
+export const womensList = (page: string): boolean => /_female_/.test(page);
 const byName = new Map(DIVISIONS.map((d) => [d.name.toLowerCase(), d]));
 const byAlias = new Map<string, Division>();
 for (const d of DIVISIONS) for (const a of d.aliases) byAlias.set(a, d);

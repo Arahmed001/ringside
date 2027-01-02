@@ -1,3 +1,4 @@
+import { listKey, womensList } from "./divisions";
 import { parseTitles } from "./more-titles";
 import { NETWORKS, socialLink, type SocialLink } from "./importers/social";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
@@ -479,7 +480,7 @@ async function buildWorldFrom(db: DatabaseSync, main: DatabaseSync, key: string)
   const listedReigns = new Map<string, ListedReign[]>();
   for (const r of db.prepare("SELECT * FROM title_reigns ORDER BY start_date, org, division").all() as Record<string, unknown>[]) {
     const row = { org: S(r.org as string), division: S(r.division as string), category: S(r.category as string), status: S((r.status as string | null) ?? null), start: (r.start_date as string | null) ?? null, end: (r.end_date as string | null) ?? null, current: r.current === 1, defences: n0(r.defences), endNote: (r.end_note as string | null) ?? null, source: S(r.source as string) };
-    push(listedReigns, `${row.org}|${row.division}`, { ...row, wonNote: (r.won_note as string | null) ?? null, boxerId: (r.boxer_id as number | null) ?? null, name: r.name as string });
+    push(listedReigns, listKey(row.org, row.division, womensList(row.source) ? "female" : "male"), { ...row, wonNote: (r.won_note as string | null) ?? null, boxerId: (r.boxer_id as number | null) ?? null, name: r.name as string });
     if (r.boxer_id !== null) push(reignsByBoxer, r.boxer_id as number, { boxerId: r.boxer_id as number, ...row });
   }
 

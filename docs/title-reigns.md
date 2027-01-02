@@ -6,7 +6,7 @@
 
 - **A reference, not an official record.** Wikipedia is crowd-edited. Each row carries the page and the revision it came from, and the fighter page says so. The Transnational Boxing Rankings Board's lineage (`docs/tbrb-enquiry.md`) is a separate source, to be added only if it agrees in writing; it never mixes into a Wikipedia row.
 - **Facts from a table, not prose.** The end-of-reign note is cut to a sentence with its citations removed; the list is linked for the rest.
-- **Men's lists of the four bodies and The Ring only.** The women's lists are laid out differently and their pages are older snapshots (the IBF women's page says "Stand: March 6, 2025"); they need their own parser and a freshness check. Not done.
+- **The men's and (round 352) the women's lists of the four bodies and The Ring.** The women's are laid out differently and have a reader of their own (`--women`, `--men` choose one set). A row's `source` says which list it is from, and the two never mix.
 
 ## Running it
 
@@ -15,7 +15,7 @@ export WIKIMEDIA_CONTACT=your-own-email-or-website
 npm run champions:import
 ```
 
-Use your own address: Wikimedia asks automated clients to identify themselves. The command waits about 1.5 s between requests, waits out a rate limit (Wikipedia limits shared addresses hard: a cloud machine may be refused for minutes), caches each page in `data/wikipedia-cache/` (gitignored), and stops with a plain message if it is refused for good; run it again later, the cache keeps what arrived. Five pages and a few dozen lookups (50 article titles each): a few minutes when Wikipedia is not limiting you.
+Use your own address: Wikimedia asks automated clients to identify themselves. The command waits about 1.5 s between requests, waits out a rate limit (Wikipedia limits shared addresses hard: a cloud machine may be refused for minutes), caches each page in `data/wikipedia-cache/` (gitignored), and stops with a plain message if it is refused for good; run it again later, the cache keeps what arrived. Ten pages and a few dozen lookups (50 article titles each): a few minutes when Wikipedia is not limiting you.
 
 **Linking comes from Wikidata.** Each reign's name links to a Wikipedia article; the article's Wikidata ID is looked up, and the reign is linked to one of our fighters only if that fighter carries the same ID (`npm run wikidata:import`, then `-- --enrich`, set it). A name that matches by spelling alone is never linked. Two Wikidata entries matched to one fighter would be ambiguous, so neither is linked. After a new `wikidata:import --enrich`, run `npm run champions:import -- --link-only` (no network).
 
@@ -35,6 +35,8 @@ Real fighters are needed for this to show anything: the demo league is fictional
 | `0<br>(3)` in defences | 0 (the figure in brackets is not read) |
 | two rows both numbered 4 (a typo on the page) | both kept, in order; the key is the row's position |
 | a division Ringside does not list (Bridgerweight) | kept under the page's name, counted |
+| a women's list's `2017<sup>r</sup>`, `s`, `v` | the date, and how it ended: relinquished, stripped, vacated |
+| atomweight, light minimumweight, junior mini flyweight | one title division, Atomweight (102 lb, women) |
 | `10 No 1972`, `24 Ma 1980` (misspelt months), or one date with no end | **refused and counted**: "No" might be Nov, "Ma" might be Mar or May, and a reign needs an end. Never guessed |
 
 The command prints how many rows it could not read. In the first run on the saved pages that was 1 on WBA (a single date, Kostya Tszyu's unified reign) and 3 on WBC (two misspelt months and one single date).
@@ -48,5 +50,5 @@ Table `title_reigns` (`lib/importers/wikipedia-champions.ts`, `REIGN_SCHEMA`, cr
 ## Not yet done
 
 - The reigns are **not cross-checked** against the reigns Ringside derives itself from title fights (`lib/lineage.ts`). That would find both our gaps and Wikipedia's errors; it needs real title bouts in the data.
-- The women's lists, interim-only lists and the Ring magazine lineage.
+- Interim-only lists.
 - Arabic names for belts and divisions use the existing translations; the status labels have Arabic text written by the project, not yet reviewed by a native speaker.

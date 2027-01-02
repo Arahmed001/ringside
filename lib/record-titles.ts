@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { DIVISIONS, normalizeDivision } from "./divisions";
+import { DIVISIONS, titleDivision } from "./divisions";
 import { bodyCode } from "./bodies";
 import { boxerIdOf } from "./boxer-id";
 import { WIKI_BOUT_PREFIX } from "./wiki-bouts";
@@ -18,7 +18,7 @@ export function titleName(body: string, kind: "" | "Super" | "Interim", division
 }
 
 const esc = (s: string) => s.replace(/[()]/g, "\\$&");
-const TERMS = [...DIVISIONS.flatMap((d) => [d.name, ...d.aliases]).filter((x) => /weight$/i.test(x)), "bridgerweight"].sort((a, b) => b.length - a.length);
+const TERMS = [...DIVISIONS.flatMap((d) => [d.name, ...d.aliases]).filter((x) => /weight$/i.test(x)), "bridgerweight", "light minimumweight", "junior mini flyweight", "junior mini-flyweight"].sort((a, b) => b.length - a.length);
 const DIVISION = new RegExp(`(?<![\\p{L}])(${TERMS.map(esc).join("|")})(?![\\p{L}])`, "iu");
 const BODY = /\b(WBA|WBC|IBF|WBO|The Ring)\b/g;
 /** What makes a belt a regional or lesser one: after its body ("WBO Inter-Continental", "WBC-ABCO", "WBA (Gold)"). */
@@ -58,7 +58,7 @@ export function titlesInNote(raw: string): NotedTitle[] | "unclear" {
       const d = DIVISION.exec(x.after)?.[1] ?? null;
       if (!PLAIN.test(ownWords(x.after))) return; // round 338: "WBC FECONSUR middleweight title", "WBC-CABOFE", "WBC Middle East Silver light heavyweight title"
       const kind = interim && x.body !== "The Ring" ? "Interim" : x.body === "WBA" && k && /^(?:super|unified|undisputed)$/.test(k) ? "Super" : "";
-      const division = d ? (/^bridger/i.test(d) ? "bridgerweight" : normalizeDivision(d)) : null;
+      const division = d ? (/^bridger/i.test(d) ? "bridgerweight" : titleDivision(d.replace("-", " "))) : null;
       if (division && division !== "bridgerweight") out.push({ body: x.body, kind, division });
     });
   }
@@ -85,8 +85,8 @@ function orgOf(db: DatabaseSync, title: string): number | null {
 function titlesByList(db: DatabaseSync, ext: string): string[] {
   if (!db.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'title_reigns'").get()) return [];
   const b = db.prepare("SELECT e.date d, x.id, x.name, x.sex FROM bouts b JOIN events e ON e.id = b.event_id JOIN boxers x ON x.id = b.winner_id WHERE b.external_id = ?").get(ext) as { d: string; id: number; name: string; sex: string | null } | undefined;
-  if (!b || b.sex === "female") return []; // the lists are the men's
-  const rows = db.prepare("SELECT org, division, category, status, name, boxer_id b FROM title_reigns WHERE length(start_date) = 10 AND ABS(julianday(start_date) - julianday(?)) <= 1 ORDER BY id").all(b.d) as { org: string; division: string; category: string; status: string | null; name: string; b: number | null }[];
+  if (!b) return [];
+  const rows = db.prepare("SELECT org, division, category, status, name, boxer_id b FROM title_reigns WHERE length(start_date) = 10 AND ABS(julianday(start_date) - julianday(?)) <= 1 AND (instr(source, '_female_') > 0) = ? ORDER BY id").all(b.d, b.sex === "female" ? 1 : 0) as { org: string; division: string; category: string; status: string | null; name: string; b: number | null }[];
   return [...new Set(rows.filter((r) => (r.b === null ? rowNameKey(r.name) === rowNameKey(b.name) : r.b === b.id))
     .map((r) => titleName(r.org, r.org === "WBA" && /super|unified|undisputed/i.test(r.status ?? "") ? "Super" : "", r.division)))];
 }

@@ -89,7 +89,7 @@ test("the WBA excerpt: primary and secondary lineages, status labels beside name
   const r = parseChampionList(fx("wba-excerpt.wikitext"), "WBA", notes);
   const per: Record<string, number> = {}; for (const x of r) per[`${x.division}/${x.category}`] = (per[`${x.division}/${x.category}`] ?? 0) + 1;
   assert.equal(per["Cruiserweight/primary champion lineage"] > 20 && per["Cruiserweight/secondary champion lineage"] > 0, true, JSON.stringify(per));
-  assert.equal(notes.divisionUnknown, 1, "Bridgerweight is not in our division list yet");
+  assert.equal(notes.divisionUnknown, 0, "Bridgerweight is a title division (round 349)");
   assert.ok(r.some((x) => x.division === "Bridgerweight"), "kept under the page's own name, not dropped");
   const haye = r.filter((x) => x.name === "David Haye" && x.division === "Cruiserweight" && x.status);
   assert.deepEqual(haye.map((x) => [x.status, x.start, x.end, x.wonVs]), [["Undisputed champion", "2008-03-08", "2008-05-14", "Enzo Maccarinelli"], ["Unified champion", "2008-05-14", "2008-06-19", null]], "the label after the dash is the status, not part of the name");

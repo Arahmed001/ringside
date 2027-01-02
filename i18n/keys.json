@@ -3985,6 +3985,12 @@
   ]
  },
  {
+  "key": "Atomweight",
+  "files": [
+   "lib/i18n/dynamic-keys.ts"
+  ]
+ },
+ {
   "key": "Attribute radar",
   "files": [
    "components/charts.tsx"

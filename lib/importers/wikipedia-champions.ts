@@ -12,17 +12,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { normalizeDivision } from "../divisions";
+import { titleDivision } from "../divisions";
 import { userAgent } from "../media/wikimedia";
 
 export interface ChampionSource { org: string; page: string; sex: "male" | "female" }
-/** The men's lists of the four major bodies and (round 339) The Ring magazine's. Women's lists are added by name once their page titles are confirmed (`--page`). */
+/** The lists of the four major bodies and (round 339) The Ring magazine's, the men's and (round 352) the women's. */
 export const CHAMPION_SOURCES: ChampionSource[] = [
   { org: "WBA", page: "List_of_WBA_world_champions", sex: "male" },
   { org: "WBC", page: "List_of_WBC_world_champions", sex: "male" },
   { org: "IBF", page: "List_of_IBF_world_champions", sex: "male" },
   { org: "WBO", page: "List_of_WBO_world_champions", sex: "male" },
   { org: "The Ring", page: "List_of_The_Ring_world_champions", sex: "male" }, // round 339
+  { org: "WBA", page: "List_of_WBA_female_world_champions", sex: "female" }, // round 352
+  { org: "WBC", page: "List_of_WBC_female_world_champions", sex: "female" },
+  { org: "IBF", page: "List_of_IBF_female_world_champions", sex: "female" },
+  { org: "WBO", page: "List_of_WBO_female_world_champions", sex: "female" },
+  { org: "The Ring", page: "List_of_The_Ring_female_world_champions", sex: "female" },
 ];
 
 export interface ParsedReign {
@@ -137,8 +142,13 @@ export function splitRows(table: string): string[][] {
   return rows.filter((r) => r.length);
 }
 
+/** The women's lists say how a reign ended with a letter after the date. */
+const ENDED_BY: Record<string, string> = { r: "Relinquished the title.", s: "Stripped of the title.", v: "Vacated the title." };
+/** What the women's lists write in small letters beside a champion, apart from her name: "Interim champion promoted", "Super champion from ...", "def. ...". */
+const SMALL = /\{\{\s*small\s*\|((?:[^{}]|\{\{[^{}]*\}\})*)\}\}/gi;
+
 /** One list page's wikitext to reigns. Divisions are the level-2 headings; level-3 headings inside a division name a sub-table (Super, Regular, Interim). */
-export function parseChampionList(wikitext: string, org: string, notes: ParseNotes = { rowsSkipped: 0, divisionUnknown: 0, datesUnread: 0 }): ParsedReign[] {
+export function parseChampionList(wikitext: string, org: string, notes: ParseNotes = { rowsSkipped: 0, divisionUnknown: 0, datesUnread: 0 }, women = false): ParsedReign[] {
   const out: ParsedReign[] = [];
   const lines = wikitext.split("\n");
   let division: string | null = null, category: string | null = null;
@@ -148,7 +158,7 @@ export function parseChampionList(wikitext: string, org: string, notes: ParseNot
       const text = plain(h[2]);
       if (h[1] === "==") {
         category = null;
-        const d = normalizeDivision(text);
+        const d = titleDivision(text);
         if (d) division = d;
         else if (/weight$/i.test(text)) { division = text.replace(/^./, (c) => c.toUpperCase()); notes.divisionUnknown++; } // a division we do not list yet (Bridgerweight): kept under the page's name, counted
         else division = null;
@@ -160,7 +170,7 @@ export function parseChampionList(wikitext: string, org: string, notes: ParseNot
     while (j < lines.length && !/^\|\}/.test(lines[j])) buf.push(lines[j++]);
     i = j;
     const table = buf.join("\n");
-    if (!/!\s*Reign/i.test(table)) continue; // the colour key and other tables are not reign lists
+    if (!(women ? /!.*\bName\b/i : /!\s*Reign/i).test(table)) continue; // the colour key and other tables are not reign lists
     let last: ParsedReign | null = null;
     let seq = 0;
     for (const row of splitRows(table)) {
@@ -176,6 +186,16 @@ export function parseChampionList(wikitext: string, org: string, notes: ParseNot
       if (!Number.isFinite(n)) {
         if (row.length === 3 && parseReignDates(plain(cells[1]).replace(/^style="[^"]*"\s*\|?/i, ""))) { off = -1; n = null; }
         else { if (!/^(No\.?|#)?$/i.test(plain(cells[0]))) { notes.rowsSkipped++; notes.examples?.push(`${org} ${division}: ${raw.join(" | ").slice(0, 160)}`); } continue; }
+      }
+      let womensNote: string | null = null, endLetter: string | null = null, endSays: string | null = null;
+      if (women) { // round 352: the women's lists are laid out another way
+        const small = [...cells[1 + off].matchAll(SMALL)].map((m) => plain(m[1]).replace(/^\(|\)$/g, "").trim()).filter(Boolean);
+        womensNote = small.find((t) => !/^def\b/i.test(t)) ?? null;
+        cells[1 + off] = cells[1 + off].replace(SMALL, (all, t: string) => (/^\s*\(?def\b/i.test(t) ? `<br>${t}` : "")).replace(/''+/g, "").replace(/(?:&ndash;|&mdash;|[–—-])\s*$/, "").replace(/\(\s*\)/g, "");
+        endLetter = /<sup>\s*([rsv])\s*<\/sup>/i.exec(cells[2 + off] ?? "")?.[1].toLowerCase() ?? null;
+        const beside = [...(cells[2 + off] ?? "").matchAll(SMALL)].map((m) => plain(m[1]).replace(/^\(|\)$/g, "").trim()).find(Boolean) ?? null; // "(died in a vehicular accident)"
+        if (beside) endSays = `${beside[0].toUpperCase()}${beside.slice(1)}.`;
+        cells[2 + off] = (cells[2 + off] ?? "").replace(/<sup>[\s\S]*?<\/sup>/gi, "").replace(SMALL, "").replace(/\b([A-Za-z]{3,9}),(?=\s*\d{4})/g, "$1"); // "Jul, 2012"
       }
       const nameParts = cells[1 + off].split(/<br\s*\/?>/i);
       const link = linkOf(nameParts[0]);
@@ -194,10 +214,13 @@ export function parseChampionList(wikitext: string, org: string, notes: ParseNot
         if (def) { const l = linkOf(rest); wonVs = def[1].trim(); wonVsTitle = l?.title ?? null; } else wonNote = pr.slice(0, 120);
       }
       const defences = cells[3 + off] === undefined ? null : (() => { const d = parseInt(plain(cells[3 + off]), 10); return Number.isFinite(d) ? d : null; })();
-      last = { org, division, category, seq: ++seq, n, name, wikiTitle: link?.title ?? null, status, start: dates.start, end: dates.end, current: dates.current, wonVs, wonVsTitle, wonNote, defences, endNote: null };
+      if (womensNote && !wonNote) wonNote = womensNote.slice(0, 120);
+      last = { org, division, category, seq: ++seq, n, name, wikiTitle: link?.title ?? null, status, start: dates.start, end: dates.end, current: dates.current, wonVs, wonVsTitle, wonNote, defences, endNote: endSays ?? (endLetter ? ENDED_BY[endLetter] : null) };
       out.push(last);
     }
   }
+  // the women's lists link a champion's first reign only: a later one under the very same name on the same page is hers
+  if (women) for (const x of out) x.wikiTitle ??= out.find((y) => y.wikiTitle && y.name === x.name)?.wikiTitle ?? null;
   return out;
 }
 
@@ -316,8 +339,8 @@ export async function readChampionLists(o: FetchOptions & { sources?: ChampionSo
   const parsed: ChampionLists["parsed"] = [];
   for (const src of sources) {
     const page = await fetchPage(src.page, o);
-    const reigns = parseChampionList(page.wikitext, src.org, notes);
-    o.log?.(`${src.org}: ${reigns.length} reigns from revision ${page.revision}`);
+    const reigns = parseChampionList(page.wikitext, src.org, notes, src.sex === "female");
+    o.log?.(`${src.org}${src.sex === "female" ? " (women)" : ""}: ${reigns.length} reigns from revision ${page.revision}`);
     parsed.push({ src, page, reigns });
   }
   const titles = parsed.flatMap((p) => p.reigns.flatMap((r) => [r.wikiTitle, r.wonVsTitle].filter((t): t is string => !!t)));

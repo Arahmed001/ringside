@@ -11,7 +11,7 @@ import { normalizeDivision } from "../divisions";
  * Round 247 (the owner's option 1, 2026-12-24): the world champions as the sanctioning bodies' own pages name them, checked against the reigns we hold
  * (from Wikipedia's lists). A difference is reported, not written: a body's page gives no dates, so it cannot make a reign; it tells the owner where Wikipedia
  * or our copy of it may be behind (or the body's page is). `npm run champions:check` writes the report beside the accounts database; the page
- * /review/titles/check shows it. Men's titles only: the reigns we hold are the men's lists.
+ * /review/titles/check shows it. Men's titles only: the pages read are the men's, so only the men's lists are compared.
  */
 export interface BodyChampion { org: "WBA" | "WBC" | "WBO"; division: string; name: string | null; title: string; page: string }
 export interface CheckRow { org: string; division: string; body: { name: string | null; title: string }[]; ours: { name: string; status: string | null; since: string | null }[]; agree: boolean; page: string; note?: string }
@@ -98,7 +98,7 @@ const same = (a: string, b: string) => sameName(a, b) || romaKey(a) === romaKey(
 
 /** Compares the bodies' champions with the current reigns we hold, division by division. Pure apart from reading `title_reigns`. */
 export function compareChampions(main: DatabaseSync, found: BodyChampion[], failed: string[] = [], now = new Date().toISOString()): CheckReport {
-  const reigns = main.prepare("SELECT org, division, name, status, start_date FROM title_reigns WHERE current = 1").all() as { org: string; division: string; name: string; status: string | null; start_date: string | null }[];
+  const reigns = main.prepare("SELECT org, division, name, status, start_date FROM title_reigns WHERE current = 1 AND instr(source, '_female_') = 0").all() as { org: string; division: string; name: string; status: string | null; start_date: string | null }[];
   const rows: CheckRow[] = [];
   const keys = new Set(found.map((c) => `${c.org}|${c.division}`));
   for (const key of keys) {

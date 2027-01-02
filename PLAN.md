@@ -5587,3 +5587,24 @@ Hiruta's record for the same card say Friday the 15th.
 **For another round:** Wikipedia has lists of women's champions for the WBA, WBC, IBF, WBO and The Ring. Importing them would give the real days for about 16 of these women's lines.
 
 14 corrections, all approved by the owner.
+
+## 481. Round 352: the women's champions, and 47 title corrections (2027-01-02)
+
+**The lists.** `champions:import` now reads Wikipedia's five lists of women champions (WBA, WBC, IBF, WBO, The Ring). Their tables are laid out another way, so they have a reader
+of their own: 561 of 562 reigns read (the IBF lightweight row of November 2026 ends before it begins), 249 of them linked to 88 fighters. The page a row came from says which list it
+is, and the men's and women's never mix. No men's line changed with the import.
+
+- **A list not held before is stored at once**, even when others are held: there is nothing of it to approve over. `--women` and `--men` choose one set.
+- **Atomweight** is a title division of its own (102 lb), as bridgerweight is. The WBA says light minimumweight and the IBF junior mini flyweight. Its fighters stay ranked under minimumweight.
+- **Women's title lines** went from 110 reigns to over 220 on a copy, and none now ends on an unknown day (16 did).
+- **Stripped on the scales.** A champion stripped in the three days before a fight she or he lost did not lose the title in it, and the winner won it vacant: Esparza v Alaniz II, and five
+  men's: Morales v García I, Concepción v Yafai, Higa v Rosales, Wood v Lara II, Ioka v Franco II.
+
+**The corrections.** With the lists in, each listed champion's fights were compared with her Wikipedia record.
+
+- **44 title fights were held with no title**, among them Cameron v Taylor I and II, Price v Jonas, Taylor v Jonas and Fundora v Alaniz.
+- **Three had the wrong title:** Bailey v Navarro was for the WBA light flyweight title, not flyweight; Lukas v Lindenmuth was for the WBA Gold belt;
+  Çetin v Bytyqi was not for a WBA Super title. The last is the least certain: the Turkish press announced a WBA world title, but the WBA's list has Flores as champion and Bytyqi's record gives none.
+- **One card date:** Bahdi v Racaza, Toronto, 7 March 2025.
+
+48 corrections, all approved by the owner.

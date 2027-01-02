@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "@/components/L";
 import { getWorld } from "@/lib/world";
 import { beltBySlug, beltLabel, beltStats, type Belt, type Reign } from "@/lib/lineage";
-import { divisionLabel, rankedIn, slugifyDivision } from "@/lib/divisions";
+import { divisionLabel, listKey, rankedIn, slugifyDivision } from "@/lib/divisions";
 import { Headshot } from "@/components/Portrait";
 import { ReignTimeline } from "@/components/ReignTimeline";
 import { SectionTitle, Stat } from "@/components/ui";
@@ -51,7 +51,7 @@ export default async function BeltPage({ params }: { params: Promise<{ slug: str
   const reigns = [...belt.reigns].reverse();
   const code = bodyCode(belt.orgName), beltPicture = code ? w.beltPicture(code) : null;
   const named = belt.listed && belt.listed.boxerId !== null ? w.byId.get(belt.listed.boxerId) : undefined;
-  const listSource = w.listedReigns?.get(`${code ?? belt.orgName}|${belt.division}`)?.[0]?.source;
+  const listSource = w.listedReigns?.get(listKey(code ?? belt.orgName, belt.division, belt.sex))?.[0]?.source;
   const bout = (r: Reign) => (r.boutId === null ? undefined : w.boutById.get(r.boutId));
   const days = (n: number) => (n >= 730 ? t("{n} years", { n: (n / 365.25).toFixed(1) }) : n >= 60 ? t("{n} months", { n: Math.round(n / 30.4) }) : t.n(n, "{n} day", "{n} days"));
 
